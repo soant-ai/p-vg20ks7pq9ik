@@ -354,16 +354,20 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
       unlockPage();
       try { if (typeof W.__GB_bootApp === "function") W.__GB_bootApp(); } catch (e) {}
     }
+    var enforcing = false;
     function enforceGate(){
-      if (W.__GB_OK || allowed()) return;
-      D.documentElement.classList.add("gb-gated");
-      showDiscordGate();
-      lockPage();
+      if (W.__GB_OK || allowed() || enforcing) return;
+      enforcing = true;
+      try {
+        D.documentElement.classList.add("gb-gated");
+        showDiscordGate();
+        lockPage();
+      } finally { enforcing = false; }
     }
     function armGuard(){
       try {
-        W.__GB_mo = new MutationObserver(function(){ if (!W.__GB_OK) enforceGate(); });
-        W.__GB_mo.observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "inert", "hidden"] });
+        W.__GB_mo = new MutationObserver(function(){ if (!W.__GB_OK) oT(enforceGate, 0); });
+        W.__GB_mo.observe(D.documentElement, { childList: true, subtree: true });
       } catch (e) {}
       oI(function(){ if (!W.__GB_OK) enforceGate(); }, 400);
       D.addEventListener("keydown", function(e){
