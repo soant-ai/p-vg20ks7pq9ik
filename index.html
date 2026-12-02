@@ -358,7 +358,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
     }
     var enforcing = false;
     function enforceGate(){
-      if (W.__GB_OK || allowed() || enforcing) return;
+      if (W.__GB_OK || enforcing) return;
       enforcing = true;
       try {
         D.documentElement.classList.add("gb-gated");
