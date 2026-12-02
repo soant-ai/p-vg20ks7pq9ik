@@ -201,6 +201,12 @@ td.patC{text-align:left;font-size:10px;min-width:130px}td.patC .patS{align-items
 #pxTop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.pxB{background:#1c1d21;border:1px solid #33363c;border-radius:8px;padding:4px 6px;text-align:center;min-width:0}
 .pxB span{display:block;font:700 9px var(--f);letter-spacing:.06em;color:#9aa0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pxB b{display:block;font:800 22px/1.15 var(--f);font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}.pxB i{display:block;font:600 10px var(--f);font-style:normal;color:#9aa0a8;white-space:nowrap}
 .pxB b.up{color:#16c784}.pxB b.dn{color:#ea3943}.pxT b{color:#fff!important}
+.pxB{position:relative}.pxB .pxTggl{position:absolute;top:1px;right:2px;width:16px;height:16px;padding:0;border:0;background:transparent;color:#9aa0a8;font:700 11px var(--f);line-height:16px;cursor:pointer}
+.pxB .pxMore{display:block;font:600 10px var(--f);font-style:normal;color:#9aa0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pxB.pxOff{padding:2px 18px 2px 6px;text-align:left}
+.pxB.pxOff span,.pxB.pxOff b{display:inline;vertical-align:baseline}.pxB.pxOff span{margin-right:6px;letter-spacing:.04em}
+.pxB.pxOff b{font-size:14px;line-height:1.3}body.dsk .pxB.pxOff b{font-size:15px}
+.pxB.pxOff i,.pxB.pxOff .pxMore{display:none}
 @media(max-width:420px){.pxB b{font-size:17px}.pxB span{font-size:8px}}body.dsk .pxB b{font-size:28px}
 /* owner t333 */#botLn.mjBig{font-size:15px;padding:10px 12px}#botLn .wn{display:block;font-size:10px;opacity:.8;margin-bottom:2px}#simPrev .simRow .wn{margin-right:6px}
 /* owner t334 */#rkLine{font-size:11.5px;text-align:center;margin-top:5px;color:#cfd2d6}#rkLine b{font-size:13px}
@@ -253,6 +259,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="brand hr2"><span>GreedBot</span><span id="sess" class="sess">--</span><select id="tzSel" title="time zone for every time shown"><option value="browser">Browser default</option><option value="America/Los_Angeles">PT · Los Angeles</option><option value="America/Denver">MT · Denver</option><option value="America/Chicago">CT · Chicago</option><option value="America/New_York">ET (market) · New York</option><option value="UTC">UTC</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris / Berlin</option><option value="Europe/Moscow">Moscow</option><option value="Asia/Dubai">Dubai</option><option value="Asia/Kolkata">India</option><option value="Asia/Singapore">Singapore / Hong Kong</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option></select></div></header><div id="tabF"></div><div class="card wm" id="aboutCard" data-tab="About" style="padding:10px 12px 22px"><h3 style="margin:0"><button id="abTog" class="b" style="padding:0 6px;margin-right:6px">▾</button>About · <span class="madeBy">Made by @lackofyen</span></h3><div id="abBody" style="font-size:12px;line-height:1.45;color:#cfd2d6">
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
+<li>Update 4 (Dec 2): a GAP · vs PM box takes the place of TARGET in the chart header and compares our CL proxy (60s average) to the official 60s Chainlink TWAP the Polymarket chart uses (public /api/chainlink-candles; the raw Chainlink socket moved to authenticated PolyBolt). It shows the live dollar and basis-point difference, lag in seconds from cross-correlating the recent official and proxy series, whether the proxy is ahead or behind, and a 5-minute average and max. The PTB line stays on the chart, and the PTB number is a small line inside the gap box. Each of the three price boxes can be collapsed to one line (remembered on this device as gb.pxbox.&lt;id&gt;). Trading is unchanged; the engine also logs the gap for later basis work.</li>
 <li>Update 3 (Dec 1 night): Polymarket moved its Chainlink price feed to an authenticated channel, so the live price is now a Chainlink proxy: Coinbase/Kraken minus a basis learned from each window's official price to beat (median of the last 8 windows; in testing this cut the gap to the official price from ~10 bps to ~0.3 bps). The header says which source is live. A LEAD CALL candidate (≥90%, distance ≥2.5× the typical move left, lead on the same side, ask at least 3¢ under the chance) is shown and logged in shadow mode only, never counted, until its own record proves ≥90% over 40+ held-out windows. Engine CALL/LEAN stamps arrive over a silent data-only stream (ntfy server-sent events on a random topic: no alerts, no notifications; the engine posts minimum-priority data and this page is the only listener), with a 1-second check of the engine's GitHub stamps as the fallback if the stream drops.</li>
 <li>Update 2 (Dec 1 evening): every window is now scored on Polymarket's own resolved result and price to beat (the old exchange-close result disagreed in 15% of main-record windows); logged engine windows that differed were re-scored, and the main runner waits for Polymarket's result before counting. PRE now comes from the price-to-beat lag: the next price to beat is the 60s average ending at the open, so 5s before it the start is mostly known ("UP starts +2.1 bps ahead"); it shows LEAN or coin flip, never a counted CALL (test: old PRE 47% → 61% on the newest 30%). The flip % is gray up to 35% and red only above 35% when locks at that level really lost ≥30%, with that track record shown. While Polymarket's public Chainlink feed is offline the header and chart price are labeled as a Coinbase/Kraken stand-in. If no engine data (engine stamps or the box's signed live.json) arrives for 90s the site shows ENGINE OFFLINE and pauses THE CALL. Every box signal now logs its best/worst bid for 90s (and up to 2:45) to learn scalp/swing exits. Phone alerts were removed.</li>
 <li>Accuracy update (Dec 1, each change kept only if it improved both the oldest 70% and newest 30% of logged windows): before 3:00 the big button and the 0:30-2:30 boxes say CALL only when that time × confidence cell has really won ≥82% (≥40 samples; starting at ≥75% for 1:00-1:59 and ≥70% for 2:00-2:59, then moved 1pp a day by the learner). Otherwise they show LEAN (outline / lighter), which is never counted in call win %; before 1:00 it is always LEAN. Each box's hist is the real win % of its time × 5% confidence cell (under 30 samples it borrows from the same time's cell at or below that level). Early tiers: STRONG only when that cell has won ≥88%, HIGH RISK when it is under 65%; ⭐ marks an early STRONG box (1:30-2:30). CALL/LEAN on the boxes and the big button comes only from the 24/7 engine, so they always agree (a box shows … for a few seconds until the engine's stamp arrives). Phone (ntfy) alerts were removed. The model's chance is blended with the Polymarket mid (weight per time bucket, learned, kept only when log-loss improves on both halves; model only plus EST. when the mid is missing or the spread is over 6¢). PRE shows "coin flip" until it proves ≥56% over 100+ windows. SCALP entries only between 40¢ and 70¢; paper stakes SCALP $2-5, TREND/FLIP ≤ $10. Records open with a "CALLS ≥80% target" scoreboard (CALL-only win %, n calls / n windows; green only when the real record meets 80%)</li>
@@ -261,7 +268,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <li>Scalp calls with entry and sell targets</li>
 <li>Risk and BPS gauges: a vertical bps gauge with a center zero line that fills up in green when BTC is above the PTB and down in red when below (scale ticks, bps label, dashed flip-room marker), next to a vertical FLIP RISK gauge with 20%/33% ticks, labeled in plain words, e.g. "9% chance UP flips to DOWN by the close · UP holds 91%"; plus flip chance and resolve chance</li>
 <li>Market signs: recent Polymarket buy/sell orders with units and price, plus large prints, book walls, oracle gap and momentum</li>
-<li>Big live prices at the top of the chart: LEAD (Binance), POLYMARKET (Chainlink, the settlement feed) and TARGET (the PTB), tick by tick, green above / red below the PTB, with the lead gap and distance to target</li><li>Live chart of the current window at 1s (default), 5s, 15s or 1m candles, plus the 5m view: each candle's body and wicks come from one feed only — Chainlink when Polymarket's public socket is up, or Coinbase/Kraken last while that socket is on the authenticated PolyBolt channel. Binance is drawn only as the Lead (adj.) line and as volume, never mixed into candle high/low (that mix was making tall wick spikes and a jumping/flickering 15s chart). Missing bars are left as gaps, not filled with a flat fake price. After the first draw, new ticks use incremental updates so the chart does not rebuild on every trade; Bollinger, EMA, Ichimoku, the 60s average, VWAP and volume also update their last point on each tick with no full redraw; zoom − / + and ⟲ live keep working. 5m wicks use that same single-feed range in the window, not only the 60s-average samples. PTB and 60s-average settlement lines still overlay the chart</li>
+<li>Big live prices at the top of the chart: LEAD (Binance), CL PROXY and GAP · vs PM (dollar and bps difference vs the official Polymarket 60s Chainlink TWAP, lag, 5-minute average/max), tick by tick, green above / red below the PTB; the PTB number sits as a small line in the gap box and the PTB line stays on the chart; each of the three boxes can be collapsed to one line</li><li>Live chart of the current window at 1s (default), 5s, 15s or 1m candles, plus the 5m view: each candle's body and wicks come from one feed only — Chainlink when Polymarket's public socket is up, or Coinbase/Kraken last while that socket is on the authenticated PolyBolt channel. Binance is drawn only as the Lead (adj.) line and as volume, never mixed into candle high/low (that mix was making tall wick spikes and a jumping/flickering 15s chart). Missing bars are left as gaps, not filled with a flat fake price. After the first draw, new ticks use incremental updates so the chart does not rebuild on every trade; Bollinger, EMA, Ichimoku, the 60s average, VWAP and volume also update their last point on each tick with no full redraw; zoom − / + and ⟲ live keep working. 5m wicks use that same single-feed range in the window, not only the 60s-average samples. PTB and 60s-average settlement lines still overlay the chart</li>
 <li>Binance BTCUSDT "Lead (adj.)" line drawn through time (one point per candle from the existing Binance stream), shifted by the rolling 60s median Binance−Chainlink gap so it overlays Chainlink and the timing gap shows; toggle in the key; plus a latency readout for each feed and a lead-adjusted readout under the prices (side and bps vs target, CL lag, time left, and a flag when the lead says one side while Chainlink is still on the other)</li>
 <li>Order-flow readouts (toggle in the chart key): Binance lead gap vs Chainlink with 1s/3s moves, window CVD (taker buy minus sell), window VWAP line. Display only: in the held-out backtest none of them improved accuracy or EV</li>
 <li>Chart overlays with a toggle key: Ichimoku cloud, Bollinger Bands 20/2, benchmark PTB line, EMAs, hollow (transparent) candles with 35%-opacity outlines, live volume bars (Binance volume per candle)</li>
@@ -301,7 +308,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 </div>
 <div class="card wm" id="signsCard" data-tab="Signs" style="padding-bottom:18px"><h3>Market signs <span class="r mu" style="font-size:11px" id="signsSt">live</span></h3><div id="signsB" class="mu">watching the tape, books and levels…</div></div>
 <div class="card wm" data-tab="Chart" style="padding-bottom:18px"><h3><span id="chSrc">Chainlink BTC/USD</span> · <span id="chTitle">1s candles · this window</span> <span class="r mu" style="font-size:11px">same as Polymarket · PTB dashed</span></h3>
-<div id="pxTop"><div class="pxB" id="pxLd"><span>LEAD · Binance</span><b>--</b><i>&nbsp;</i></div><div class="pxB" id="pxPm"><span id="pxPmL" title="Chainlink BTC/USD, the feed Polymarket settles on">POLYMARKET · CL</span><b>--</b><i>&nbsp;</i></div><div class="pxB pxT" id="pxTg"><span>TARGET · PTB</span><b>--</b><i>&nbsp;</i></div></div><div id="pxSub"><div id="leadRd" class="mu">lead-adjusted --</div><div id="resRow" title="last 10 settled 5-minute windows"></div></div><div id="patRow" class="mu"></div><div id="chTf" class="tgf" style="margin-top:6px"><button data-tf="1s">1s</button><button data-tf="5s">5s</button><button data-tf="15s">15s</button><button data-tf="1m">1m</button><button data-tf="5m">5m</button></div><div id="chCtl"><button class="b" id="chZo" title="zoom out · squeeze time (horizontal)">−</button><button class="b" id="chZi" title="zoom in · stretch time (horizontal)">+</button><button class="b" id="chLive" title="snap back to the live latest view">⟲ live</button><span id="chFol" title="tap to follow the current candle">following</span><span class="mu" id="lat" style="font-size:10px"></span><span class="mu" id="chHint">drag to pan · pinch / wheel to zoom</span></div><div id="featRd" class="mu" style="font-size:11px;margin-top:4px;line-height:1.5"></div><div id="chartBox"><div id="chart"></div><div id="chState"></div><div id="chWm">@lackofyen</div><div id="chYax" title="drag up/down to stretch prices · double-click resets"></div><div id="chXax" title="drag left/right to stretch time · double-click / double-tap resets"></div><div id="chGrip" title="drag to resize"></div></div>
+<div id="pxTop"><div class="pxB" id="pxLd"><span>LEAD · Binance</span><b>--</b><i>&nbsp;</i></div><div class="pxB" id="pxPm"><span id="pxPmL" title="Chainlink BTC/USD, the feed Polymarket settles on">POLYMARKET · CL</span><b>--</b><i>&nbsp;</i></div><div class="pxB" id="pxGap"><span id="pxGapL" title="Gap between our CL proxy (Coinbase/Kraken minus a learned basis, shown as a 60s average) and the official 60s Chainlink TWAP the Polymarket chart uses. Official source: public /api/chainlink-candles (5-minute bars, 60s TWAP). The raw Chainlink socket moved to authenticated PolyBolt. Lag is from cross-correlating the last 3 minutes of official closes vs our TWAP, 1-second bins, ±24s. Trading is unchanged.">GAP · vs PM</span><b>--</b><i>&nbsp;</i><em class="pxMore" id="pxGapRoll"></em><em class="pxMore" id="pxGapPtb">PTB --</em></div></div><div id="pxSub"><div id="leadRd" class="mu">lead-adjusted --</div><div id="resRow" title="last 10 settled 5-minute windows"></div></div><div id="patRow" class="mu"></div><div id="chTf" class="tgf" style="margin-top:6px"><button data-tf="1s">1s</button><button data-tf="5s">5s</button><button data-tf="15s">15s</button><button data-tf="1m">1m</button><button data-tf="5m">5m</button></div><div id="chCtl"><button class="b" id="chZo" title="zoom out · squeeze time (horizontal)">−</button><button class="b" id="chZi" title="zoom in · stretch time (horizontal)">+</button><button class="b" id="chLive" title="snap back to the live latest view">⟲ live</button><span id="chFol" title="tap to follow the current candle">following</span><span class="mu" id="lat" style="font-size:10px"></span><span class="mu" id="chHint">drag to pan · pinch / wheel to zoom</span></div><div id="featRd" class="mu" style="font-size:11px;margin-top:4px;line-height:1.5"></div><div id="chartBox"><div id="chart"></div><div id="chState"></div><div id="chWm">@lackofyen</div><div id="chYax" title="drag up/down to stretch prices · double-click resets"></div><div id="chXax" title="drag left/right to stretch time · double-click / double-tap resets"></div><div id="chGrip" title="drag to resize"></div></div>
 <div class="tg"><button data-k="ich" title="Ichimoku cloud (Genji's): Tenkan 6, Kijun 13, Senkou B 26, cloud 13 candles ahead"><i style="background:#29b6f6"></i><i style="background:#ff5fa2"></i><i style="background:linear-gradient(#66bb6a,#ef5350)"></i>Ichimoku</button><button data-k="bb" title="Bollinger Bands 20, 2σ, dashed mid"><i style="background:#b388ff"></i>Bollinger</button><button data-k="bm" title="Benchmark = price to beat (PTB)"><i style="background:#ffffff"></i>Benchmark</button><button data-k="bn" title="Binance BTCUSDT trade stream (spot leads Chainlink), ~100ms, shifted by the rolling 60s median Binance−Chainlink gap so it overlays Chainlink"><i style="background:#00e5ff"></i>Lead (adj.)</button><button data-k="tw" title="60-second average of Chainlink = what settles the market"><i style="background:#fff"></i>60s avg</button><button data-k="vol" title="Binance BTCUSDT volume per candle (Chainlink has no volume)"><i style="background:rgba(22,199,132,.5)"></i>Volume</button><button data-k="lg" title="Binance minus Chainlink gap + Binance 1s/3s move (readout)"><i style="background:#00e5ff"></i>Lead gap</button><button data-k="cvd" title="window CVD from Binance trades (readout)"><i style="background:#3fe07a"></i>CVD</button><button data-k="vwap" title="window VWAP from Binance volume (line)"><i style="background:#ff9ff3"></i>VWAP</button><button data-k="sim" title="the paper trader's buys and sells on the chart"><i style="background:transparent;color:#3fe07a;font-style:normal;width:auto;font-size:10px">▲▼</i>Sim. Buy/Sell</button><button data-k="hol" title="hollow candles: outlines and wicks, transparent bodies"><i style="background:transparent;border:1px solid #16c784"></i>Hollow candles</button><button data-k="e9"><i style="background:#cfd2d6"></i>EMA9</button><button data-k="e21"><i style="background:#8a8f98"></i>EMA21</button></div></div>
 <div class="card wm" data-tab="Checklist"><h3>Signal checklist <span class="r" id="ckN">-/8 agree</span></h3><div id="cks"></div></div>
 <div class="card wm" id="recCard" data-tab="Records" style="padding:8px 10px 22px"><h3 style="margin:0"><button id="ptTog" class="b" style="padding:0 6px;margin-right:6px" title="show/hide records">▾</button>Records <span class="r mu" style="font-size:10px" id="recSt"></span></h3><div id="ptBody">
@@ -1026,6 +1033,35 @@ setInterval(()=>wsCheck(10000),2000);if(typeof addEventListener==='function'&&ty
 function oracleGap(X,nowSec){if(!S.bnPx||Date.now()-S.bnT>5000||!X)return null;const raw=(S.bnPx-X)/X*1e4,H=S.gapH||(S.gapH=[]);
  if(!H.length||H[H.length-1][0]!==nowSec){H.push([nowSec,raw]);while(H.length>300)H.shift();}
  const md=H.map(x=>x[1]).sort((a,b)=>a-b)[H.length>>1],g=raw-md,g10=H.length>10?H[H.length-11][1]-md:null;return{raw,bps:g,dir:g10==null?0:Math.sign(Math.round((g-g10)*2)),n:H.length};}
+// owner t480/t481: measure our CL proxy vs the price the Polymarket app shows. Display + log only; no trading change.
+// Official live series = Polymarket /api/chainlink-candles (5m, twapEnabled, 60s lookback): the current window's close is the live
+// 60s Chainlink TWAP used on Polymarket's chart and for settlement. The public RTDS topic crypto_prices_chainlink now only replies
+// "Price topics moved to PolyBolt" (CLOB + Chainlink Data Streams keys, which this box does not have). price-history is 1-minute
+// and does not match the TWAP. Lag is estimated by cross-correlating official closes vs our 60s TWAP (1s bins, ±24s).
+const PMCL_CANDLES='https://polymarket.com/api/chainlink-candles?symbol=BTC&interval=5m&limit=30&twapEnabled=true&twapLookbackSeconds=60';
+function pmClUrls(){const u=[];try{if(typeof location!=='undefined'&&location.origin&&!/github\.io$/i.test(location.host||''))u.push(location.origin+'/pmcl');}catch(e){}u.push('https://greedbotbtcadmin.anthonysoth12.workers.dev/pmcl',PMCL_CANDLES);return u;}
+S.pmCl=S.pmCl||new Map();S.pmClH=[];S.pmGap=null;
+function pmClPut(close,w,rx){if(!(close>0))return;const t=Math.floor((rx||Date.now())/1000);S.pmClV=close;S.pmClW=w||S.pmClW;S.pmClRx=rx||Date.now();S.pmClT=t;S.pmClOk=1;S.pmCl.set(t,close);const cut=t-600;for(const k of S.pmCl.keys())if(k<cut)S.pmCl.delete(k);}
+function pmLagEst(){const now=Math.floor(Date.now()/1000),span=180;const o=[],p=[];let last=null;
+ for(let t=now-span;t<=now;t++){const v=S.pmCl.get(t);if(v!=null)last=v;const x=clTw(t+1)??S.cl.get(t);if(last!=null&&x!=null){o.push(last);p.push(x);}}
+ if(o.length<40)return S.pmGap&&S.pmGap.lag;const ro=[],rp=[];for(let i=1;i<o.length;i++){ro.push(o[i]-o[i-1]);rp.push(p[i]-p[i-1]);}
+ let best=null;for(let L=-24;L<=24;L++){let sxy=0,sxx=0,syy=0,n=0;for(let i=0;i<ro.length;i++){const j=i-L;if(j<0||j>=rp.length)continue;const x=rp[j],y=ro[i];sxy+=x*y;sxx+=x*x;syy+=y*y;n++;}
+  if(n<20||!sxx||!syy)continue;const r=sxy/Math.sqrt(sxx*syy);if(!best||r>best.r)best={L,r};}
+ if(!best||best.r<0.05)return S.pmGap&&S.pmGap.lag;return best.L;}
+function pmGapNow(){const off=S.pmClV,rx=S.pmClRx,now=Date.now();
+ if(!(off>0)||!rx||now-rx>15000){S.pmGap=S.pmGap&&S.pmGap.ok?Object.assign({},S.pmGap,{ok:0,stale:1}):{ok:0};return S.pmGap;}
+ const nowSec=Math.floor(now/1000),ours=clTw(nowSec+1)??S.clV;if(!(ours>0)){S.pmGap={ok:0};return S.pmGap;}
+ const d=ours-off,bps=d/off*1e4;S.pmClH.push({t:now,d,bps});while(S.pmClH.length&&S.pmClH[0].t<now-5*60*1000)S.pmClH.shift();
+ const lag=pmLagEst();if(lag!=null&&S.pmClH.length)S.pmClH[S.pmClH.length-1].lag=lag;
+ const a=S.pmClH,n=a.length,avg=n?a.reduce((s,x)=>s+x.bps,0)/n:null,maxA=n?Math.max(...a.map(x=>Math.abs(x.d))):null,maxB=n?Math.max(...a.map(x=>Math.abs(x.bps))):null;
+ S.pmGap={ok:1,ours,off,d,bps,lag,r:null,sign:lag==null?0:lag>0.4?1:lag<-0.4?-1:0,avg,maxA,maxB,n,rx,how:'xcorr'};return S.pmGap;}
+async function pmClPoll(){if(S.pmClBusy||(typeof document!=='undefined'&&document.hidden))return;S.pmClBusy=1;
+ const tryOne=async u=>{const r=await fetch(u,{cache:'no-store',mode:'cors',signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error(r.status);const j=await r.json();
+  const c=(j&&j.close>0)?j:(j&&Array.isArray(j.candles)&&j.candles.length?j.candles[j.candles.length-1]:null);if(c&&+c.close>0){pmClPut(+c.close,+(c.time||c.w)||0,Date.now());S.pmClSrc=u;return 1;}throw new Error('empty');};
+ try{let ok=0;const list=pmClUrls();if(S.pmClSrc){const i=list.indexOf(S.pmClSrc);if(i>0){list.splice(i,1);list.unshift(S.pmClSrc);}}
+  for(const u of list){try{if(await tryOne(u)){ok=1;break;}}catch(e){}}if(!ok&&S.pmClRx&&Date.now()-S.pmClRx>15000)S.pmClOk=0;try{pmGapNow();}catch(e){}}
+ finally{S.pmClBusy=0;}}
+setTimeout(()=>pmClPoll().catch(()=>{S.pmClBusy=0;}),0);setInterval(()=>pmClPoll().catch(()=>{S.pmClBusy=0;}),2500);
 // ---------- per-window state ----------
 function newWin(w){const prev=S.win;S.W=w;
  const pre=S.pre&&S.pre.forW===w?S.pre:null;
@@ -2033,16 +2069,31 @@ function revCompact(ev){const o=[];let hn=0;for(const e of ev){if(e.a==='HOLD'){
  const run=el=>{if(el.dataset.bx)return;el.dataset.bx=1;try{boxify(el);color(el);}catch(e){}setTimeout(()=>delete el.dataset.bx,0);};
  for(const id of ids){const el=$(id);if(!el)continue;run(el);new MutationObserver(()=>run(el)).observe(el,{childList:true});}})();
 
-// owner t330/t331: big LEAD / POLYMARKET / TARGET prices, redrawn each animation frame only when a value changed
+// owner t330/t331/t481: LEAD / CL PROXY / GAP vs PM, redrawn each animation frame only when a value changed
 ;(()=>{const f=v=>'$'+_fN2.format(v);let last='';
- const put=(id,v,cls,sub)=>{const e=$(id);if(!e)return;const b=e.children[1],i=e.children[2];b.textContent=v==null?'--':f(v);b.className=cls||'';i.innerHTML=sub||'&nbsp;';};
+ const put=(id,v,cls,sub)=>{const e=$(id);if(!e)return;const b=e.querySelector('b'),i=e.querySelector(':scope > i');if(!b)return;b.textContent=v==null?'--':f(v);b.className=cls||'';if(i)i.innerHTML=sub||'&nbsp;';};
  const loop=()=>{requestAnimationFrame(loop);if(document.hidden)return;const bn=LT.bn.length?LT.bn[LT.bn.length-1][1]:null,cl=LT.cl.length?LT.cl[LT.cl.length-1][1]:(S.lastR&&S.lastR.X),O=S.lastR&&S.lastR.O;
-  const k=bn+'|'+cl+'|'+O;if(k===last)return;last=k;const sd=v=>v==null||O==null?'':v>=O?'up':'dn',bp=v=>v==null||O==null?'':((v-O)/O*1e4>=0?'+':'')+((v-O)/O*1e4).toFixed(1)+' bps vs PTB';
+  const off=S.pmClV,pmOk=!!(S.pmClOk&&off>0&&S.pmClRx&&Date.now()-S.pmClRx<=15000),gd=pmOk&&cl>0?cl-off:null,g=S.pmGap;
+  const k=bn+'|'+cl+'|'+O+'|'+(gd==null?'x':gd.toFixed(2))+'|'+(g&&g.lag)+'|'+(S.pmClOk?1:0);if(k===last)return;last=k;const sd=v=>v==null||O==null?'':v>=O?'up':'dn',bp=v=>v==null||O==null?'':((v-O)/O*1e4>=0?'+':'')+((v-O)/O*1e4).toFixed(1)+' bps vs PTB';
   const gm=LT.gapMed,adj=bn!=null&&gm!=null?bn-gm:null;put('pxLd',bn,sd(adj!=null?adj:bn),adj!=null?'adj '+f(adj):bn!=null&&cl!=null?'gap '+(bn-cl>=0?'+':'−')+'$'+Math.abs(bn-cl).toFixed(2):'');
   {const rd=$('leadRd'),R=S.lastR;if(rd){if(adj==null||O==null||cl==null)rd.innerHTML='lead-adjusted --';else{const ab=(adj-O)/O*1e4,ls=ab>=0?'UP':'DOWN',cs=cl>=O?'UP':'DOWN',w=x=>'<b class="'+(x==='UP'?'up':'dn')+'">'+x+'</b>',tl=R&&R.el!=null?Math.max(0,300-R.el):null;
    rd.innerHTML='lead-adjusted: '+w(ls)+' '+(ab>=0?'+':'')+ab.toFixed(1)+' bps vs target · CL lag ~'+(LT.lag!=null?(LT.lag/1000).toFixed(1)+'s':'–')+' · time left '+(tl!=null?mmss(tl):'–')+(ls!==cs?' <span class="flag">lead says '+ls+', CL still '+cs+'</span>':'');}}}
-  put('pxPm',cl,sd(cl),bp(cl));put('pxTg',O,'',O!=null&&cl!=null?'<span class="'+(cl>=O?'up':'dn')+'">'+(cl>=O?'UP ':'DOWN ')+(cl-O>=0?'+':'−')+'$'+Math.abs(cl-O).toFixed(2)+'</span>':'');};
+  put('pxPm',cl,sd(cl),bp(cl));
+  {const box=$('pxGap'),b=box&&box.querySelector('b'),i=box&&box.querySelector(':scope > i'),roll=$('pxGapRoll'),ptb=$('pxGapPtb');
+   if(b){if(gd==null){b.textContent='--';b.className='';}else{b.textContent=(gd>=0?'+':'−')+f(Math.abs(gd));b.className=gd>0.5?'up':gd<-0.5?'dn':'';}}
+   if(i){if(gd==null)i.textContent=(S.pmClRx&&Date.now()-S.pmClRx>15000)?'PM feed stale':'PM feed down';
+    else{const bs=(gd/off*1e4>=0?'+':'')+(gd/off*1e4).toFixed(1)+' bps';let lag='lag –';if(g&&g.lag!=null)lag=Math.abs(g.lag)<0.5?'in sync':(g.lag>0?'proxy '+g.lag.toFixed(1)+'s ahead':'proxy '+Math.abs(g.lag).toFixed(1)+'s behind');i.textContent=bs+' · '+lag;}}
+   if(roll)roll.textContent=(g&&g.ok&&g.n)?('5m avg '+(g.avg>=0?'+':'')+g.avg.toFixed(1)+' bps'+(g.maxA!=null?' · max '+f(g.maxA):'')):'';
+   if(ptb){if(O==null)ptb.textContent='PTB --';else ptb.innerHTML='PTB '+f(O)+(cl!=null?' <span class="'+(cl>=O?'up':'dn')+'">'+(cl>=O?'UP ':'DOWN ')+(cl-O>=0?'+':'−')+f(Math.abs(cl-O))+'</span>':'');}}};
  requestAnimationFrame(loop);})();
+// owner t481: each of the three header price boxes collapses to a one-line value; remembered as gb.pxbox.<id>; packer reflows via resize
+;(()=>{const ids=['pxLd','pxPm','pxGap'];
+ const apply=(e,on)=>{e.classList.toggle('pxOff',!!on);const t=e.querySelector('.pxTggl');if(t){t.textContent=on?'▸':'▾';t.setAttribute('aria-expanded',on?'false':'true');}};
+ const reflow=()=>{try{dispatchEvent(new Event('resize'));}catch(x){}};
+ for(const id of ids){const e=$(id);if(!e)continue;let on=false;try{on=localStorage.getItem('gb.pxbox.'+id)==='1';}catch(x){}
+  let btn=e.querySelector('.pxTggl');if(!btn){btn=document.createElement('button');btn.type='button';btn.className='pxTggl';btn.title='collapse / expand this box';e.appendChild(btn);}
+  btn.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const n=!e.classList.contains('pxOff');try{localStorage.setItem('gb.pxbox.'+id,n?'1':'0');}catch(x){}apply(e,n);reflow();};
+  apply(e,on);}})();
 
 // owner t333: record ALL sim actions: every trade the engine or this browser reports is archived in localStorage (per source) so windows that roll off the engine's list stay in Sim history and the tracker
 const LS_ARC='btc5m2_simarc';let ARC=jget(LS_ARC,{srv:{},br:{}});if(!ARC.srv)ARC.srv={};if(!ARC.br)ARC.br={};
@@ -2224,21 +2275,21 @@ try{cmpInit();}catch(e){console.error(e);}
 // owner t469u/t469b: JS masonry for Desktop mode: cards in reading order (CSS order, then page order); 1-column cards go to the shortest column,
 // wide cards to the lowest span of columns; if columns still end > ~2 gaps apart, the last wide card that may shrink (lock strip, Records, Strategies full) drops to 1 column (remembered per layout state, so it can't flip back and forth).
 // Recomputed only when a card's size changes (ResizeObserver) or Desktop mode toggles; no timers. Row unit 4px, gap 10px.
-function packInit(){const wrap=document.querySelector('.wrap');if(!wrap||typeof ResizeObserver==='undefined')return;const U=4,G=10,NC=3,SHR=new Set(['Lock strip','Records','Strategies']);const memo={};let raf=0;
+function packInit(){const wrap=document.querySelector('.wrap');if(!wrap||typeof ResizeObserver==='undefined')return;const U=4,G=10,NC=3,SHR=new Set(['Lock strip','Records','Strategies']);let raf=0;
  const clear=c=>{c.style.removeProperty('grid-row');c.style.removeProperty('grid-column');};
  const want=c=>{const t=c.dataset.tab,cmp=c.classList.contains('cmpOn');if(!t)return NC;if(t==='Chart')return +c.dataset.wspan||(cmp?1:2);if(cmp)return 1;if(t==='About')return NC;if(t==='Lock strip'||t==='Records'||t==='Strategies')return 2;return 1;};
  // owner t474: column assignment is STABLE. Columns are chosen only when the layout state changes (Compact/Full, chart width, which cards are shown, Desktop mode) and saved per state in localStorage gb.layoutCols;
  // live content-height changes only recompute row spans inside the saved columns, so cards never hop between columns.
- const LK='gb.layoutCols';let saved={};try{saved=JSON.parse(localStorage.getItem(LK)||'{}')||{};}catch(e){saved={};}
- const save=()=>{try{const ks=Object.keys(saved);while(ks.length>40)delete saved[ks.shift()];localStorage.setItem(LK,JSON.stringify(saved));}catch(e){}};
- const SEED=[['Call',0],['Patterns',0],['Chart',1],['Simulator Actions',1],['Lock strip',1],['Checklist',1],['Signs',2],['Distance · risk',2]]; // owner t477: the 'Yen' preset columns
+ const LK='gb.layoutCols2';try{localStorage.removeItem('gb.layoutCols');}catch(e){}let saved={};try{saved=JSON.parse(localStorage.getItem(LK)||'{}')||{};}catch(e){saved={};}   // t483: key bumped so older arrangements are recomputed once
+ const save=()=>{try{const ks=Object.keys(saved);while(ks.length>60)delete saved[ks.shift()];localStorage.setItem(LK,JSON.stringify(saved));}catch(e){}};
+ // owner t483: the Yen arrangement is the preferred base; small/compact cards then move into the shortest column (minimal deviation) to close the leftover gap
+ const YEN=[['Call',0],['Patterns',0],['Chart',1],['Simulator Actions',1],['Lock strip',1],['Checklist',1],['Signs',2],['Distance · risk',2]],YR={},YC={};YEN.forEach(([t,c],i)=>{YR[t]=i;YC[t]=c;});
  const lay=()=>{raf=0;const dsk=document.body.classList.contains('dsk');const kids=[...wrap.children];if(!dsk){kids.forEach(clear);wrap.dataset.gap='';return;}
   const it=kids.map((c,i)=>({c,i,o:+getComputedStyle(c).order||0})).filter(x=>{const cs=getComputedStyle(x.c);return cs.display!=='none'&&cs.position!=='fixed'&&cs.position!=='absolute';}).sort((a,b)=>a.o-b.o||a.i-b.i);
-  const ms=it.map(x=>{const c=x.c,h=c.getBoundingClientRect().height,id=c.dataset.tab||c.id||(c.tagName==='HEADER'?'header':'x'+x.i);return{c,h,id,s:Math.min(NC,want(c)),z:!c.dataset.tab&&!h,rows:h?Math.max(1,Math.ceil((h+G)/U)):1,an:c.dataset.tab==='Call'||c.dataset.tab==='Chart'};});
-  const ak=ms.filter(x=>x.c.dataset.tab).map(x=>x.id+':'+(x.c.classList.contains('cmpOn')?'c':'f')+(x.c.dataset.wspan||'')).join(',');
-  if(force){force=0;delete saved[ak];delete memo[ak];}
-  const m=memo[ak]||(memo[ak]={s:new Set(),bad:new Set(),try:null,prev:0}),shr=m.s;
-  // place along a list; fixed (if given) maps id -> [col,span] and is obeyed exactly
+  const ms=it.map(x=>{const c=x.c,h=c.getBoundingClientRect().height,id=c.dataset.tab||c.id||(c.tagName==='HEADER'?'header':'x'+x.i),t=c.dataset.tab;return{c,h,id,t,o:x.o,cmp:c.classList.contains('cmpOn'),s:Math.min(NC,want(c)),z:!t&&!h,rows:h?Math.max(1,Math.ceil((h+G)/U)):1};});
+  const ak=ms.filter(x=>x.t).map(x=>x.id+':'+(x.cmp?'c':'f')+(x.c.dataset.wspan||'')).join(',');
+  if(force){force=0;delete saved[ak];}
+  // place along a list; fixed maps id -> [col,span] and is obeyed exactly
   const sim=(list,fixed)=>{const H=Array(NC).fill(0),pl=[];let gm=0;for(const x of list){if(x.z){const a=H.indexOf(Math.min(...H));pl.push([x,a,H[a],1,1]);continue;}
     let s=x.s,best=0,bt=Infinity;const f=fixed&&fixed[x.id];
     if(f){best=f[0];s=f[1];bt=Math.max(...H.slice(best,best+s));if(s===NC){gm=Math.max(gm,Math.max(...H)-Math.min(...H));}}
@@ -2247,36 +2298,42 @@ function packInit(){const wrap=document.querySelector('.wrap');if(!wrap||typeof 
    return{pl,gap:Math.max(gm,Math.max(...H)-Math.min(...H))};};
   const put=r=>{for(const[x,col,row,s,rows]of r.pl){const c=x.c;c.style.setProperty('grid-column',(col+1)+' / span '+s,'important');c.style.setProperty('grid-row',(row+1)+' / span '+rows,'important');}wrap.dataset.gap=Math.round(r.gap*U);return Math.round(r.gap*U);};
   const sv=saved[ak];
-  const tabs=ms.filter(x=>x.c.dataset.tab);
-  if(sv&&!m.try&&sv.o.length===tabs.length&&tabs.every(x=>sv.f[x.id])){
+  const tabs=ms.filter(x=>x.t);
+  if(sv&&sv.o.length===tabs.length&&tabs.every(x=>sv.f[x.id])){
    // stable path: saved order + saved columns for the cards, only row spans change (header / tab row / footer keep their own places)
-   const pos={};sv.o.forEach((id,i)=>pos[id]=i);const st=tabs.slice().sort((a,b)=>pos[a.id]-pos[b.id]);let q=0;const list=ms.map(x=>x.c.dataset.tab?st[q++]:x);put(sim(list,sv.f));wrap.dataset.lay='saved';return;}
-  // choose columns (state changed / first time for this state)
-  for(const x of ms)if(shr.has(x.c.dataset.tab))x.s=1;
-  const seg=(src,f)=>{const out=[];let cur=[];const flush=()=>{out.push(...f(cur));cur=[];};for(const x of src){if(x.s===NC&&!x.z){flush();out.push(x);}else cur.push(x);}flush();return out;};
-  const byH=(a,b)=>b.rows-a.rows,cands=[];
-  let bestR=null,bestL=null,seeded=false;
-  // owner t476/t477: the 'Yen' arrangement is used whenever its eight cards are all shown one column wide
-  const vis={};for(const x of ms)if(!x.z&&x.c.dataset.tab)vis[x.c.dataset.tab]=x;
-  if(SEED.every(([t])=>vis[t]&&vis[t].s===1)){const fx={},sl=SEED.map(([t,c])=>{fx[vis[t].id]=[c,1];return vis[t];});const rest=ms.filter(x=>!sl.includes(x));
-   const top=rest.filter(x=>x.s===NC&&!x.z&&ms.indexOf(x)<ms.indexOf(vis.Call)),bot=rest.filter(x=>!top.includes(x)&&x.s===NC&&!x.z),mid=rest.filter(x=>!top.includes(x)&&!bot.includes(x)&&!x.z).sort(byH);
-   bestL=[...top,...sl,...mid,...bot,...ms.filter(x=>x.z)];bestR=sim(bestL,fx);seeded=true;}
-  else{
-  const bases=[ms];const chF=ms.find(x=>x.c.dataset.tab==='Chart'&&x.s===NC);if(chF){const l=ms.filter(x=>x!==chF),i=l.findIndex(x=>!x.z&&x.s<NC&&x.c.dataset.tab);l.splice(i<0?l.length:i,0,chF);bases.push(l);}
-  for(const b of bases)cands.push(b,
-   seg(b,g=>[...g.filter(x=>x.an),...g.filter(x=>!x.an&&x.s>1),...g.filter(x=>!x.an&&x.s===1).sort(byH)]),
-   seg(b,g=>[...g.filter(x=>x.an),...g.filter(x=>!x.an).sort(byH)]),
-   seg(b,g=>[...g.filter(x=>x.an),...g.filter(x=>!x.an&&x.s===1).sort(byH),...g.filter(x=>!x.an&&x.s>1)]));
-  for(const l of cands){const r=sim(l);if(!bestR||r.gap<bestR.gap){bestR=r;bestL=l;}}
-  const mv=bestL.map((x,i)=>i).filter(i=>!bestL[i].an&&!bestL[i].z&&bestL[i].s<NC);
-  for(let pass=0,imp=1;imp&&pass<4&&bestR.gap*U>G;pass++){imp=0;for(let p=0;p<mv.length;p++)for(let q=p+1;q<mv.length;q++){const l=bestL.slice(),i=mv[p],j=mv[q];[l[i],l[j]]=[l[j],l[i]];const r=sim(l);if(r.gap<bestR.gap){bestR=r;bestL=l;imp=1;}}}}
-  const gap=put(bestR);wrap.dataset.lay=seeded?'seed':'new';
-  const f={},o=[];for(const[x,col,,s]of bestR.pl){if(!x.c.dataset.tab)continue;f[x.id]=[col,s];o.push(x.id);}saved[ak]={o,f};save();
-  const wides=bestR.pl.filter(([x,,,s])=>s>1&&s<NC&&SHR.has(x.c.dataset.tab)).map(([x])=>x.c.dataset.tab);
-  // t469b: if a wide card leaves a hole, try it at one column; keep only if the leftover gap got smaller (runs only while choosing columns)
-  if(m.try){const t=m.try;m.try=null;if(gap>=m.prev){shr.delete(t);m.bad.add(t);m.try='__revert';sched();return;}}
-  if(m.try==='__revert'){m.try=null;return;}
-  if(!seeded&&gap>2*G+8){const t=wides.reverse().find(w=>!shr.has(w)&&!m.bad.has(w));if(t){m.prev=gap;m.try=t;shr.add(t);sched();}}};
+   const pos={};sv.o.forEach((id,i)=>pos[id]=i);const st=tabs.slice().sort((a,b)=>pos[a.id]-pos[b.id]);let q=0;const list=ms.map(x=>x.t?st[q++]:x);put(sim(list,sv.f));wrap.dataset.lay='saved';return;}
+  // choose columns (state changed / first time for this state): Yen order within a column, Yen columns as the base
+  const front=ms.filter(x=>(!x.t||x.t==='About')&&x.o<=0),back=ms.filter(x=>!x.t&&x.o>0),yl=ms.filter(x=>x.t&&x.t in YR).sort((a,b)=>YR[a.t]-YR[b.t]),ot=ms.filter(x=>x.t&&x.t!=='About'&&!(x.t in YR));
+  const chW=ms.find(x=>x.t==='Chart'&&x.s>=NC);if(chW){yl.splice(yl.indexOf(chW),1);yl.unshift(chW);}   // a 3-column chart goes on top, everything else packs below it
+  const list=[...front,...yl,...ot,...back.filter(x=>!x.z),...back.filter(x=>x.z)];
+  const fx={},opt={};   // fx: id -> [col,span] for every card; opt: movable ids -> allowed [col,span]
+  for(const x of list){if(!x.t)continue;let s=x.s;
+   if(x.t==='Call'){fx[x.id]=[0,Math.min(s,NC)];continue;}
+   if(x.t==='Chart'){fx[x.id]=[s>=NC?0:s===2?1:1,s];continue;}
+   if(s>=NC){fx[x.id]=[0,NC];continue;}
+   const o=[];if(s===1)for(let c=0;c<NC;c++)o.push([c,1]);else{for(let c=0;c+s<=NC;c++)o.push([c,s]);if(SHR.has(x.t))for(let c=0;c<NC;c++)o.push([c,1]);}
+   opt[x.id]=o;fx[x.id]=(x.t in YC&&o.some(v=>v[0]===YC[x.t]&&v[1]===x.s))?[YC[x.t],x.s]:o[0];}
+  // base for unlisted cards (Records, Strategies, Dictionary, Details...): shortest column along the list, with the Yen cards at their Yen columns
+  {const H=Array(NC).fill(0);for(const x of list){if(x.z)continue;const o=x.t&&opt[x.id];
+    if(o&&!(x.t in YC)){const s=x.s;let best=-1,bt=Infinity;for(const v of o){if(v[1]!==s)continue;const t=Math.max(...H.slice(v[0],v[0]+s));if(t<bt){bt=t;best=v[0];}}if(best>=0)fx[x.id]=[best,s];}
+    const f=x.t?fx[x.id]:[0,NC];if(f[1]>=NC){H.fill(Math.max(...H)+x.rows);continue;}const t=Math.max(...H.slice(f[0],f[0]+f[1]));for(let a=f[0];a<f[0]+f[1];a++)H[a]=t+x.rows;}}
+  const pen=x=>(x.cmp||x.t==='Lock strip'||x.t==='Checklist')?30:60,byId={};for(const x of list)byId[x.id]=x;
+  const cost=f=>{const r=sim(list,f);let d=0;for(const id in opt){const x=byId[id],v=f[id];if(x.t in YC&&v[0]!==YC[x.t])d+=pen(x);if(v[1]!==x.s)d+=15;}return{r,c:r.gap*U+d};};
+  // the exact Yen state (the 8 Yen cards only, Lock strip + Checklist compact, the rest full, chart one column) keeps the Yen columns as they are
+  const yenExact=tabs.length===8&&YEN.every(([t])=>{const x=byId[ms.find(m=>m.t===t)?.id];return x&&x.s===1&&(x.cmp===(t==='Lock strip'||t==='Checklist'));});
+  const descend=st=>{let cur=Object.assign({},st),cb=cost(cur);
+   for(let pass=0,imp=1;imp&&pass<6;pass++){imp=0;
+    for(const id of ids)for(const v of opt[id]){if(v[0]===cur[id][0]&&v[1]===cur[id][1])continue;const t=Object.assign({},cur);t[id]=v;const c=cost(t);if(c.c<cb.c-0.5){cur=t;cb=c;imp=1;}}
+    if(!imp)for(let p=0;p<ids.length&&!imp;p++)for(let q=p+1;q<ids.length&&!imp;q++)for(const v1 of opt[ids[p]])for(const v2 of opt[ids[q]]){const t=Object.assign({},cur);t[ids[p]]=v1;t[ids[q]]=v2;const c=cost(t);if(c.c<cb.c-0.5){cur=t;cb=c;imp=1;}}}
+   return cb;};
+  const ids=yenExact?[]:Object.keys(opt);
+  let cb=descend(fx);
+  if(ids.length){const g=Object.assign({},fx),H=Array(NC).fill(0);for(const x of list){if(x.z)continue;const f=x.t?(opt[x.id]?null:fx[x.id]):[0,NC];
+    if(f){if(f[1]>=NC)H.fill(Math.max(...H)+x.rows);else{const t=Math.max(...H.slice(f[0],f[0]+f[1]));for(let a=f[0];a<f[0]+f[1];a++)H[a]=t+x.rows;}continue;}
+    const s=x.s;let best=0,bt=Infinity;for(const v of opt[x.id]){if(v[1]!==s)continue;const t=Math.max(...H.slice(v[0],v[0]+s));if(t<bt){bt=t;best=v[0];}}g[x.id]=[best,s];for(let a=best;a<best+s;a++)H[a]=bt+x.rows;}
+   const c2=descend(g);if(c2.c<cb.c)cb=c2;}
+  const bestR=cb.r;const gap=put(bestR);wrap.dataset.lay='new';
+  const f={},o=[];for(const[x,col,,s]of bestR.pl){if(!x.t)continue;f[x.id]=[col,s];o.push(x.id);}saved[ak]={o,f};save();};
  const sched=()=>{if(!raf)raf=requestAnimationFrame(lay);};
  let force=0;window.__gbPackReset=()=>{force=1;sched();};
  const ro=new ResizeObserver(sched);for(const c of wrap.children)ro.observe(c);addEventListener('resize',sched);
