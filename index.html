@@ -144,6 +144,12 @@ body.simMaj #simPrev,body.simMaj #simBody>.mu:not(#botLn){display:none}
 #wel h2{margin:0 0 6px;font:800 16px var(--f);color:#fff}#wel .wx{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--l);color:#fff;border-radius:6px;padding:0 7px;cursor:pointer;font-size:14px}
 #wel .wbt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#wel .wbt button{flex:1;min-width:120px;border-radius:8px;padding:7px 8px;font:700 12px var(--f);cursor:pointer;border:1px solid var(--l);background:#141518;color:#fff}#wel .wbt button.pri{background:#0a2614;border-color:#16c784;color:#3fe07a}
 #wel select{width:100%;background:#141518;color:#fff;border:1px solid var(--l);border-radius:6px;padding:4px;font:12px var(--f)}#wel a{color:#22d3ee;cursor:pointer;text-decoration:underline}#wel .wwm{position:absolute;right:12px;bottom:6px;font:800 10px var(--f);letter-spacing:.18em;color:#fff}
+#dcGate{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+#dcGate .wb{position:relative;background:#1c1d21;border:1px solid #3a3d42;border-radius:12px;max-width:380px;width:100%;padding:18px 16px 22px;color:#e8e8e8;font:13px/1.45 var(--f);box-shadow:0 10px 40px #000}
+#dcGate h2{margin:0 0 8px;font-size:16px;font-weight:700}#dcGate .hint{color:#8a8f98;font-size:12px;margin-top:4px}
+#dcGate input[type=text]{width:100%;background:#141518;color:#fff;border:1px solid #3a3d42;border-radius:8px;padding:9px 10px;font:13px var(--f);margin-top:10px}
+#dcGate button{margin-top:10px;width:100%;border-radius:8px;padding:9px 8px;font:700 13px var(--f);cursor:pointer;border:1px solid #3a3d42;background:#2a2c30;color:#e8e8e8}
+#dcGate .err{color:#cfd2d6;font-size:12px;margin-top:8px;min-height:16px}
 body.dsk .wrap>header{grid-column:1/-1;order:-3!important}body.dsk .wrap>#tabF{grid-column:1/-1;order:-2!important}
 /* owner t345: best-slot star (user-requested yellow) */#strip .bx{position:relative}#strip .bx.star::before{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:56px;line-height:1;color:rgba(255,214,0,.18);pointer-events:none;z-index:0}#strip .bx>*{position:relative;z-index:1}
 </style></head><body><div class="wrap">
@@ -169,8 +175,8 @@ body.dsk .wrap>header{grid-column:1/-1;order:-3!important}body.dsk .wrap>#tabF{g
 <li>Simulator Actions: every sim action of every window is recorded (engine and browser, archived on this device so none drop off). The big box shows the latest major action (BUY, FULLPORT, SCALP, SELL, TAKE PROFIT, CUT, RESOLVED) with its time (in the time zone you pick) and window time, side, stake, price and P&amp;L, and stays frozen, across windows too, until the next major action; HOLDs never replace it. The previous one moves to the top of the tracker below (newest first), with this window's HOLD ticks collapsed. A view menu switches between Full (box + tracker) and Major action only (saved). Sim history lists past windows with the call, actions and net P&amp;L, and tapping one opens a review (its chart from compact stored 5s closes with the PTB, checkpoint calls and sim buy/sell markers, plus outcome, actions and P&amp;L)</li>
 <li>One compact Records card with tabs, each section in its own labeled box and color-coded (wins/UP/positive green, losses/DOWN/negative red, HOLD cyan, SCALP purple, CUT bold red, FULLPORT magenta, win % tinted by value): Calls (Top 3 most consistent calls ranked by a Wilson lower-bound win rate with a minimum sample, window history, call and checkpoint accuracy), Paper trades (win rate, per-setup stats, FULLPORT, first-half held-to-end record, FORCED, orders — the starting-$100 wallet line is no longer shown), Sim history, Skipped trades, Learning, Win % by hour</li>
 <li>At each new window the big Simulator Actions box switches to WAITING with a few live words on what the bot is thinking (watching market, waiting for entry · which early-gate check failed, waiting for scalp, waiting for chart to settle after a big order/move, holding position, too risky · sitting out, waiting for the 2:30 checkpoint / THE CALL). Read from the bot's real gate checks every tick (engine publishes the same line as think.json); the previous major action moves to the top of the tracker</li><li>Last 10 settled 5-minute windows as ▲ UP (green) / ▼ DOWN (red) at the top right under the price boxes, oldest to newest, newest ringed; hover/tap for the window time in your zone. From the settled window log (final Chainlink price vs PTB); · = no settled record</li><li>Dictionary tab: plain one-line definitions of every term the tool shows, with search</li>
-<li>First-visit welcome popup (shown once): offers to match times to your detected zone, a zone dropdown, and links to the Legal warnings and this About section</li><li>Time zone picker (PT default, Browser default, MT, CT, ET market time, UTC, London, Paris/Berlin, Moscow, Dubai, India, Singapore/HK, Tokyo, Sydney, Auckland) that converts every shown time; market-session badge (Asia/Tokyo, London, New York, London–NY overlap, weekend, US market closed / after hours) with that session's open–close in your time zone and time left until it closes; big bold window countdown</li><li>Desktop mode (wide multi-column layout) and mobile layout, card filter tabs, collapsible cards</li><li>Chart loading: the chart library is served from this site with two CDN fallbacks; a page opened mid-window fills the window's earlier seconds from the engine's Chainlink ticks (until they arrive, a gap-adjusted Binance stand-in is drawn and labeled), and a small "loading chart…" note shows instead of a blank plot</li></ul>
-<p style="margin:6px 0">For security, visits are logged (IP, approximate location, and device). The logging beacon runs after the page has loaded, never touches the chart, prices or feeds, and does nothing if it is blocked or fails.</p>
+<li>First-visit welcome popup (shown once): offers to match times to your detected zone, a zone dropdown, and links to the Legal warnings and this About section</li><li>Required Discord username gate on first visit: the tool stays behind a dialog until a valid username is entered; it is saved in this browser and sent with the visit log. Staff (owner / AI Admin Team) skip the gate</li><li>Time zone picker (PT default, Browser default, MT, CT, ET market time, UTC, London, Paris/Berlin, Moscow, Dubai, India, Singapore/HK, Tokyo, Sydney, Auckland) that converts every shown time; market-session badge (Asia/Tokyo, London, New York, London–NY overlap, weekend, US market closed / after hours) with that session's open–close in your time zone and time left until it closes; big bold window countdown</li><li>Desktop mode (wide multi-column layout) and mobile layout, card filter tabs, collapsible cards</li><li>Chart loading: the chart library is served from this site with two CDN fallbacks; a page opened mid-window fills the window's earlier seconds from the engine's Chainlink ticks (until they arrive, a gap-adjusted Binance stand-in is drawn and labeled), and a small "loading chart…" note shows instead of a blank plot</li></ul>
+<p style="margin:6px 0">A Discord username is required on first visit (2–32 lowercase letters, digits, underscores or periods, or a legacy name#1234). It is stored only in this browser and sent with the visit log so visitors can be told apart; it is not looked up from your IP. For security, visits are logged (IP, approximate location, device, and the username you enter). The logging beacon runs after the page has loaded, never touches the chart, prices or feeds, and does nothing if it is blocked or fails.</p>
 <details id="legal" style="margin-top:6px;background:#1c1d21"><summary style="font-size:11px;padding:6px 10px;cursor:pointer">Legal / Disclaimer</summary><div style="font-size:10.5px;line-height:1.45;color:#9aa0a6;padding:0 10px 10px">
 <p style="margin:4px 0">This tool is for informational and educational purposes only. It is not financial, investment, legal or tax advice.</p>
 <p style="margin:4px 0">There is no guarantee of accuracy, completeness or profit. Past and simulated (paper) results do not predict future results. Trading on prediction markets is high risk and you can lose all funds you put in.</p>
@@ -245,8 +251,47 @@ body.dsk .wrap>header{grid-column:1/-1;order:-3!important}body.dsk .wrap>#tabF{g
          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c == "x" ? r : (r&3|8)).toString(16); });
       try { ls && ls.setItem("btcDeviceId", id); } catch (e) {}
     }
-    try { var q = new URLSearchParams(location.search).get("discord"); if (q && ls) ls.setItem("discordName", q.slice(0, 40)); } catch (e) {}
+    try {
+      var params = new URLSearchParams(location.search);
+      var q = params.get("discord"); if (q && ls) ls.setItem("discordName", q.slice(0, 40));
+      var at = params.get("adminTeam") || params.get("aiAdmin");
+      if (ls && (at === "1" || at === "true")) ls.setItem("btcAdminTeam", "1");
+      else if (ls && (at === "0" || at === "false")) ls.removeItem("btcAdminTeam");
+    } catch (e) {}
     var oT = W.setTimeout.bind(W), oI = W.setInterval.bind(W), done = false;
+    function validDiscord(s){
+      if (!s) return false; s = String(s).trim();
+      if (/^[A-Za-z0-9_]{2,32}#\d{4}$/.test(s) || /^[A-Za-z0-9_ ]{2,32}#\d{4}$/.test(s)) return true;
+      s = s.toLowerCase();
+      if (s.length < 2 || s.length > 32 || /\.\./.test(s) || s.charAt(0)==="." || s.charAt(s.length-1)===".") return false;
+      return /^[a-z0-9._]+$/.test(s);
+    }
+    function isTeamOpt(){ try { return !!(ls && ls.getItem("btcAdminTeam") === "1"); } catch (e) { return false; } }
+    function savedDiscord(){ try { return (ls && ls.getItem("discordName")) || ""; } catch (e) { return ""; } }
+    function hideDiscordGate(){ var g = D.getElementById("dcGate"); if (g) g.remove(); }
+    function showDiscordGate(){
+      if (D.getElementById("dcGate")) return;
+      var pre = savedDiscord();
+      var d = D.createElement("div"); d.id = "dcGate";
+      d.innerHTML = '<div class="wb" role="dialog" aria-modal="true" aria-label="Discord username required"><h2>Enter your Discord username</h2><div class="hint">Required to use GreedBot. 2–32 characters: lowercase letters, numbers, underscores or periods (no two periods in a row). Legacy name#1234 also works.</div><input type="text" id="dcName" maxlength="40" placeholder="username" autocomplete="off" spellcheck="false"><div class="err" id="dcErr"></div><button type="button" id="dcGo">Continue</button></div>';
+      D.body.appendChild(d);
+      var inp = d.querySelector("#dcName"); inp.value = pre; try { inp.focus(); inp.select(); } catch (e) {}
+      function go(){
+        var v = (inp.value || "").trim();
+        var err = d.querySelector("#dcErr");
+        if (!validDiscord(v)) { err.textContent = "That username doesn’t match Discord’s format."; return; }
+        if (!/#[0-9]{4}$/.test(v)) v = v.toLowerCase();
+        try { ls && ls.setItem("discordName", v.slice(0, 40)); } catch (e) {}
+        hideDiscordGate();
+        try { send("load"); } catch (e) {}
+      }
+      d.querySelector("#dcGo").onclick = go;
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter") go(); });
+    }
+    function maybeDiscordGate(staff){
+      if (staff || isTeamOpt() || validDiscord(savedDiscord())) { hideDiscordGate(); return; }
+      showDiscordGate();
+    }
 
     function hints(){ // client hints when the browser has them (Chromium); harmless elsewhere
       try { var u = navigator.userAgentData; if (!u) return undefined;
@@ -257,7 +302,7 @@ body.dsk .wrap>header{grid-column:1/-1;order:-3!important}body.dsk .wrap>#tabF{g
       var dn = null; try { dn = ls && ls.getItem("discordName"); } catch (e) {}
       return JSON.stringify({ deviceId: id, page: location.pathname, kind: kind, ts: Date.now(), tz: tz,
         screen: (screen.width + "x" + screen.height + "@" + (Math.round((W.devicePixelRatio || 1) * 100) / 100) + " vp" + innerWidth + "x" + innerHeight).slice(0, 40),
-        discordName: dn || undefined, hints: hints() });
+        discordName: dn || undefined, adminTeam: isTeamOpt() || undefined, hints: hints() });
     }
     function revoke(){ // runs ONLY after the Worker confirmed banned:true
       if (done) return; done = true;
@@ -277,12 +322,14 @@ body.dsk .wrap>header{grid-column:1/-1;order:-3!important}body.dsk .wrap>#tabF{g
         var o = { method: "POST", body: payload(kind), headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit", mode: "cors", cache: "no-store" };
         try { if (W.AbortSignal && AbortSignal.timeout) o.signal = AbortSignal.timeout(8000); } catch (e) {}
         W.fetch(WORKER_URL + "/b", o).then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(j){ if (j && j.banned === true) revoke(); }).catch(function(){});
+          .then(function(j){ if (j && j.banned === true) revoke(); maybeDiscordGate(j && j.staff === true); }).catch(function(){ maybeDiscordGate(false); });
       } catch (e) {}
     }
     function start(){
       oT(function(){ send("load"); }, 1500);                                   // shortly after the page is parsed; never during boot
       oI(function(){ if (D.visibilityState === "visible") send("ping"); }, 120000); // every 2 min while the tab is open
+      // Staff/owner skip is confirmed by the beacon. If it never answers, still show the gate (UI only; data keeps loading).
+      oT(function(){ if (!isTeamOpt() && !validDiscord(savedDiscord()) && !D.getElementById("dcGate")) maybeDiscordGate(false); }, 4000);
     }
     if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
     W.addEventListener("pagehide", function(){
@@ -1722,14 +1769,15 @@ function simTr(){const live=simTr0(),bk=botView==='srv'&&live!==BOT.trades?ARC.s
   upd();setInterval(upd,15000);})();
 
 // owner t341: first-visit welcome (once, localStorage flag)
-;(()=>{const K='btc5m2_welcome';try{if(localStorage.getItem(K))return;}catch(e){return;}const det=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',sel=$('tzSel');
+;(()=>{const K='btc5m2_welcome';try{if(localStorage.getItem(K))return;}catch(e){return;}const run=()=>{if(document.getElementById('dcGate')){setTimeout(run,200);return;}
+const det=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',sel=$('tzSel');
  const opts=sel?sel.innerHTML:'',d=document.createElement('div');d.id='wel';
  d.innerHTML='<div class="wb" role="dialog" aria-label="Welcome"><button class="wx" title="close">✕</button><h2>Welcome to GreedBot</h2><div>Live calls, risk and a paper-trading sim for Polymarket\'s BTC 5-minute Up/Down markets. Paper only, not financial advice.</div><div style="margin-top:10px;font-weight:700;color:#fff">Match times to your time zone?</div><div class="wbt"><button class="pri" id="welY">Yes, use '+det.replace(/_/g,' ')+'</button><button id="welK">Keep default (PT)</button></div><select id="welS">'+opts+'</select><div style="margin-top:10px;font-size:12px">Read the <a id="welL">Legal warnings</a> and the <a id="welA">About / objective</a>.</div><div class="wwm">@lackofyen</div></div>';
  document.body.appendChild(d);const sv=d.querySelector('#welS');sv.value=(sel&&sel.value)||'America/Los_Angeles';
  const done=tz=>{try{localStorage.setItem(K,'1');if(tz){localStorage.setItem('btc5m2_tz',tz);}}catch(e){}d.remove();if(tz&&tz!==TZ&&!(tz==='browser'&&det===TZ))location.reload();};
  const openAbout=leg=>{done(null);const b=$('abBody'),t=$('abTog');if(b&&b.style.display==='none'&&t)t.click();const L=$('legal');if(leg&&L)L.open=true;(leg&&L?L:$('aboutCard')).scrollIntoView({behavior:'smooth',block:'start'});};
  d.querySelector('.wx').onclick=()=>done(null);d.onclick=e=>{if(e.target===d)done(null);};d.querySelector('#welY').onclick=()=>done(det);d.querySelector('#welK').onclick=()=>done('America/Los_Angeles');sv.onchange=()=>done(sv.value);
- d.querySelector('#welL').onclick=()=>openAbout(1);d.querySelector('#welA').onclick=()=>openAbout(0);})();
+ d.querySelector('#welL').onclick=()=>openAbout(1);d.querySelector('#welA').onclick=()=>openAbout(0);};run();})();
 
 // owner t425u: Strategies card — shadow paper books from the 24/7 engine (record.json → strats); live entries arrive on the silent stamp stream. Every loss shown.
 function renderStrats(){const el=$('stratB');if(!el)return;const st=S.pvRec&&S.pvRec.strats;if(!st||!st.list){el.textContent='waiting for the 24/7 engine…';return;}
