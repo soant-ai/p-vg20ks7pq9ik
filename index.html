@@ -287,6 +287,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="brand hr2"><span>GreedBot</span><span id="sess" class="sess">--</span><select id="tzSel" title="time zone for every time shown"><option value="browser">Browser default</option><option value="America/Los_Angeles">PT · Los Angeles</option><option value="America/Denver">MT · Denver</option><option value="America/Chicago">CT · Chicago</option><option value="America/New_York">ET (market) · New York</option><option value="UTC">GMT (UTC+0)</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris / Berlin</option><option value="Europe/Moscow">Moscow</option><option value="Asia/Dubai">Dubai</option><option value="Asia/Kolkata">India</option><option value="Asia/Singapore">Singapore / Hong Kong</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option></select></div></header><div id="tabF"></div><div class="card wm" id="aboutCard" data-tab="About" style="padding:10px 12px 22px"><h3 style="margin:0"><button id="abTog" class="b" style="padding:0 6px;margin-right:6px">▾</button>About · <span class="madeBy">Made by @lackofyen</span></h3><div id="abBody" style="font-size:12px;line-height:1.45;color:#cfd2d6">
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
+<li>Chart follow (Dec 2): the live candle is pinned at 68% of the chart width (was 58%), so more history stays on screen and a little more room is left to the right of the latest bar. The same ratio is used at every zoom, timeframe and chart size; the drift tolerance stays 0.03. The price scale now leaves a little more space below than above (10% top, 20% bottom), so the price sits slightly higher in the plot without clipping Bollinger bands. When you stretch the price axis, follow no longer shifts the price below the middle, and it no longer depends on the chart card's width. Display only — no change to trading.</li>
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
 <li>Chart time-axis hit area (Dec 2): a comment had run into the line that sizes the time-axis strip (the ↔ drag to stretch time), so that strip never updated after a resize. The sizer runs again. Display only — no change to trading.</li>
 <li>Chart overlays (Dec 2): turning Bollinger or EMA on mid-window now redraws the full line, not just the latest point (the last-tick path used to skip a full rebuild). The 1-minute view also uses Binance 1-minute history so the 20-period bands can appear even when this visit has fewer than 20 minutes of live ticks. Display only — no change to trading.</li>
@@ -1364,7 +1365,7 @@ let ptbLine=null,ptbV=null;
 const cS=ch.addCandlestickSeries({upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943',priceLineVisible:true,priceLineColor:'#8a8f98',priceLineStyle:3,
  autoscaleInfoProvider:orig=>{const r=orig();if(r&&ptbV!=null){r.priceRange.minValue=Math.min(r.priceRange.minValue,ptbV);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,ptbV);}return r;}});
 const lo={lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false};
-const volS=ch.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});ch.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0},visible:false});ch.priceScale('right').applyOptions({scaleMargins:{top:0.16,bottom:0.1}});
+const volS=ch.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});ch.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0},visible:false});ch.priceScale('right').applyOptions({scaleMargins:{top:0.10,bottom:0.20}});
 const ldS=ch.addLineSeries({lineWidth:2,color:'#00e5ff',priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,title:'Lead (adj.)'});
 const twS=ch.addLineSeries({lineWidth:2,color:'rgba(255,255,255,.85)',priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,title:'60s avg'}),axS=ch.addLineSeries({color:'rgba(0,0,0,0)',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const e9s=ch.addLineSeries({...lo,color:'#cfd2d6'}),e21s=ch.addLineSeries({...lo,color:'#8a8f98'});
@@ -1402,13 +1403,13 @@ try{window.ovSnap=()=>{const p=S.ovBars&&S.ovBars.length&&CH.bb?bollLast(S.ovBar
 function applyCh(){volS.applyOptions({visible:!!CH.vol});cS.applyOptions(CH.hol?{upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:'rgba(22,199,132,.35)',borderDownColor:'rgba(234,57,67,.35)',wickUpColor:'rgba(22,199,132,.35)',wickDownColor:'rgba(234,57,67,.35)'}:{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});e9s.applyOptions({visible:CH.e9});e21s.applyOptions({visible:CH.e21});for(const x of[bbU,bbL,bbM])x.applyOptions({visible:CH.bb});ptbV=null;document.querySelectorAll('.tg button').forEach(b=>b.classList.toggle('on',!!CH[b.dataset.k]));}
 document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{CH[b.dataset.k]=!CH[b.dataset.k];jset(LS_CH,CH);applyCh();S.chT=0;S.cN=null;try{if(S.lastR)drawChart(S.lastR);}catch(e){}});applyCh();
 function emaPts(pts,n){const k=2/(n+1),o=[];let e=null;for(const p of pts){e=e==null?p.value:p.value*k+e*(1-k);o.push({time:p.time,value:e});}return o;}
-// owner t386: follow pins the live candle near 0.58 of the plot. Apply only when the live
-// bar's time/index changes or its x-ratio drifts more than 0.03 from 0.58 — not on every tick
+// owner t386/t528: follow pins the live candle at CH_FOLLOW_LEFT of the plot (0.68). Apply only when the live
+// bar's time/index changes or its x-ratio drifts more than CH_FOLLOW_DRIFT (0.03) — not on every tick
 // or range event. The axis is padded past the live bar, so rightOffset/scrollToPosition would
 // be relative to the last axis pad bar and does not pin the live candle; set the logical range
 // instead, but never applyOptions(barSpacing) here (that fights zoom). Ignore range events we
 // triggered. Pause only after a real horizontal pan. Visible bar count from plot width / barSpacing.
-const LS_CHV='btc5m2_chv',CH_FOLLOW_SLACK=3,CH_FOLLOW_LEFT=0.58,CH_FOLLOW_RIGHT=0.42,CH_FOLLOW_DRIFT=0.03;
+const LS_CHV='btc5m2_chv',CH_FOLLOW_SLACK=3,CH_FOLLOW_LEFT=0.68,CH_FOLLOW_RIGHT=0.32,CH_FOLLOW_DRIFT=0.03;
 (function(){const raw=jget(LS_CHV,{})||{},stale=raw.v!==2||raw.follow===0||raw.paused||raw.lr!=null||raw.from!=null;
  window._CHV={bs:raw.bs>0?+raw.bs:null,ySpan:raw.ySpan>0?+raw.ySpan:null,v:2};if(stale)try{localStorage.setItem(LS_CHV,JSON.stringify(window._CHV));}catch(e){}})();
 const CHV=window._CHV;
@@ -1452,10 +1453,9 @@ function chYRecenter(){
   if(!(CHV.ySpan>0)||S.yDrag)return;
   const c=S.curC;if(!c)return;
   const mid=(Math.max(c.high,c.close,c.open)+Math.min(c.low,c.close,c.open))/2,h=CHV.ySpan/2;
-  const cc=document.querySelector('.wrap>[data-tab="Chart"]'),nar=document.body.classList.contains('dsk')&&cc&&(+cc.dataset.wspan===1||+cc.dataset.wspan===2);
-  const off=h*(nar?0.12:0.24); // t456: live price ~12% of chart height below middle; owner: narrow (1-2 col) chart card raises it to ~6%
-  if(S.yR&&Math.abs((S.yR.min+S.yR.max)/2-(mid+off))<h*0.06)return;
-  S.yR={min:mid+off-h,max:mid+off+h};
+  // t528: center the stretched range on the live candle; scaleMargins (top 0.10 / bottom 0.20) raise it slightly at every size
+  if(S.yR&&Math.abs((S.yR.min+S.yR.max)/2-mid)<h*0.06)return;
+  S.yR={min:mid-h,max:mid+h};
   try{ch.priceScale('right').applyOptions({autoScale:true});}catch(e){}
   const hint=$('chHint');if(hint)hint.textContent='price: stretched · follows latest · double-click axis to reset';}
 function chYClear(){CHV.ySpan=null;S.yR=null;saveChv();try{ch.priceScale('right').applyOptions({autoScale:true});}catch(e){}}
