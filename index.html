@@ -287,6 +287,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="brand hr2"><span>GreedBot</span><span id="sess" class="sess">--</span><select id="tzSel" title="time zone for every time shown"><option value="browser">Browser default</option><option value="America/Los_Angeles">PT · Los Angeles</option><option value="America/Denver">MT · Denver</option><option value="America/Chicago">CT · Chicago</option><option value="America/New_York">ET (market) · New York</option><option value="UTC">GMT (UTC+0)</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris / Berlin</option><option value="Europe/Moscow">Moscow</option><option value="Asia/Dubai">Dubai</option><option value="Asia/Kolkata">India</option><option value="Asia/Singapore">Singapore / Hong Kong</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option></select></div></header><div id="tabF"></div><div class="card wm" id="aboutCard" data-tab="About" style="padding:10px 12px 22px"><h3 style="margin:0"><button id="abTog" class="b" style="padding:0 6px;margin-right:6px">▾</button>About · <span class="madeBy">Made by @lackofyen</span></h3><div id="abBody" style="font-size:12px;line-height:1.45;color:#cfd2d6">
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
+<li>Early-call model v3 (Dec 2): a new early-call model runs in shadow only for the 0:30–2:30 boxes (elapsed 25–155s). It records p3 / p3side beside the current early chance, plus held30 (true when the price stayed on the call side of the Price to Beat for every second of the last 30s). Cumulative Brier, win rate, top 20% confidence, and held30 scores (oldest 70% / newest 30%, by window order) are kept in the published record and in engine state (merged on a PC/box handoff, never reset), so the comparison is not limited to the last 200 windows. Every settled window is also appended to a local log: /workspace/btc5m-runner/v3-shadow.jsonl on the box, or %USERPROFILE%\GreedBot\v3-shadow.jsonl on the PC. The admin V3 SHADOW tab shows these cumulative totals. It does not change the live call, lock, stamp side, THE CALL, Top 3, stars, or the paper trader. Promotion is manual: v3 replaces the early chance only if, on at least 300 live windows, it has a lower Brier than the current chance on both halves.</li>
 <li>Chart follow (Dec 2): the live candle is pinned at 68% of the chart width (was 58%), so more history stays on screen and a little more room is left to the right of the latest bar. The same ratio is used at every zoom, timeframe and chart size; the drift tolerance stays 0.03. The price scale now leaves a little more space below than above (10% top, 20% bottom), so the price sits slightly higher in the plot without clipping Bollinger bands. When you stretch the price axis, follow no longer shifts the price below the middle, and it no longer depends on the chart card's width. Display only — no change to trading.</li>
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
 <li>Chart time-axis hit area (Dec 2): a comment had run into the line that sizes the time-axis strip (the ↔ drag to stretch time), so that strip never updated after a resize. The sizer runs again. Display only — no change to trading.</li>
@@ -955,6 +956,97 @@ function ptbEst(W,nowSec){{let sm=0,n=0;for(let k=W-60-CLLAG;k<W-CLLAG;k++){cons
  return n<20?null:(b.open+b.high+b.low+b.close)/4+(S.clV-s/n);}
 // owner t337: lock strip = Pre Window + 9 calls every 30s (movement indicator only). 3:15 stays recorded (old trading checkpoint, unchanged); OLD_K = the original checkpoints, the only ones fed to local calibration
 const STAMPS=[['PRE',295,'PRE'],['30',30,'0:30'],['60',60,'1:00'],['90',90,'1:30'],['120',120,'2:00'],['150',150,'2:30'],['180',180,'3:00'],['195',195,'3:15'],['210',210,'3:30'],['240',240,'4:00'],['270',270,'4:30']],STRIP=STAMPS.filter(x=>x[0]!=='195'),OLD_K=new Set(['PRE','30','90','150','195','240']);
+// ---------- v3 early-call model (greedbot-early-v3.js, verbatim; CommonJS export line omitted) ----------
+// GreedBot early-call model v3 — for the 0:30 to 2:30 boxes only.
+// Fitted per checkpoint on 17,564 BTC 5-minute windows (Binance 1s, Sep-Oct 2026).
+// Held-out test (newest 30%, never seen in fitting), vs the current probUp core:
+//   log loss 0.5646 -> 0.5480, Brier 0.1892 -> 0.1862
+//   top 20% most confident calls: win 87.8% -> 88.6%, daily swing 4.3 -> 3.4 pts, worst day 78.8% -> 81.6%
+//   top 10% most confident calls: win 91.2% -> 92.3%, daily swing 3.4 -> 2.7 pts, worst day 84.8% -> 88.7%
+// What changed vs probUp: volatility = blend of 5-min and 1-hour vol; per-checkpoint calibration;
+// order flow, weekend, last-window move, 1h trend and target crosses as fitted inputs.
+// Run it in SHADOW first (stamp it beside the current chance, score both), switch only when it wins live.
+
+const V3 = {
+  E: [30, 60, 90, 120, 150],
+  //     b0       z_blend  flow    weekend  prevMove  move1h   crosses
+  C: {
+    30:  [-0.0037, 1.3330, 0.0296, 0.0947, -0.0334, -0.0450, -0.0077],
+    60:  [ 0.0008, 1.2879, 0.1026, 0.0877, -0.0363, -0.0403, -0.0061],
+    90:  [ 0.0045, 1.2861, 0.0726, 0.0571, -0.0308, -0.0475, -0.0047],
+    120: [-0.0019, 1.3056, 0.1316, 0.0508, -0.0267, -0.0361, -0.0040],
+    150: [-0.0115, 1.3478, 0.1857, 0.0597, -0.0102, -0.0536, -0.0033]
+  }
+};
+
+// Coefficients for any second of the window: linear between checkpoints, held flat outside 0:30-2:30.
+function v3Coef(el) {
+  const E = V3.E;
+  if (el <= E[0]) return V3.C[E[0]];
+  if (el >= E[E.length - 1]) return V3.C[E[E.length - 1]];
+  for (let k = 0; k < E.length - 1; k++) {
+    if (el <= E[k + 1]) {
+      const a = V3.C[E[k]], b = V3.C[E[k + 1]], w = (el - E[k]) / (E[k + 1] - E[k]);
+      return a.map((x, j) => x + w * (b[j] - x));
+    }
+  }
+}
+
+// i = {
+//   el:        seconds into the window (0-300)
+//   px:        current price, Chainlink-matched (use lead.spot when fresh, else the raw Chainlink price)
+//   ptb:       Price to Beat
+//   s300:      std dev of 1-second $ price changes over the last 300 s   ($ per sqrt-second, same as sig$)
+//   s3600:     same over the last 3600 s
+//   flow:      exchange order flow over the last 60 s, -1..1 (buys minus sells over total; your existing `flow`)
+//   weekend:   true on Saturday/Sunday UTC
+//   prevMove:  previous window's close minus its open, $
+//   move1h:    price now minus price 3600 s ago, $
+//   crosses:   times the price crossed the Price to Beat since the window opened (1-second samples)
+// }
+// Fitted on Binance 1-second prices: compute s300, s3600, move1h, prevMove and crosses from the Binance feed.
+function probUpV3(i) {
+  const eff = Math.max(240 - i.el, 0) + 20;                       // 60 s settlement average, as in diffMoments
+  const sb = Math.sqrt(0.5 * i.s300 * i.s300 + 0.5 * i.s3600 * i.s3600);
+  if (!(sb > 0) || !(i.s3600 > 0)) return null;
+  const f = [
+    1,
+    (i.px - i.ptb) / (sb * Math.sqrt(eff)),
+    Math.max(-1, Math.min(1, i.flow || 0)),
+    i.weekend ? 1 : 0,
+    (i.prevMove || 0) / (i.s3600 * Math.sqrt(300)),
+    (i.move1h || 0) / (i.s3600 * 60),
+    i.crosses || 0
+  ];
+  const c = v3Coef(i.el);
+  let L = 0;
+  for (let j = 0; j < f.length; j++) L += c[j] * f[j];
+  const p = 1 / (1 + Math.exp(-L));
+  return Math.max(0.02, Math.min(0.98, p));
+}
+
+
+// ---------- v3 early-call model: SHADOW inputs (owner t530u). Never read by a live decision; only stamped as p3/p3side and scored. ----------
+// Ring buffer (3600 s + the current one = 3601 slots, so the price exactly 3600 s ago is still held) of 1-second Binance prices (S.bnPx, the trade stream bnConnect() already reads). V3R.r[s%3601] = price at instant s.
+const V3R={r:new Float64Array(3601),first:0,last:0,seeded:0,cW:0,cS:0,sg:0,cr:0};
+function v3Sample(nowSec){try{if(!(S.bnPx>0)||Date.now()-S.bnT>5000)return;
+ if(!V3R.last||nowSec-V3R.last>3600){V3R.r.fill(0);V3R.first=nowSec;V3R.last=nowSec-1;}
+ for(let s=V3R.last+1;s<=nowSec;s++)V3R.r[s%3601]=S.bnPx;V3R.last=Math.max(V3R.last,nowSec);
+ if(!V3R.seeded){V3R.seeded=1;v3Seed(nowSec);}}catch(e){}}
+// warm-up: the model needs 1h of history; one-time REST read of Binance 1s klines (same venue/prices) so a restart is not blind for an hour. Only fills seconds older than the stream's first.
+async function v3Seed(nowSec){try{const lo=nowSec-3600;for(let a=lo-2;a<nowSec;a+=1000){const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1s&limit=1000&startTime='+a*1000,{signal:AbortSignal.timeout(8000)});const j=await r.json();
+  if(!Array.isArray(j))continue;for(const k of j){const s=Math.floor(k[0]/1000)+1;if(s>=lo&&s<V3R.first&&s>=V3R.last-3600)V3R.r[s%3601]=+k[4];}}
+ V3R.first=Math.min(V3R.first,lo);}catch(e){V3R.seeded=0;}}
+function v3At(s){return s>=V3R.first&&s<=V3R.last&&V3R.last-s<=3600?V3R.r[s%3601]:0;}
+function v3Std(nowSec,n){let m=0,m2=0,c=0,p=v3At(nowSec-n);for(let s=nowSec-n+1;s<=nowSec;s++){const q=v3At(s);if(p>0&&q>0){const d=q-p;m+=d;m2+=d*d;c++;}p=q;}if(c<n*0.9)return null;const mu=m/c;return Math.sqrt(Math.max(0,m2/c-mu*mu));}
+// crosses: sign changes of (px - PTB) on 1-second samples since the window opened; reset every window
+function v3Cross(nowSec,W,px,ptb){try{if(V3R.cW!==W){V3R.cW=W;V3R.cS=0;V3R.sg=0;V3R.cr=0;}if(V3R.cS===nowSec||!(px>0)||!(ptb>0))return;V3R.cS=nowSec;const sg=Math.sign(px-ptb);if(sg!==0){if(V3R.sg!==0&&sg!==V3R.sg)V3R.cr++;V3R.sg=sg;}}catch(e){}}
+// p3 = chance UP from the v3 model, for el 25..155 only; null when any input is missing. s300/s3600/move1h/prevMove from the Binance ring.
+function v3Held30(nowSec,ptb,side,basis){try{if(!(ptb>0)||!side)return null;const want=side==='UP'?1:-1,b=basis||0;for(let s=nowSec-29;s<=nowSec;s++){const p=v3At(s);if(!(p>0))return null;const sg=Math.sign(p+b-ptb);if(sg!==0&&sg!==want)return false;}return true;}catch(e){return null;}}
+function v3Calc(nowSec,W,el,px,ptb,flow,crosses){try{if(!(el>=25&&el<=155)||!(px>0)||!(ptb>0)||V3R.last-nowSec<-5||V3R.first>nowSec-3590)return null;
+ const s300=v3Std(nowSec,300),s3600=v3Std(nowSec,3600),b0=v3At(nowSec),b1h=v3At(nowSec-3600),bw=v3At(W),bp=v3At(W-300);if(s300==null||s3600==null||!(b0>0)||!(b1h>0)||!(bw>0)||!(bp>0))return null;
+ const d=new Date(nowSec*1000).getUTCDay(),p=probUpV3({el,px,ptb,s300,s3600,flow:flow||0,weekend:d===0||d===6,prevMove:bw-bp,move1h:b0-b1h,crosses});
+ return p==null||!isFinite(p)?null:{p,side:p>=0.5?'UP':'DOWN'};}catch(e){return null;}}
 // owner t282: records before the rework swap (commit 33c3131, 2026-11-29 02:12:44 PT) and the old build's records are not shown; old runner record.json/recent.json are ignored for stats
 const SWAP_T=1795947164;
 const LOCK_T=1795966800; /* owner t367: first full window after ce3679d (new THE CALL lock rule), 7:40 AM PT Nov 29 */
@@ -1137,7 +1229,7 @@ function finalize(win,force){const T=win.w+300,ev=PM.ev[win.w],ev2=PM.ev[T];
  const ptbP=ev&&ev.ptb!=null?ev.ptb:null,ptb=ptbP!=null?ptbP:win.ptb;if(ptbP!=null&&win.ptbSrc!=='poly'){win.ptb=ptbP;win.ptbSrc='poly';}if((fin==null||ptb==null)&&!force&&!(ev&&ev.res!=null))return false;
  const up=ev&&ev.res!=null?ev.res:(fin!=null&&ptb!=null?(fin>=ptb?1:0):null);
  const hit=x=>up==null?null:((x.side==='UP')===(up===1)?1:0),pk=x=>x?{t:+x.t.toFixed(1),side:x.side,p:+(x.p*100).toFixed(1),pr:x.pr!=null?+(x.pr*100).toFixed(1):null,ck:x.ck,edge:+x.edge.toFixed(1),ask:x.ask,res:hit(x),kind:x.kind||null}:null;
- const st={};for(const[k]of STAMPS){const x=win.stamps[k];if(x)st[k]=[x.side,+(x.p*100).toFixed(1),x.dash?1:0,x.src||'me',x.dash?null:hit(x),x.pr!=null?+(x.pr*100).toFixed(1):null,hit(x),x.est?1:0,x.tier||null,x.sc?(x.sc.side?[x.sc.side,x.sc.ask,x.sc.sell,x.sc.hit??null,x.sc.mx??null,x.sc.b280??null,x.sc.h90??null,x.sc.l90??null,x.sc.h165??null]:0):null,x.pu0!=null?+(x.pu0*100).toFixed(1):null,x.mu!=null?+(x.mu*100).toFixed(1):null,x.es||null,x.mf&&x.mf.h!=null?[x.mf.a,x.mf.h,x.mf.l,x.mf.h2??null]:null,x.edgeM!==undefined?(r4=>({sm:x.sm?{side:x.sm.side,p:r4(x.sm.p),stable:x.sm.stable?1:0}:null,edgeM:r4(x.edgeM),cf:x.cf?1:0,pl:r4(x.pl),f:x.f?{z:r4(x.f.z),imb:r4(x.f.imb),flow:r4(x.f.flow),ema:r4(x.f.ema),rt:r4(x.f.rt),lg:r4(x.f.lg),sig:r4(x.f.sig)}:null,bid:x.bid??null,e:r4(x.edge),a:x.mf?x.mf.a:null}))(v=>v==null||!isFinite(v)?null:+(+v).toFixed(4)):null];}
+ const st={};for(const[k]of STAMPS){const x=win.stamps[k];if(x)st[k]=[x.side,+(x.p*100).toFixed(1),x.dash?1:0,x.src||'me',x.dash?null:hit(x),x.pr!=null?+(x.pr*100).toFixed(1):null,hit(x),x.est?1:0,x.tier||null,x.sc?(x.sc.side?[x.sc.side,x.sc.ask,x.sc.sell,x.sc.hit??null,x.sc.mx??null,x.sc.b280??null,x.sc.h90??null,x.sc.l90??null,x.sc.h165??null]:0):null,x.pu0!=null?+(x.pu0*100).toFixed(1):null,x.mu!=null?+(x.mu*100).toFixed(1):null,x.es||null,x.mf&&x.mf.h!=null?[x.mf.a,x.mf.h,x.mf.l,x.mf.h2??null]:null,x.edgeM!==undefined?(r4=>({sm:x.sm?{side:x.sm.side,p:r4(x.sm.p),stable:x.sm.stable?1:0}:null,edgeM:r4(x.edgeM),cf:x.cf?1:0,pl:r4(x.pl),p3:r4(x.p3),p3side:x.p3side||null,held30:x.held30==null?null:x.held30?1:0,f:x.f?{z:r4(x.f.z),imb:r4(x.f.imb),flow:r4(x.f.flow),ema:r4(x.f.ema),rt:r4(x.f.rt),lg:r4(x.f.lg),sig:r4(x.f.sig)}:null,bid:x.bid??null,e:r4(x.edge),a:x.mf?x.mf.a:null}))(v=>v==null||!isFinite(v)?null:+(+v).toFixed(4)):null];}
  const lk=pk(win.lock),sg=pk(win.sig),r3=win.r315&&win.r315.pass?pk(win.r315):null;if(lk){lk.tier=win.lock.tier;lk.risk=win.lock.risk!=null?+(win.lock.risk*100).toFixed(1):null;lk.est=win.lock.est||0;lk.top3=win.lock.top3??null;lk.unl=win.unl?win.unl.length:0;lk.why=win.lock.why||null;}
  const rec={lead:win.leadC?[win.leadC.t,win.leadC.side,win.leadC.p,win.leadC.ask,win.leadC.z,up==null?null:((win.leadC.side==='UP')===(up===1)?1:0),win.leadN||0]:null,w:win.w,ptb,ptbSrc:win.ptbSrc,fin:fin==null?null:fin,finSrc:fin==null?null:src,up,upSrc:ev&&ev.res!=null?'pm':'calc',L:win.L,lock:lk,sig:sg,r315:r3,no:win.lockNo&&!win.lockNo.missed?win.lockNo.why:null,st,ps:win.ps,miss:win.miss||null};
  S.log.push(rec);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);if(lk&&lk.res===0){try{CAL=calib();}catch(e){}} /* owner t351: re-learn calibration right after every losing call (loss features are kept on the row: p, checks, edge, ask, risk, Top 3, unlocks) */jset(LS_LOG,S.log);S.lastRes=rec;S.recDirty=1;try{if(typeof onFinal==='function')onFinal(rec,win);}catch(e){console.error(e);}return true;}
@@ -1157,7 +1249,7 @@ function sigmaCL(nowSec,L){const h=Math.max(60,L||0),xs=[];for(let k=nowSec-900;
  if(xs.length<20)return{s:null,n:xs.length};const v=xs.reduce((s,x)=>s+x*x,0)/xs.length;return{s:Math.sqrt(v/h),n:xs.length};}
 function leadSigma(nowSec,px){const a=[];for(let k=nowSec-900;k<nowSec;k++){const p=S.sec.get(k);if(p!=null&&k>=S.firstSec)a.push(p);}
  const s=a.length>=60?ewmaSigma(a,0.994):S.seedSig;return s?s*px:null;}
-function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor(now/300)*300;fillSecs(nowSec);
+function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor(now/300)*300;fillSecs(nowSec);v3Sample(nowSec);
  if(S.W!==W)newWin(W);
  const tPend=Date.now();S.pend=S.pend.filter(w=>{if(nowSec<w.w+301)return true;if(Date.now()-tPend>40)return true;const done=finalize(w,nowSec>w.w+900);if(!done&&nowSec%10===0){pmEvent(w.w,1);pmEvent(w.w+300);}return !done;});
  const win=S.win,el=now-W,T=W+300,h=Math.max(0,T-now),L=S.L,ev=PM.ev[W]||{};
@@ -1190,6 +1282,8 @@ function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor
  // Chainlink lags Coinbase/Kraken by a few seconds, so this is where the settlement price is about to be.
  // Stamped as `pl` and scored per slot (Brier) against `pu0`; switch over only if it wins on both 70/30 halves.
  const PL=lead&&lead.spot>0?probUp(Object.assign({},st,{S:lead.spot}),sig$,imb||0,flow||0,emaN||0):null;
+ // v3 SHADOW (t530u): early-call model chance UP, stamped as p3/p3side only. px = Chainlink-matched lead spot when fresh, else raw Chainlink.
+ const px3=lead&&lead.spot>0?lead.spot:Xraw;v3Cross(nowSec,W,px3,O);const P3=v3Calc(nowSec,W,el,px3,O,flow||0,V3R.cW===W?V3R.cr:0);
  const ph=S.ph;let a30=null;for(const q of ph){if(q.t<=now-30)a30=q;else break;}
  const RT=retraceScore({S:X,O,el,'sig$':sig$,rsi,flow:flow||0,flowAgo:a30?a30.f:null,imb:imb||0,vwW:wq?wv/wq:null});
  P.p=clip(P.p+RT.tilt/100,0.02,0.98);
@@ -1278,7 +1372,7 @@ function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor
   if(!win.stamps[k]&&el>=t&&el<t+5&&!stale){
    const ub=avg('ub'),sUp=ub!=null&&ub>=.5,stable=SB.length>=4&&SB.every(q=>(q.ub>=.5)===sUp);
    win.stamps[k]={side,p:pS,pr,dash:false,edge,t:Math.round(el),est:official?0:1,tier:R.tier,risk:rk,sc:scL?Object.assign({},scL):null,pu0:pUc,mu:mOk?mid:null,es:R.ES?R.ES.st[0]:null,mf:ask!=null?{a:ask}:null,
-    sm:ub==null?null:{side:sUp?'UP':'DOWN',p:sUp?ub:1-ub,stable},edgeM,cf:edgeM!=null&&edgeM>=5&&stable&&official,pl:PL?calP(PL.p,el):null,
+    sm:ub==null?null:{side:sUp?'UP':'DOWN',p:sUp?ub:1-ub,stable},edgeM,cf:edgeM!=null&&edgeM>=5&&stable&&official,pl:PL?calP(PL.p,el):null,p3:P3?P3.p:null,p3side:P3?P3.side:null,held30:v3Held30(nowSec,O,side,(px3>0&&v3At(nowSec)>0)?px3-v3At(nowSec):0),
     // v2: raw model inputs at stamp time, so the hand-set tilt/retrace weights can be fitted per phase later (70/30 guarded)
     f:{z:P.z,imb:imb||0,flow:flow||0,ema:emaN||0,rt:(RT.score||0)*(RT.dir||0),lg:lead&&lead.spot>0?lead.spot-Xraw:null,sig:sig$},
     // v2: best bid on the call side, to test buying 1-2c under the ask instead of paying the spread
@@ -1319,25 +1413,30 @@ function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor
 // A rule is `proven` for a slot only if it has >= 30 buys in EACH half and positive average return in BOTH the oldest 70%
 // and the newest 30%. Only proven rules should ever be promoted to a live star / Top 3 / early lock.
 function wilsonLo(w,n,z){z=z||1.64;if(!n)return 0;const p=w/n,d=1+z*z/n;return(p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d;}
+function v3Sum(a){const n=a.length,br=f=>n?a.reduce((s,o)=>s+(o[f]-o.y)**2,0)/n:null,win=(f,L)=>{const w=L.filter(o=>(o[f]>=0.5?1:0)===o.y).length;return L.length?w/L.length:null;},top=f=>{const L=a.slice().sort((p,q)=>Math.abs(q[f]-0.5)-Math.abs(p[f]-0.5)).slice(0,Math.ceil(n*0.2));return {n:L.length,win:win(f,L)};},held=()=>{const wr=(L,fn)=>{const n=L.length,w=L.filter(fn).length;return{n,w,wr:n?w/n:null};},T=a.filter(o=>o.h===true||o.h===1),F=a.filter(o=>o.h===false||o.h===0);return{t:Object.assign(wr(T,o=>o.won!=null?o.won:(o.a>=.5?1:0)===o.y),{wrP3:wr(T,o=>(o.b>=.5?1:0)===o.y).wr}),f:Object.assign(wr(F,o=>o.won!=null?o.won:(o.a>=.5?1:0)===o.y),{wrP3:wr(F,o=>(o.b>=.5?1:0)===o.y).wr})};};
+ return {n,brPu0:br('a'),brP3:br('b'),winPu0:win('a',a),winP3:win('b',a),top20Pu0:top('a'),top20P3:top('b'),held30:held()};}
 function slotReport(wins){const cut=Math.floor(wins.length*0.7),halves=[wins.slice(0,cut),wins.slice(cut)],out={};
  const ruleOk={all:x=>true,edge:x=>x.edge!=null&&x.edge>=5,cf:x=>!!x.cf};
  for(const[k,,lab]of STAMPS){if(k==='PRE')continue;const r={label:lab,missed:0};
   for(const nm of Object.keys(ruleOk)){r[nm]=halves.map(()=>({n:0,w:0,cost:0,ret:0}));}
-  r.brier=halves.map(()=>({n:0,m:0,l:0}));
+  r.brier=halves.map(()=>({n:0,m:0,l:0}));const v3a=halves.map(()=>[]);
   halves.forEach((H,hi)=>{for(const W of H){if(W.up==null)continue;if(W.miss&&W.miss[k])r.missed++;const x=W.stamps&&W.stamps[k];if(!x||!x.side)continue;
    const won=(x.side==='UP')===W.up,a=x.mf&&x.mf.a;
    if(a>0&&a<1){const eff=a+FEE_P(a)+0.01,ret=won?1/eff-1:-1;
     for(const nm of Object.keys(ruleOk))if(ruleOk[nm](x)){const s=r[nm][hi];s.n++;s.w+=won?1:0;s.cost+=eff;s.ret+=ret;}}
-   if(x.pu0!=null&&x.pl!=null){const y=W.up?1:0,b=r.brier[hi];b.n++;b.m+=(x.pu0-y)**2;b.l+=(x.pl-y)**2;}}});
+   if(x.pu0!=null&&x.pl!=null){const y=W.up?1:0,b=r.brier[hi];b.n++;b.m+=(x.pu0-y)**2;b.l+=(x.pl-y)**2;}
+   if(x.pu0!=null&&x.p3!=null)v3a[hi].push({y:W.up?1:0,a:x.pu0,b:x.p3,h:x.held30,won:(x.side==='UP')===W.up});}});
   for(const nm of Object.keys(ruleOk)){r[nm]=r[nm].map(s=>({n:s.n,win:s.n?s.w/s.n:null,avgCost:s.n?s.cost/s.n:null,avgRet:s.n?s.ret/s.n:null,wilsonLo:wilsonLo(s.w,s.n)}));
    r[nm+'Proven']=r[nm].every(s=>s.n>=30&&s.avgRet>0);}
   r.brier=r.brier.map(b=>({n:b.n,model:b.n?b.m/b.n:null,lead:b.n?b.l/b.n:null}));
   r.leadBetter=r.brier.every(b=>b.n>=100&&b.lead<b.model);
+  // v3 SHADOW (t530u): Brier + win rate of p3 vs pu0 (both = chance UP), and win rate of the top 20% most confident stamps by each. Promotion (manual): >=300 windows AND p3 Brier < pu0 on BOTH halves.
+  r.v3=v3a.map(v3Sum);r.v3Pass=r.v3.reduce((s,h)=>s+h.n,0)>=300&&r.v3.every(h=>h.n>0&&h.brP3<h.brPu0);
   out[k]=r;}
  return out;}
 // v2 runner (owner t448u): slotReport over stored windows, oldest first. Rows = engine record windows (S.pvRec.windows) or this browser's log (S.log).
 // Console: slotReportStored()  or  slotReportStored('local')
-function v2Rows(rows){return (rows||[]).filter(r=>r&&r.up!=null&&r.st).sort((a,b)=>a.w-b.w).map(r=>{const stamps={};for(const k in r.st){const a=r.st[k];if(!Array.isArray(a)||a[2]||!a[14])continue;const v=a[14];stamps[k]={side:a[0],pu0:a[10]!=null?a[10]/100:null,edge:v.e,cf:v.cf,pl:v.pl,sm:v.sm,edgeM:v.edgeM,f:v.f,bid:v.bid,mf:v.a!=null?{a:v.a}:null};}return{stamps,up:r.up===1,miss:r.miss||null};});}
+function v2Rows(rows){return (rows||[]).filter(r=>r&&r.up!=null&&r.st).sort((a,b)=>a.w-b.w).map(r=>{const stamps={};for(const k in r.st){const a=r.st[k];if(!Array.isArray(a)||a[2]||!a[14])continue;const v=a[14];stamps[k]={side:a[0],pu0:a[10]!=null?a[10]/100:null,edge:v.e,cf:v.cf,pl:v.pl,p3:v.p3,p3side:v.p3side,held30:v.held30==null?null:!!v.held30,sm:v.sm,edgeM:v.edgeM,f:v.f,bid:v.bid,mf:v.a!=null?{a:v.a}:null};}return{stamps,up:r.up===1,miss:r.miss||null};});}
 function slotReportStored(src){const rows=src==='local'?S.log:((S.pvRec&&S.pvRec.windows)||S.log);const r=slotReport(v2Rows(rows));try{console.table&&console.table(Object.fromEntries(Object.entries(r).map(([k,x])=>[k,{all:x.all.map(s=>s.n+' '+(s.avgRet==null?'-':(s.avgRet*100).toFixed(1)+'%')).join(' | '),edge:x.edge.map(s=>s.n+' '+(s.avgRet==null?'-':(s.avgRet*100).toFixed(1)+'%')).join(' | '),cf:x.cf.map(s=>s.n+' '+(s.avgRet==null?'-':(s.avgRet*100).toFixed(1)+'%')).join(' | '),missed:x.missed,leadBetter:x.leadBetter}])));}catch(e){}return r;}
 // t452: price-path pattern (rule-based, no AI). patPts: Chainlink price minus PTB every 5s from 0:00 (61 pts for a full window); patOf: phases early 0–1:00, mid 1:00–4:00, late 4:00–5:00, each move sized against the window's own 5s noise
 function patPts(W,ptb,upto){if(!S.cl||ptb==null)return null;const end=Math.min(W+300,Math.floor(upto));const o=[];let last=null;
