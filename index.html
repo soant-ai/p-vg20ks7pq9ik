@@ -288,6 +288,8 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
+<li>Chart time-axis hit area (Dec 2): a comment had run into the line that sizes the time-axis strip (the ↔ drag to stretch time), so that strip never updated after a resize. The sizer runs again. Display only — no change to trading.</li>
+<li>Chart overlays (Dec 2): turning Bollinger or EMA on mid-window now redraws the full line, not just the latest point (the last-tick path used to skip a full rebuild). The 1-minute view also uses Binance 1-minute history so the 20-period bands can appear even when this visit has fewer than 20 minutes of live ticks. Display only — no change to trading.</li>
 <li>Lean counts are unique windows (Dec 2): each 5-minute window is scored once, keyed by its start time. The Lean tab merges the published preview window log with this browser's saved log and drops duplicates, including the same window stored once as a number and once as a string. That stops a window from being counted twice when both sources still have it. Display only — no change to trading.</li>
 <li>Lean records by side and 0:30 (Dec 2): the Lean tab splits the last-lean record into UP only and DOWN only, and adds a 0:30 row for leans shown in the 0:30 engine box (the first 0:30–2:30 box), scored on that box's own side even if later boxes changed. Each row shows W–L, win rate, and held to 75¢ / 85¢ (same rules: already-at-level leans and windows with no post-lean price are left out of that level's denominator). Overall and Today are a toggle. Losses stay in red. Display only — no change to trading.</li>
 <li>Lean hold to 75¢ / 85¢ (Dec 2): the Lean tab also shows, for each scored lean, whether the leaned side's Polymarket price reached 75¢ and 85¢ at any point after the lean and before the window close. The price is the recorded ask (the mid if no ask was stored). A recorded bid at or above the level also counts as held, because the ask is at least the bid. Those prints come from later window-log stamps (an opposite-side bid is inverted to an ask when that's what was stored) and from the engine's stored post-lean bid highs on those stamps (best bid in the next 90s, and best bid through 2:45). Leans that already started at or above a level are counted separately and left out of that level's denominator. Windows with no post-lean price print are also left out of the denominator; the tab says how many. Display only — no change to trading.</li>
@@ -1398,7 +1400,7 @@ function ovTick(){ovEnsure();const c=S.curC;if(!c||!S.ovBars||!S.ovBars.length)r
 try{window.ovSnap=()=>{const p=S.ovBars&&S.ovBars.length&&CH.bb?bollLast(S.ovBars):null;return{t:S.curC&&S.curC.time,close:S.curC&&S.curC.close,tf:CH.tf,U:p&&p.U.value,M:p&&p.M.value,L:p&&p.L.value,e9:S.e9Last,e21:S.e21Last};};}catch(e){}
 
 function applyCh(){volS.applyOptions({visible:!!CH.vol});cS.applyOptions(CH.hol?{upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:'rgba(22,199,132,.35)',borderDownColor:'rgba(234,57,67,.35)',wickUpColor:'rgba(22,199,132,.35)',wickDownColor:'rgba(234,57,67,.35)'}:{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});e9s.applyOptions({visible:CH.e9});e21s.applyOptions({visible:CH.e21});for(const x of[bbU,bbL,bbM])x.applyOptions({visible:CH.bb});ptbV=null;document.querySelectorAll('.tg button').forEach(b=>b.classList.toggle('on',!!CH[b.dataset.k]));}
-document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{CH[b.dataset.k]=!CH[b.dataset.k];jset(LS_CH,CH);applyCh();S.chT=0;});applyCh();
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{CH[b.dataset.k]=!CH[b.dataset.k];jset(LS_CH,CH);applyCh();S.chT=0;S.cN=null;try{if(S.lastR)drawChart(S.lastR);}catch(e){}});applyCh();
 function emaPts(pts,n){const k=2/(n+1),o=[];let e=null;for(const p of pts){e=e==null?p.value:p.value*k+e*(1-k);o.push({time:p.time,value:e});}return o;}
 // owner t386: follow pins the live candle near 0.58 of the plot. Apply only when the live
 // bar's time/index changes or its x-ratio drifts more than 0.03 from 0.58 — not on every tick
@@ -1805,7 +1807,7 @@ function secHL(k){let hi=-1e18,lo2=1e18;const v=S.cl.get(k),h=S.clH&&S.clH.get(k
  return hi>-1e17?{h:hi,l:lo2}:null;}
 function subCandles(from,to,st){const o=[];let prev=null;const pxOk=LT.gapMed!=null&&typeof BV!=='undefined',fs=S.firstSec||Infinity;S.chPxN=0;for(let s=from-(from%st);s<=to;s+=st){let op=null,hi=-1e18,lo2=1e18,c=null;
   for(let k=s;k<s+st&&k<=to;k++){let v=S.cl.get(k);const r=secHL(k);if(v==null&&pxOk&&k<fs){const b=BV.c.get(k);if(b!=null){v=+(b-LT.gapMed).toFixed(2);S.chPxN++;}}if(v!=null){if(op==null)op=v;c=v;}if(r){if(r.h>hi)hi=r.h;if(r.l<lo2)lo2=r.l;}}
-  if(op==null)continue;
+  if(op==null){if(st===60&&typeof BV!=='undefined'&&BV.m1){const bar=BV.m1.get(s);if(bar){op=bar.o;hi=bar.h;lo2=bar.l;c=bar.c;}}if(op==null)continue;}
   if(c==null)c=op;if(hi===-1e18){hi=Math.max(op,c);lo2=Math.min(op,c);}else{hi=Math.max(hi,op,c);lo2=Math.min(lo2,op,c);}
   if(prev!=null){op=prev;hi=Math.max(hi,op);lo2=Math.min(lo2,op);}
   o.push({time:s,open:op,high:hi,low:lo2,close:c});prev=c;}return o;}
@@ -1833,7 +1835,7 @@ function wickLive(){if(CH.tf==='5m'||!S.curC||!S.chW)return;const st=S.subSt||1,
 
 // owner t316: faded volume bars from the Binance BTCUSDT trade stream (Chainlink has no volume), summed per candle of the selected timeframe;
 // current window backfilled from Binance REST 1s klines, 5m history from 5m klines. Own hidden scale in the bottom ~18% of the plot.
-const BV={s:new Map(),k5:new Map(),b:new Map(),c:new Map(),pv:new Map(),h:new Map(),l:new Map()};
+const BV={s:new Map(),k5:new Map(),b:new Map(),c:new Map(),pv:new Map(),h:new Map(),l:new Map(),m1:new Map()};
 const vcol=c=>c.close>=c.open?'rgba(22,199,132,.32)':'rgba(234,57,67,.32)';
 function bvSum(a,b){let v=0;for(let k=a;k<b;k++)v+=BV.s.get(k)||0;return +v.toFixed(5);}
 function volLive(){if(!CH.vol)return;const c=S.curC;if(!c)return;try{if(CH.tf==='5m'){const W=c.time;volS.update({time:W,value:Math.max(BV.k5.get(W)||0,bvSum(W,W+300)),color:vcol(c)});}else{const st=S.subSt||1;volS.update({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)});}}catch(e){}}
@@ -1842,10 +1844,12 @@ async function bnKl(q){for(const h of BN_REST){try{const r=await fetch(h+'/api/v
 function seedGap(){if(LT.gapMed!=null)return;const bn=S.bnPx,cl=S.clV;if(bn>0&&cl>0){LT.gapMed=bn-cl;S.cN=null;return;}if(bn>0&&S.clBb){LT.gapMed=bn*S.clBb/1e4;S.cN=null;return;}if((BV.n1||0)>10){LT.gapMed=0;S.cN=null;}}
 async function volFill(){const now=Math.floor(Date.now()/1000),W=now-now%300;
  if(BV.fW!==W||Date.now()-(BV.fT||0)>30000||!(BV.n1>10)){BV.fW=W;BV.fT=Date.now();
-  const [k,k5]=await Promise.all([bnKl('symbol=BTCUSDT&interval=1s&startTime='+((W-700)*1000)+'&limit=1000'),bnKl('symbol=BTCUSDT&interval=5m&limit=60')]);
+  const [k,k5,k1]=await Promise.all([bnKl('symbol=BTCUSDT&interval=1s&startTime='+((W-700)*1000)+'&limit=1000'),bnKl('symbol=BTCUSDT&interval=5m&limit=60'),bnKl('symbol=BTCUSDT&interval=1m&limit=60')]);
   if(Array.isArray(k)){let n=0;for(const x of k){const t=Math.floor(x[0]/1000);if(t<now-1){BV.s.set(t,+x[5]);BV.b.set(t,+x[9]);BV.c.set(t,+x[4]);BV.pv.set(t,+x[7]);const hh=+x[2],ll=+x[3];if(hh>0)BV.h.set(t,BV.h.has(t)?Math.max(BV.h.get(t),hh):hh);if(ll>0)BV.l.set(t,BV.l.has(t)?Math.min(BV.l.get(t),ll):ll);n++;}}BV.n1=n;S.chT=0;S.cN=null;seedGap();}
-  if(Array.isArray(k5))for(const x of k5)BV.k5.set(Math.floor(x[0]/1000),+x[5]);}
- for(const M of[BV.s,BV.b,BV.c,BV.pv,BV.h,BV.l])for(const t of M.keys())if(t<now-3600)M.delete(t);}
+  if(Array.isArray(k5))for(const x of k5)BV.k5.set(Math.floor(x[0]/1000),+x[5]);
+  if(Array.isArray(k1)){for(const x of k1){const t=Math.floor(x[0]/1000);BV.m1.set(t,{o:+x[1],h:+x[2],l:+x[3],c:+x[4]});}}
+ }
+ for(const M of[BV.s,BV.b,BV.c,BV.pv,BV.h,BV.l])for(const t of M.keys())if(t<now-3600)M.delete(t);for(const t of BV.m1.keys())if(t<now-3600)BV.m1.delete(t);}
 setTimeout(volFill,0);setInterval(volFill,15000);
 
 // owner t318: Binance lead gap, window CVD and window VWAP. Display-only (held-out backtest: none improved EV or accuracy, see About).
@@ -1908,7 +1912,8 @@ function ptbTint(x){if(!ptbLine||x==null||ptbV==null)return;const up=x>=ptbV;if(
 
 // owner t462u: horizontal scaling: drag on the time axis stretches / squeezes bars (anchored at the right edge, keeps live follow); double-click / double-tap resets
 ;(()=>{const xa=$('chXax'),ts=ch.timeScale();if(!xa)return;const BS0=6;
- const fit=()=>{try{const w=ch.priceScale('right').width(),h=ts.height?ts.height():28;if(w)xa.style.width='calc(100% - '+w+'px)';if(h)xa.style.height=Math.max(14,h-8)+'px';}catch(e){}}; // t467: sits above the resize grip (bottom 8px), which used to swallow touches on the axissetInterval(fit,2000);fit();
+ const fit=()=>{try{const w=ch.priceScale('right').width(),h=ts.height?ts.height():28;if(w)xa.style.width='calc(100% - '+w+'px)';if(h)xa.style.height=Math.max(14,h-8)+'px';}catch(e){}}; // t467: sits above the resize grip (bottom 8px), which used to swallow touches on the axis
+ setInterval(fit,2000);fit();
  const setBs=bs=>{const r=ts.getVisibleLogicalRange(),w=typeof ts.width==='function'?ts.width():0;CHV.bs=Math.max(0.5,Math.min(60,bs));try{ts.applyOptions({barSpacing:CHV.bs,shiftVisibleRangeOnNewBar:false});}catch(e){}
   if(r&&w>0){const span=w/CHV.bs;withChScr(()=>ts.setVisibleLogicalRange({from:r.to-span,to:r.to}));}if(S.chFollow)chFollowApply(1);};
  let st=null;xa.addEventListener('pointerdown',e=>{xa.setPointerCapture(e.pointerId);st={x:e.clientX,bs:CHV.bs||(ts.options()||{}).barSpacing||BS0};e.preventDefault();});
