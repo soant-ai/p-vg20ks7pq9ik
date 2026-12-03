@@ -288,6 +288,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
+<li>Lean counts are unique windows (Dec 2): each 5-minute window is scored once, keyed by its start time. The Lean tab merges the published preview window log with this browser's saved log and drops duplicates, including the same window stored once as a number and once as a string. That stops a window from being counted twice when both sources still have it. Display only — no change to trading.</li>
 <li>Lean records by side and 0:30 (Dec 2): the Lean tab splits the last-lean record into UP only and DOWN only, and adds a 0:30 row for leans shown in the 0:30 engine box (the first 0:30–2:30 box), scored on that box's own side even if later boxes changed. Each row shows W–L, win rate, and held to 75¢ / 85¢ (same rules: already-at-level leans and windows with no post-lean price are left out of that level's denominator). Overall and Today are a toggle. Losses stay in red. Display only — no change to trading.</li>
 <li>Lean hold to 75¢ / 85¢ (Dec 2): the Lean tab also shows, for each scored lean, whether the leaned side's Polymarket price reached 75¢ and 85¢ at any point after the lean and before the window close. The price is the recorded ask (the mid if no ask was stored). A recorded bid at or above the level also counts as held, because the ask is at least the bid. Those prints come from later window-log stamps (an opposite-side bid is inverted to an ask when that's what was stored) and from the engine's stored post-lean bid highs on those stamps (best bid in the next 90s, and best bid through 2:45). Leans that already started at or above a level are counted separately and left out of that level's denominator. Windows with no post-lean price print are also left out of the denominator; the tab says how many. Display only — no change to trading.</li>
 <li>Lean records (Dec 2): Records has a Lean tab that tracks only the early LEAN THE CALL shows before a lock — not locks, scalps or trades. For each settled window the side is the last 0:30–2:30 engine box marked LEAN (the last lean before the lock). It is scored against Polymarket's official settled result. Windows with no lean flag, and unsettled windows, are left out. Losses stay in red. Lean flags are stored on those boxes from Dec 1, 6:30 PM PT; earlier windows are not backfilled because the log has no lean mark for them. Display only — no change to trading.</li>
@@ -1655,9 +1656,10 @@ function leanHoldMax(st,side,t0){let mx=null,n=0;const add=px=>{if(px==null||!is
   if(a&&a[0]===side&&Array.isArray(a[13])){const h=a[13][1],h2=a[13][3];if(t===t0||t>t0){add(h);if(h2!=null&&(t===t0||t<=165))add(h2);}}}
  return{mx,n};}
 function leanHoldMark(start,mx,n,level){if(start==null)return 'na';if(start+1e-9>=level)return 'already';if(!n||mx==null)return 'na';return mx+1e-9>=level?'hit':'miss';}
+function leanWinId(x){const w=+(x&&x.w);return Number.isFinite(w)&&w>0?w:0;}
 function leanWinMap(){const by=new Map();
- const add=x=>{if(!x||!x.w||!x.st)return;const p=by.get(x.w);if(!p){by.set(x.w,x);return;}
-  const pn=Object.keys(p.st||{}).length,nn=Object.keys(x.st||{}).length;if(nn>pn||(nn===pn&&x.src==='engine'))by.set(x.w,x);};
+ const add=x=>{const w=leanWinId(x);if(!w||!x.st)return;if(x.w!==w)x.w=w;const p=by.get(w);if(!p){by.set(w,x);return;}
+  const pn=Object.keys(p.st||{}).length,nn=Object.keys(x.st||{}).length;if(nn>pn||(nn===pn&&x.src==='engine'))by.set(w,x);};
  for(const x of (S.pvRec&&S.pvRec.windows)||[])add(x);for(const x of S.log||[])add(x);return by;}
 function leanMake(x,last,slot){const side=last[0],won=((side==='UP')===(x.up===1))?1:0,start=leanStart(last),ho=leanHoldMax(x.st,side,+slot);
  return{w:x.w,side,p:last[1],ask:start,slot,won,up:x.up,mx:ho.mx,pathN:ho.n,h75:leanHoldMark(start,ho.mx,ho.n,0.75),h85:leanHoldMark(start,ho.mx,ho.n,0.85)};}
@@ -1995,9 +1997,12 @@ function renderBotSet(){const on=BSET.on;$('botSet').innerHTML=`<div class="set"
 renderBotSet();
 // ---------- 24/7 preview engine: shared model + bot record + candles ----------
 // the 24/7 engine is the source of truth for call history: any checkpoint this browser missed (tab hidden/throttled, opened late, closed) is filled from the engine's window rows
-function engBackfill(rows){let ch=0;const by=new Map(S.log.map(x=>[x.w,x]));
- for(const e of rows){if(!e||!e.st||e.up==null||e.w<SWAP_T)continue;let l=by.get(e.w);
-  if(!l){l={w:e.w,ptb:e.ptb,ptbSrc:e.ptbSrc,fin:e.fin,up:e.up,lock:e.call?{side:e.call.side,p:e.call.p,tier:e.call.tier,res:e.call.res,t:e.call.t}:null,sig:e.sig||null,r315:e.r315||null,st:{},src:'engine'};S.log.push(l);by.set(e.w,l);ch++;}
+function engBackfill(rows){let ch=0;const by=new Map();
+ const wid=x=>{const w=+(x&&x.w);return Number.isFinite(w)&&w>0?w:0;};
+ for(const x of S.log){const w=wid(x);if(!w)continue;if(x.w!==w){x.w=w;ch++;}const p=by.get(w);if(!p){by.set(w,x);}else if(p!==x){const pn=Object.keys(p.st||{}).length,nn=Object.keys(x.st||{}).length;if(nn>pn)by.set(w,x);ch++;}}
+ if(by.size!==S.log.length){S.log=[...by.values()];ch++;}
+ for(const e of rows){const w=wid(e);if(!e||!e.st||e.up==null||w<SWAP_T)continue;let l=by.get(w);
+  if(!l){l={w:w,ptb:e.ptb,ptbSrc:e.ptbSrc,fin:e.fin,up:e.up,lock:e.call?{side:e.call.side,p:e.call.p,tier:e.call.tier,res:e.call.res,t:e.call.t}:null,sig:e.sig||null,r315:e.r315||null,st:{},src:'engine'};S.log.push(l);by.set(w,l);ch++;}
   l.st=l.st||{};for(const k in e.st){if(!l.st[k]){const a=e.st[k].slice();a[3]='engine';l.st[k]=a;ch++;}}}
  if(ch){S.log.sort((a,b)=>a.w-b.w);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);jset(LS_LOG,S.log);S.recDirty=1;S.engFill=(S.engFill||0)+ch;}}
 // current window: a checkpoint this browser missed is fetched from the engine's live stamp (branch 'eng', one file per window+checkpoint) and shown as a normal call
