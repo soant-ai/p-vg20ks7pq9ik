@@ -353,7 +353,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="cm"><div><b id="cConf">--</b><span>confidence</span></div><div><b id="cAsk">--</b><span>Poly ask <i class="dot" id="dAsk"></i></span></div><div><b id="cEdge">--</b><span>edge</span></div></div>
 <div id="be" class="mu" style="margin-top:6px;font-size:12px"></div><div id="lockLn" class="mu"></div><div id="sigLn" class="mu" style="font-size:12px;margin-top:4px"></div><div id="against"></div><div id="why"></div><div id="watch"></div>
 </div>
-<div id="stripCard" class="card wm" data-tab="Lock strip" style="padding-bottom:18px"><div id="strip"></div></div><div id="last"></div>
+<div id="stripCard" class="card wm" data-tab="Lock strip" style="padding-bottom:18px"><div id="volLn"></div><div id="strip"></div></div><div id="last"></div>
 <div class="card wm" id="simCard" data-tab="Simulator Actions" style="padding:8px 10px 20px"><h3 style="margin:0"><button id="simTog" class="b" style="padding:0 6px;margin-right:6px">▾</button>Simulator Actions <span class="r"><select id="simView" title="Simulator Actions view" style="background:#141518;color:#fff;border:1px solid var(--l);border-radius:6px;font:600 11px var(--f);padding:2px 4px"><option value="full">Full (box + tracker)</option><option value="major">Major action only</option></select></span></h3><div id="simBody"><div id="botLn" class="mu">PAPER TRADER: warming up</div><div id="simPrev"></div><div class="mu" style="font-size:10px;margin-top:6px">past windows → Records · Sim history</div></div></div>
 <div class="card wm" id="bpsCard" data-tab="Distance · risk"><h3>Distance · risk · resolve <span class="r"><span id="pxCl">--</span><i class="dot" id="dCl"></i> vs <span id="pxPtb">--</span><i class="dot" id="dPtb"></i></span></h3>
 <div class="gz"><div class="vgW"><div class="vg" id="bpsG"><span class="vt" style="top:0"></span><span class="vt" style="top:25%"></span><span class="vz"></span><span class="vt" style="top:75%"></span><span class="vt" style="top:100%"></span><i id="bpsFill"></i><span class="vfl" id="bpsFlip"></span></div><div class="vl"><span id="gT">+10</span><span>0</span><span id="gB">−10</span></div><div class="vcap">BPS vs PTB</div></div>
@@ -1612,7 +1612,29 @@ function histFor(k){const r=null;if(k==='PRE'){const wl=r&&r.windowPred&&r.windo
  let w=0,l=0;for(const x of S.log){if(typeof LOCK_T!=='undefined'&&x.w<LOCK_T)continue;const s=x.st&&x.st[k];if(s&&s[4]!=null)s[4]?w++:l++;}return w+l?{pc:w/(w+l),n:w+l,w,l,src:'since new lock rule (7:40 AM PT Nov 29)'}:null;}
 const scH=c=>c===undefined||c===null?'':c.side?`<div class="sc">SCALP ${c.side==='UP'?'▲':'▼'}${Math.round(c.ask*100)}¢→${Math.round(c.sell*100)}¢${c.hit==null?'':c.hit?' <b class="up">✓</b>':' <b class="dn">✗</b>'}</div>`:'';
 const TIERL={STRONG:'🟢 STRONG',MEDIUM:'🟣 MEDIUM',HIGH:'🔴 HIGH RISK'},TIERS={STRONG:'🟢',MEDIUM:'🟣',HIGH:'🔴'};
-function renderStrip(R){const el=R.el,win=R.win;let nextK=null;for(const[k,t]of STRIP){if(k!=='PRE'&&!win.stamps[k]&&el<t+5){nextK=k;break;}}
+/* owner Dec 4: 0:30 market-condition badge. Volatility = median |close - price to beat| of the last hour's settled windows (bps), known before entry.
+   Live log Dec 1-4 (622 0:30 calls, real Polymarket asks): calm <17bps won 63% (sell85 -0.9c); choppy >28bps won 56% (-6.6c); 12pm-8pm PT won 56%;
+   calm + ask 61-80c won 72%, reached 85c 65%, sell85 +0.7c; calm + ask <=60c won 49%. Indicator only; retest past 1,000 calls. */
+const VOL_CALM=17,VOL_CHOP=28;
+function volRead(R){const lo=R.W-3600,v=[];for(const r of S.log||[]){if(r.w>=lo&&r.w<R.W&&r.fin!=null&&r.ptb)v.push(Math.abs(r.fin-r.ptb)/r.ptb*1e4);}
+ if(v.length<6)return null;v.sort((a,b)=>a-b);const m=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return{bps:m,n:v.length};}
+function renderVol(R){const el=$('volLn');if(!el)return;let h='';try{const V=volRead(R),hr=+new Date(R.W*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false})%24,
+  weak=hr>=12&&hr<20,x=R.win&&R.win.stamps&&R.win.stamps['30'],ask=x&&x.mf&&x.mf.a!=null?x.mf.a:null,a=ask!=null?Math.round(ask*100):null;
+  let lvl,col,msg;
+  if(!V){lvl='VOL –';col='var(--m)';msg='not enough settled windows in the last hour yet';}
+  else{const b=V.bps.toFixed(0);
+   if(V.bps>=VOL_CHOP){lvl='CHOPPY '+b+' bps';col='var(--r)';msg='SKIP the 0:30 · choppy hours won 56% live · wait for 1:00';}
+   else if(weak){lvl=(V.bps<VOL_CALM?'CALM ':'MEDIUM ')+b+' bps';col='#f59e0b';msg='12pm–8pm PT: 0:30 won 56% live · wait for 1:00';}
+   else if(V.bps<VOL_CALM){lvl='CALM '+b+' bps';
+    if(a==null){col='var(--g)';msg='take the 0:30 only if its ask is 61–80¢ · sell at 85¢';}
+    else if(a>=61&&a<=80){col='var(--g)';msg='TAKE the 0:30 · ask '+a+'¢ · sell at 85¢ (calm + 61–80¢ won 72% live)';}
+    else if(a<=60){col='var(--r)';msg='SKIP · ask '+a+'¢ is too cheap (calm + ≤60¢ won 49% live)';}
+    else{col='#f59e0b';msg='ask '+a+'¢ is above 80¢ · not enough live data · use your own read';}}
+   else{lvl='MEDIUM '+b+' bps';col='var(--m)';msg='0:30 roughly breakeven here · wait for 1:00';}}
+  h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;margin:0 0 8px"><span class="bdg" style="border-color:'+col+';color:'+col+';font-weight:700" title="median |close − price to beat| of the last hour\'s windows'+(V?' (n='+V.n+')':'')+'">0:30 · '+lvl+'</span><span class="mu">'+msg+' · indicator only</span></div>';
+ }catch(e){h='';}
+ if(h!==S.volH){S.volH=h;el.innerHTML=h;}}
+function renderStrip(R){try{renderVol(R);}catch(e){}const el=R.el,win=R.win;let nextK=null;for(const[k,t]of STRIP){if(k!=='PRE'&&!win.stamps[k]&&el<t+5){nextK=k;break;}}
  /* owner t345: faint yellow star behind the best slot(s) by win rate (n>=10; ties or within 2pp) */const hq=STRIP.map(([k])=>histFor(k)).filter(q=>q&&q.n>=10),thr=hq.filter(q=>q.pc>=0.85).length>3?0.90:0.85,isStar=k=>{const q=histFor(k);return q&&q.n>=10&&q.pc>=thr;}; /* t359: every slot ≥85% (n≥10) is starred; if more than 3 qualify, only ≥90% */
  if(S.stripV==='act')return renderStripAct(R,isStar);
  const h=STRIP.map(([k,t,lab])=>{const x=win.stamps[k],hs=histFor(k),hsT=hs?'hist '+Math.round(hs.pc*100)+'%':'hist –',low=k==='PRE'&&hs&&hs.pc<0.55;
