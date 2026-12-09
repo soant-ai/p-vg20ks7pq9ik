@@ -316,7 +316,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <li>Lock strip text fits (Dec 9): the call label (↑/↓ + UP/DOWN), % and countdown in every lock strip box now scale to the box width and never run past its edges, at any screen width; the chip line and footer wrap. Display only.</li>
 <li>Lock strip extras (Dec 9): the gray "hist NN%" lines, the PRE "starts +x bps ahead" line, "low accuracy" and SCALP lines in the lock strip boxes are hidden unless Extra is on. The calls (side and big %), the light dots, the ⊖ chip and the star always show.</li>
 <li>Lock strip calls are final (Dec 9): once a lock strip box makes its call, its direction never changes for that window, in the live strip, records and history. Display/record integrity only; how each call is made is unchanged.</li>
-<li>VWAP bands (Dec 9): toggle on the main chart, rolling 100-candle VWAP with ±2 volume-weighted stdev bands (length, multiplier and smoothing adjustable). The bot logs where price sits in the 1-minute bands at every stamp; it feeds the shadow side model and a new gate rule (take the 0:30 call when price breaks out of the band on the call's side), and only changes trading if the go-live gate promotes it on real asks.</li><li>Detach (Dec 9 later): navy background, teal for up, white for down, light gray text, matched to Anthony's reference chart; built for reading at a glance. Display only. Lock strip numbers (the % and countdowns) show white and 1px bigger in Detach. History call boxes show white numbers on a dim fill in Detach. The CL price tracker line and its price tag, plus the PTB line, are teal while CL is above PTB and white while below. Detach now uses a deeper midnight navy (#0a0f1e background, #121a30 panels, #1c2644 borders).</li>
+<li>VWAP bands (Dec 9): toggle on the main chart, rolling 100-candle VWAP with ±2 volume-weighted stdev bands (length, multiplier and smoothing adjustable). The bot logs where price sits in the 1-minute bands at every stamp; it feeds the shadow side model and a new gate rule (take the 0:30 call when price breaks out of the band on the call's side), and only changes trading if the go-live gate promotes it on real asks.</li><li>Detach (Dec 9 later): navy background, teal for up, white for down, light gray text, matched to Anthony's reference chart; built for reading at a glance. Display only. Lock strip numbers (the % and countdowns) show white and 1px bigger in Detach. History call boxes show white numbers on a dim fill in Detach. The CL price tracker line and its price tag, plus the PTB line, are teal while CL is above PTB and white while below. Detach now uses a dark neutral charcoal (#08090b background, #111215 panels, #1c1e23 borders).</li>
 <li>Live Status (Dec 9): a skinny Live Status tab narrates what the chart is doing right now: who is ahead and by how many bps, time left and a rough flip-chance meter, then up to 3 more live statuses (line tests and rejections, tests of the window high/low, chop, order-book walls and pulled walls, book imbalance, bursts of big orders, steady one-sided flow, speeding moves, Binance already across the line), plus what changed last. An item must show in 3 of 4 seconds to appear and stays at least 8s, so it does not flicker. It reads the CL proxy, the price to beat, the 300s volatility, the lead-adjusted Binance price, order flow and the Level 2 tab's existing order-book socket (which stays open while Live Status is visible); good/bad is from THE CALL's side, or the leading side before a call. Markers: ● for the call · ◐ caution (white, no amber) · ○ against · · info. Compact shows the header and the top status; clean mode hides the time and the last-change line. Not in the Yen preset. Display only: never changes the call, lock, stamps, sim, records or the gate.</li>
 <li>Arrows (Dec 9): UP/DOWN are now marked with arrows (↑ / ↓) instead of triangles everywhere they show a side: THE CALL, the lock strip, Calls history, the MACD FOLLOW/FADE boxes, the sim and the records. The ▾/▸ collapse toggles are unchanged. Display only.</li>
 <li>Calls in compact (Dec 9): in compact mode History → Calls shows one row of time boxes (PRE, 0:30 … 4:30, the lock-strip checkpoints). Each box is the win rate of that checkpoint's call against the settled side over the windows in view (last 20, or last 100 with a held-to filter on, counting only calls that reached that price), coloured on the green/red scale, with n underneath. Full mode is unchanged. Display only.</li>
@@ -535,7 +535,7 @@ body.xoff #strip .bx .sx{display:none!important}
 /* owner t580 (Dec 9): Detach - History Calls boxes readable at a glance: white text on a dim fill, no dark ink, dimmed boxes still legible, summary line neutral */
 body.detach :is(.hcS,#histCalls) .hcX{background-color:rgba(19,147,123,.16)!important}
 body.detach :is(.hcS,#histCalls) .hcX.r{background-color:rgba(255,255,255,.10)!important}
-body.detach :is(.hcS,#histCalls) .hcX.n{background-color:#121a30!important}
+body.detach :is(.hcS,#histCalls) .hcX.n{background-color:#111215!important}
 body.detach :is(.hcS,#histCalls) .hcX b{color:#ffffff!important;-webkit-text-fill-color:#ffffff}
 body.detach :is(.hcS,#histCalls) .hcX :is(i,s){color:#c9cdd6!important;-webkit-text-fill-color:#c9cdd6}
 body.detach #histCalls .hcX.dm{opacity:.6!important}
@@ -554,35 +554,35 @@ body.detach #strip .bx.empty{opacity:1!important}
 #lsCard.cmpOn #lsBody .lsI:nth-child(n+2),#lsCard.cmpOn #lsBody .lsPrev{display:none!important}
 body.dsk .wrap>[data-tab="Live Status"]{grid-column:span 1;order:3}
 @media(max-width:480px){#lsBody .lsI{font-size:12px}#lsHdr{gap:6px}#lsHdr .lsM{max-width:90px}}
-/* owner t551 (Dec 9) + t577 (Dec 9 later): DETACH mode (body.detach), matched to Anthony's reference chart. Navy page #0a0f1e · cards #121a30 · borders #1c2644 · primary text #e6e8ee · muted/axis #a3a9b8 · UP = teal (#13937b fills/candles, #1fb595 for text glyphs so they pass 4.5:1) · DOWN = white #ffffff (fills white with navy text). No other hues. Stylesheet colors are remapped by the detach engine (JS) into #dtCss; these are the fixed layer. */
-body.detach{--g:#1fb595;--r:#ffffff;--m:#a3a9b8;--d:#1c2644;--l:#1c2644;--t:#e6e8ee}
-html body.detach{background:#0a0f1e!important;color:#e6e8ee}
-html body.detach.detach .card,html body.detach.detach details.card,html body.detach.detach .wrap>details{background:#121a30!important;border-color:#1c2644!important}
-body.detach :is(#ml2Card,#ml2L2){--mlbg:#121a30;--mlfg:#e6e8ee;--mlmu:#a3a9b8;--mlgrid:#1c2644;--mlshade:rgba(19,147,123,.10);--mlln:#1c2644}
+/* owner t551 (Dec 9) + t577 (Dec 9 later): DETACH mode (body.detach), matched to Anthony's reference chart. Navy page #08090b · cards #111215 · borders #1c1e23 · primary text #e6e8ee · muted/axis #a3a9b8 · UP = teal (#13937b fills/candles, #1fb595 for text glyphs so they pass 4.5:1) · DOWN = white #ffffff (fills white with navy text). No other hues. Stylesheet colors are remapped by the detach engine (JS) into #dtCss; these are the fixed layer. */
+body.detach{--g:#1fb595;--r:#ffffff;--m:#a3a9b8;--d:#1c1e23;--l:#1c1e23;--t:#e6e8ee}
+html body.detach{background:#08090b!important;color:#e6e8ee}
+html body.detach.detach .card,html body.detach.detach details.card,html body.detach.detach .wrap>details{background:#111215!important;border-color:#1c1e23!important}
+body.detach :is(#ml2Card,#ml2L2){--mlbg:#111215;--mlfg:#e6e8ee;--mlmu:#a3a9b8;--mlgrid:#1c1e23;--mlshade:rgba(19,147,123,.10);--mlln:#1c1e23}
 html body.detach.detach :is(.up,.g,.lv-good i){color:#1fb595!important}
 html body.detach.detach :is(.dn,.r,.lv-bad i){color:#ffffff!important}
 html body.detach.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl,.yl,.lv-warn i){color:#a3a9b8!important}
 html body.detach.detach .lv-info i{color:#a3a9b8!important}
-html body.detach.detach .cc.g{background:#13937b!important;color:#0a0f1e!important;border-color:#13937b!important}
-html body.detach.detach .cc.r{background:#ffffff!important;color:#0a0f1e!important;border-color:#ffffff!important}
+html body.detach.detach .cc.g{background:#13937b!important;color:#08090b!important;border-color:#13937b!important}
+html body.detach.detach .cc.r{background:#ffffff!important;color:#08090b!important;border-color:#ffffff!important}
 html body.detach.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl){background:rgba(163,169,184,.14)!important;border-color:#a3a9b8!important}
-html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.g,html body.detach.detach .hcS .hcX.g{background:#13937b!important;border-color:#13937b!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.g :is(b,i,s){color:#0a0f1e!important}
-html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.r,html body.detach.detach .hcS .hcX.r{background:#ffffff!important;border-color:#ffffff!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.r :is(b,i,s){color:#0a0f1e!important}
+html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.g,html body.detach.detach .hcS .hcX.g{background:#13937b!important;border-color:#13937b!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.g :is(b,i,s){color:#08090b!important}
+html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.r,html body.detach.detach .hcS .hcX.r{background:#ffffff!important;border-color:#ffffff!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.r :is(b,i,s){color:#08090b!important}
 html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.n,html body.detach.detach .hcS .hcX.n{background:transparent!important;border-color:#8e96ab!important}
-html body.detach.detach #lsHdr .lsUp{background:#13937b!important;color:#0a0f1e!important;border-color:#13937b!important}
-html body.detach.detach #lsHdr .lsDn{background:#ffffff!important;color:#0a0f1e!important;border-color:#ffffff!important}
-html body.detach.detach #lsHdr .lsM{background:#1c2644!important}
+html body.detach.detach #lsHdr .lsUp{background:#13937b!important;color:#08090b!important;border-color:#13937b!important}
+html body.detach.detach #lsHdr .lsDn{background:#ffffff!important;color:#08090b!important;border-color:#ffffff!important}
+html body.detach.detach #lsHdr .lsM{background:#1c1e23!important}
 html body.detach.detach #lsBody .lsI{color:#e6e8ee}
-html body.detach.detach #callTxt.bu{background:#13937b!important;color:#0a0f1e!important}html body.detach.detach #callTxt.bd{background:#ffffff!important;color:#0a0f1e!important;border-color:#ffffff!important}
+html body.detach.detach #callTxt.bu{background:#13937b!important;color:#08090b!important}html body.detach.detach #callTxt.bd{background:#ffffff!important;color:#08090b!important;border-color:#ffffff!important}
 html body.detach.detach #callTxt.lu{border-color:#13937b!important;color:#1fb595!important}html body.detach.detach #callTxt.ld{border-color:#ffffff!important;color:#ffffff!important}
 html body.detach.detach :is(img,video,.dtEmo){filter:grayscale(1)}
-html body.detach.detach ::selection{background:#13937b;color:#0a0f1e}
+html body.detach.detach ::selection{background:#13937b;color:#08090b}
 /* t577: down fills = white with navy text; up fills = teal with near-black navy text; neutral text -> #e6e8ee / #a3a9b8 (compiled by the Detach engine, see mapC) */
 html body.detach.detach :is(.dot.bad,.rk .bar i.r,.vg.vr #rkBar.r,:is(#ml2Card,#ml2L2) .lr.s .lbar){background:#ffffff!important}
 html body.detach.detach :is(.dot.good,.rk .bar i.g,.vg.vr #rkBar.g,:is(#ml2Card,#ml2L2) .lr.b .lbar){background:#13937b!important}
-html body.detach.detach :is(#callTxt.bd,#scCall .sh.d,#trk #trkLoss){background:#ffffff!important;color:#0a0f1e!important}
+html body.detach.detach :is(#callTxt.bd,#scCall .sh.d,#trk #trkLoss){background:#ffffff!important;color:#08090b!important}
 html body.detach.detach #strip .bx .sd.up{color:#1fb595!important}html body.detach.detach #strip .bx .sd.dn{color:#ffffff!important}
-#detB.on{border-color:#13937b!important;color:#e6e8ee!important;background:#1c2644!important}
+#detB.on{border-color:#13937b!important;color:#e6e8ee!important;background:#1c1e23!important}
 </style>
 <div class="card wm" id="ml2Card" data-tab="MACD" style="padding:10px 12px 22px"><h3 style="margin:0">MACD <span class="mu" data-x="1" style="font-size:11px;font-weight:400">· Floor's tool · display + shadow log only</span></h3><div class="mlG">
 <div class="mlP"><div class="mlH">MACD chart<span class="tgf" id="ml2Tf"><button type="button" data-v="60">1m</button><button type="button" data-v="300">5m</button><button type="button" data-v="900">15m</button></span><span class="tgf" id="ml2Ps"><button type="button" data-v="std" title="standard">12/26/9</button><button type="button" data-v="fast" title="fast">6/13/5</button></span></div>
@@ -2506,7 +2506,7 @@ let clTrk=null;
 function ptbTint(x){if(x==null)return;const d=document.body.classList.contains('detach');
  if(!d){if(clTrk){try{cS.removePriceLine(clTrk);}catch(e){}clTrk=null;try{cS.applyOptions({lastValueVisible:true});}catch(e){}}}
  if(ptbV==null){return;}const up=x>=ptbV;
- if(d){const c=up?'#13937b':'#ffffff';try{if(!clTrk){cS.applyOptions({lastValueVisible:false});clTrk=cS.createPriceLine({price:x,color:c,lineWidth:1,lineStyle:1,axisLabelVisible:true,axisLabelColor:c,axisLabelTextColor:'#0a0f1e',title:''});clTrk._up=up;}
+ if(d){const c=up?'#13937b':'#ffffff';try{if(!clTrk){cS.applyOptions({lastValueVisible:false});clTrk=cS.createPriceLine({price:x,color:c,lineWidth:1,lineStyle:1,axisLabelVisible:true,axisLabelColor:c,axisLabelTextColor:'#08090b',title:''});clTrk._up=up;}
   else{const o={price:x};if(clTrk._up!==up){o.color=c;o.axisLabelColor=c;clTrk._up=up;}clTrk.applyOptions(o);}cS.applyOptions({priceLineVisible:false});}catch(e){}}
  else{try{cS.applyOptions({priceLineVisible:true});}catch(e){}}
  if(!ptbLine)return;const k=(d?'d':'n')+up;if(ptbLine._up===k)return;ptbLine._up=k;try{ptbLine.applyOptions({color:d?(up?'#13937b':'#ffffff'):(up?'#16c784':'#ea3943')});}catch(e){}}
@@ -3540,7 +3540,7 @@ try{packInit();}catch(e){console.error(e);}
 // compiled into #dtCss, inline styles / SVG fill+stroke (MutationObserver while on), canvas fillStyle/strokeStyle/gradients (all canvases incl. the chart),
 // emoji grayscale, and the main chart's own options.
 ;(()=>{const B=document.body,K='btc5m2_detach',on=()=>B.classList.contains('detach');
- const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#8e96ab',line1:'#e6e8ee',line2:'#a3a9b8',fill:'#121a30'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#16c784',dn:'#ea3943',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
+ const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#8e96ab',line1:'#e6e8ee',line2:'#a3a9b8',fill:'#111215'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#16c784',dn:'#ea3943',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
  window.tc=r=>(on()?PAL:NRM)[r]||(on()?PAL.info:NRM.info);
  const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
  const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
@@ -3550,15 +3550,15 @@ try{packInit();}catch(e){console.error(e);}
  const role=p=>{const[r,g,b]=p,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn,l=(mx+mn)/510,s=c===0?0:(c/255)/(1-Math.abs(2*l-1));if(c<14||s<0.15)return null;if(l<0.25)return null;   // t568 darker Detach: dark surfaces (cards #232831, borders #2f3540) keep their own dark tone
   let h;if(mx===r)h=((g-b)/c)%6;else if(mx===g)h=(b-r)/c+2;else h=(r-g)/c+4;h=(h*60+360)%360;
   if(h>=75&&h<170)return'up';if(h<15||h>=335)return'dn';if(h<75)return'warn';return'info';};
- const MAPK={text:{up:'#1fb595',dn:'#ffffff',warn:'#a3a9b8',info:'#a3a9b8'},bg:{up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#1c2644'},line:{up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#8e96ab'}};   // t577 navy/teal/white   // t568 darker Detach: down text/lines = gray glyph #8891a0 (black fails on dark cards)
+ const MAPK={text:{up:'#1fb595',dn:'#ffffff',warn:'#a3a9b8',info:'#a3a9b8'},bg:{up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#1c1e23'},line:{up:'#13937b',dn:'#ffffff',warn:'#a3a9b8',info:'#8e96ab'}};   // t577 navy/teal/white   // t568 darker Detach: down text/lines = gray glyph #8891a0 (black fails on dark cards)
  const out=(h,a)=>{if(a>=1)return h;const[r,g,b]=hx(h);return'rgba('+r+','+g+','+b+','+(+a.toFixed(3))+')';};
  // one colour -> mapped string or null (unchanged). Dark neutral backgrounds become the slate inner tone so black stays reserved for DOWN.
  const mapC=(s,k)=>{const p=parse(s);if(!p)return null;const ro=role(p);if(ro)return out(MAPK[k][ro],p[3]);
   const mx=Math.max(p[0],p[1],p[2]),mn=Math.min(p[0],p[1],p[2]),li=(mx+mn)/510;
-  if(li>0.78&&p[3]>0.05)return out(k==='bg'?'#1c2644':'#e6e8ee',p[3]);
+  if(li>0.78&&p[3]>0.05)return out(k==='bg'?'#1c1e23':'#e6e8ee',p[3]);
   if(k==='text'&&li>=0.25&&li<=0.78&&p[3]>0.3&&(p[0]===p[1]&&p[1]===p[2]||(mx-mn)<40))return out('#a3a9b8',p[3]);   // t577: mid-gray text must pass 4.5:1 on navy
-  if(k==='line'&&li<0.25&&p[3]>0.05&&(mx-mn)<40&&mx>0)return out('#1c2644',p[3]);   // t577: dark neutral lines/borders -> navy border   // t568 darker Detach: white / near-white neutrals -> soft gray text/lines, border-gray fills
-  if(k==='bg'&&p[3]>0.3){if(mx<56)return out('#121a30',p[3]);if(mx<110&&(mx-mn)<40)return out('#1c2644',p[3]);}return null;};
+  if(k==='line'&&li<0.25&&p[3]>0.05&&(mx-mn)<40&&mx>0)return out('#1c1e23',p[3]);   // t577: dark neutral lines/borders -> navy border   // t568 darker Detach: white / near-white neutrals -> soft gray text/lines, border-gray fills
+  if(k==='bg'&&p[3]>0.3){if(mx<56)return out('#111215',p[3]);if(mx<110&&(mx-mn)<40)return out('#1c1e23',p[3]);}return null;};
  const TOK=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|green|lime|yellow|orange|gold|cyan|aqua|magenta|fuchsia|blue|purple|pink|violet|teal|coral|tomato|crimson|orangered|limegreen|deepskyblue|dodgerblue|navy|maroon|olive)\b/g;
  const mapS=(v,k)=>{if(!v||v==='none')return null;let ch=0;const r=v.replace(TOK,t=>{const m=mapC(t,k);if(m!=null&&m!==t){ch=1;return m;}return t;});return ch?r:null;};
  // ---- canvases: map at draw time (covers the main chart, MACD, heatmap, sparklines and any other canvas) ----
@@ -3590,7 +3590,7 @@ try{packInit();}catch(e){console.error(e);}
  // ---- main chart: its own options (exact normal values restored on toggle back) ----
  const CHN={lay:{background:{color:'#1c1d21'},textColor:'#8a8f98'},grid:{vertLines:{color:'#292b30'},horzLines:{color:'#292b30'}},xh:{vertLine:{color:'#9598A1',labelBackgroundColor:'#131722'},horzLine:{color:'#9598A1',labelBackgroundColor:'#131722'}},sc:{borderColor:'#222'}};
  const chart=d=>{try{if(typeof ch==='undefined')return;
-   ch.applyOptions(d?{layout:{background:{color:'#0a0f1e'},textColor:'#a3a9b8'},grid:{vertLines:{color:'#121a30'},horzLines:{color:'#121a30'}},crosshair:{vertLine:{color:'#a3a9b8',labelBackgroundColor:'#1c2644'},horzLine:{color:'#a3a9b8',labelBackgroundColor:'#1c2644'}},rightPriceScale:{borderColor:'#1c2644'},timeScale:{borderColor:'#1c2644'}}
+   ch.applyOptions(d?{layout:{background:{color:'#08090b'},textColor:'#a3a9b8'},grid:{vertLines:{color:'#111215'},horzLines:{color:'#111215'}},crosshair:{vertLine:{color:'#a3a9b8',labelBackgroundColor:'#1c1e23'},horzLine:{color:'#a3a9b8',labelBackgroundColor:'#1c1e23'}},rightPriceScale:{borderColor:'#1c1e23'},timeScale:{borderColor:'#1c1e23'}}
     :{layout:CHN.lay,grid:CHN.grid,crosshair:CHN.xh,rightPriceScale:CHN.sc,timeScale:CHN.sc});
    cS.applyOptions(d?{upColor:'#13937b',borderVisible:true,borderUpColor:'#13937b',wickUpColor:'#13937b',downColor:'#ffffff',borderDownColor:'#ffffff',wickDownColor:'#ffffff',priceLineColor:'#ffffff',priceLineStyle:1,priceLineWidth:1}
     :{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943',priceLineColor:'#8a8f98',priceLineStyle:2,priceLineWidth:1});
