@@ -307,7 +307,9 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
 <li>Early-call model v3 (Dec 2): a new early-call model runs in shadow only for the 0:30–2:30 boxes (elapsed 25–155s). It records p3 / p3side beside the current early chance, plus held30 (true when the price stayed on the call side of the Price to Beat for every second of the last 30s). Cumulative Brier, win rate, top 20% confidence, and held30 scores (oldest 70% / newest 30%, by window order) are kept in the published record and in engine state (merged on a PC/box handoff, never reset), so the comparison is not limited to the last 200 windows. Every settled window is also appended to a local log: /workspace/btc5m-runner/v3-shadow.jsonl on the box, or %USERPROFILE%\GreedBot\v3-shadow.jsonl on the PC. The admin V3 SHADOW tab shows these cumulative totals. It does not change the live call, lock, stamp side, THE CALL, Top 3, stars, or the paper trader. Promotion is manual: v3 replaces the early chance only if, on at least 300 live windows, it has a lower Brier than the current chance on both halves.</li><li>Update (Dec 3): order-flow tilt drops flow and reverses the EMA term; the checklist EMA item is now "EMA not chasing," and Momentum agrees is held at 0. PRE probability is flipped, and the PRE box still says coin flip unless it is a strong PRE call (55% or more). Live calls, locks, THE CALL, Top 3, stars and the paper trader are unchanged.</li>
-<li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li><li>History tab (Dec 8): Patterns is now History, with two pages: Patterns (unchanged) and Calls (the last 20 settled windows, lock strip only, each call green if right, red if wrong, grey if no call).</li><li>Collapsible chart (Dec 8): the ▾ button on the Chart card hides the chart and its controls, leaving only the LEAD / CL / GAP prices, the lead-adjusted line, the last-10 results and the pattern line; remembered on this device.</li><li>Arrows (Dec 9): UP/DOWN are now marked with arrows (↑ / ↓) instead of triangles everywhere they show a side: THE CALL, the lock strip, Calls history, the MACD FOLLOW/FADE boxes, the sim and the records. The ▾/▸ collapse toggles are unchanged. Display only.</li>
+<li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li><li>History tab (Dec 8): Patterns is now History, with two pages: Patterns (unchanged) and Calls (the last 20 settled windows, lock strip only, each call green if right, red if wrong, grey if no call).</li><li>Collapsible chart (Dec 8): the ▾ button on the Chart card hides the chart and its controls, leaving only the LEAD / CL / GAP prices, the lead-adjusted line, the last-10 results and the pattern line; remembered on this device.</li><li>Detach (Dec 9): the Detach button next to Yen turns the whole site gray and black on slate, including candles, volume, indicators, chips, the lock strip and the MACD/Level 2 charts, so prices and calls read as facts, not emotions. Up = light gray, down = black, caution = mid gray. Remembered on this device. Display only.</li>
+<li>Live Status (Dec 9): a skinny Live Status tab narrates what the chart is doing right now: who is ahead and by how many bps, time left and a rough flip-chance meter, then up to 3 more live statuses (line tests and rejections, tests of the window high/low, chop, order-book walls and pulled walls, book imbalance, bursts of big orders, steady one-sided flow, speeding moves, Binance already across the line), plus what changed last. An item must show in 3 of 4 seconds to appear and stays at least 8s, so it does not flicker. It reads the CL proxy, the price to beat, the 300s volatility, the lead-adjusted Binance price, order flow and the Level 2 tab's existing order-book socket (which stays open while Live Status is visible); good/bad is from THE CALL's side, or the leading side before a call. Markers: ● for the call · ◐ caution (white, no amber) · ○ against · · info. Compact shows the header and the top status; clean mode hides the time and the last-change line. Not in the Yen preset. Display only: never changes the call, lock, stamps, sim, records or the gate.</li>
+<li>Arrows (Dec 9): UP/DOWN are now marked with arrows (↑ / ↓) instead of triangles everywhere they show a side: THE CALL, the lock strip, Calls history, the MACD FOLLOW/FADE boxes, the sim and the records. The ▾/▸ collapse toggles are unchanged. Display only.</li>
 <li>Calls in compact (Dec 9): in compact mode History → Calls shows one row of time boxes (PRE, 0:30 … 4:30, the lock-strip checkpoints). Each box is the win rate of that checkpoint's call against the settled side over the windows in view (last 20, or last 100 with a held-to filter on, counting only calls that reached that price), coloured on the green/red scale, with n underneath. Full mode is unchanged. Display only.</li>
 <li>Testing in compact (Dec 9): in compact mode the Testing card shows only your record (W–L, %, Win/Loss buttons and undo) and the Notes box; the GREEN/All table, the go-live gate table and the captions are hidden there. Full mode is unchanged. Display only.</li>
 <li>Depth ladder text (Dec 9): the Level 2 depth ladder font is 2px bigger (12px → 14px, mid row 13px → 15px) and its fixed row height went from 17px to 20px (mid row 28px → 30px), so all 41 rows still fit and stay locked in place. Display only.</li>
@@ -363,6 +365,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="cm"><div><b id="cConf">--</b><span data-s="conf">confidence</span></div><div><b id="cAsk">--</b><span><span data-s="ask">Poly ask</span> <i class="dot" id="dAsk"></i></span></div><div><b id="cEdge">--</b><span>edge</span></div></div>
 <div id="be" class="mu" style="margin-top:6px;font-size:12px"></div><div id="lockLn" class="mu"></div><div id="sigLn" class="mu" style="font-size:12px;margin-top:4px"></div><div id="against"></div><div id="why"></div><div id="watch"></div>
 </div>
+<div class="card wm" id="lsCard" data-tab="Live Status"><h3>Live Status <span class="r mu" data-x="1" style="font-size:11px;font-weight:400">· what the chart is doing now</span></h3><div id="lsHdr"></div><div id="lsBody"><div class="lsI lv-info"><i>·</i>waiting for live price…</div></div></div>
 <div id="stripCard" class="card wm" data-tab="Lock strip" style="padding-bottom:18px"><div id="volLn"></div><div id="strip"></div><div id="last"></div></div>
 <div class="card wm" id="simCard" data-tab="Simulator Actions" style="padding:8px 10px 20px"><h3 style="margin:0"><button id="simTog" class="b" style="padding:0 6px;margin-right:6px">▾</button><span data-s="Sim">Simulator Actions</span> <span class="r"><select id="simView" title="Simulator Actions view" style="background:#141518;color:#fff;border:1px solid var(--l);border-radius:6px;font:600 11px var(--f);padding:2px 4px"><option value="full">Full (box + tracker)</option><option value="major">Major action only</option></select></span></h3><div id="simBody"><div id="botLn" class="mu">PAPER TRADER: warming up</div><div id="simPrev"></div><div class="mu" data-x="1" style="font-size:10px;margin-top:6px">past windows → Records · Sim history</div></div></div>
 <div class="card wm" id="bpsCard" data-tab="Distance · risk"><h3><span data-s="Distance · risk">Distance · risk · resolve</span> <span class="r"><span id="pxCl">--</span><i class="dot" id="dCl"></i> vs <span id="pxPtb">--</span><i class="dot" id="dPtb"></i></span></h3>
@@ -487,6 +490,52 @@ body.xoff :is(#histCalls .hcX b,#rkTxt,b[style*="font-size:9px"],b[style*="font-
 @container (min-width:600px){#ml2L2 .l3>div{flex:1 1 calc(50% - 6px)}}
 @container (min-width:900px){#ml2L2 .l3>div{flex:1 1 0}}
 #ml2L2 .l3>div.cpOff{flex:1 1 100%!important;order:-1}
+</style>
+<style>
+/* owner t551 (Dec 9): LIVE STATUS card (display only) */
+#lsCard{padding:8px 12px 16px}
+#lsCard h3{margin:0 0 6px}
+#lsHdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-bottom:6px;min-width:0}
+#lsHdr .lsPill{font:800 13px/1 var(--f);padding:4px 9px;border-radius:999px;white-space:nowrap}
+#lsHdr .lsUp{background:rgba(22,199,132,.14);color:var(--g);border:1px solid rgba(22,199,132,.5)}
+#lsHdr .lsDn{background:rgba(234,57,67,.14);color:var(--r);border:1px solid rgba(234,57,67,.5)}
+#lsHdr b{font:700 13px var(--f);white-space:nowrap}#lsHdr .lsT{font-size:12px;color:var(--m);white-space:nowrap}
+#lsHdr .lsM{flex:1 1 60px;min-width:50px;max-width:140px;height:6px;border-radius:3px;background:#2a2c31;overflow:hidden;position:relative}#lsHdr .lsM i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+#lsHdr .lsF{font-size:11px;color:var(--m);white-space:nowrap}
+#lsBody{display:flex;flex-direction:column;gap:3px;min-width:0}
+#lsBody .lsI{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+#lsBody .lsI i{flex:none;width:12px;text-align:center;font-style:normal;font-weight:800}
+#lsBody .lv-good i{color:var(--g)}#lsBody .lv-bad i{color:var(--r)}#lsBody .lv-warn i{color:#e8e8e8}#lsBody .lv-info i{color:var(--m)}   /* warn = neutral white dot, no amber */
+#lsBody .lsPrev{font-size:11px;color:var(--m);margin-top:2px}
+body.xoff #lsBody .lsPrev,body.xoff #lsHdr .lsT{display:none!important}
+#lsCard.cmpOn>#lsHdr{display:flex!important;margin-bottom:2px}#lsCard.cmpOn>#lsBody{display:flex!important}#lsCard.cmpOn>.cmpV{display:none!important}
+#lsCard.cmpOn #lsBody .lsI:nth-child(n+2),#lsCard.cmpOn #lsBody .lsPrev{display:none!important}
+body.dsk .wrap>[data-tab="Live Status"]{grid-column:span 1;order:3}
+@media(max-width:480px){#lsBody .lsI{font-size:12px}#lsHdr{gap:6px}#lsHdr .lsM{max-width:90px}}
+/* owner t551 (Dec 9): DETACH mode (body.detach). Neutral palette: up #e5e7eb · down #111214 · caution #9ca3af · info #6b7280 · page #4b5563 · cards #374151 · borders #2b3340 · text #f3f4f6 · muted #cbd5e1. Stylesheet colors are remapped by the detach engine (JS) into #dtCss; these are the fixed layer. */
+body.detach{--g:#e5e7eb;--r:#111214;--m:#cbd5e1;--d:#2b3340;--l:#2b3340;--t:#f3f4f6}
+html body.detach{background:#4b5563!important;color:#f3f4f6}
+html body.detach .card,html body.detach details.card,html body.detach .wrap>details{background:#374151!important;border-color:#2b3340!important}
+body.detach :is(#ml2Card,#ml2L2){--mlbg:#374151;--mlfg:#f3f4f6;--mlmu:#cbd5e1;--mlgrid:#4b5563;--mlshade:rgba(229,231,235,.07);--mlln:#4b5563}
+html body.detach :is(.up,.g,.cc.g,.hcX.g b,.lv-good i){color:#e5e7eb!important}
+html body.detach :is(.dn,.r,.cc.r,.hcX.r b,.lv-bad i){color:#111214!important}
+html body.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl,.yl,.lv-warn i){color:#9ca3af!important}
+html body.detach .lv-info i{color:#cbd5e1!important}
+html body.detach .cc.g{background:#e5e7eb!important;color:#111214!important;border-color:#e5e7eb!important}
+html body.detach .cc.r{background:#111214!important;color:#e5e7eb!important;border-color:#111214!important}
+html body.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl){background:rgba(156,163,175,.14)!important;border-color:#9ca3af!important}
+html body.detach :is(#histCalls,.cmpV,#patCard) .hcX.g,html body.detach .hcS .hcX.g{background:#e5e7eb!important;border-color:#e5e7eb!important}html body.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.g :is(b,i,s){color:#111214!important}
+html body.detach :is(#histCalls,.cmpV,#patCard) .hcX.r,html body.detach .hcS .hcX.r{background:#111214!important;border-color:#111214!important}html body.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.r :is(b,i,s){color:#e5e7eb!important}
+html body.detach :is(#histCalls,.cmpV,#patCard) .hcX.n,html body.detach .hcS .hcX.n{background:transparent!important;border-color:#6b7280!important}
+html body.detach #lsHdr .lsUp{background:#e5e7eb!important;color:#111214!important;border-color:#e5e7eb!important}
+html body.detach #lsHdr .lsDn{background:#111214!important;color:#e5e7eb!important;border-color:#e5e7eb!important}
+html body.detach #lsHdr .lsM{background:#2b3340!important}
+html body.detach #lsBody .lsI{color:#f3f4f6}
+html body.detach #callTxt.bu{background:#e5e7eb!important;color:#111214!important}html body.detach #callTxt.bd{background:#111214!important;color:#f3f4f6!important;border-color:#e5e7eb!important}
+html body.detach #callTxt.lu{border-color:#e5e7eb!important;color:#e5e7eb!important}html body.detach #callTxt.ld{border-color:#111214!important;color:#111214!important}
+html body.detach :is(img,video,.dtEmo){filter:grayscale(1)}
+html body.detach ::selection{background:#9ca3af;color:#111214}
+#detB.on{border-color:#f3f4f6!important;color:#f3f4f6!important;background:#2b3340!important}
 </style>
 <div class="card wm" id="ml2Card" data-tab="MACD" style="padding:10px 12px 22px"><h3 style="margin:0">MACD <span class="mu" data-x="1" style="font-size:11px;font-weight:400">· Floor's tool · display + shadow log only</span></h3><div class="mlG">
 <div class="mlP"><div class="mlH">MACD chart<span class="tgf" id="ml2Tf"><button type="button" data-v="60">1m</button><button type="button" data-v="300">5m</button><button type="button" data-v="900">15m</button></span><span class="tgf" id="ml2Ps"><button type="button" data-v="std" title="standard">12/26/9</button><button type="button" data-v="fast" title="fast">6/13/5</button></span></div>
@@ -1728,7 +1777,7 @@ function patOf(v,done){if(!v||v.length<3)return null;const n=v.length-1,d=[];for
  return{lab:e+'/'+(mi||'')+'/'+(la||'')+(rev?'/rev':'')+(x>=3?'/x'+x:''),txt:t,e,mi,la,rev:rev?1:0,x,side,ze:z(0,Math.min(12,n)),zm:n>12?z(12,Math.min(48,n)):null,zl:n>48?z(48,n):null};}
 // t455: tiny sparkline (SVG) of a pattern path; faint PTB line; green if it closed above PTB, red if below (live window: by current side)
 function sparkSvg(v,w,h){if(!v||v.length<2)return '';w=w||100;h=h||28;let lo=Math.min(0,...v),hi=Math.max(0,...v);if(hi-lo<1){hi+=0.5;lo-=0.5;}const X=i=>(i/60*(w-2)+1).toFixed(1),Y=y=>(h-2-(y-lo)/(hi-lo)*(h-4)).toFixed(1);
- const c=v[v.length-1]>=0?'#16c784':'#ea3943',p=v.map((y,i)=>(i?'L':'M')+X(i)+' '+Y(y)).join('');
+ const c=window.tc?tc(v[v.length-1]>=0?'up':'dn'):(v[v.length-1]>=0?'#16c784':'#ea3943'),p=v.map((y,i)=>(i?'L':'M')+X(i)+' '+Y(y)).join('');
  return '<svg class="spk" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><line x1="1" x2="'+(w-1)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(170,182,200,.35)" stroke-dasharray="2 2" stroke-width="1"/><path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="1.3" stroke-linejoin="round"/></svg>';}
 // ---------- chart: 5m Chainlink candles, same as Polymarket's candle view (/api/chainlink-candles interval=5m: one candle per market window, open = value at window start = PTB) ----------
 const CH=Object.assign({e9:false,e21:false,bb:true,bm:true,bn:true,tw:true,tf:'1s',vol:true,lg:true,cvd:true,vwap:true,sim:true},jget(LS_CH,{}));delete CH.ich;
@@ -2234,7 +2283,7 @@ function wickLive(){if(CH.tf==='5m'||!S.curC||!S.chW)return;const st=S.subSt||1,
 // owner t316: faded volume bars from the Binance BTCUSDT trade stream (Chainlink has no volume), summed per candle of the selected timeframe;
 // current window backfilled from Binance REST 1s klines, 5m history from 5m klines. Own hidden scale in the bottom ~18% of the plot.
 const BV={s:new Map(),k5:new Map(),b:new Map(),c:new Map(),pv:new Map(),h:new Map(),l:new Map(),m1:new Map()};
-const vcol=c=>c.close>=c.open?'rgba(22,199,132,.32)':'rgba(234,57,67,.32)';
+const vcol=c=>document.body.classList.contains('detach')?(c.close>=c.open?'#9ca3af':'#111214'):(c.close>=c.open?'rgba(22,199,132,.32)':'rgba(234,57,67,.32)');   // t551: Detach volume up mid gray / down black
 function bvSum(a,b){let v=0;for(let k=a;k<b;k++)v+=BV.s.get(k)||0;return +v.toFixed(5);}
 function volLive(){if(!CH.vol)return;const c=S.curC;if(!c)return;try{if(CH.tf==='5m'){const W=c.time;volS.update({time:W,value:Math.max(BV.k5.get(W)||0,bvSum(W,W+300)),color:vcol(c)});}else{const st=S.subSt||1;volS.update({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)});}}catch(e){}}
 const BN_REST=['https://data-api.binance.vision','https://api.binance.com'];
@@ -3052,7 +3101,7 @@ try{packInit();}catch(e){console.error(e);}
  let lt=0;g.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){const n=Date.now();if(n-lt<320)reset();lt=n;}});})();
 // owner t477: 'Yen' preset (button at the right end of the tab row): Desktop mode; col1 THE CALL + Window patterns (full); col2 Chart (1 column, full) + Simulator Actions (Major action only) + Lock strip (compact) + Signal Checklist (compact);
 // col3 Market Signs + Distance · risk (full); About, Records, Strategies, Dictionary, Details hidden. Also applied once for a fresh visitor the first time they switch to Desktop mode.
-;(()=>{const HIDE=['About','Records','Strategies','Dictionary','Details','Testing','MACD','Level 2'],CMPON=new Set(['Lock strip','Checklist']),SHOW=['Call','History','Chart','Simulator Actions','Lock strip','Checklist','Signs','Distance · risk'];
+;(()=>{const HIDE=['About','Records','Strategies','Dictionary','Details','Testing','MACD','Level 2','Live Status'],CMPON=new Set(['Lock strip','Checklist']),SHOW=['Call','History','Chart','Simulator Actions','Lock strip','Checklist','Signs','Distance · risk'];
  const yen=()=>{try{localStorage.setItem('gb.yen','1');}catch(e){}
   if(!document.body.classList.contains('dsk')){const d=$('dskT');if(d)d.click();}
   if(window.__gbTabsOff)window.__gbTabsOff(HIDE);
@@ -3074,7 +3123,7 @@ try{packInit();}catch(e){console.error(e);}
  const pref=(()=>{try{const p=JSON.parse(localStorage.getItem(LSP)||'{}')||{};return{tf:TF.includes(+p.tf)?+p.tf:60,ps:p.ps==='fast'?'fast':'std',sb:['d','7','a'].includes(p.sb)?p.sb:'d'};}catch(e){return{tf:60,ps:'std',sb:'d'};}})();
  const savePref=()=>{try{localStorage.setItem(LSP,JSON.stringify(pref));}catch(e){}};
  const isAdm=()=>{try{return window.__GB_STAFF===true||localStorage.getItem('btcAdminTeam')==='1';}catch(e){return false;}};
- const shownC=c=>c.dataset.tabHide!=='true',shown=()=>shownC(card2);   // t550: depth socket runs only while the Level 2 tab is shown; the 0:30 research log still saves (book fields blank while Level 2 is hidden)
+ const shownC=c=>c.dataset.tabHide!=='true',shown=()=>shownC(card2)||(typeof window.__lsShown==='function'&&window.__lsShown());   /* t551: Live Status reads this same book */   // t550: depth socket runs only while the Level 2 tab is shown; the 0:30 research log still saves (book fields blank while Level 2 is hidden)
  // ---------- candles ----------
  function cUp(tf,t,o,h,l,c,x){const a=C[tf];if(!a||!(c>0)||!(t>0))return;const L=a[a.length-1];
   if(L&&L.t===t){L.o=o;L.h=h;L.l=l;L.c=c;L.x=L.x||x;}
@@ -3108,7 +3157,7 @@ try{packInit();}catch(e){console.error(e);}
    const cx=ci>=0?{bull:R.h[ci]>0,min:Math.max(0,(Date.now()/1000-(R.t[ci]+tf))/60)}:null;return{sign:m>0?1:-1,vs:m>sg?1:-1,slope:h>hp?1:-1,build:Math.abs(h)>Math.abs(hp),cx,m,sg,h};}catch(e){return null;}}
  // ---------- order book (Binance depth20@100ms) ----------
  const DU=['wss://data-stream.binance.vision/ws/btcusdt@depth20@100ms','wss://stream.binance.com:9443/ws/btcusdt@depth20@100ms','wss://stream.binance.us:9443/ws/btcusdt@depth20@100ms'];
- let dWs=null,dI=0,dFail=0,dLast=0,dTm=0,dSrc='';const BK={b:[],a:[],t:0,mid:null,spr:null};
+ let dWs=null,dI=0,dFail=0,dLast=0,dTm=0,dSrc='';const BK={b:[],a:[],t:0,mid:null,spr:null};window.__ml2Book=()=>({b:BK.b,a:BK.a,t:BK.t});   // t551: read-only view for Live Status
  function dConn(){dTm=0;if(dWs||!shown())return;let ws,got=0;try{ws=new WebSocket(DU[dI%DU.length]);}catch(e){dI++;dFail++;dTm=setTimeout(dConn,Math.min(30000,1000*2**Math.min(5,dFail)));return;}dWs=ws;dLast=Date.now();
   ws.onmessage=e=>{dLast=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(!m||!Array.isArray(m.bids)||!Array.isArray(m.asks))return;if(!got){got=1;dFail=0;dSrc=DU[dI%DU.length].split('/')[2].split(':')[0];}
    BK.b=m.bids.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.a=m.asks.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.t=dLast;if(BK.b.length&&BK.a.length){BK.mid=(BK.b[0][0]+BK.a[0][0])/2;BK.spr=BK.a[0][0]-BK.b[0][0];}onBook();};
@@ -3191,9 +3240,9 @@ try{packInit();}catch(e){console.error(e);}
  // ---------- drawing ----------
  const cv=q$('#ml2Cv'),hc=q$('#ml2Heat'),sp=q$('#ml2Spk');
  const cvar=n=>getComputedStyle(card).getPropertyValue(n).trim()||'#888';
- const G='#16c784',Gl='rgba(22,199,132,.45)',Rd='#ea3943',Rl='rgba(234,57,67,.45)';
+ let G,Gl,Rd,Rl;const mlCol=()=>{const d=document.body.classList.contains('detach');G=d?'#e5e7eb':'#16c784';Gl=d?'rgba(229,231,235,.40)':'rgba(22,199,132,.45)';Rd=d?'#111214':'#ea3943';Rl=d?'rgba(17,18,20,.45)':'rgba(234,57,67,.45)';};mlCol();   // t551: Detach colours read at draw time
  function fit(c,h){h=Math.floor(c.clientHeight)||h;const w=Math.max(200,Math.floor(c.clientWidth||c.parentElement.clientWidth||300)),dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return{x,w,h};}
- const AX=58;function drawChart(){const tf=pref.tf,ps=pref.ps,a=C[tf];const{x,w,h}=fit(cv,250);x.clearRect(0,0,w,h);const fg=cvar('--mlfg'),gr=cvar('--mlgrid'),mu=cvar('--mlmu');
+ const AX=58;function drawChart(){mlCol();const tf=pref.tf,ps=pref.ps,a=C[tf];const{x,w,h}=fit(cv,250);x.clearRect(0,0,w,h);const fg=cvar('--mlfg'),gr=cvar('--mlgrid'),mu=cvar('--mlmu');
   if(a.length<5){x.fillStyle=mu;x.font='13px sans-serif';x.fillText('loading candles…',10,20);return;}
   const N=Math.max(30,Math.min(120,Math.floor((w-AX)/5))),cs=a.slice(-N),R=ser(tf,ps),cw=(w-AX)/N,tx=t=>(t-cs[0].t)/tf*cw+cw/2,H1=Math.round(h*0.6),T2=H1+6,H2=h-T2-2;
   let lo=Infinity,hi=-Infinity;for(const c of cs){lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);}const pad=(hi-lo)*0.06||1;lo-=pad;hi+=pad;const py=v=>4+(hi-v)/(hi-lo)*(H1-8);
@@ -3210,14 +3259,14 @@ try{packInit();}catch(e){console.error(e);}
   for(const i of idx){const v=R.h[i],p=i>0?R.h[i-1]:v,X=tx(R.t[i]);x.fillStyle=v>=0?(v>=p?G:Gl):(v<=p?Rd:Rl);const y0=my(0),y1=my(v);x.fillRect(X-Math.max(1,cw*0.35),Math.min(y0,y1),Math.max(2,cw*0.7),Math.max(1,Math.abs(y1-y0)));}
   if(R.live){const v=R.live.h,p=R.h.length?R.h[R.h.length-1]:v,X=tx(R.live.t);x.globalAlpha=0.5;x.fillStyle=v>=0?(v>=p?G:Gl):(v<=p?Rd:Rl);const y0=my(0),y1=my(v);x.fillRect(X-Math.max(1,cw*0.35),Math.min(y0,y1),Math.max(2,cw*0.7),Math.max(1,Math.abs(y1-y0)));x.globalAlpha=1;}
   const line=(arr,col,lv)=>{x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();let st=0;for(const i of idx){const X=tx(R.t[i]),Y=my(arr[i]);st?x.lineTo(X,Y):x.moveTo(X,Y);st=1;}x.stroke();if(R.live&&idx.length){const i=idx[idx.length-1];x.setLineDash([3,3]);x.beginPath();x.moveTo(tx(R.t[i]),my(arr[i]));x.lineTo(tx(R.live.t),my(lv));x.stroke();x.setLineDash([]);}x.lineWidth=1;};
-  line(R.m,'#58a6ff',R.live&&R.live.m);line(R.s,'#e879f9',R.live&&R.live.s);}
+  {const dt=document.body.classList.contains('detach');line(R.m,dt?'#f3f4f6':'#58a6ff',R.live&&R.live.m);if(dt)x.setLineDash([5,3]);line(R.s,dt?'#9ca3af':'#e879f9',R.live&&R.live.s);x.setLineDash([]);}}
  function drawHeat(){const{x,w,h}=fit(hc,140);x.clearRect(0,0,w,h);if(HEAT.length<2){x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText('collecting order book…',8,18);return;}
   let lo=Infinity,hi=-Infinity,qm=0;for(const s of HEAT){for(const r of s.b){lo=Math.min(lo,r[0]);qm=Math.max(qm,r[1]);}for(const r of s.a){hi=Math.max(hi,r[0]);qm=Math.max(qm,r[1]);}}if(!(hi>lo))hi=lo+1;
   const n=HEAT.length,cw=w/300,y=p=>(hi-p)/(hi-lo)*(h-4)+2,rh=Math.max(1.5,(h-4)/Math.max(40,(hi-lo)/0.5));
-  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle='rgba(22,199,132,'+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle='rgba(234,57,67,'+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
+  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle=(document.body.classList.contains('detach')?'rgba(229,231,235,':'rgba(22,199,132,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle=(document.body.classList.contains('detach')?'rgba(17,18,20,':'rgba(234,57,67,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
   x.strokeStyle=cvar('--mlfg');x.lineWidth=1.5;x.beginPath();for(let i=0;i<n;i++){const X=(300-n+i+0.5)*cw,Y=y(HEAT[i].mid);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.lineWidth=1;
   x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText(fp(hi),w-74,11);x.fillText(fp(lo),w-74,h-4);}
- function drawSpk(){const{x,w,h}=fit(sp,28);x.clearRect(0,0,w,h);x.strokeStyle=cvar('--mlgrid');x.beginPath();x.moveTo(0,h/2+0.5);x.lineTo(w,h/2+0.5);x.stroke();const v=SPK.filter(z=>z!=null);if(v.length<2)return;x.strokeStyle='#22d3ee';x.lineWidth=1.5;x.beginPath();
+ function drawSpk(){const{x,w,h}=fit(sp,28);x.clearRect(0,0,w,h);x.strokeStyle=cvar('--mlgrid');x.beginPath();x.moveTo(0,h/2+0.5);x.lineTo(w,h/2+0.5);x.stroke();const v=SPK.filter(z=>z!=null);if(v.length<2)return;x.strokeStyle=document.body.classList.contains('detach')?'#e5e7eb':'#22d3ee';x.lineWidth=1.5;x.beginPath();
   SPK.forEach((z,i)=>{if(z==null)return;const X=(60-SPK.length+i)/59*w,Y=h/2-z*(h/2-2);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();x.lineWidth=1;}
  // ---------- text panels ----------
  const chip=(e,t,c)=>{setT(e,t);setC(e,'cc '+c);};
@@ -3280,6 +3329,232 @@ try{packInit();}catch(e){console.error(e);}
 ;(()=>{const P='gb.ml2.col.',ap=(el,off)=>{el.classList.toggle('cpOff',off);const b=el.querySelector('.cpT');if(b){b.textContent=off?'▸':'▾';b.title=off?'expand':'collapse';b.setAttribute('aria-expanded',String(!off));}};
  for(const el of document.querySelectorAll('[data-cp]')){const k=P+el.dataset.cp;let off=false;try{off=localStorage.getItem(k)==='1';}catch(e){}ap(el,off);const b=el.querySelector('.cpT');
   if(b)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const o=!el.classList.contains('cpOff');try{localStorage.setItem(k,o?'1':'0');}catch(x){}ap(el,o);setTimeout(()=>dispatchEvent(new Event('resize')),30);});}})();
+// ===== owner t551 (Dec 9): DETACH engine. Display only: recolors what is drawn, never data, calls, lock, sim, records or the gate. =====
+// tc(role) gives the normal or Detach colour by role. In Detach, a colour is classified by hue (green = up, red = down, yellow/orange = caution,
+// other saturated = info) and replaced with the neutral palette, keeping its alpha. Layers: CSS vars + fixed rules (CSS), every stylesheet rule
+// compiled into #dtCss, inline styles / SVG fill+stroke (MutationObserver while on), canvas fillStyle/strokeStyle/gradients (all canvases incl. the chart),
+// emoji grayscale, and the main chart's own options.
+;(()=>{const B=document.body,K='btc5m2_detach',on=()=>B.classList.contains('detach');
+ const PAL={up:'#e5e7eb',dn:'#111214',warn:'#9ca3af',info:'#6b7280',line1:'#f3f4f6',line2:'#9ca3af',fill:'#374151'},NRM={up:'#16c784',dn:'#ea3943',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
+ window.tc=r=>(on()?PAL:NRM)[r]||(on()?PAL.info:NRM.info);
+ const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
+ const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
+ const parse=s=>{s=String(s).trim();if(PC.has(s))return PC.get(s);let o=null;try{if(s&&!/^(transparent|none|inherit|initial|currentcolor|unset)$/i.test(s)&&!/var\(/.test(s)){dF.set.call(pc,'#010203');dF.set.call(pc,s);const v=dF.get.call(pc);
+   if(typeof v==='string'){if(v[0]==='#'){if(!(v==='#010203'&&s.toLowerCase()!=='#010203'))o=[parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16),1];}else{const m=v.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(',').map(Number);o=[p[0],p[1],p[2],p[3]==null?1:p[3]];}}}}}catch(e){}if(PC.size<4000)PC.set(s,o);return o;};
+ const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ const role=p=>{const[r,g,b]=p,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn,l=(mx+mn)/510,s=c===0?0:(c/255)/(1-Math.abs(2*l-1));if(c<14||s<0.15)return null;
+  let h;if(mx===r)h=((g-b)/c)%6;else if(mx===g)h=(b-r)/c+2;else h=(r-g)/c+4;h=(h*60+360)%360;
+  if(h>=75&&h<170)return'up';if(h<15||h>=335)return'dn';if(h<75)return'warn';return'info';};
+ const MAPK={text:{up:'#e5e7eb',dn:'#111214',warn:'#9ca3af',info:'#cbd5e1'},bg:{up:'#e5e7eb',dn:'#111214',warn:'#9ca3af',info:'#6b7280'},line:{up:'#e5e7eb',dn:'#111214',warn:'#9ca3af',info:'#6b7280'}};
+ const out=(h,a)=>{if(a>=1)return h;const[r,g,b]=hx(h);return'rgba('+r+','+g+','+b+','+(+a.toFixed(3))+')';};
+ // one colour -> mapped string or null (unchanged). Dark neutral backgrounds become the slate inner tone so black stays reserved for DOWN.
+ const mapC=(s,k)=>{const p=parse(s);if(!p)return null;const ro=role(p);if(ro)return out(MAPK[k][ro],p[3]);
+  if(k==='bg'&&p[3]>0.3){const mx=Math.max(p[0],p[1],p[2]);if(mx<56)return out('#2b3340',p[3]);}return null;};
+ const TOK=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|green|lime|yellow|orange|gold|cyan|aqua|magenta|fuchsia|blue|purple|pink|violet|teal|coral|tomato|crimson|orangered|limegreen|deepskyblue|dodgerblue|navy|maroon|olive)\b/g;
+ const mapS=(v,k)=>{if(!v||v==='none')return null;let ch=0;const r=v.replace(TOK,t=>{const m=mapC(t,k);if(m!=null&&m!==t){ch=1;return m;}return t;});return ch?r:null;};
+ // ---- canvases: map at draw time (covers the main chart, MACD, heatmap, sparklines and any other canvas) ----
+ const wrapP=(d,k)=>({configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){if(typeof v==='string'&&on()){const m=mapC(v,k);if(m!=null)v=m;}d.set.call(this,v);}});
+ try{Object.defineProperty(CP,'fillStyle',wrapP(dF,'line'));Object.defineProperty(CP,'strokeStyle',wrapP(dS,'line'));Object.defineProperty(CP,'shadowColor',wrapP(dSh,'line'));
+  const aC=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){if(typeof c==='string'&&on()){const m=mapC(c,'line');if(m!=null)c=m;}return aC.call(this,o,c);};}catch(e){}
+ // ---- stylesheets: compile every rule with a saturated colour into body.detach overrides ----
+ const LH={color:'text','background-color':'bg','background-image':'bg','border-top-color':'line','border-right-color':'line','border-bottom-color':'line','border-left-color':'line','outline-color':'line',fill:'line',stroke:'line','box-shadow':'line','text-shadow':'line','text-decoration-color':'line','caret-color':'text','column-rule-color':'line','stop-color':'line'};
+ const split=s=>{const o=[];let d=0,c='';for(const ch of s){if(ch==='('||ch==='[')d++;else if(ch===')'||ch===']')d--;if(ch===','&&!d){o.push(c);c='';}else c+=ch;}o.push(c);return o.map(x=>x.trim()).filter(Boolean);};
+ const pre=sel=>{if(/body\.detach|#dtX/.test(sel))return null;if(/^(:root|html)\b/.test(sel))return null;if(/^body\b/.test(sel))return'html body.detach'+sel.slice(4);return'body.detach '+sel;};
+ const comp=rules=>{let o='';for(const r of rules){try{if(r.type===1){const ds=[];for(const p in LH){const v=r.style.getPropertyValue(p);if(!v||/var\(/.test(v))continue;const m=mapS(v,LH[p]);if(m)ds.push(p+':'+m+'!important');}
+    if(ds.length){const ss=split(r.selectorText).map(pre).filter(Boolean);if(ss.length)o+=ss.join(',')+'{'+ds.join(';')+'}\n';}}
+   else if(r.cssRules&&(r.type===4||r.type===12||r.type===0||r.constructor.name==='CSSContainerRule'||r.constructor.name==='CSSLayerBlockRule')){const inner=comp(r.cssRules);if(inner)o+=r.cssText.slice(0,r.cssText.indexOf('{'))+'{\n'+inner+'}\n';}}catch(e){}}return o;};
+ let built=0;const build=()=>{try{let css='';for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.id==='dtCss')continue;try{css+=comp(sh.cssRules);}catch(e){}}
+   let st=document.getElementById('dtCss');if(!st){st=document.createElement('style');st.id='dtCss';document.head.appendChild(st);}st.textContent=css;built=document.styleSheets.length;}catch(e){}};
+ // ---- inline styles + SVG attributes + emoji ----
+ const IP=['color','background-color','background-image','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color','fill','stroke','box-shadow','stop-color'],AT=['fill','stroke','stop-color'];
+ const TR=new Set(),EMO=/\p{Extended_Pictographic}/u;
+ const fix=el=>{if(!el||el.nodeType!==1)return;let any=0;
+  for(const p of IP){let v=el.style.getPropertyValue(p);const fromA=!v&&AT.includes(p)&&el.getAttribute&&el.getAttribute(p);if(fromA)v=fromA;if(!v)continue;const o=el.__dto||(el.__dto={}),cv=el.__dtv||(el.__dtv={});
+   if(cv[p]===v)continue;const m=mapS(v,LH[p]);if(!m)continue;o[p]=fromA?['',''] :[v,el.style.getPropertyPriority(p)];cv[p]=m;el.style.setProperty(p,m,'important');any=1;}
+  if(any)TR.add(el);};
+ const scan=root=>{if(!root)return;if(root.nodeType===3){if(EMO.test(root.data)&&root.parentElement)root.parentElement.classList.add('dtEmo');return;}if(root.nodeType!==1)return;fix(root);
+  for(const el of root.querySelectorAll('[style],[fill],[stroke],[stop-color]'))fix(el);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(EMO.test(n.data)&&n.parentElement&&!n.parentElement.classList.contains('dtEmo'))n.parentElement.classList.add('dtEmo');};
+ const mo=new MutationObserver(ms=>{if(!on())return;for(const m of ms){if(m.type==='childList'){for(const n of m.addedNodes)scan(n);}else if(m.type==='attributes')fix(m.target);else if(m.type==='characterData')scan(m.target);}
+   if(document.styleSheets.length!==built)build();});
+ const unfix=()=>{for(const el of TR){const o=el.__dto,cv=el.__dtv;if(!o)continue;for(const p in o){if(el.style.getPropertyValue(p)===cv[p]){if(o[p][0])el.style.setProperty(p,o[p][0],o[p][1]);else el.style.removeProperty(p);}}el.__dto=null;el.__dtv=null;}TR.clear();};
+ // ---- main chart: its own options (exact normal values restored on toggle back) ----
+ const CHN={lay:{background:{color:'#1c1d21'},textColor:'#8a8f98'},grid:{vertLines:{color:'#292b30'},horzLines:{color:'#292b30'}},xh:{vertLine:{color:'#9598A1',labelBackgroundColor:'#131722'},horzLine:{color:'#9598A1',labelBackgroundColor:'#131722'}},sc:{borderColor:'#222'}};
+ const chart=d=>{try{if(typeof ch==='undefined')return;
+   ch.applyOptions(d?{layout:{background:{color:'#374151'},textColor:'#e5e7eb'},grid:{vertLines:{color:'#4b5563'},horzLines:{color:'#4b5563'}},crosshair:{vertLine:{color:'#9ca3af',labelBackgroundColor:'#4b5563'},horzLine:{color:'#9ca3af',labelBackgroundColor:'#4b5563'}},rightPriceScale:{borderColor:'#4b5563'},timeScale:{borderColor:'#4b5563'}}
+    :{layout:CHN.lay,grid:CHN.grid,crosshair:CHN.xh,rightPriceScale:CHN.sc,timeScale:CHN.sc});
+   cS.applyOptions(d?{upColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:'#e5e7eb',wickUpColor:'#e5e7eb',downColor:'#111214',borderDownColor:'#e5e7eb',wickDownColor:'#e5e7eb',priceLineColor:'#9ca3af'}
+    :{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943',priceLineColor:'#8a8f98'});
+   ldS.applyOptions(d?{color:'#f3f4f6',lineStyle:0,lineWidth:2}:{color:'#00e5ff',lineStyle:0,lineWidth:2});
+   twS.applyOptions(d?{color:'#e5e7eb',lineStyle:2,lineWidth:2}:{color:'rgba(255,255,255,.85)',lineStyle:0,lineWidth:2});
+   e9s.applyOptions(d?{color:'#d1d5db',lineStyle:1}:{color:'#cfd2d6',lineStyle:0});e21s.applyOptions(d?{color:'#9ca3af',lineStyle:2}:{color:'#8a8f98',lineStyle:0});
+   for(const s of [bbU,bbL])s.applyOptions(d?{color:'#9ca3af',lineStyle:3}:{color:OVC.bb,lineStyle:0});bbM.applyOptions(d?{color:'#9ca3af',lineStyle:1}:{color:OVC.bb,lineStyle:2});
+   try{const cd=new Map(cS.data().map(c=>[c.time,c]));volS.setData(volS.data().map(v=>{const c=cd.get(v.time);return c&&c.open!=null?{time:v.time,value:v.value,color:vcol(c)}:v;}));}catch(e){}
+  }catch(e){}};
+ const redraw=()=>{try{chart(on());}catch(e){}setTimeout(()=>{try{dispatchEvent(new Event('resize'));}catch(e){}},30);};
+ const apply=d=>{B.classList.toggle('detach',d);if(d){build();scan(document.body);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','fill','stroke','stop-color']});}
+  else{mo.disconnect();unfix();for(const e of document.querySelectorAll('.dtEmo'))e.classList.remove('dtEmo');}redraw();const b=document.getElementById('detB');if(b){b.classList.toggle('on',d);b.setAttribute('aria-pressed',String(d));}};
+ window.__gbDetach=apply;
+ // button right after the Yen preset (#yenB); the tab bar is rebuilt when tabs change, so it is re-attached by an observer
+ const mk=()=>{try{if(document.getElementById('detB'))return;const yen=document.getElementById('yenB');if(!yen)return;const b=document.createElement('button');b.id='detB';b.type='button';
+   b.title='Detach: whole site in neutral grays on slate (no red/green), so prices and calls read as facts, not emotions';b.textContent='Detach';yen.insertAdjacentElement('afterend',b);
+   b.classList.toggle('on',on());b.setAttribute('aria-pressed',String(on()));
+   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=!on();try{localStorage.setItem(K,d?'1':'0');}catch(x){}apply(d);});}catch(e){}};
+ window.__gbDetachInit=mk;
+ let d0=false;try{d0=localStorage.getItem(K)==='1';}catch(e){}if(d0)apply(true);mk();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
+})();
+// ===== owner t551 (Dec 9): LIVE STATUS card, from greedbot-live-status.js (adapter wired, house rules applied). DISPLAY ONLY: reads live data,
+// never changes THE CALL, lock, stamps, sim, records or the gate. Changes vs the module: ↑/↓ arrows; no amber (warn dot = neutral white, Detach = mid gray);
+// DOM + textContent instead of innerHTML; the order book is the Level 2 tab's existing depth20 socket (BK), kept open while Live Status is visible;
+// the Detach button lives in the Detach engine above.
+function lsCallSide(){try{const R=S.lastR;if(!R)return null;const k=R.win&&R.win.lock;const s=k?k.side:(R.ST&&R.ST.side);return s==='UP'||s==='DOWN'?s:null;}catch(e){return null;}}
+;(function(){'use strict';
+function LS_SRC(){
+  try{
+    const now=Date.now()/1000,sec=Math.floor(now);
+    const W=S.W;if(!W)return null;
+    const el=now-W;
+    const px=S.clV;                                 // live CL proxy (the price the chart draws)
+    const ptb=ptbEst(W,sec);                        // 60s average before open (estimate until the official one)
+    if(!(px>0)||!(ptb>0))return null;
+    const sd=v3Std(sec,300);if(!(sd>0))return null; // stdev of 1s $ moves, last 300s (null until 270 of 300 seconds exist)
+    const hist=[];for(let s=sec-120;s<=sec;s++){const v=S.cl.get(s);hist.push(v!=null?v:null);}
+    const bn=(S.bnPx>0&&S.bnT&&Date.now()-S.bnT<5000)?S.bnPx:null;          // S.bnT is ms (Date.now() at the last Binance trade)
+    const lead=(bn!=null&&typeof LT!=='undefined'&&LT.gapMed!=null)?bn-LT.gapMed:null; // same "Lead (adj.)" value as the chart line and the LEAD box: Binance − rolling 60s median Binance−CL gap
+    let f10=0,f60=0,bd=0,spd=0;
+    try{f10=flowN(10);f60=flowN(60);bd=burstDir();spd=inflect().speed;}catch(e){}
+    const call=lsCallSide();
+    return {now,el,px,ptb,sd,hist,lead,f10,f60,bd,spd,call,book:LS_BOOK.ok()?LS_BOOK:null};
+  }catch(e){return null;}
+}
+// order book: a read-only view of the Level 2 tab's depth20 socket (window.__ml2Book); that socket stays open while this card is visible
+const LS_BOOK={b:[],a:[],t:0,ok(){return this.t&&Date.now()-this.t<3000&&this.b.length&&this.a.length;},pulls:[],prevW:new Map()};
+function bookSync(){try{const g=window.__ml2Book&&window.__ml2Book();if(!g||!g.t||g.t===LS_BOOK.t)return;LS_BOOK.b=g.b;LS_BOOK.a=g.a;LS_BOOK.t=g.t;trackPulls();}catch(e){}}
+function walls(){const B=LS_BOOK,mid=(B.b[0][0]+B.a[0][0])/2,all=B.b.concat(B.a).map(r=>r[1]).sort((x,y)=>x-y),med=all[all.length>>1]||0;
+  const big=(side,rows)=>rows.filter(r=>r[1]>=4*med&&r[1]>=2).map(r=>({p:r[0],q:r[1],side,d:Math.abs(r[0]-mid)}));
+  return {mid,bid:big('B',B.b).sort((x,y)=>x.d-y.d)[0]||null,ask:big('S',B.a).sort((x,y)=>x.d-y.d)[0]||null,
+    imb:(()=>{const s=a=>a.slice(0,10).reduce((t,r)=>t+r[1],0),b=s(B.b),a=s(B.a);return b+a>0?(b-a)/(b+a):0;})()};}
+function trackPulls(){try{const n=Date.now(),w=walls(),cur=new Map();for(const x of [w.bid,w.ask])if(x)cur.set(x.side+x.p,x);
+  for(const [k,x] of LS_BOOK.prevW){if(!cur.has(k)&&Math.abs(x.p-w.mid)>3){const rows=x.side==='B'?LS_BOOK.b:LS_BOOK.a,still=rows.find(r=>Math.abs(r[0]-x.p)<1e-6);
+    if(!still||still[1]<x.q*0.3)LS_BOOK.pulls.push({t:n,side:x.side,p:x.p,q:x.q});}}
+  LS_BOOK.prevW=cur;LS_BOOK.pulls=LS_BOOK.pulls.filter(z=>n-z.t<30000);}catch(e){}}
+// ---------------- PURE STATUS ENGINE ----------------
+// st: {el,px,ptb,sd,hist[],lead,f10,f60,bd,spd,call,book?(walls() result + pulls[])}
+// mem: per-window memory (tests/rejections/crosses), reset when the window changes.
+// returns [{k,lv,txt,pri}]  lv: 'good'|'warn'|'bad'|'info'   (good/bad are from THE CALL side's point of view when a call exists, else from the leading side)
+function lsEval(st,mem){
+  const out=[],add=(k,lv,txt,pri)=>out.push({k,lv,txt,pri});
+  const {el,px,ptb,sd,hist}=st, rem=Math.max(0,300-el), d=px-ptb, bps=d/ptb*1e4, lead=d>=0?'UP':'DOWN';
+  const me=st.call||lead, s=me==='UP'?1:-1, ahead=Math.sign(d)===s||d===0;
+  const noise=Math.max(sd,1e-9)*Math.sqrt(rem+20);          // same horizon the model uses
+  const z=Math.abs(d)/noise;                                  // how many "typical moves" away the line is
+  const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+  // window memory: highs/lows and line tests
+  if(mem.W!==st.W){Object.assign(mem,{W:st.W,hi:-Infinity,lo:Infinity,hiTests:0,loTests:0,lineRej:0,crosses:[],lastSide:Math.sign(d),nearLine:false,nearHi:false,nearLo:false});}
+  const tol=Math.max(sd*1.5,ptb*0.00005);                     // "touching" = within ~1.5 typical 1s moves or 0.5 bps
+  if(el>=5){
+    if(px>mem.hi){ if(mem.nearHi===false&&mem.hi>-Infinity&&px>mem.hi+tol) mem.hiTests=0; mem.hi=px; }
+    if(px<mem.lo){ if(mem.nearLo===false&&mem.lo<Infinity&&px<mem.lo-tol) mem.loTests=0; mem.lo=px; }
+    // a test = came within tol of the window high/low after being >3 tol away; a rejection = then pulled back >3 tol
+    const nearHi=mem.hi-px<=tol, nearLo=px-mem.lo<=tol;
+    if(nearHi&&!mem.nearHi&&mem.hi-mem.lo>6*tol) mem.hiTests++;
+    if(nearLo&&!mem.nearLo&&mem.hi-mem.lo>6*tol) mem.loTests++;
+    mem.nearHi=nearHi?true:(mem.hi-px>3*tol?false:mem.nearHi);
+    mem.nearLo=nearLo?true:(px-mem.lo>3*tol?false:mem.nearLo);
+    // line (PTB) approaches from the losing side that fail = rejections
+    const nearLine=Math.abs(d)<=tol;
+    if(nearLine&&!mem.nearLine){mem.lineSide=Math.sign(mem.lastSide);}
+    if(!nearLine&&mem.nearLine&&Math.sign(d)===mem.lineSide&&Math.abs(d)>3*tol) mem.lineRej++;
+    mem.nearLine=nearLine?true:(Math.abs(d)>3*tol?false:mem.nearLine);
+    const sg=Math.sign(d);if(sg!==0&&sg!==mem.lastSide){mem.crosses.push(el);mem.lastSide=sg;}
+    mem.crosses=mem.crosses.filter(t=>el-t<=60);
+  }
+
+  // 1) Safety / time (highest priority, always one line)
+  if(el<5) add('time','info','New window · waiting for the first move',90);
+  else if(rem<=5) add('time','info','Settling · final 60s average is locking in',95);
+  else if(z>=2.5&&rem<=120) add('time',ahead?'good':'bad',(ahead?'Safe to hold':'Very unlikely to come back')+' · needs a '+Math.abs(bps).toFixed(1)+' bps move in '+Math.round(rem)+'s, only a sudden big order could flip it',95);
+  else if(z>=1.5&&rem<=90) add('time',ahead?'good':'warn',(ahead?'Comfortable lead':'Behind and running out of time')+' · '+Math.abs(bps).toFixed(1)+' bps with '+Math.round(rem)+'s left',85);
+  else if(z<0.35&&rem<=60) add('time','warn','Coin flip at the line · '+Math.round(rem)+'s left, any order can decide it',92);
+  else if(z<0.35) add('time','warn','Sitting on the line · '+fmt(bps)+' bps, no side in control yet',70);
+  else add('time',ahead?'good':'warn',lead+' side by '+Math.abs(bps).toFixed(1)+' bps · '+(z>=1?'solid':'thin')+' lead, '+Math.floor(rem/60)+':'+String(Math.round(rem%60)).padStart(2,'0')+' left',60);
+
+  // 2) Line tests / rejections (losing side keeps failing to cross)
+  if(mem.lineRej>=1&&Math.abs(d)<=8*tol&&el>20){
+    const side=mem.lineSide>0?'DOWN':'UP';                    // the side that tried to cross
+    add('line',side===me?'bad':'good','Testing the line for '+side+' · rejected '+(mem.lineRej===1?'once':mem.lineRej+'×'),80);
+  }
+  // 3) Window high / low tests
+  if(mem.hiTests>=2&&mem.hi-px<=3*tol) add('hi',me==='UP'?'warn':'good','Heavy resistance at the high · tested '+mem.hiTests+'×, not breaking',75);
+  if(mem.loTests>=2&&px-mem.lo<=3*tol) add('lo',me==='DOWN'?'warn':'good','Strong support at the low · tested '+mem.loTests+'×, holding',75);
+  // 4) Chop
+  if(mem.crosses.length>=3) add('chop','warn','Choppy · crossed the line '+mem.crosses.length+'× in 60s, low confidence',78);
+  // 5) Order book walls (only with a live book)
+  const bk=st.book;
+  if(bk){
+    if(bk.ask&&bk.ask.d<=Math.max(15,px*0.0004)) add('wallS',me==='UP'?'warn':'good','Heavy resistance above · sell wall '+bk.ask.q.toFixed(1)+' BTC at $'+bk.ask.p.toFixed(0)+' ($'+bk.ask.d.toFixed(0)+' away)',72);
+    if(bk.bid&&bk.bid.d<=Math.max(15,px*0.0004)) add('wallB',me==='DOWN'?'warn':'good','Strong support below · buy wall '+bk.bid.q.toFixed(1)+' BTC at $'+bk.bid.p.toFixed(0)+' ($'+bk.bid.d.toFixed(0)+' away)',72);
+    if(Math.abs(bk.imb)>=0.5) add('imb',(bk.imb>0)===(me==='UP')?'good':'warn','Book leaning '+(bk.imb>0?'UP':'DOWN')+' · '+Math.round(Math.abs(bk.imb)*100)+'% more '+(bk.imb>0?'buyers':'sellers')+' waiting near price',55);
+    const pl=(bk.pulls||[]).slice(-1)[0];
+    if(pl) add('pull','info',(pl.side==='B'?'Buy':'Sell')+' wall pulled at $'+pl.p.toFixed(0)+' · possible fake order (spoof)',65);
+  }
+  // 6) Big orders / flow
+  if(st.bd!==0) add('burst',(st.bd>0)===(me==='UP')?'good':'bad','Burst of big orders '+(st.bd>0?'BUYING':'SELLING')+' · pressure '+(st.bd>0?'up':'down')+' right now',88);
+  else if(Math.abs(st.f10)>=0.85&&Math.abs(st.f60)>=0.3&&Math.sign(st.f60)===Math.sign(st.f10)) add('flow',(st.f10>0)===(me==='UP')?'good':'warn','Steady '+(st.f10>0?'buying':'selling')+' · '+Math.round(Math.abs(st.f10)*100)+'% one-sided last 10s, still going',50);
+  // 7) Momentum (inflection: speeding moves keep going ~1 min, slowing ones do NOT reverse)
+  if(st.spd!==0&&el<285) add('spd',(st.spd>0)===(me==='UP')?'good':'bad','Speeding '+(st.spd>0?'up':'down')+' · fast moves usually carry for about a minute',70);
+  // 8) Binance lead (CL lags a few seconds)
+  if(st.lead!=null){const ld=st.lead-ptb;if(Math.sign(ld)!==Math.sign(d)&&Math.abs(ld/ptb*1e4)>=0.5&&rem>3)
+    add('lead',(ld>0)===(me==='UP')?'good':'bad','Binance already '+(ld>0?'above':'below')+' the line · Chainlink should follow in a few seconds',86);}
+  out.sort((x,y)=>y.pri-x.pri);
+  return {lead,bps,z,rem,me,ahead,items:out.slice(0,4)};
+}
+
+// ---------------- STABILIZER (pure): stops flicker. An item must show in 3 of the last 4 seconds to appear,
+// stays at least 8s once shown (its numbers keep updating), and the list keeps a steady order by priority.
+function lsStable(items,smem,t){
+  smem.h=smem.h||{};smem.on=smem.on||{};
+  for(const it of items){const h=smem.h[it.k]||(smem.h[it.k]={c:[],it:null});h.c.push(t);h.it=it;}
+  for(const k in smem.h){const h=smem.h[k];h.c=h.c.filter(x=>t-x<4);
+    if(!smem.on[k]&&h.c.length>=3)smem.on[k]={since:t};
+    if(smem.on[k]&&h.c.length===0&&t-smem.on[k].since>=8&&t-(smem.on[k].last||0)>=2)delete smem.on[k];
+    if(smem.on[k]&&h.c.length)smem.on[k].last=t;}
+  const live=Object.keys(smem.on).map(k=>smem.h[k].it).filter(Boolean);
+  const time=items.find(x=>x.k==='time');            // the time/safety line always shows, immediately
+  const rest=live.filter(x=>x.k!=='time').sort((a,b)=>b.pri-a.pri).slice(0,3);
+  return (time?[time]:[]).concat(rest);
+}
+
+const MK={good:'●',warn:'◐',bad:'○',info:'·'};
+let mem={},smem={},last=null,lastChange=null,timer=0;
+function card(){return document.getElementById('lsCard');}
+function shown(){const c=card();return !!(c&&c.offsetParent&&c.dataset.tabHide!=='true'&&!document.hidden);}
+window.__lsShown=shown;
+const E=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+const item=(lv,txt)=>{const d=E('div','lsI lv-'+lv);d.appendChild(E('i',null,MK[lv]||'·'));d.appendChild(document.createTextNode(txt));return d;};
+let sig='';
+function paint(){
+  const c=card();if(!c)return;if(!shown())return;bookSync();
+  const src=LS_SRC();const body=c.querySelector('#lsBody'),hdr=c.querySelector('#lsHdr');
+  if(!src){if(sig!=='wait'){sig='wait';hdr.replaceChildren();body.replaceChildren(item('info','waiting for live price…'));}return;}
+  const st=Object.assign({W:Math.floor(src.now/300)*300},src);
+  if(src.book){const w=walls();st.book={ask:w.ask,bid:w.bid,imb:w.imb,pulls:LS_BOOK.pulls};}
+  const r=lsEval(st,mem);if(mem.W!==smem.W){smem={W:mem.W};}r.items=lsStable(r.items,smem,Math.floor(src.now));
+  const flip=Math.max(0,Math.min(50,50*Math.exp(-0.6*r.z*r.z)));
+  const tl=Math.floor(r.rem/60)+':'+String(Math.floor(r.rem%60)).padStart(2,'0'),bp=(r.bps>=0?'+':'−')+Math.abs(r.bps).toFixed(1)+' bps',fl=(flip<1?'<1':flip.toFixed(0))+'% flip';
+  const key=r.items.map(x=>x.k+'\u0001'+x.txt).join('|');   // t551: key and text kept apart (the module's /^[a-zA-Z]+/ strip also ate the first word)
+  if(last!==null&&r.items[0]&&last.split('|')[0]!==(r.items[0].k+'\u0001'+r.items[0].txt))lastChange={t:Date.now(),txt:last.split('|')[0].split('\u0001')[1]||''};
+  last=key;const pv=lastChange&&Date.now()-lastChange.t<60000?Math.round((Date.now()-lastChange.t)/1000)+'s ago: '+lastChange.txt:'';
+  const s2=r.lead+bp+tl+fl+key+pv+(document.body.classList.contains('detach')?'d':'');if(s2===sig)return;sig=s2;
+  const pill=E('span','lsPill '+(r.lead==='UP'?'lsUp':'lsDn'),r.lead==='UP'?'↑ UP':'↓ DOWN');
+  const m=E('span','lsM');m.title='rough flip chance from distance and time left';const mi=E('i');mi.style.width=(flip*2).toFixed(0)+'%';mi.style.background=flip<10?tc('up'):flip<25?tc('warn'):tc('dn');m.appendChild(mi);
+  hdr.replaceChildren(pill,E('b',null,bp),E('span','lsT',tl),m,E('span','lsF',fl));
+  const kids=r.items.map(x=>item(x.lv,x.txt));if(pv)kids.push(E('div','lsPrev',pv));body.replaceChildren(...kids);
+}
+function start(){if(timer)return;timer=setInterval(()=>{try{paint();}catch(e){}},1000);}
+window.LiveStatus={start,lsEval,lsStable,_mem:()=>mem};
+})();
+try{LiveStatus.start();}catch(e){}
 };
 if(window.__GB_OK)window.__GB_bootApp();
 </script></body></html>
