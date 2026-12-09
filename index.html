@@ -40,6 +40,7 @@ header{position:sticky;top:0;z-index:9;background:#0d0d0f;border-bottom:1px soli
 .flip{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;color:var(--m)}
 #chartBox{position:relative;height:260px;margin-top:6px}#chart{position:absolute;inset:0}#chState{position:absolute;left:8px;bottom:34px;max-width:calc(100% - 90px);z-index:4;font:600 10px var(--f);color:#9aa0a8;background:rgba(20,21,24,.85);border:1px solid var(--l);border-radius:6px;padding:2px 7px;pointer-events:none;display:none}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tg button i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:0}.tg button:not(.on) i{opacity:.3}.tg button{background:#1c1d21;color:var(--m);border:1px solid var(--d);border-radius:6px;padding:4px 10px;font:600 11px var(--f)}.tg button.on{color:#fff;border-color:#fff}
+.tg .vwbGear{padding:3px 6px;font-size:12px;line-height:1}.vwbPop{position:absolute;z-index:40;background:#1c1d21;border:1px solid var(--l);border-radius:8px;padding:8px 10px;font:12px var(--f);color:var(--t);box-shadow:0 6px 20px rgba(0,0,0,.5);display:grid;gap:6px;min-width:190px}.vwbPop label{display:flex;justify-content:space-between;align-items:center;gap:8px}.vwbPop input{width:64px;background:#141518;color:var(--t);border:1px solid var(--l);border-radius:5px;padding:2px 5px;font:12px var(--f)}.vwbPop .mu{font-size:10.5px}
 h3{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);font-weight:600;display:flex;align-items:center}
 h3 .r{margin-left:auto;text-transform:none;letter-spacing:0;color:#fff;font-size:13px}
 .ck{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #111;cursor:pointer;font-size:14px}.ck:last-child{border:0}
@@ -312,7 +313,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <li>Early-call model v3 (Dec 2): a new early-call model runs in shadow only for the 0:30–2:30 boxes (elapsed 25–155s). It records p3 / p3side beside the current early chance, plus held30 (true when the price stayed on the call side of the Price to Beat for every second of the last 30s). Cumulative Brier, win rate, top 20% confidence, and held30 scores (oldest 70% / newest 30%, by window order) are kept in the published record and in engine state (merged on a PC/box handoff, never reset), so the comparison is not limited to the last 200 windows. Every settled window is also appended to a local log: /workspace/btc5m-runner/v3-shadow.jsonl on the box, or %USERPROFILE%\GreedBot\v3-shadow.jsonl on the PC. The admin V3 SHADOW tab shows these cumulative totals. It does not change the live call, lock, stamp side, THE CALL, Top 3, stars, or the paper trader. Promotion is manual: v3 replaces the early chance only if, on at least 300 live windows, it has a lower Brier than the current chance on both halves.</li><li>Update (Dec 3): order-flow tilt drops flow and reverses the EMA term; the checklist EMA item is now "EMA not chasing," and Momentum agrees is held at 0. PRE probability is flipped, and the PRE box still says coin flip unless it is a strong PRE call (55% or more). Live calls, locks, THE CALL, Top 3, stars and the paper trader are unchanged.</li>
 <li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li><li>History tab (Dec 8): Patterns is now History, with two pages: Patterns (unchanged) and Calls (the last 20 settled windows, lock strip only, each call green if right, red if wrong, grey if no call).</li><li>Collapsible chart (Dec 8): the ▾ button on the Chart card hides the chart and its controls, leaving only the LEAD / CL / GAP prices, the lead-adjusted line, the last-10 results and the pattern line; remembered on this device.</li><li>Yen preset (Dec 9): the Yen button now applies Anthony's desktop layout. Row 1, three equal columns: Testing (compact: record and notes, stretched to the row height) | the Chart (compact) with the compact Lock strip under it | History → Calls (compact win-rate boxes) with the compact Distance · risk under it. Row 2: MACD full width (chart about 70%, window call and live scoreboard about 30%). Row 3: Level 2 full width (depth ladder | walls, alerts, imbalance and tape | heatmap). Every other tab is hidden. Yen on uses a fixed arrangement (row heights still follow the live content, so it cannot tear); clicking Yen again turns it off and restores the tabs, compact/full states, chart width, Desktop mode and History page you had before. Below 1000px it stays the stacked one-column view. Saved on this device; display only.</li>
 <li>Calls by direction (Dec 9): History → Calls has a second row of toggles, All / ↑ UP / ↓ DOWN (it replaces the earlier per-checkpoint toggle). ↑ UP counts only UP calls and ↓ DOWN only DOWN calls; in every row and every checkpoint box the other direction's calls show grey and dimmed as "not counted", and the win rates, records and n in the summary and the compact boxes use the chosen direction only. All keeps the current behaviour. It combines with the 75¢ / 85¢ / 99¢ held-to filter using the same win rules: with a level on, held = win; with All, settlement decides. The summary line shows the direction's total, e.g. "↑ UP 41-19 68% · n 60", and the compact boxes show the per-checkpoint rates for that direction, over the last 100 windows. Remembered on this device (new key btc5m2_histDir); display only.</li>
-<li>Detach (Dec 9): the Detach button next to Yen turns the whole site gray and black on slate, including candles, volume, indicators, chips, the lock strip and the MACD/Level 2 charts, so prices and calls read as facts, not emotions. Updated Dec 9: Detach now uses only black, gray and dark blue, with no white or bright colours: dark slate page and cards, soft gray text, up = steel blue, down = near-black with a gray outline, and the ↑/↓ arrows stay readable (down arrows are a gray glyph). Remembered on this device. Display only.</li>
+<li>VWAP bands (Dec 9): toggle on the main chart, rolling 100-candle VWAP with ±2 volume-weighted stdev bands (length, multiplier and smoothing adjustable). The bot logs where price sits in the 1-minute bands at every stamp; it feeds the shadow side model and a new gate rule (take the 0:30 call when price breaks out of the band on the call's side), and only changes trading if the go-live gate promotes it on real asks.</li><li>Detach (Dec 9): the Detach button next to Yen turns the whole site gray and black on slate, including candles, volume, indicators, chips, the lock strip and the MACD/Level 2 charts, so prices and calls read as facts, not emotions. Updated Dec 9: Detach now uses only black, gray and dark blue, with no white or bright colours: dark slate page and cards, soft gray text, up = steel blue, down = near-black with a gray outline, and the ↑/↓ arrows stay readable (down arrows are a gray glyph). Remembered on this device. Display only.</li>
 <li>Live Status (Dec 9): a skinny Live Status tab narrates what the chart is doing right now: who is ahead and by how many bps, time left and a rough flip-chance meter, then up to 3 more live statuses (line tests and rejections, tests of the window high/low, chop, order-book walls and pulled walls, book imbalance, bursts of big orders, steady one-sided flow, speeding moves, Binance already across the line), plus what changed last. An item must show in 3 of 4 seconds to appear and stays at least 8s, so it does not flicker. It reads the CL proxy, the price to beat, the 300s volatility, the lead-adjusted Binance price, order flow and the Level 2 tab's existing order-book socket (which stays open while Live Status is visible); good/bad is from THE CALL's side, or the leading side before a call. Markers: ● for the call · ◐ caution (white, no amber) · ○ against · · info. Compact shows the header and the top status; clean mode hides the time and the last-change line. Not in the Yen preset. Display only: never changes the call, lock, stamps, sim, records or the gate.</li>
 <li>Arrows (Dec 9): UP/DOWN are now marked with arrows (↑ / ↓) instead of triangles everywhere they show a side: THE CALL, the lock strip, Calls history, the MACD FOLLOW/FADE boxes, the sim and the records. The ▾/▸ collapse toggles are unchanged. Display only.</li>
 <li>Calls in compact (Dec 9): in compact mode History → Calls shows one row of time boxes (PRE, 0:30 … 4:30, the lock-strip checkpoints). Each box is the win rate of that checkpoint's call against the settled side over the windows in view (last 20, or last 100 with a held-to filter on, counting only calls that reached that price), coloured on the green/red scale, with n underneath. Full mode is unchanged. Display only.</li>
@@ -385,7 +386,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="card wm" id="signsCard" data-tab="Signs" style="padding-bottom:18px"><h3>Market signs <span class="r mu" style="font-size:11px" id="signsSt">live</span></h3><div id="signsB" class="mu">watching the tape, books and levels…</div></div>
 <div class="card wm" data-tab="Chart" style="padding-bottom:18px"><h3><button id="chTog" class="b" style="padding:0 6px;margin-right:6px" title="collapse / expand the chart">▾</button><span id="chSrc">Chainlink BTC/USD</span> · <span id="chTitle">1s candles · this window</span> <span class="r mu" style="font-size:11px">same as Polymarket · PTB dashed</span></h3>
 <div id="pxTop"><div class="pxB" id="pxLd"><span data-s="Binance">LEAD · Binance</span><b>--</b><i>&nbsp;</i></div><div class="pxB" id="pxPm"><span id="pxPmL" data-s="CL" title="Chainlink BTC/USD, the feed Polymarket settles on">POLYMARKET · CL</span><b>--</b><i>&nbsp;</i></div><div class="pxB" id="pxGap"><span id="pxGapL" data-s="gap" title="Gap between our CL proxy (Coinbase/Kraken minus a learned basis, shown as a 60s average) and the official 60s Chainlink TWAP the Polymarket chart uses. Official source: public /api/chainlink-candles (5-minute bars, 60s TWAP). The raw Chainlink socket moved to authenticated PolyBolt. Lag is from cross-correlating the last 3 minutes of official closes vs our TWAP, 1-second bins, ±24s. Trading is unchanged.">GAP · vs PM</span><b>--</b><i>&nbsp;</i><em class="pxMore" id="pxGapRoll"></em><em class="pxMore" id="pxGapPtb">PTB --</em></div></div><div id="pxSub"><div id="leadRd" class="mu">lead-adjusted --</div><div id="resRow" title="last 10 settled 5-minute windows"></div></div><div id="patRow" class="mu"></div><div id="chTf" class="tgf" style="margin-top:6px"><button data-tf="1s">1s</button><button data-tf="5s">5s</button><button data-tf="15s">15s</button><button data-tf="1m">1m</button><button data-tf="5m">5m</button></div><div id="chCtl"><button class="b" id="chZo" title="zoom out · squeeze time (horizontal)">−</button><button class="b" id="chZi" title="zoom in · stretch time (horizontal)">+</button><button class="b" id="chLive" title="snap back to the live latest view">⟲ live</button><span id="chFol" title="tap to follow the current candle">following</span><span class="mu" id="lat" style="font-size:10px"></span><span class="mu" id="chHint">drag to pan · pinch / wheel to zoom</span></div><div id="featRd" class="mu" style="font-size:11px;margin-top:4px;line-height:1.5"></div><div id="chartBox"><div id="chart"></div><div id="chState"></div><div id="chWm">@lackofyen</div><div id="chYax" title="drag up/down to stretch prices · double-click resets"></div><div id="chXax" title="drag left/right to stretch time · double-click / double-tap resets"></div><div id="chGrip" title="drag to resize"></div></div>
-<div class="tg"><button data-k="bb" title="Bollinger Bands 20, 2σ, dashed mid"><i style="background:#b388ff"></i>Bollinger</button><button data-k="bm" title="Benchmark = price to beat (PTB)"><i style="background:#ffffff"></i>Benchmark</button><button data-k="bn" title="Binance BTCUSDT trade stream (spot leads Chainlink), ~100ms, shifted by the rolling 60s median Binance−Chainlink gap so it overlays Chainlink"><i style="background:#00e5ff"></i>Lead (adj.)</button><button data-k="tw" title="60-second average of Chainlink = what settles the market"><i style="background:#fff"></i>60s avg</button><button data-k="vol" title="Binance BTCUSDT volume per candle (Chainlink has no volume)"><i style="background:rgba(22,199,132,.5)"></i>Volume</button><button data-k="lg" title="Binance minus Chainlink gap + Binance 1s/3s move (readout)"><i style="background:#00e5ff"></i>Lead gap</button><button data-k="cvd" title="window CVD from Binance trades (readout)"><i style="background:#3fe07a"></i>CVD</button><button data-k="vwap" title="window VWAP from Binance volume (line)"><i style="background:#ff9ff3"></i>VWAP</button><button data-k="sim" title="the paper trader's buys and sells on the chart"><i style="background:transparent;color:#3fe07a;font-style:normal;width:auto;font-size:10px">↑↓</i>Sim. Buy/Sell</button><button data-k="hol" title="hollow candles: outlines and wicks, transparent bodies"><i style="background:transparent;border:1px solid #16c784"></i>Hollow candles</button><button data-k="e9"><i style="background:#cfd2d6"></i>EMA9</button><button data-k="e21"><i style="background:#8a8f98"></i>EMA21</button></div></div>
+<div class="tg"><button data-k="bb" title="Bollinger Bands 20, 2σ, dashed mid"><i style="background:#b388ff"></i>Bollinger</button><button data-k="bm" title="Benchmark = price to beat (PTB)"><i style="background:#ffffff"></i>Benchmark</button><button data-k="bn" title="Binance BTCUSDT trade stream (spot leads Chainlink), ~100ms, shifted by the rolling 60s median Binance−Chainlink gap so it overlays Chainlink"><i style="background:#00e5ff"></i>Lead (adj.)</button><button data-k="tw" title="60-second average of Chainlink = what settles the market"><i style="background:#fff"></i>60s avg</button><button data-k="vol" title="Binance BTCUSDT volume per candle (Chainlink has no volume)"><i style="background:rgba(22,199,132,.5)"></i>Volume</button><button data-k="lg" title="Binance minus Chainlink gap + Binance 1s/3s move (readout)"><i style="background:#00e5ff"></i>Lead gap</button><button data-k="cvd" title="window CVD from Binance trades (readout)"><i style="background:#3fe07a"></i>CVD</button><button data-k="vwap" title="window VWAP from Binance volume (line)"><i style="background:#ff9ff3"></i>VWAP</button><button data-k="vwb" title="VWAP bands: rolling VWAP of the last 100 candles of this timeframe with ±2 volume-weighted stdev bands (gear = settings)"><i style="background:#a5b4fc"></i>VWAP bands</button><button type="button" id="vwbGear" class="vwbGear" title="VWAP bands settings: length, multiplier, smoothing" aria-label="VWAP bands settings">⚙</button><button data-k="sim" title="the paper trader's buys and sells on the chart"><i style="background:transparent;color:#3fe07a;font-style:normal;width:auto;font-size:10px">↑↓</i>Sim. Buy/Sell</button><button data-k="hol" title="hollow candles: outlines and wicks, transparent bodies"><i style="background:transparent;border:1px solid #16c784"></i>Hollow candles</button><button data-k="e9"><i style="background:#cfd2d6"></i>EMA9</button><button data-k="e21"><i style="background:#8a8f98"></i>EMA21</button></div></div>
 <div class="card wm" data-tab="Checklist"><h3>Signal checklist <span class="r" id="ckN">–</span></h3><div id="cks"></div></div>
 <div class="card wm" id="recCard" data-tab="Records" style="padding:8px 10px 22px"><h3 style="margin:0"><button id="ptTog" class="b" style="padding:0 6px;margin-right:6px" title="show/hide records">▾</button>Records <span class="r mu" style="font-size:10px" id="recSt"></span></h3><div id="ptBody">
 <div class="rtabs"><button data-p="calls">Calls</button><button data-p="lean">Lean</button><button data-p="paper">Paper trades</button><button data-p="sim">Sim history</button><button data-p="skip">Skipped</button><button data-p="learn">Learning</button><button data-p="scalp">Scalp</button></div>
@@ -780,6 +781,100 @@ html body.detach :is(#callTxt.bd,#scCall .sh.d,#trk #trkLoss){background:#0a0b0d
 </script>
 <script>
 window.__GB_bootApp=function(){if(window.__GB_booted)return;window.__GB_booted=1;
+// ===== GreedBot · VWAP BANDS (Dec 9). DISPLAY ONLY: a chart overlay, never read by THE CALL, lock, sim, records or the gate.
+// Rolling VWAP over the last N candles (default 100) with volume-weighted standard-deviation bands at ±K (default 2):
+//   tp_i  = (high_i + low_i + close_i) / 3                    (typical price of candle i)
+//   VWAP  = Σ tp_i·v_i / Σ v_i                                (over the last N candles)
+//   σ     = sqrt( Σ v_i·tp_i² / Σ v_i − VWAP² )               (volume-weighted stdev of tp)
+//   upper = VWAP + K·σ,  lower = VWAP − K·σ
+// Optional smoothing: EMA(S) of each of the three lines (S=1 = off). Candles with no volume get a tiny weight so the
+// lines never break (Chainlink candles have no volume of their own: use Binance volume for the same candle time).
+
+(function(){
+'use strict';
+const VWB={N:100,K:2,S:1};
+
+// ---------- pure: full series from candles [{time,high,low,close,volume}] (oldest first) ----------
+function vwbSeries(c,N=VWB.N,K=VWB.K,S=VWB.S){
+  const up=[],mid=[],lo=[];let sv=0,spv=0,sp2v=0;const q=[];
+  const a=S>1?2/(S+1):1;let eu=null,em=null,el=null;
+  for(let i=0;i<c.length;i++){
+    const x=c[i],tp=(x.high+x.low+x.close)/3,v=Math.max(+x.volume||0,1e-9);
+    q.push([tp,v]);sv+=v;spv+=tp*v;sp2v+=tp*tp*v;
+    if(q.length>N){const [t0,v0]=q.shift();sv-=v0;spv-=t0*v0;sp2v-=t0*t0*v0;}
+    if(q.length<Math.min(N,20))continue;                         // warm-up: needs 20 candles before drawing
+    const m=spv/sv,sd=Math.sqrt(Math.max(sp2v/sv-m*m,0));
+    let U=m+K*sd,M=m,L=m-K*sd;
+    if(a<1){eu=eu==null?U:eu+a*(U-eu);em=em==null?M:em+a*(M-em);el=el==null?L:el+a*(L-el);U=eu;M=em;L=el;}
+    up.push({time:x.time,value:U});mid.push({time:x.time,value:M});lo.push({time:x.time,value:L});
+  }
+  return {up,mid,lo};
+}
+
+// ---------- lightweight-charts glue ----------
+// make(chart): creates the 3 line series once. draw(candles): sets all data (call on load, timeframe change, settings change).
+// tick(candles): call on every live candle update; it recomputes only the tail (last N+1 candles) and updates the last point.
+let S_up=null,S_mid=null,S_lo=null,on=false,chartRef=null;
+const tc=(role)=>(typeof window.tc==='function'?window.tc(role):null);  // t568: Detach-aware site colours tc() (Detach engine)
+function colors(){const det=document.body.classList.contains('detach');
+  return det?{up:'#5b82b8',mid:'#7b8391',lo:'#5b82b8'}:{up:tc('vwbUp')||'#a5b4fc',mid:tc('vwbMid')||'#c7d2fe',lo:tc('vwbLo')||'#a5b4fc'};}
+function make(chart){if(S_up||!chart)return;chartRef=chart;const c=colors();
+  const base={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false};
+  S_up =chart.addLineSeries(Object.assign({},base,{color:c.up ,lineWidth:1,lineStyle:2}));   // dashed
+  S_mid=chart.addLineSeries(Object.assign({},base,{color:c.mid,lineWidth:2,lineStyle:0}));   // solid
+  S_lo =chart.addLineSeries(Object.assign({},base,{color:c.lo ,lineWidth:1,lineStyle:2}));   // dashed
+}
+function recolor(){if(!S_up)return;const c=colors();S_up.applyOptions({color:c.up});S_mid.applyOptions({color:c.mid});S_lo.applyOptions({color:c.lo});}
+function draw(candles){if(!S_up)return;if(!on||!candles||!candles.length){S_up.setData([]);S_mid.setData([]);S_lo.setData([]);return;}
+  const r=vwbSeries(candles);S_up.setData(r.up);S_mid.setData(r.mid);S_lo.setData(r.lo);}
+function tick(candles){if(!S_up||!on||!candles||candles.length<20)return;
+  const r=vwbSeries(candles.slice(-(VWB.N+Math.max(1,VWB.S*3)+1)));const n=r.mid.length;if(!n)return;
+  S_up.update(r.up[n-1]);S_mid.update(r.mid[n-1]);S_lo.update(r.lo[n-1]);}
+function setOn(v,candles){on=!!v;draw(candles);}
+function setParams(p,candles){Object.assign(VWB,p);try{localStorage.setItem('btc5m2_vwb',JSON.stringify(VWB));}catch(e){}draw(candles);}
+try{const p=JSON.parse(localStorage.getItem('btc5m2_vwb')||'null');if(p&&p.N>=5&&p.N<=500&&p.K>0&&p.K<=5&&p.S>=1&&p.S<=50)Object.assign(VWB,p);}catch(e){}
+// last-value readout for the chart's feature line: price position inside the bands, 0% = lower, 100% = upper
+function readout(price,candles){if(!candles||candles.length<20)return null;const r=vwbSeries(candles.slice(-(VWB.N+VWB.S*3+1)));const n=r.mid.length;if(!n)return null;
+  const U=r.up[n-1].value,M=r.mid[n-1].value,L=r.lo[n-1].value;return {U,M,L,pos:U>L?(price-L)/(U-L):0.5};}
+window.VWB={params:VWB,vwbSeries,make,draw,tick,setOn,setParams,recolor,readout};
+if(typeof module!=='undefined')module.exports={vwbSeries};
+})();
+// ===== owner t568 / GB-71 (Dec 9): VWAP BANDS wiring. Part A = chart overlay (display only). Part B = bot inputs, SHADOW ONLY: logged per stamp
+// (lx.vwbPos / lx.vwbOut), added to the S_MODEL candidate z, a new gate rule R_VWB and the R_SKIP test; each only reaches THE CALL if the go-live gate
+// promotes that rule on real asks. Nothing here writes a call, lock, stamp side or sim trade.
+// Binance kline store for the bands: 1m (bot, fixed 100 × 2) and 5m (chart 5m volume). Fed by REST (limit 300) + the shared MACDHUB kline socket.
+const VWBK={60:new Map(),300:new Map(),seedT:0,busy:0};
+function vwbPut(tf,t,o,h,l,c,v){const M=VWBK[tf];if(!M||!(c>0)||!(t>0))return;M.set(t,{time:t,open:o,high:h,low:l,close:c,volume:v});if(M.size>420){const ks=[...M.keys()].sort((a,b)=>a-b);for(let i=0;i<M.size-400;i++)M.delete(ks[i]);}}
+function vwbKline(k){try{const tf={'1m':60,'5m':300}[k.i];if(tf)vwbPut(tf,k.t/1000,+k.o,+k.h,+k.l,+k.c,+k.v);}catch(e){}}
+async function vwbSeed(){if(VWBK.busy)return;VWBK.busy=1;try{for(const[tf,iv]of[[60,'1m'],[300,'5m']]){const j=await bnKl('symbol=BTCUSDT&interval='+iv+'&limit=300');if(Array.isArray(j))for(const x of j)vwbPut(tf,Math.floor(x[0]/1000),+x[1],+x[2],+x[3],+x[4],+x[5]);}VWBK.seedT=Date.now();}catch(e){}VWBK.busy=0;}
+function vwbList(tf){const M=VWBK[tf];return M?[...M.values()].sort((a,b)=>a.time-b.time):[];}
+try{setTimeout(vwbSeed,1500);setInterval(()=>{const L=vwbList(60),last=L[L.length-1];if(Date.now()-VWBK.seedT>600000||!last||Date.now()/1000-last.time>180)vwbSeed();},60000);}catch(e){}
+// Part B: position of price in the 1-minute bands (100, ×2, no smoothing), independent of the chart toggle/settings
+function vwbBot(px){try{if(!(px>0)||!window.VWB)return null;const L=vwbList(60);if(L.length<20)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;
+  const r=VWB.vwbSeries(L.slice(-110),100,2,1),n=r.mid.length;if(!n)return null;const U=r.up[n-1].value,Lo=r.lo[n-1].value;if(!(U>Lo))return null;
+  return{pos:(px-Lo)/(U-Lo),out:px>U?1:px<Lo?-1:0,U,M:r.mid[n-1].value,L:Lo};}catch(e){return null;}}
+// Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
+function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
+  return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
+let vwbLastDraw=0,vwbLastTick=0;
+function vwbDraw(){try{if(!window.VWB)return;VWB.make(ch);const on=!!CH.vwb;if(!on){VWB.setOn(false,null);vwbLastDraw=0;return;}VWB.setOn(true,null);VWB.draw(vwbChartCandles());vwbLastDraw=Date.now();}catch(e){}}
+function vwbTick(){try{if(!window.VWB||!CH.vwb)return;const n=Date.now();if(n-vwbLastTick<900)return;vwbLastTick=n;if(!vwbLastDraw||n-vwbLastDraw>60000){vwbDraw();return;}VWB.tick(vwbChartCandles());}catch(e){}}
+function vwbReadout(){try{if(!CH.vwb||!window.VWB)return '';const cs=vwbChartCandles();if(!cs.length)return '';const px=cs[cs.length-1].close,r=VWB.readout(px,cs);if(!r)return '';
+  const f=v=>'$'+v.toFixed(2);return '<span title="rolling VWAP bands ('+VWB.params.N+' candles, ×'+VWB.params.K+') on this chart\'s timeframe · display only">VWAP bands: price at <b>'+Math.round(r.pos*100)+'%</b> of band (upper '+f(r.U)+' · mid '+f(r.M)+' · lower '+f(r.L)+')</span>';}catch(e){return '';}}
+// settings gear
+;(()=>{try{const g=document.getElementById('vwbGear');if(!g)return;let pop=null;
+  const close=()=>{if(pop){pop.remove();pop=null;}};
+  g.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pop){close();return;}
+   pop=document.createElement('div');pop.className='vwbPop';const P=VWB.params;
+   const row=(lab,id,val,min,max,step)=>{const l=document.createElement('label');const s=document.createElement('span');s.textContent=lab;const i=document.createElement('input');i.type='number';i.id=id;i.value=val;i.min=min;i.max=max;i.step=step;l.appendChild(s);l.appendChild(i);return l;};
+   pop.appendChild(row('Length (candles)','vwbN',P.N,5,500,1));pop.appendChild(row('Multiplier (× stdev)','vwbK',P.K,0.5,5,0.1));pop.appendChild(row('Smoothing (EMA, 1 = off)','vwbS',P.S,1,50,1));
+   const mu=document.createElement('div');mu.className='mu';mu.textContent='Chart bands only · saved on this device · display only';pop.appendChild(mu);
+   const host=g.parentElement;host.style.position=host.style.position||'relative';host.appendChild(pop);
+   pop.addEventListener('click',ev=>ev.stopPropagation());
+   pop.addEventListener('change',()=>{const N=Math.round(+pop.querySelector('#vwbN').value),K=+pop.querySelector('#vwbK').value,S=+pop.querySelector('#vwbS').value;
+    const p={};if(N>=5&&N<=500)p.N=N;if(K>0&&K<=5)p.K=K;if(S>=1&&S<=50)p.S=S;VWB.setParams(p,CH.vwb?vwbChartCandles():null);});
+   setTimeout(()=>document.addEventListener('click',function h(){close();document.removeEventListener('click',h);}),0);});
+}catch(e){}})();
 function Phi(x){const s=x<0?-1:1,z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z);
 const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);return 0.5*(1+s*y);}
 function diffMoments(st){const{t,W,L,S}=st,T=W+300;let mean,eff;
@@ -1431,21 +1526,23 @@ const MACDHUB={tf:null,last:{},seeded:0,ws:null,wsT:0,
  features(sig){try{if(!this.seeded||!(sig>0))return null;const sm=sig*Math.sqrt(60),s5=sm*Math.sqrt(5),A=this.tf[60].std,B=this.tf[60].fast,C=this.tf[300].std;if(A.n<35||B.n<18||C.n<35)return null;const a=A.done(),b=B.done(),c=C.done(),k=v=>Math.max(-5,Math.min(5,isFinite(v)?v:0));
   return[a.macd/sm,a.hist/sm,a.slope/sm,b.macd/sm,b.hist/sm,b.slope/sm,c.macd/s5,c.hist/s5].map(k);}catch(e){return null;}}};
 function mhConnect(){let ws;try{ws=new WebSocket('wss://data-stream.binance.vision/stream?streams=btcusdt@kline_1m/btcusdt@kline_5m/btcusdt@kline_15m');}catch(e){return setTimeout(mhConnect,5000);}MACDHUB.ws=ws;MACDHUB.wsT=Date.now();
- ws.onmessage=ev=>{try{MACDHUB.wsT=Date.now();const k=JSON.parse(ev.data).data.k,tf={'1m':60,'5m':300,'15m':900}[k.i];try{if(window.ML2)window.ML2.kl(k);}catch(x){}if(tf&&MACDHUB.seeded)MACDHUB.onKline(tf,k.t/1000,+k.c,!!k.x);}catch(e){}};
+ ws.onmessage=ev=>{try{MACDHUB.wsT=Date.now();const k=JSON.parse(ev.data).data.k,tf={'1m':60,'5m':300,'15m':900}[k.i];try{if(window.ML2)window.ML2.kl(k);}catch(x){}try{vwbKline(k);}catch(x){}if(tf&&MACDHUB.seeded)MACDHUB.onKline(tf,k.t/1000,+k.c,!!k.x);}catch(e){}};
  ws.onclose=()=>{if(MACDHUB.ws===ws){MACDHUB.ws=null;setTimeout(mhConnect,5000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
 try{if(typeof WebSocket!=='undefined'){MACDHUB.reset();MACDHUB.seed();mhConnect();setInterval(()=>{try{if(MACDHUB.ws&&Date.now()-MACDHUB.wsT>60000){const w=MACDHUB.ws;MACDHUB.ws=null;wsKill(w);setTimeout(mhConnect,1000);}}catch(e){}},5000);}}catch(e){}
 const MACD_W={30:[-0.0082,-0.0503,-0.0527,-0.0206,-0.0210,-0.1708,-0.2600,-0.0181,0.0115],60:[-0.0159,-0.0506,-0.1173,0.1614,-0.0599,-0.4343,-0.9066,-0.0179,0.0002],90:[-0.0092,-0.0309,-0.0970,0.1158,-0.0797,-0.3564,-0.7046,-0.0206,-0.0155]};
 function macdWeights(el){if(!(el>=15&&el<=225))return null;const K=[30,60,90];if(el<=30)return MACD_W[30];if(el>90)return null; /* S_MODEL uses MACD 0:30-1:30 only */for(let i=0;i<2;i++){const a=K[i],b=K[i+1];if(el<=b){const t=(el-a)/(b-a);return MACD_W[a].map((v,j)=>v+(MACD_W[b][j]-v)*t);}}return null;}
 function macdAdjust(pUp,el,F){const w=macdWeights(el);if(!w||!F||!(pUp>0&&pUp<1))return pUp;const c=Math.min(0.999,Math.max(0.001,pUp));let L=Math.log(c/(1-c))+w[0];for(let j=0;j<8;j++)L+=w[j+1]*(F[j]||0);return 1/(1+Math.exp(-L));}
 // side-rule candidates at a stamp: S_MODEL = calibrated chance UP + MACD + L2 joint weights + inflection in logit space (no side lock); S_FLOW = flip when 10s flow AND MACD15 both point against the call
-function sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw){const s=side==='UP'?1:-1,o=side==='UP'?'DOWN':'UP',m=mw?Math.sign(m15):0;let cp=null,cs=null;
+function sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw,vb){const s=side==='UP'?1:-1,o=side==='UP'?'DOWN':'UP',m=mw?Math.sign(m15):0;let cp=null,cs=null;
  if(pUp!=null&&isFinite(pUp)){let p=pUp;try{p=macdAdjust(p,el,MACDHUB.features(sig));}catch(e){}const c=Math.min(0.999,Math.max(0.001,p));let z=Math.log(c/(1-c));
-  z+=-0.0129*(f10||0)-0.0945*(f60||0)+0.0816*((f10||0)-(f60||0))-0.1395*(bd||0)-0.1383*m+0.275*((iv&&iv.slow)||0)-0.267*((iv&&iv.speed)||0);cp=1/(1+Math.exp(-z));cs=cp>=0.5?'UP':'DOWN';}
+  z+=-0.0129*(f10||0)-0.0945*(f60||0)+0.0816*((f10||0)-(f60||0))-0.1395*(bd||0)-0.1383*m+0.275*((iv&&iv.slow)||0)-0.267*((iv&&iv.speed)||0);
+  if(vb&&vb.pos!=null&&isFinite(vb.pos))z+=-0.368*(vb.pos-0.5);   // t568 B1: VWAP-band position (1m, 100, ×2), shadow side-model term
+  cp=1/(1+Math.exp(-z));cs=cp>=0.5?'UP':'DOWN';}
  return{cs,cp,fs:mw&&Math.sign(f10||0)===-s&&m===-s?o:side};}
 // ---------- owner t545: go-live gate. Engine computes it (gateCompute on its window log) and publishes record.gate; GATE_CUR on the engine, record.gate on the page. Any error = every rule SHADOW. ----------
-let GATE_CUR=null;const GATE_RULES=['R_SKIP','R_GREEN','R_FOLLOW','R_ASK85'],GATE_TAKE=['R_GREEN','R_FOLLOW','R_ASK85'],GATE_SLOTS=['30','60','90','120','150','180','210','240','270'];
+let GATE_CUR=null;const GATE_RULES=['R_SKIP','R_GREEN','R_FOLLOW','R_ASK85','R_VWB'],GATE_TAKE=['R_GREEN','R_FOLLOW','R_ASK85','R_VWB'],GATE_SLOTS=['30','60','90','120','150','180','210','240','270'];
 function gateLive(id){try{const g=GATE_CUR||(typeof S!=='undefined'&&S&&S.pvRec&&S.pvRec.gate)||null,r=g&&!g.err&&g.rules&&g.rules[id];return !!(r&&r.state==='LIVE');}catch(e){return false;}}
-function gateTakeOk(id,v,ask){return id==='R_SKIP'?v.light!=='R':id==='R_GREEN'?v.light==='G':id==='R_FOLLOW'?v.fol===1:id==='R_ASK85'?(ask!=null&&ask>=0.85):true;}
+function gateTakeOk(id,v,ask){const vs=v&&v.side==='UP'?1:v&&v.side==='DOWN'?-1:0;return id==='R_SKIP'?(v.light!=='R'&&!(vs&&v.vwbOut===-vs)):id==='R_VWB'?!!(vs&&v.vwbOut===vs):id==='R_GREEN'?v.light==='G':id==='R_FOLLOW'?v.fol===1:id==='R_ASK85'?(ask!=null&&ask>=0.85):true;}
 // paper trader: entries in the 0:30 slot (0:30-0:59) must pass every LIVE take/skip rule
 function gateBlock030(win){try{const live=GATE_RULES.filter(gateLive);if(!live.length)return null;const x=win&&win.stamps&&win.stamps['30'],v=x&&x.lx;if(!v)return'gate: no 0:30 row yet ('+live.join(', ')+' live)';const a=v.wsAsk!=null?v.wsAsk:(x.mf?x.mf.a:null);for(const id of live)if(!gateTakeOk(id,v,a))return id==='R_SKIP'?'gate R_SKIP: red light':'gate '+id+': 0:30 filter not met';return null;}catch(e){return null;}}
 function gateAdjStamp(x,k){try{const v=x&&x.lx;if(!v||!v.side||!GATE_SLOTS.includes(k))return;let ns=null,rule=null;
@@ -1503,8 +1600,9 @@ function gateCompute(rows,prev,ovr,nowMs){const P=(prev&&prev.rules)||{},O=ovr||
  return out;}
 // per-window log row (stored in the stamp's shadow object, so it rides the normal record). Every slot: flow/burst/MACD15/inflection, side-rule candidates (cs/cp S_MODEL, fs S_FLOW), both sides' asks/bids. 0:30 adds the light (G/R/-), fol (R_FOLLOW), WS ask, mx.
 function l2Pack(side,entry,k,pUp,el,sig,pmx){try{const r=v=>v==null||!isFinite(v)?null:+(+v).toFixed(4),n=Date.now(),iv=inflect(),f10=flowN(10,n),f60=flowN(60,n),bd=burstDir(n),mw=M15.n>=13,s=side==='UP'?1:-1,px=v=>v!=null&&v>0&&v<1?+v:null;
- const qu=l2Q('UP',n),qd=l2Q('DOWN',n),sc=sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw),
+ const qu=l2Q('UP',n),qd=l2Q('DOWN',n),vb=(typeof vwbBot==='function')?vwbBot(S.bnPx>0&&Date.now()-S.bnT<10000?S.bnPx:S.clV):null,sc=sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw,vb),
   o={side,f10:r(f10),f60:r(f60),bd,m15:mw?r(m15):null,slow:iv.slow,speed:iv.speed,cs:sc.cs,cp:r(sc.cp),fs:sc.fs,aU:px(qu&&qu.a!=null?qu.a:pmx&&pmx.up),aD:px(qd&&qd.a!=null?qd.a:pmx&&pmx.dn),bU:px(qu&&qu.b!=null?qu.b:pmx&&pmx.upB),bD:px(qd&&qd.b!=null?qd.b:pmx&&pmx.dnB)};
+ o.vwbPos=vb?+(vb.pos).toFixed(4):null;o.vwbOut=vb?vb.out:null;   // t568: logged per stamp
  if(k==='30'||k==null){const q=side==='UP'?qu:qd,g=greenLight(side,entry),rd=redLight(side,entry);Object.assign(o,{entry:r(entry),f30:r(flowN(30,n)),dd:ddir(),light:entry==null?'-':rd?'R':g?'G':'-',fol:mw&&Math.sign(f10||0)===s&&Math.sign(m15)===s?1:0,wsAsk:q&&q.a!=null?q.a:null,wsAge:q?q.age:null,mx:null});}
  return o;}catch(e){return null;}}
 // owner t450u: stale-socket watchdog (page + engine). After a sleep, a phone tab switch or a VM pause a websocket can stay 'open'
@@ -1789,7 +1887,7 @@ function sparkSvg(v,w,h){if(!v||v.length<2)return '';w=w||100;h=h||28;let lo=Mat
  const c=window.tc?tc(v[v.length-1]>=0?'up':'dn'):(v[v.length-1]>=0?'#16c784':'#ea3943'),p=v.map((y,i)=>(i?'L':'M')+X(i)+' '+Y(y)).join('');
  return '<svg class="spk" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><line x1="1" x2="'+(w-1)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(170,182,200,.35)" stroke-dasharray="2 2" stroke-width="1"/><path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="1.3" stroke-linejoin="round"/></svg>';}
 // ---------- chart: 5m Chainlink candles, same as Polymarket's candle view (/api/chainlink-candles interval=5m: one candle per market window, open = value at window start = PTB) ----------
-const CH=Object.assign({e9:false,e21:false,bb:true,bm:true,bn:true,tw:true,tf:'1s',vol:true,lg:true,cvd:true,vwap:true,sim:true},jget(LS_CH,{}));delete CH.ich;
+const CH=Object.assign({e9:false,e21:false,bb:true,bm:true,bn:true,tw:true,tf:'1s',vol:true,lg:true,cvd:true,vwap:true,vwb:false,sim:true},jget(LS_CH,{}));delete CH.ich;
 const ch=LightweightCharts.createChart($('chart'),{autoSize:true,layout:{background:{color:'#1c1d21'},textColor:'#8a8f98',fontFamily:'Inter, sans-serif'},
  grid:{vertLines:{color:'#292b30'},horzLines:{color:'#292b30'}},rightPriceScale:{borderColor:'#222'},crosshair:{mode:0},handleScroll:{mouseWheel:false,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:false},axisDoubleClickReset:{time:true,price:false}},
  timeScale:{borderColor:'#222',timeVisible:true,secondsVisible:false,rightOffset:2,shiftVisibleRangeOnNewBar:false,lockVisibleTimeRangeOnResize:true,tickMarkFormatter:t=>CH.tf!=='5m'&&S.chW?mmss(t-S.chW):etT(t).replace(/ [AP]M/,'')},localization:{timeFormatter:t=>CH.tf!=='5m'&&S.chW?mmss(t-S.chW)+' into window · '+etT(t)+' '+TZA:etT(t)+' ET'}});
@@ -1832,8 +1930,8 @@ function ovTick(){ovEnsure();const c=S.curC;if(!c||!S.ovBars||!S.ovBars.length)r
   volLive();}catch(e){}}
 try{window.ovSnap=()=>{const p=S.ovBars&&S.ovBars.length&&CH.bb?bollLast(S.ovBars):null;return{t:S.curC&&S.curC.time,close:S.curC&&S.curC.close,tf:CH.tf,U:p&&p.U.value,M:p&&p.M.value,L:p&&p.L.value,e9:S.e9Last,e21:S.e21Last};};}catch(e){}
 
-function applyCh(){volS.applyOptions({visible:!!CH.vol});cS.applyOptions(CH.hol?{upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:'rgba(22,199,132,.35)',borderDownColor:'rgba(234,57,67,.35)',wickUpColor:'rgba(22,199,132,.35)',wickDownColor:'rgba(234,57,67,.35)'}:{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});e9s.applyOptions({visible:CH.e9});e21s.applyOptions({visible:CH.e21});for(const x of[bbU,bbL,bbM])x.applyOptions({visible:CH.bb});ptbV=null;document.querySelectorAll('.tg button').forEach(b=>b.classList.toggle('on',!!CH[b.dataset.k]));}
-document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{CH[b.dataset.k]=!CH[b.dataset.k];jset(LS_CH,CH);applyCh();S.chT=0;S.cN=null;try{if(S.lastR)drawChart(S.lastR);}catch(e){}});applyCh();
+function applyCh(){volS.applyOptions({visible:!!CH.vol});cS.applyOptions(CH.hol?{upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:'rgba(22,199,132,.35)',borderDownColor:'rgba(234,57,67,.35)',wickUpColor:'rgba(22,199,132,.35)',wickDownColor:'rgba(234,57,67,.35)'}:{upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});e9s.applyOptions({visible:CH.e9});e21s.applyOptions({visible:CH.e21});for(const x of[bbU,bbL,bbM])x.applyOptions({visible:CH.bb});ptbV=null;document.querySelectorAll('.tg button').forEach(b=>{if(b.dataset.k)b.classList.toggle('on',!!CH[b.dataset.k]);});}
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{if(!b.dataset.k)return;   /* t568: the VWAP bands gear has no data-k */CH[b.dataset.k]=!CH[b.dataset.k];jset(LS_CH,CH);applyCh();S.chT=0;S.cN=null;try{if(S.lastR)drawChart(S.lastR);}catch(e){}});applyCh();
 function emaPts(pts,n){const k=2/(n+1),o=[];let e=null;for(const p of pts){e=e==null?p.value:p.value*k+e*(1-k);o.push({time:p.time,value:e});}return o;}
 // owner t386/t528: follow pins the live candle at CH_FOLLOW_LEFT of the plot (0.68). Apply only when the live
 // bar's time/index changes or its x-ratio drifts more than CH_FOLLOW_DRIFT (0.03) — not on every tick
@@ -1913,7 +2011,7 @@ function drawChart(R){if(R.X==null)return;if(CH.tf!=='5m')return drawSub(R);S.ch
  if(R.O!=null&&(R.O!==ptbV||S.ptbOff!==R.official)){S.ptbOff=R.official;ptbV=R.O;if(ptbLine)cS.removePriceLine(ptbLine);ptbLine=CH.bm?cS.createPriceLine({price:R.O,color:OVC.bm,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Benchmark PTB'+(R.official?'':' est.')}):cS.createPriceLine({price:R.O,color:'#cfd2d6',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:R.official?'PTB':'PTB est.'});}ptbTint(R.X);
  // indicators use up to 60 candles of history; the chart shows the last 30 (+13 ahead for the cloud)
  const all=out,t0=W-29*300,vis=a=>a.filter(p=>p.time>=t0);
- cS.setData(all);{const lc=out[out.length-1];S.curC=lc&&lc.time===W?{...lc}:null;}volS.setData(CH.vol?out.map(c=>({time:c.time,value:c.time===W?Math.max(BV.k5.get(c.time)||0,bvSum(W,W+300)):(BV.k5.get(c.time)||0),color:vcol(c)})).filter(x=>x.value>0):[]);const nK=out.length;if(S.cN!==nK)S.cN=nK;
+ cS.setData(all);vwbDraw();{const lc=out[out.length-1];S.curC=lc&&lc.time===W?{...lc}:null;}volS.setData(CH.vol?out.map(c=>({time:c.time,value:c.time===W?Math.max(BV.k5.get(c.time)||0,bvSum(W,W+300)):(BV.k5.get(c.time)||0),color:vcol(c)})).filter(x=>x.value>0):[]);const nK=out.length;if(S.cN!==nK)S.cN=nK;
  
  if(CH.bb){const B0=boll(all),Bb={U:vis(B0.U),L:vis(B0.L),M:vis(B0.M)};bbU.setData(Bb.U);bbL.setData(Bb.L);bbM.setData(Bb.M);}else for(const x of[bbU,bbL,bbM])x.setData([]);
  
@@ -2238,7 +2336,7 @@ const ema=(a,x,k=0.1)=>a==null?x:a+k*(x-a);
 function liveTw(){const s=Math.floor(Date.now()/1000);let sum=0,n=0;for(let k=s-59;k<=s;k++){const v=S.cl.get(k);if(v!=null){sum+=v;n++;}}return n>=45?sum/n:S.clV;}
 function chTickQ(ms,v){const rx=Date.now();LT.clN++;if(ms>1e12)LT.clDl=ema(LT.clDl,rx-ms);LT.cl.push([rx,v]);if(LT.cl.length>3000)LT.cl.splice(0,1000);
  if(chQ)return;const t0=performance.now();chQ=requestAnimationFrame(()=>{chQ=0;try{if(CH.tf!=='5m'){subTick(t0);return;}const c=S.curC;if(!c||c.time!==Math.floor(Date.now()/300000)*300)return;const X=liveTw();if(X==null)return;
-  c.close=X;if(X>c.high)c.high=X;if(X<c.low)c.low=X;if(v>c.high)c.high=v;if(v<c.low)c.low=v;cS.update(c);ovTick();LT.paint=ema(LT.paint,performance.now()-t0);}catch(e){}});}
+  c.close=X;if(X>c.high)c.high=X;if(X<c.low)c.low=X;if(v>c.high)c.high=v;if(v<c.low)c.low=v;cS.update(c);ovTick();vwbTick();LT.paint=ema(LT.paint,performance.now()-t0);}catch(e){}});}
 function bnTickQ(px,T,q,mk){const rx=Date.now();if(q>0&&T>1e12){const k=Math.floor(T/1000);BV.s.set(k,(BV.s.get(k)||0)+q);if(!mk)BV.b.set(k,(BV.b.get(k)||0)+q);BV.c.set(k,px);BV.pv.set(k,(BV.pv.get(k)||0)+px*q);if(!BV.h.has(k)||px>BV.h.get(k))BV.h.set(k,px);if(!BV.l.has(k)||px<BV.l.get(k))BV.l.set(k,px);if(typeof wickLive==='function')wickLive();}LT.bnN++;if(T>1e12)LT.bnDl=ema(LT.bnDl,rx-T,0.02);LT.bn.push([rx,px]);if(LT.bn.length>20000)LT.bn.splice(0,8000);bnPend=px;
  if(bnQ)return;const wait=Math.max(0,100-(rx-bnLast));bnQ=setTimeout(()=>requestAnimationFrame(()=>{bnQ=0;bnLast=Date.now();const p=bnPend;
   volLive();if(!CH.bn){if(bnLine){cS.removePriceLine(bnLine);bnLine=null;}return;}if(bnLine){cS.removePriceLine(bnLine);bnLine=null;}ldTick(p);}),wait);}
@@ -2269,8 +2367,8 @@ function subCandles(from,to,st){const o=[];let prev=null;const pxOk=LT.gapMed!=n
   o.push({time:s,open:op,high:hi,low:lo2,close:c});prev=c;}return o;}
 function drawSub(R){const W=R.W,st=TF[CH.tf]||1,now=Math.floor(Date.now()/1000),pad=400,pre=st*pad,all=subCandles(W-pre,Math.min(now,W+300),st),vis=a=>a.filter(p=>p.time>=W);
  S.chW=W;S.subSt=st;const key='sub|'+W+'|'+st,last=all.length?all[all.length-1]:null;
- if(S.cN===key&&S.curC&&last){S.curC={...last};try{cS.update(S.curC);ovTick();if(CH.bn){const ld=ldPts([S.curC],st,now);if(ld[0])ldS.update(ld[0]);}}catch(e){S.cN=null;}if(S.cN===key){chFollowTick();return;}}
- cS.setData(all);volS.setData(CH.vol?all.map(c=>({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)})):[]);S.curC=(vis(all).pop()||null);if(S.curC)S.curC={...S.curC};
+ if(S.cN===key&&S.curC&&last){S.curC={...last};try{cS.update(S.curC);ovTick();vwbTick();if(CH.bn){const ld=ldPts([S.curC],st,now);if(ld[0])ldS.update(ld[0]);}}catch(e){S.cN=null;}if(S.cN===key){chFollowTick();return;}}
+ cS.setData(all);vwbDraw();volS.setData(CH.vol?all.map(c=>({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)})):[]);S.curC=(vis(all).pop()||null);if(S.curC)S.curC={...S.curC};
  const ax=[];S.chAx0=W-pre;for(let t=S.chAx0;t<=W+300+pad*st;t+=st)ax.push({time:t});S.chTimes=ax.map(p=>p.time);axS.setData(ax);
  const tw=[];for(const c of all){const v=clTw(Math.min(c.time+st,now));if(v!=null)tw.push({time:c.time,value:v});}twS.setData(CH.tw?tw:[]);twS.applyOptions({visible:!!CH.tw});
  ldS.setData(CH.bn?ldPts(all,st,now):[]);ldS.applyOptions({visible:!!CH.bn});
@@ -2284,7 +2382,7 @@ function drawSub(R){const W=R.W,st=TF[CH.tf]||1,now=Math.floor(Date.now()/1000),
 function applyBarHL(c,st){if(!c)return;const r=(()=>{let hi=c.high,lo2=c.low;for(let k=c.time;k<c.time+st;k++){const x=secHL(k);if(!x)continue;if(x.h>hi)hi=x.h;if(x.l<lo2)lo2=x.l;}return{h:hi,l:lo2};})();c.high=r.h;c.low=r.l;}
 function subTick(t0){const st=S.subSt||1,c=S.curC,s=Math.floor(S.clT/1000),v=S.clV;if(!c||v==null||!S.chW)return;if(s<S.chW||s>S.chW+300){chFollowTick();return;}const b=s-(s%st);
  if(b>c.time){S.curC={time:b,open:c.close,high:Math.max(c.close,v),low:Math.min(c.close,v),close:v};applyBarHL(S.curC,st);}else if(b===c.time){c.close=v;if(v>c.high)c.high=v;if(v<c.low)c.low=v;applyBarHL(c,st);}else return;
- cS.update(S.curC);ovTick();chFollowTick();LT.paint=ema(LT.paint,performance.now()-t0);}
+ cS.update(S.curC);ovTick();vwbTick();chFollowTick();LT.paint=ema(LT.paint,performance.now()-t0);}
 function wickLive(){if(CH.tf==='5m'||!S.curC||!S.chW)return;const st=S.subSt||1,c=S.curC,hi0=c.high,lo0=c.low;applyBarHL(c,st);if(c.high!==hi0||c.low!==lo0){try{cS.update(c);}catch(e){}}}
 ;(()=>{const box=$('chTf');if(!box)return;const ap=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tf===CH.tf));const tt=$('chTitle');if(tt)tt.textContent=CH.tf==='5m'?'5m candles':CH.tf+' candles · this window';
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{CH.tf=b.dataset.tf;jset(LS_CH,CH);ap();S.cN=null;S.chT=0;S.chFollow=1;$('chLive').classList.remove('on');ptbV=null;if(CHV.bs>0)ch.timeScale().applyOptions({barSpacing:CHV.bs});try{drawChart(S.lastR);}catch(e){}});ap();})();
@@ -2316,7 +2414,7 @@ setInterval(()=>{const el=$('featRd');if(!el||document.hidden)return;const f=fea
  if(CH.lg)parts.push('<span title="Binance spot minus Chainlink, and Binance move over the last 1s / 3s">Lead gap <b class="'+((f.gap||0)>=0?'up':'dn')+'">'+sg(f.gap)+' bps</b> · BN 1s '+sg(f.m1)+' · 3s '+sg(f.m3)+' bps</span>');
  if(CH.cvd)parts.push('<span title="window cumulative taker buy minus sell volume (Binance)">CVD <b class="'+((f.cvd||0)>=0?'up':'dn')+'">'+(f.cvd>=0?'+':'')+f.cvd.toFixed(2)+' BTC</b>'+(f.cvdF!=null?' ('+(f.cvdF*100).toFixed(0)+'%)':'')+'</span>');
  if(CH.vwap&&f.vwap)parts.push('<span title="window VWAP from Binance volume">VWAP <b>$'+f.vwap.toFixed(2)+'</b> · BN '+sg(S.bnPx?(S.bnPx-f.vwap)/f.vwap*1e4:null)+' bps</span>');
- el.innerHTML=parts.join(' &nbsp;|&nbsp; ')+(parts.length?' <span class="mu">· display only</span>':'');
+ {const vb=vwbReadout();if(vb)parts.push(vb);}el.innerHTML=parts.join(' &nbsp;|&nbsp; ')+(parts.length?' <span class="mu">· display only</span>':'');
  try{if(CH.vwap&&f.vwap){if(!vwLine)vwLine=cS.createPriceLine({price:f.vwap,color:'#ff9ff3',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'VWAP'});else vwLine.applyOptions({price:f.vwap});}else if(vwLine){cS.removePriceLine(vwLine);vwLine=null;}}catch(e){}},500);
 
 // owner t322: the sim's actions as chart markers at the bar of the action (1s bars ≈ the BTC price at that moment): ↑ BUY (green), ↓ SELL (green profit / red loss), ■ CUT ✕ (red); label = side, stake/shares, price
@@ -2751,7 +2849,7 @@ L.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();L.blur()
  // owner t545: go-live gate table (published by the engine in record.gate; the engine is the source of truth)
  const f=v=>v==null?'–':(v>0?'+':'')+v,cl=v=>v==null?'':' style="color:'+(v>=0?'var(--g)':'var(--r)')+'"',hv=v=>v==null?'–':v,sl=k=>Math.floor(k/60)+':'+String(k%60).padStart(2,'0'),
   dt=ms=>{try{return new Date(ms).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';}catch(e){return'';}},
-  LAB={R_SKIP:'skip on RED',R_GREEN:'GREEN only',R_FOLLOW:'follow flow+MACD',R_ASK85:'ask 85¢+'},
+  LAB={R_SKIP:'skip on RED / VWAP band against',R_GREEN:'GREEN only',R_FOLLOW:'follow flow+MACD',R_ASK85:'ask 85¢+',R_VWB:'VWAP band breakout on call side'},
   st=g=>(g.state==='LIVE'?'<b style="color:var(--g)">LIVE</b>'+(g.since?' since '+dt(g.since):''):'SHADOW')+(g.ovr&&g.ovr!=='auto'?' (forced '+g.ovr+')':''),
   row=(lab,g,n,hit)=>'<tr title="'+String(g.why||'').replace(/"/g,'')+'"><td>'+lab+'</td><td>'+st(g)+'</td><td>'+n+'</td><td'+cl(g.old)+'>'+f(g.old)+'</td><td'+cl(g.neu)+'>'+f(g.neu)+'</td><td>'+f(g.vsOld)+' / '+f(g.vsNew)+'</td><td>'+(g.boot==null?'–':g.boot+'%')+'</td><td>'+hv(g.days)+'/7</td><td>'+hit+'</td><td class="mu">'+(g.miss||'ready')+'</td></tr>';
  const paint=()=>{let h='';try{const G=S.pvRec&&S.pvRec.gate,R=G&&G.rules;if(R){
@@ -3377,7 +3475,7 @@ try{packInit();}catch(e){console.error(e);}
 // compiled into #dtCss, inline styles / SVG fill+stroke (MutationObserver while on), canvas fillStyle/strokeStyle/gradients (all canvases incl. the chart),
 // emoji grayscale, and the main chart's own options.
 ;(()=>{const B=document.body,K='btc5m2_detach',on=()=>B.classList.contains('detach');
- const PAL={up:'#5b82b8',dn:'#0a0b0d',warn:'#7b8391',info:'#6b7280',line1:'#a7afbb',line2:'#7b8391',fill:'#232831'},NRM={up:'#16c784',dn:'#ea3943',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
+ const PAL={vwbUp:'#5b82b8',vwbMid:'#7b8391',vwbLo:'#5b82b8',up:'#5b82b8',dn:'#0a0b0d',warn:'#7b8391',info:'#6b7280',line1:'#a7afbb',line2:'#7b8391',fill:'#232831'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#16c784',dn:'#ea3943',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
  window.tc=r=>(on()?PAL:NRM)[r]||(on()?PAL.info:NRM.info);
  const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
  const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
@@ -3435,7 +3533,7 @@ try{packInit();}catch(e){console.error(e);}
    for(const s of [bbU,bbL])s.applyOptions(d?{color:'#7b8391',lineStyle:3}:{color:OVC.bb,lineStyle:0});bbM.applyOptions(d?{color:'#6b7280',lineStyle:1}:{color:OVC.bb,lineStyle:2});
    try{const cd=new Map(cS.data().map(c=>[c.time,c]));volS.setData(volS.data().map(v=>{const c=cd.get(v.time);return c&&c.open!=null?{time:v.time,value:v.value,color:vcol(c)}:v;}));}catch(e){}
   }catch(e){}};
- const redraw=()=>{try{chart(on());}catch(e){}setTimeout(()=>{try{dispatchEvent(new Event('resize'));}catch(e){}},30);};
+ const redraw=()=>{try{chart(on());}catch(e){}try{if(window.VWB)VWB.recolor();}catch(e){}setTimeout(()=>{try{dispatchEvent(new Event('resize'));}catch(e){}},30);};
  const apply=d=>{B.classList.toggle('detach',d);if(d){build();scan(document.body);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','fill','stroke','stop-color']});}
   else{mo.disconnect();unfix();for(const e of document.querySelectorAll('.dtEmo'))e.classList.remove('dtEmo');}redraw();const b=document.getElementById('detB');if(b){b.classList.toggle('on',d);b.setAttribute('aria-pressed',String(d));}};
  window.__gbDetach=apply;
@@ -3550,6 +3648,8 @@ function lsEval(st,mem){
   // 8) Binance lead (CL lags a few seconds)
   if(st.lead!=null){const ld=st.lead-ptb;if(Math.sign(ld)!==Math.sign(d)&&Math.abs(ld/ptb*1e4)>=0.5&&rem>3)
     add('lead',(ld>0)===(me==='UP')?'good':'bad','Binance already '+(ld>0?'above':'below')+' the line · Chainlink should follow in a few seconds',86);}
+  // 9) VWAP bands (t568, 1-minute bands 100 × 2): price outside a band
+  if(st.vwbOut===1||st.vwbOut===-1){const up=st.vwbOut===1;add('vwb',(up?'UP':'DOWN')===me?'warn':'good','Outside the '+(up?'upper':'lower')+' VWAP band · stretched '+(up?'up':'down'),66);}
   out.sort((x,y)=>y.pri-x.pri);
   return {lead,bps,z,rem,me,ahead,items:out.slice(0,4)};
 }
@@ -3582,6 +3682,7 @@ function paint(){
   const src=LS_SRC();const body=c.querySelector('#lsBody'),hdr=c.querySelector('#lsHdr');
   if(!src){if(sig!=='wait'){sig='wait';hdr.replaceChildren();body.replaceChildren(item('info','waiting for live price…'));}return;}
   const st=Object.assign({W:Math.floor(src.now/300)*300},src);
+  try{const vb=vwbBot(S.bnPx>0&&Date.now()-S.bnT<10000?S.bnPx:S.clV);st.vwbOut=vb?vb.out:0;}catch(e){st.vwbOut=0;}   // t568
   if(src.book){const w=walls();st.book={ask:w.ask,bid:w.bid,imb:w.imb,pulls:LS_BOOK.pulls};}
   const r=lsEval(st,mem);if(mem.W!==smem.W){smem={W:mem.W};}r.items=lsStable(r.items,smem,Math.floor(src.now));
   const flip=Math.max(0,Math.min(50,50*Math.exp(-0.6*r.z*r.z)));
