@@ -146,7 +146,7 @@ body.dsk #chartBox{height:560px!important}
 .cmpOn>.cmpV{display:block}
 .cmpOn .cmpV.inS{display:inline-flex;margin-left:6px;vertical-align:middle}
 .cmpP.abs+.cmpV{margin-top:20px}
-.cmpOn>*:not(.cmpV):not(.cmpHd):not(.cmpP){display:none!important}
+.cmpOn>*:not(.cmpV):not(.cmpHd):not(.cmpP):not(.gbMv):not(.gbRz){display:none!important}
 /* owner t550f: Testing in compact = the record (W–L, %, Win/Loss, undo) and the Notes box only; GREEN/All, go-live gate, lxTab and captions stay hidden. Full mode unchanged. */
 #testCard.cmpOn>#trk{display:inline-flex!important}#testCard.cmpOn>#trkNotes{display:block!important;margin-top:8px}#testCard.cmpOn>.cmpV{display:none!important}#testCard.cmpOn>h3{margin-bottom:6px!important}
 details.cmpOn[open]>*:not(summary):not(.cmpV){display:none!important}
@@ -305,6 +305,27 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
   document.documentElement.classList.add("gb-gated");
 })();
 </script>
+<style id="gbLayCss">/* owner t584 (Dec 9): free panel layout: ✥ move grip (top-right) + ⤡ resize arrow (bottom-right) on every panel; saved per Yen on/off + desktop/mobile in localStorage btc5m2_layout */
+.gbMv,.gbRz{position:absolute;width:14px;height:14px;display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--f);color:#6b7079;opacity:.75;touch-action:none;user-select:none;-webkit-user-select:none;z-index:8;border-radius:3px}
+.gbMv{top:1px;right:1px;cursor:move}.gbRz{right:1px;bottom:1px;cursor:nwse-resize}
+.gbMv:hover,.gbRz:hover,.gbMv.act,.gbRz.act{opacity:1;color:#e6edf3;background:rgba(255,255,255,.08)}
+.wrap>[data-tab].wm::after{right:20px}
+body.gbFreeOn .wrap{position:relative}
+body.gbFreeOn .wrap>header{z-index:60}
+body.gbFreeOn .wrap>footer{position:absolute;left:0;right:0;bottom:0}
+.wrap>.gbFree{position:absolute!important;margin:0!important;box-sizing:border-box!important;overflow:auto;grid-area:auto!important;max-width:none!important;align-self:auto!important}
+.wrap>.gbFree.chCol,.wrap>details.gbFree:not([open]){height:auto!important}
+.wrap>.gbFree #chWGrip{display:none!important}
+.wrap>.gbFree[data-tab="Chart"]{display:flex;flex-direction:column}
+body .wrap>.gbFree[data-tab="Chart"] #chartBox{flex:1 1 0;height:auto!important;min-height:140px}
+.wrap>.gbH{position:absolute}
+body.gbDrag,body.gbDrag *{user-select:none!important;-webkit-user-select:none!important}
+body.gbDrag.gbDragM,body.gbDrag.gbDragM *{cursor:move!important}body.gbDrag.gbDragR,body.gbDrag.gbDragR *{cursor:nwse-resize!important}
+#gbLayR{opacity:.55}#gbLayR.on{opacity:1}
+body.detach .gbMv,body.detach .gbRz{color:#a3a9b8}
+body.detach .gbMv:hover,body.detach .gbRz:hover,body.detach .gbMv.act,body.detach .gbRz.act{color:#ffffff;background:#1c1e23}
+body.detach #gbLayR.on{border-color:#a3a9b8!important;color:#ffffff!important}
+</style>
 </head><body><div class="wrap">
 <header><div class="hr"><b>GreedBot</b><span class="wt" id="wt">--:-- ET</span><span id="hpx" class="mu" style="margin-left:auto;font-weight:600"></span><span id="cd" style="margin-left:8px">--:--</span><span class="dot" id="hdot" title="data status"></span></div>
 <div class="brand hr2"><span>GreedBot</span><span id="sess" class="sess">--</span><select id="tzSel" title="time zone for every time shown"><option value="browser">Browser default</option><option value="America/Los_Angeles">PT · Los Angeles</option><option value="America/Denver">MT · Denver</option><option value="America/Chicago">CT · Chicago</option><option value="America/New_York">ET (market) · New York</option><option value="UTC">GMT (UTC+0)</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris / Berlin</option><option value="Europe/Moscow">Moscow</option><option value="Asia/Dubai">Dubai</option><option value="Asia/Kolkata">India</option><option value="Asia/Singapore">Singapore / Hong Kong</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option><option value="Pacific/Auckland">Auckland</option></select></div></header><div id="tabF"></div><div class="card wm" id="aboutCard" data-tab="About" style="padding:10px 12px 22px"><h3 style="margin:0"><button id="abTog" class="b" style="padding:0 6px;margin-right:6px">▾</button>About · <span class="madeBy">Made by @lackofyen</span></h3><div id="abBody" style="font-size:12px;line-height:1.45;color:#cfd2d6">
@@ -313,7 +334,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <li>Early-call model v3 (Dec 2): a new early-call model runs in shadow only for the 0:30–2:30 boxes (elapsed 25–155s). It records p3 / p3side beside the current early chance, plus held30 (true when the price stayed on the call side of the Price to Beat for every second of the last 30s). Cumulative Brier, win rate, top 20% confidence, and held30 scores (oldest 70% / newest 30%, by window order) are kept in the published record and in engine state (merged on a PC/box handoff, never reset), so the comparison is not limited to the last 200 windows. Every settled window is also appended to a local log: /workspace/btc5m-runner/v3-shadow.jsonl on the box, or %USERPROFILE%\GreedBot\v3-shadow.jsonl on the PC. The admin V3 SHADOW tab shows these cumulative totals. It does not change the live call, lock, stamp side, THE CALL, Top 3, stars, or the paper trader. Promotion is manual: v3 replaces the early chance only if, on at least 300 live windows, it has a lower Brier than the current chance on both halves.</li><li>Update (Dec 3): order-flow tilt drops flow and reverses the EMA term; the checklist EMA item is now "EMA not chasing," and Momentum agrees is held at 0. PRE probability is flipped, and the PRE box still says coin flip unless it is a strong PRE call (55% or more). Live calls, locks, THE CALL, Top 3, stars and the paper trader are unchanged.</li>
 <li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li><li>History tab (Dec 8): Patterns is now History, with two pages: Patterns (unchanged) and Calls (the last 20 settled windows, lock strip only, each call green if right, red if wrong, grey if no call).</li><li>Collapsible chart (Dec 8): the ▾ button on the Chart card hides the chart and its controls, leaving only the LEAD / CL / GAP prices, the lead-adjusted line, the last-10 results and the pattern line; remembered on this device.</li><li>Yen preset (Dec 9): the Yen button now applies Anthony's desktop layout. Row 1, three equal columns: Testing (compact: record and notes, stretched to the row height) | the Chart (compact) with the compact Lock strip under it | History → Calls (compact win-rate boxes) with the compact Distance · risk under it. Row 2: MACD full width (chart about 70%, window call and live scoreboard about 30%). Row 3: Level 2 full width (depth ladder | walls, alerts, imbalance and tape | heatmap). Every other tab is hidden. Yen on uses a fixed arrangement (row heights still follow the live content, so it cannot tear); clicking Yen again turns it off and restores the tabs, compact/full states, chart width, Desktop mode and History page you had before. Below 1000px it stays the stacked one-column view. Saved on this device; display only.</li>
 <li>Calls by direction (Dec 9): History → Calls has a second row of toggles, All / ↑ UP / ↓ DOWN (it replaces the earlier per-checkpoint toggle). ↑ UP counts only UP calls and ↓ DOWN only DOWN calls; in every row and every checkpoint box the other direction's calls show grey and dimmed as "not counted", and the win rates, records and n in the summary and the compact boxes use the chosen direction only. All keeps the current behaviour. It combines with the 75¢ / 85¢ / 99¢ held-to filter using the same win rules: with a level on, held = win; with All, settlement decides. The summary line shows the direction's total, e.g. "↑ UP 41-19 68% · n 60", and the compact boxes show the per-checkpoint rates for that direction, over the last 100 windows. Remembered on this device (new key btc5m2_histDir); display only.</li>
-<li>Lock strip text fits (Dec 9): the call label (↑/↓ + UP/DOWN), % and countdown in every lock strip box now scale to the box width and never run past its edges, at any screen width; the chip line and footer wrap. Display only.</li>
+<li>Free panel layout (Dec 9): every panel has a ✥ grip in its top-right corner (drag to move it anywhere) and a ⤡ arrow in its bottom-right corner (drag to resize it); the first drag freezes all panels where they are, and positions and sizes stay locked (saved on this device, separately for Yen on/off and Desktop/mobile) until you drag them again, through reloads, data updates, Detach/Extra and window resizes. "Reset layout" in the tab row (after Detach) returns to the normal grid. Display only</li><li>Lock strip text fits (Dec 9): the call label (↑/↓ + UP/DOWN), % and countdown in every lock strip box now scale to the box width and never run past its edges, at any screen width; the chip line and footer wrap. Display only.</li>
 <li>Lock strip extras (Dec 9): the gray "hist NN%" lines, the PRE "starts +x bps ahead" line, "low accuracy" and SCALP lines in the lock strip boxes are hidden unless Extra is on. The calls (side and big %), the light dots, the ⊖ chip and the star always show.</li>
 <li>Lock strip calls are final (Dec 9): once a lock strip box makes its call, its direction never changes for that window, in the live strip, records and history. Display/record integrity only; how each call is made is unchanged.</li>
 <li>VWAP bands (Dec 9): toggle on the main chart, rolling 100-candle VWAP with ±2 volume-weighted stdev bands (length, multiplier and smoothing adjustable). The bot logs where price sits in the 1-minute bands at every stamp; it feeds the shadow side model and a new gate rule (take the 0:30 call when price breaks out of the band on the call's side), and only changes trading if the go-live gate promotes it on real asks.</li><li>Detach (Dec 9 later): navy background, teal for up, white for down, light gray text, matched to Anthony's reference chart; built for reading at a glance. Display only. Lock strip numbers (the % and countdowns) show white and 1px bigger in Detach. History call boxes show white numbers on a dim fill in Detach. The CL price tracker line and its price tag, plus the PTB line, are teal while CL is above PTB and white while below. Detach now uses a dark neutral charcoal (#08090b background, #111215 panels, #1c1e23 borders).</li>
@@ -3188,7 +3209,7 @@ try{cmpInit();}catch(e){console.error(e);}
 // Recomputed only when a card's size changes (ResizeObserver) or Desktop mode toggles; no timers. Row unit 4px, gap 10px.
 function packInit(){const wrap=document.querySelector('.wrap');if(!wrap||typeof ResizeObserver==='undefined')return;
  // owner t550c: a loose (untabbed) element directly in .wrap became a full-width grid row in the middle of the saved columns whenever it gained text (#last every new window), tearing the layout. Any such element now lives inside the card before it.
- const adopt=()=>{for(const c of [...wrap.children]){if(c.dataset.tab||/^(HEADER|FOOTER|STYLE|SCRIPT|TEMPLATE)$/.test(c.tagName)||c.id==='tabF'||c.id==='dskT'||getComputedStyle(c).position==='fixed')continue;const p=c.previousElementSibling;if(p&&p.dataset.tab&&p.classList.contains('card'))p.appendChild(c);}};try{adopt();}catch(e){}
+ const adopt=()=>{for(const c of [...wrap.children]){if(c.dataset.tab||c.classList.contains('gbH')||/^(HEADER|FOOTER|STYLE|SCRIPT|TEMPLATE)$/.test(c.tagName)||c.id==='tabF'||c.id==='dskT'||getComputedStyle(c).position==='fixed')continue;const p=c.previousElementSibling;if(p&&p.dataset.tab&&p.classList.contains('card'))p.appendChild(c);}};try{adopt();}catch(e){}
  // owner t550c: self-correct stale columns: if the saved arrangement leaves a gap > 160px (beyond what it had when it was locked + 80px) for 8s, the columns are chosen again (at most every 30s)
  const HEAL=160;let healT=0,lastHeal=-1e9,healBase=0;const heal=g=>{if(!(g>Math.max(HEAL,healBase+80))){clearTimeout(healT);healT=0;return;}if(healT)return;healT=setTimeout(()=>{healT=0;const g2=+wrap.dataset.gap||0;if(document.body.classList.contains('dsk')&&g2>Math.max(HEAL,healBase+80)&&performance.now()-lastHeal>30000){lastHeal=performance.now();wrap.dataset.heal=(+wrap.dataset.heal||0)+1;force=1;sched();}},8000);};const U=4,G=10,NC=3,SHR=new Set(['Lock strip','Records','Strategies']);let raf=0;
  const clear=c=>{c.style.removeProperty('grid-row');c.style.removeProperty('grid-column');};
@@ -3767,6 +3788,68 @@ function start(){if(timer)return;timer=setInterval(()=>{try{paint();}catch(e){}}
 window.LiveStatus={start,lsEval,lsStable,_mem:()=>mem};
 })();
 try{LiveStatus.start();}catch(e){}
+// ===== owner t584 (Dec 9): FREE PANEL LAYOUT. Every panel (.wrap>[data-tab]) has a ✥ move grip (top-right corner) and a ⤡ resize arrow (bottom-right corner).
+// The first drag freezes ALL visible panels at their current spots (absolute inside .wrap), so nothing else jumps. Positions/sizes are saved in localStorage btc5m2_layout,
+// one layout per Yen on/off + Desktop/mobile ("y|d", "n|m" ...). Nothing here runs on a timer or on data updates: only the user's drag changes a saved spot.
+// Panels shown later (tab filter) get a spot once, below the others. "Reset layout" (tab row, after Detach) clears the current layout and returns to the normal grid.
+;(()=>{const wrap=document.querySelector('.wrap');if(!wrap)return;const B=document.body,K='btc5m2_layout',MINW=180,MINH=60,ZMAX=40;
+ let all={};try{all=JSON.parse(localStorage.getItem(K)||'{}')||{};if(typeof all!=='object')all={};}catch(e){all={};}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(all));}catch(e){}};
+ const bk=()=>(B.classList.contains('yenOn')?'y':'n')+'|'+(B.classList.contains('dsk')?'d':'m');
+ const cards=()=>[...wrap.children].filter(c=>c.dataset&&c.dataset.tab&&!c.classList.contains('gbH'));
+ const shown=c=>getComputedStyle(c).display!=='none';
+ const H=new Map();   // card -> {mv,rz}
+ let cur=null,busy=0;
+ const minTop=()=>{let m=0;for(const c of wrap.children){if(c.dataset.tab||c.classList.contains('gbH')||/^(FOOTER|STYLE|SCRIPT)$/.test(c.tagName))continue;const cs=getComputedStyle(c);if(cs.display==='none'||cs.position==='fixed'||cs.position==='absolute')continue;m=Math.max(m,c.tagName==='HEADER'?c.offsetHeight:c.offsetTop+c.offsetHeight);}return m+6;};
+ const handles=c=>{let h=H.get(c);if(h)return h;const mv=document.createElement('div'),rz=document.createElement('div');mv.className='gbMv';rz.className='gbRz';mv.textContent='✥';rz.textContent='⤡';
+  mv.title='drag to move this panel (it stays where you leave it)';rz.title='drag to resize this panel';h={mv,rz};H.set(c,h);mv.addEventListener('pointerdown',e=>start(e,c,'m'));rz.addEventListener('pointerdown',e=>start(e,c,'r'));c.appendChild(mv);c.appendChild(rz);return h;};
+ // handles live inside the card in the grid; in free mode they sit in .wrap at the card's corners, so a scrolled card never scrolls them away
+ const place=c=>{const h=handles(c);if(!cur||!c.classList.contains('gbFree')){for(const el of [h.mv,h.rz]){if(el.parentElement!==c){el.classList.remove('gbH');el.style.cssText='';c.appendChild(el);}}return;}
+  const vis=shown(c),z=getComputedStyle(c).zIndex;for(const el of [h.mv,h.rz]){if(el.parentElement!==wrap){el.classList.add('gbH');wrap.appendChild(el);}el.style.display=vis?'':'none';el.style.zIndex=z;}
+  if(!vis)return;const r=c.getBoundingClientRect();   // aim at the card's real corners (corrects for the grid's containing block)
+  const at=(el,x,y)=>{el.style.right='auto';el.style.bottom='auto';const q=el.getBoundingClientRect(),ox=parseFloat(el.style.left)||0,oy=parseFloat(el.style.top)||0;el.style.left=Math.round(ox+x-q.left)+'px';el.style.top=Math.round(oy+y-q.top)+'px';};
+  at(h.mv,r.right-15,r.top+1);at(h.rz,r.right-15,r.bottom-15);};
+ const setBox=(c,e)=>{const s=c.style;for(const g of ['grid-row','grid-column','grid-area'])s.removeProperty(g);s.setProperty('left',e.x+'px','important');s.setProperty('top',e.y+'px','important');s.setProperty('width',e.w+'px','important');s.setProperty('height',e.h+'px','important');s.zIndex=e.z||1;};
+ const clrBox=c=>{for(const p of ['left','top','width','height','z-index'])c.style.removeProperty(p);c.classList.remove('gbFree');};
+ const fit=()=>{if(!cur)return;let m=0;for(const c of cards())if(c.classList.contains('gbFree')&&shown(c))m=Math.max(m,c.offsetTop+c.offsetHeight);const f=wrap.querySelector(':scope>footer');wrap.style.minHeight=Math.ceil(m+(f?f.offsetHeight:0)+24)+'px';};
+ const syncAll=()=>{for(const c of cards())place(c);fit();};
+ const unfree=()=>{B.classList.remove('gbFreeOn');for(const c of cards())clrBox(c);wrap.style.minHeight='';cur=null;syncAll();try{if(window.__gbPackReset)window.__gbPackReset();}catch(e){}setTimeout(()=>dispatchEvent(new Event('resize')),30);};
+ // apply the saved layout of the current bucket; only cards that never had a spot get one (below everything)
+ const apply=()=>{if(busy)return;busy=1;try{const L=all[bk()];
+  if(!L||typeof L!=='object'){if(cur)unfree();else syncAll();return;}
+  const was=!!cur;cur=L;B.classList.add('gbFreeOn');const add=[];
+  for(const c of cards()){const t=c.dataset.tab,e=L[t];if(e){if(!c.classList.contains('gbFree'))c.classList.add('gbFree');setBox(c,e);}else if(shown(c)&&getComputedStyle(c).position!=='fixed')add.push(c);}
+  if(add.length){const pl=add.map(c=>({c,w:c.offsetWidth,h:c.offsetHeight}));let y=minTop();for(const t in L){const c2=cards().find(k=>k.dataset.tab===t);if(c2&&shown(c2))y=Math.max(y,L[t].y+(c2.offsetHeight||L[t].h)+10);}
+   const pad=parseFloat(getComputedStyle(wrap).paddingLeft)||0;for(const p of pl){const e={x:Math.round(pad),y:Math.round(y),w:Math.max(MINW,Math.round(p.w||480)),h:Math.max(MINH,Math.round(p.h||200)),z:1};L[p.c.dataset.tab]=e;p.c.classList.add('gbFree');setBox(p.c,e);y+=e.h+10;}save();}
+  syncAll();if(!was||add.length)setTimeout(()=>dispatchEvent(new Event('resize')),30);}finally{busy=0;}};
+ // first drag: freeze every visible panel exactly where the grid drew it
+ const freeze=()=>{const k=bk(),wr=wrap.getBoundingClientRect(),L={};let z=1;
+  for(const c of cards()){if(!shown(c)||getComputedStyle(c).position==='fixed')continue;const r=c.getBoundingClientRect();if(!r.width)continue;L[c.dataset.tab]={x:Math.round(r.left-wr.left),y:Math.round(r.top-wr.top),w:Math.round(r.width),h:Math.round(r.height),z:z++};}
+  all[k]=L;save();apply();};
+ const front=(c)=>{const L=cur,t=c.dataset.tab;if(!L||!L[t])return;let top=0;for(const k in L)top=Math.max(top,L[k].z||1);if((L[t].z||1)===top&&top>1)return;L[t].z=top+1;
+  if(top+1>ZMAX){const ks=Object.keys(L).sort((a,b)=>(L[a].z||1)-(L[b].z||1));ks.forEach((k,i)=>L[k].z=i+1);}for(const c2 of cards()){const e=L[c2.dataset.tab];if(e&&c2.classList.contains('gbFree'))c2.style.zIndex=e.z;}};
+ let st=null;
+ function start(ev,c,mode){if(ev.button>0)return;ev.preventDefault();ev.stopPropagation();if(!cur||!c.classList.contains('gbFree'))freeze();if(!cur||!cur[c.dataset.tab])return;
+  front(c);const e=cur[c.dataset.tab],el=ev.currentTarget;st={c,mode,el,id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,e0:Object.assign({},e),mt:minTop()};try{el.setPointerCapture(ev.pointerId);}catch(x){}
+  el.classList.add('act');B.classList.add('gbDrag',mode==='m'?'gbDragM':'gbDragR');syncAll();}
+ const move=ev=>{if(!st||ev.pointerId!==st.id)return;ev.preventDefault();const dx=ev.clientX-st.sx,dy=ev.clientY-st.sy,e=cur[st.c.dataset.tab],W=wrap.clientWidth;if(!e)return;
+  if(st.mode==='m'){e.x=Math.round(Math.max(0,Math.min(W-60,st.e0.x+dx)));e.y=Math.round(Math.max(st.mt,st.e0.y+dy));}
+  else{e.w=Math.round(Math.max(MINW,Math.min(W-e.x,st.e0.w+dx)));e.h=Math.round(Math.max(MINH,st.e0.h+dy));}
+  setBox(st.c,e);place(st.c);fit();};
+ const end=ev=>{if(!st||(ev&&ev.pointerId!==st.id))return;const s=st;st=null;s.el.classList.remove('act');B.classList.remove('gbDrag','gbDragM','gbDragR');save();syncAll();if(s.mode==='r')setTimeout(()=>dispatchEvent(new Event('resize')),30);btn();};
+ addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ // reset button in the tab row (re-attached when the tab row is rebuilt)
+ let rb=null;const btn=()=>{if(rb)rb.classList.toggle('on',!!all[bk()]);};
+ const mk=()=>{try{if(document.getElementById('gbLayR'))return;const a=document.getElementById('detB')||document.getElementById('yenB');if(!a)return;rb=document.createElement('button');rb.id='gbLayR';rb.type='button';rb.textContent='Reset layout';
+   rb.title='clear the panel positions/sizes you dragged (this Yen + Desktop/mobile layout) and go back to the normal grid';a.insertAdjacentElement('afterend',rb);
+   rb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();delete all[bk()];save();unfree();btn();});btn();}catch(e){}};
+ // react only to: layout bucket changes (Yen / Desktop), panels appearing/resizing (tab filter, collapse), and new cards; never to time or data
+ let bkL=bk();new MutationObserver(()=>{const k=bk();if(k!==bkL){bkL=k;if(cur)unfree();apply();btn();}else if(cur)syncAll();}).observe(B,{attributes:true,attributeFilter:['class']});
+ let raf=0;const later=()=>{if(raf||st)return;raf=requestAnimationFrame(()=>{raf=0;if(cur)apply();});};
+ if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(later);for(const c of cards())ro.observe(c);new MutationObserver(()=>{for(const c of cards()){ro.observe(c);handles(c);}}).observe(wrap,{childList:true});}
+ for(const c of cards())handles(c);apply();mk();btn();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
+ window.__gbLayout={reset:()=>{delete all[bk()];save();unfree();btn();},get:()=>all};
+})();
 };
 if(window.__GB_OK)window.__GB_bootApp();
 </script></body></html>
