@@ -172,7 +172,7 @@ body.dsk .wrap>[data-tab="Chart"]{grid-row:auto}
 body.dsk .wrap>[data-tab="Lock strip"]:not(.cmpOn){grid-column:span 2}
 body.dsk .wrap>[data-tab="Simulator Actions"]:not(.cmpOn){grid-column:span 1}
 body.dsk .wrap>[data-tab="Dictionary"]:not(.cmpOn),body.dsk .wrap>[data-tab="Details"]:not(.cmpOn){grid-column:span 1}
-body.dsk .wrap>[data-tab="Patterns"]:not(.cmpOn){grid-column:span 1}
+body.dsk .wrap>[data-tab="History"]:not(.cmpOn){grid-column:span 1}
 .cmpHd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}.cmpHd>.cmpP{margin-left:auto}
 #chWGrip{display:none}body.dsk #chWGrip{display:flex;position:absolute;top:0;bottom:0;right:-7px;width:14px;cursor:ew-resize;touch-action:none;z-index:8;align-items:center;justify-content:center}body.dsk #chWGrip:after{content:'';width:4px;height:44px;border-radius:2px;background:#3a3f47}body.dsk #chWGrip:hover:after{background:#8a8f98}
 body.dsk [data-wspan="1"] .pxB b{font-size:19px}
@@ -200,7 +200,7 @@ body.dsk [data-wspan="1"] .pxB b{font-size:19px}
 [data-tab="Checklist"].cmpOn::after{bottom:12px}
 .cmpV svg{height:22px;width:56px}
 body.dsk .wrap>.cmpOn:not([data-wspan]){grid-column:span 1!important}
-body.dsk .wrap>.cmpOn[data-tab="Lock strip"],body.dsk .wrap>.cmpOn[data-tab="Patterns"],body.dsk .wrap>.cmpOn[data-tab="Strategies"]{grid-column:span 1!important}
+body.dsk .wrap>.cmpOn[data-tab="Lock strip"],body.dsk .wrap>.cmpOn[data-tab="History"],body.dsk .wrap>.cmpOn[data-tab="Strategies"]{grid-column:span 1!important}
 @media(max-width:480px){.cc{font-size:14px;padding:3px 6px}.cc.big{font-size:19px}.cbx .cb b{font-size:14px}.cbx .cb s{font-size:10px}.cbx{gap:2px}}
 @media(max-width:760px){header .hr{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:5px;align-items:center}header .hr>*{flex:none;margin-left:0!important}header .hr>b,header .hr>#hpx{display:none}header .hr #wt{font-size:10px}header .hr #sess{font-size:9px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 5px;flex:0 1 auto;min-width:0}#hRes{gap:0;margin-left:auto!important}#hRes s{width:8px;font-size:8px}header .hr #cd{font-size:22px}}
 #patRow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:10px;line-height:1.25}.patF{margin-left:6px;white-space:nowrap;color:#9aa0a6;font-variant-numeric:tabular-nums}#patRow:empty{display:none}.patS{display:inline-flex;align-items:center;gap:5px;max-width:100%}.patS svg{flex:none}.patT{color:#9aa0a6}.patT b{color:#c9d1d9;font-weight:600}table.patTb td{vertical-align:middle}table.patTb td.patC .patT{max-width:340px}
@@ -303,7 +303,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <p style="margin:6px 0">A live helper for Polymarket's BTC 5-minute Up/Down markets. It follows Polymarket's BTC 5-minute markets: settlement is still the official 60-second Chainlink average when that price is available (or the exchange last as a live stand-in when Polymarket's public Chainlink socket is down) and turns it into one clear call per window, with risk, signals and a self-learning paper trader, plus a separate short-term SCALP UP/DOWN call, shown directly under the big CALL as a pair, that never changes the main call. Before 3:00 the call shows as an early LEAN until its time and confidence have a real record of winning at least 82%.</p>
 <ul style="margin:4px 0 6px 18px;padding:0">
 <li>Early-call model v3 (Dec 2): a new early-call model runs in shadow only for the 0:30–2:30 boxes (elapsed 25–155s). It records p3 / p3side beside the current early chance, plus held30 (true when the price stayed on the call side of the Price to Beat for every second of the last 30s). Cumulative Brier, win rate, top 20% confidence, and held30 scores (oldest 70% / newest 30%, by window order) are kept in the published record and in engine state (merged on a PC/box handoff, never reset), so the comparison is not limited to the last 200 windows. Every settled window is also appended to a local log: /workspace/btc5m-runner/v3-shadow.jsonl on the box, or %USERPROFILE%\GreedBot\v3-shadow.jsonl on the PC. The admin V3 SHADOW tab shows these cumulative totals. It does not change the live call, lock, stamp side, THE CALL, Top 3, stars, or the paper trader. Promotion is manual: v3 replaces the early chance only if, on at least 300 live windows, it has a lower Brier than the current chance on both halves.</li><li>Update (Dec 3): order-flow tilt drops flow and reverses the EMA term; the checklist EMA item is now "EMA not chasing," and Momentum agrees is held at 0. PRE probability is flipped, and the PRE box still says coin flip unless it is a strong PRE call (55% or more). Live calls, locks, THE CALL, Top 3, stars and the paper trader are unchanged.</li>
-<li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li>
+<li>Testing tab (Dec 3): a Testing tab holds your manual W-L trade tracker (click Win or Loss, or type the numbers, with undo and reset) and a notes box. Both are stored only on this device; existing tracker counts carry over from the earlier header counter. They do not change the Lean record, the sim, or any live call.</li><li>L2 + MACD light (Dec 8, shadow only): the 0:30 box shows a GREEN LIGHT / RED LIGHT / – chip. GREEN = entry at 65¢ or less, 10s Binance taker flow agrees with the call, and the fast 15s MACD (5/13) disagrees. RED = a trade-count burst against the call, price speeding against it, a 60s divergence (taker flow with the call but price moving against it, logged as dd), or an entry at 65–85¢. It is computed from a new Binance aggTrade feed and logged per window (call side, entry, flow10/30/60, burst, dd, MACD15, slow, speed, light, and the Polymarket websocket best ask, rejecting quotes over 1s old). The Testing tab shows the running 75/85/95/full hit rates and profit for GREEN vs all calls. It never changes the call, lock, THE CALL, Top 3, stars or the paper trader.</li><li>History tab (Dec 8): Patterns is now History, with two pages: Patterns (unchanged) and Calls (the last 20 settled windows, lock strip only, each call green if right, red if wrong, grey if no call).</li>
 <li>Chart follow (Dec 2): the live candle is pinned at 68% of the chart width (was 58%), so more history stays on screen and a little more room is left to the right of the latest bar. The same ratio is used at every zoom, timeframe and chart size; the drift tolerance stays 0.03. The price scale now leaves a little more space below than above (10% top, 20% bottom), so the price sits slightly higher in the plot without clipping Bollinger bands. When you stretch the price axis, follow no longer shifts the price below the middle, and it no longer depends on the chart card's width. Display only — no change to trading.</li>
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
 <li>Chart time-axis hit area (Dec 2): a comment had run into the line that sizes the time-axis strip (the ↔ drag to stretch time), so that strip never updated after a resize. The sizer runs again. Display only — no change to trading.</li>
@@ -378,7 +378,21 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 <div class="rp" data-p="skip"><div id="skipB" class="mu">none yet</div></div>
 <div class="rp" data-p="learn"><div id="learnB" class="mu">loading model…</div></div>
 <div class="rp" data-p="scalp"><div id="scalpB" class="mu">no scalp paper trades yet</div></div>
-</div></div><div class="card wm" id="patCard" data-tab="Patterns" style="padding-bottom:18px"><h3>Window patterns <span class="mu" style="font-size:11px;font-weight:400">· how each 5-minute window moved vs target</span></h3><div id="patB" class="mu">patterns appear once a window has a price path</div></div>
+</div></div><style>
+#histTabs{display:flex;gap:6px;margin:2px 0 8px}
+#histTabs button{font:700 11px var(--f);padding:3px 12px;border-radius:20px;border:1px solid var(--d);background:transparent;color:var(--m);cursor:pointer}
+#histTabs button.on{border-color:#fff;color:#fff}
+#histCalls{display:flex;flex-direction:column;gap:4px}
+#histCalls .hcR{display:flex;align-items:stretch;gap:6px}
+#histCalls .hcT{flex:none;width:58px;align-self:center;font-size:10px;color:var(--m);font-variant-numeric:tabular-nums;white-space:nowrap}
+#histCalls .hcB{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;min-width:0}
+#histCalls .hcX{border:1px solid var(--d);border-radius:5px;background:#1c1d21;text-align:center;padding:2px 0;min-width:0}
+#histCalls .hcX i{display:block;font-style:normal;font-size:8px;color:var(--m);line-height:1.2}
+#histCalls .hcX b{display:block;font:700 11px/1.25 var(--f)}
+#histCalls .hcX.g b{color:var(--g)}#histCalls .hcX.r b{color:var(--r)}#histCalls .hcX.n b{color:var(--m)}
+#histCalls .hcX.g{border-color:rgba(22,199,132,.55)}#histCalls .hcX.r{border-color:rgba(234,57,67,.55)}
+@media(max-width:480px){#histCalls .hcT{width:50px;font-size:9px}#histCalls .hcB{gap:2px}#histCalls .hcX b{font-size:10px}}
+</style><div class="card wm" id="patCard" data-tab="History" style="padding-bottom:18px"><h3>History <span class="mu" style="font-size:11px;font-weight:400">· how each 5-minute window moved vs target</span></h3><div id="histTabs"><button type="button" data-h="pat" class="on">Patterns</button><button type="button" data-h="calls">Calls</button></div><div id="patB" class="mu">patterns appear once a window has a price path</div><div id="histCalls" style="display:none"></div></div>
 <div class="card wm" id="stratCard" data-tab="Strategies" style="padding:8px 10px 22px"><h3 style="margin:0 0 6px">Strategies · shadow paper books <span class="r mu" style="font-size:10px" id="stratSt"></span></h3><div id="stratB" class="mu" style="font-size:12px">waiting for the 24/7 engine…</div></div>
 
 <div class="card wm" id="testCard" data-tab="Testing" style="padding:10px 12px 22px"><h3 style="margin:0 0 10px">Testing</h3><div class="mu" style="font-size:11px;margin-bottom:8px">Your trade record on this device</div><span id="trk" title="Your trade record on this device"><input id="trkW" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="wins" value="0"><span class="trkSep">-</span><input id="trkL" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="losses" value="0"><span id="trkPct">—</span><button type="button" id="trkWin" title="Add a win"><span class="trkFull">Win</span><span class="trkShort">W</span></button><button type="button" id="trkLoss" title="Add a loss"><span class="trkFull">Loss</span><span class="trkShort">L</span></button><button type="button" id="trkUndo" title="Undo last change">↩</button><button type="button" id="trkRst" title="Reset to 0-0">×</button></span><div id="lxTab" style="margin-top:14px;font-size:11px"></div><label for="trkNotes" class="mu" style="display:block;font-size:11px;margin:14px 0 6px">Notes</label><textarea id="trkNotes" rows="8" placeholder="Notes for this device…" spellcheck="true"></textarea></div>
@@ -2581,6 +2595,27 @@ function renderPat(){const el=$('patRow');if(!el||!S.win)return;const now=Date.n
  if(h!==S.patH){S.patH=h;el.innerHTML=h;}}
 // t463: renderPat runs from the per-tick render (cmpTick), no own timer
 
+// owner t543u: History tab (was Patterns): two pages, Patterns (unchanged) and Calls (last 20 settled windows, lock-strip boxes only). Display only.
+const HIST={sub:'pat',H:'',C:''};
+try{if(localStorage.getItem('btc5m2_histTab')==='calls')HIST.sub='calls';}catch(e){}
+// migrate saved per-device layout names "Patterns" -> "History" (hidden-tab list, saved desktop columns)
+;(()=>{try{const T=localStorage.getItem('btc5m2_tabs');if(T&&T.indexOf('"Patterns"')>=0){const a=JSON.parse(T);if(Array.isArray(a))localStorage.setItem('btc5m2_tabs',JSON.stringify(a.map(x=>x==='Patterns'?'History':x)));}
+ const L=localStorage.getItem('gb.layoutCols2');if(L&&L.indexOf('Patterns')>=0){const o=JSON.parse(L),out={};for(const k in o){const v=o[k];if(v&&Array.isArray(v.o))v.o=v.o.map(x=>x==='Patterns'?'History':x);if(v&&v.f&&v.f.Patterns&&!v.f.History){v.f.History=v.f.Patterns;delete v.f.Patterns;}out[k.replace(/(^|,)Patterns(?=:)/g,'$1History')]=v;}localStorage.setItem('gb.layoutCols2',JSON.stringify(out));}}catch(e){}})();
+function histRows(){const by=new Map(),put=r=>{if(r&&r.w&&r.up!=null&&r.st&&!by.has(r.w))by.set(r.w,r);};for(const src of [(S.pvRec&&S.pvRec.windows)||[],S.log||[]])for(const r of src){put(r);const o=r&&by.get(r.w);if(o&&o!==r&&r.up!=null&&r.st&&Object.keys(r.st).length>Object.keys(o.st||{}).length)by.set(r.w,r);}
+ return [...by.values()].sort((a,b)=>b.w-a.w).slice(0,20);}
+function histCallsHtml(compact){let h='';try{const rows=histRows();
+ for(const r of rows){const st=r.st||{};let b='';
+  for(const[k,,lab]of STRIP){const a=st[k];let cls='n',sd='–',tip=lab+' · no call';
+   if(Array.isArray(a)&&a[0]){sd=a[0]==='UP'?'UP':'DN';tip=a[0]+' '+(a[1]!=null?Math.round(a[1])+'%':'–');
+    if(!a[2]&&a[6]!=null)cls=a[6]?'g':'r';}
+   b+='<div class="hcX '+cls+'" title="'+cEsc(tip)+'"><i>'+lab+'</i><b>'+sd+'</b></div>';}
+  h+='<div class="hcR">'+(compact?'':'<span class="hcT">'+etT(r.w)+'</span>')+'<div class="hcB">'+b+'</div></div>';}
+ if(!rows.length)h='<div class="mu" style="font-size:11px">calls appear after the first settled window</div>';}catch(e){h='<div class="mu" style="font-size:11px">calls appear after the first settled window</div>';}
+ return h;}
+function histApply(){try{const c=HIST.sub==='calls',p=$('patB'),q=$('histCalls');if(p)p.style.display=c?'none':'';if(q)q.style.display=c?'':'none';
+ const t=$('histTabs');if(t)for(const b of t.querySelectorAll('button'))b.classList.toggle('on',(b.dataset.h==='calls')===c);}catch(e){}}
+function renderHistCalls(){try{const q=$('histCalls');if(!q)return;const h=histCallsHtml(0);if(h!==HIST.H){HIST.H=h;q.innerHTML=h;}}catch(e){}}
+;(()=>{const t=document.getElementById('histTabs');if(!t)return;t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HIST.sub=b.dataset.h==='calls'?'calls':'pat';try{localStorage.setItem('btc5m2_histTab',HIST.sub);}catch(x){}histApply();renderHistCalls();CMP.H={};try{if(S.lastR)cmpTick(S.lastR,1);}catch(x){}});histApply();})();
 // owner t459u: Patterns tab: live "so far" entry, then settled windows newest first (time, sparkline, sentence, result) + label counts
 function renderPatTab(){const el=$('patB');if(!el||!S.win)return;const now=Date.now()/1000,W=S.win.w,e2=Math.floor(now-W);
  const res=w=>{const er=((S.pvRec&&S.pvRec.windows)||[]).find(x=>x&&x.w===w&&x.up!=null),lr=(S.log||[]).find(x=>x&&x.w===w&&x.up!=null),u=er?er.up:lr?lr.up:null;return u==null?'<span class="mu">…</span>':u?'<span class="up">▲UP</span>':'<span class="dn">▼DOWN</span>';};
@@ -2646,7 +2681,7 @@ function cmpRec(){const bv=typeof botView!=='undefined'?botView:'srv',LR=typeof 
  const h='<div class="cr">'+CC('Calls today '+(L.length?cw+'-'+(L.length-cw)+' '+pc(cw,L.length):'–'),L.length?(cw/L.length>=.5?'g':'r'):'n')+CC('Lean '+(ln?lw+'-'+(ln-lw)+' '+pc(lw,ln):'–'),ln?(lw/ln>=.5?'g':'r'):'n')+CC('Paper '+(A&&A.n?A.w+'-'+(A.n-A.w)+' '+pc(A.w,A.n):'–'),A&&A.n?(A.w/A.n>=.5?'g':'r'):'n')+CC('P&amp;L '+(A&&A.n?usd(A.p):'–'),A&&A.n?(A.p>=0?'g':'r'):'n')+'</div><div class="cr">'+CC('75¢ '+(H75.n?H75.held+'/'+H75.n+' '+pc(H75.held,H75.n):'–'),H75.n?(H75.held/H75.n>=.5?'g':'r'):'n')+CC('85¢ '+(H85.n?H85.held+'/'+H85.n+' '+pc(H85.held,H85.n):'–'),H85.n?(H85.held/H85.n>=.5?'g':'r'):'n')+'</div>';
  CMP.recK=k;CMP.recH=h;return h;}
 function cmpTick(R,force){if(!R)return;const nowS=Math.floor(R.now);if(!force&&CMP.t===nowS)return;CMP.t=nowS;
- try{renderPat();}catch(e){}try{renderPatTab();}catch(e){}
+ try{renderPat();}catch(e){}try{renderPatTab();}catch(e){}try{renderHistCalls();}catch(e){}
  try{const rr=$('resRow'),hr=$('hRes');if(rr&&hr){const h=[...rr.querySelectorAll('s')].map(x=>x.outerHTML).join('');if(h!==CMP.hResH){CMP.hResH=h;hr.innerHTML=h;}}}catch(e){}
  if(!CMP.cards.length)return;const ST=R.ST||{},win=R.win||{},k=win.lock,rk=R.RK?R.RK.risk*100:null;
  for(const c of CMP.cards){const id=cmpId(c);if(!cmpOn(id))continue;const tab=c.dataset.tab;let h='';try{
@@ -2669,7 +2704,7 @@ function cmpTick(R,force){if(!R)return;const nowS=Math.floor(R.now);if(!force&&C
   else if(tab==='Checklist'){const L=S.lc;if(!L)h='<div class="cr">'+CD()+'</div>';else{const k=(s,lab,tip)=>CC(lab+' '+(s>0?'✓':s<0?'✗':'–'),s>0?'g':s<0?'r':'n',0,tip+(s==null?' (no data yet)':s>0?' · agrees':s<0?' · against':' · neutral')),zt=L.z==null?'':' '+(L.z>=0?'+':'−')+Math.abs(L.z).toFixed(1)+'σ';
    h='<div class="cr">'+CC(Math.round(L.pS*100)+'% '+(L.side==='UP'?'▲':'▼')+zt,L.side==='UP'?'g':'r',0,'Win chance (P) and distance from open in σ')+k(L.cvd.s,'Buyers','Buyers vs sellers · CVD 5m')+k(L.ema.s,'Trend','Trend · EMA 9/21')+k(L.bas.s,'Futures','Futures vs spot · perp basis')+(L.mk?CC('!','r',0,'Market disagrees: model beats the Polymarket price by 5pp or more (call won 61%, n=18)'):'')+(L.mom?CC('mom ↯','n',0,LC_T.mom):'')+'</div>';}}
   else if(tab==='Records')h=cmpRec();
-  else if(tab==='Patterns')h=cmpPat(R);
+  else if(tab==='History')h=HIST.sub==='calls'?histCallsHtml(1):cmpPat(R);
   else if(tab==='Strategies'){const st=S.pvRec&&S.pvRec.strats,W=R.W,live=(S.stratLive||[]).filter(x=>x.w===W);
    h=st&&st.list?st.list.slice(0,7).map(s=>{const act=(s.open||[]).some(x=>x.w===W)||live.some(x=>x.id===s.id);return '<div class="cr sr"><span class="cl" title="'+cEsc(s.name)+'">'+cEsc(s.name.length>18?s.name.slice(0,17)+'…':s.name)+'</span>'+CC(s.w+'-'+(s.n-s.w),'n')+(s.roi==null?CD():CC((s.roi>=0?'+':'−')+Math.abs(s.roi*100).toFixed(1)+'%',s.roi>0?'g':s.roi<0?'r':'n',0,'P&L per $1'))+(act?CC('COPY NOW','g'):'')+'</div>';}).join(''):'<div class="cr">'+CC('waiting for engine','n')+'</div>';}
   else if(tab==='Details'){const eg=S.pvRec&&S.pvRec.updatedMs?(Date.now()-S.pvRec.updatedMs)/60000:null,bad=(R.cf!=='ok')+(R.af!=='ok')+(eg==null||eg>=12);h=CC('system '+(bad===0?'OK':bad>=2?'DOWN':'WARN'),bad===0?'g':bad>=2?'r':'yl',0,'Chainlink '+(R.cf==='ok'?'ok':'off')+' · Polymarket book '+(R.af==='ok'?'ok':'off')+' · engine '+(eg==null?'not reachable':Math.round(eg)+'m'));}
@@ -2688,7 +2723,7 @@ function packInit(){const wrap=document.querySelector('.wrap');if(!wrap||typeof 
  const LK='gb.layoutCols2';try{localStorage.removeItem('gb.layoutCols');}catch(e){}let saved={};try{saved=JSON.parse(localStorage.getItem(LK)||'{}')||{};}catch(e){saved={};}   // t483: key bumped so older arrangements are recomputed once
  const save=()=>{try{const ks=Object.keys(saved);while(ks.length>60)delete saved[ks.shift()];localStorage.setItem(LK,JSON.stringify(saved));}catch(e){}};
  // owner t483: the Yen arrangement is the preferred base; small/compact cards then move into the shortest column (minimal deviation) to close the leftover gap
- const YEN=[['Call',0],['Patterns',0],['Chart',1],['Simulator Actions',1],['Lock strip',1],['Checklist',1],['Signs',2],['Distance · risk',2]],YR={},YC={};YEN.forEach(([t,c],i)=>{YR[t]=i;YC[t]=c;});
+ const YEN=[['Call',0],['History',0],['Chart',1],['Simulator Actions',1],['Lock strip',1],['Checklist',1],['Signs',2],['Distance · risk',2]],YR={},YC={};YEN.forEach(([t,c],i)=>{YR[t]=i;YC[t]=c;});
  const lay=()=>{raf=0;const dsk=document.body.classList.contains('dsk');const kids=[...wrap.children];if(!dsk){kids.forEach(clear);wrap.dataset.gap='';return;}
   const it=kids.map((c,i)=>({c,i,o:+getComputedStyle(c).order||0})).filter(x=>{const cs=getComputedStyle(x.c);return cs.display!=='none'&&cs.position!=='fixed'&&cs.position!=='absolute';}).sort((a,b)=>a.o-b.o||a.i-b.i);
   const ms=it.map(x=>{const c=x.c,h=c.getBoundingClientRect().height,id=c.dataset.tab||c.id||(c.tagName==='HEADER'?'header':'x'+x.i),t=c.dataset.tab;return{c,h,id,t,o:x.o,cmp:c.classList.contains('cmpOn'),s:Math.min(NC,want(c)),z:!t&&!h,rows:h?Math.max(1,Math.ceil((h+G)/U)):1};});
@@ -2770,7 +2805,7 @@ try{packInit();}catch(e){console.error(e);}
  let lt=0;g.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){const n=Date.now();if(n-lt<320)reset();lt=n;}});})();
 // owner t477: 'Yen' preset (button at the right end of the tab row): Desktop mode; col1 THE CALL + Window patterns (full); col2 Chart (1 column, full) + Simulator Actions (Major action only) + Lock strip (compact) + Signal Checklist (compact);
 // col3 Market Signs + Distance · risk (full); About, Records, Strategies, Dictionary, Details hidden. Also applied once for a fresh visitor the first time they switch to Desktop mode.
-;(()=>{const HIDE=['About','Records','Strategies','Dictionary','Details','Testing'],CMPON=new Set(['Lock strip','Checklist']),SHOW=['Call','Patterns','Chart','Simulator Actions','Lock strip','Checklist','Signs','Distance · risk'];
+;(()=>{const HIDE=['About','Records','Strategies','Dictionary','Details','Testing'],CMPON=new Set(['Lock strip','Checklist']),SHOW=['Call','History','Chart','Simulator Actions','Lock strip','Checklist','Signs','Distance · risk'];
  const yen=()=>{try{localStorage.setItem('gb.yen','1');}catch(e){}
   if(!document.body.classList.contains('dsk')){const d=$('dskT');if(d)d.click();}
   if(window.__gbTabsOff)window.__gbTabsOff(HIDE);
