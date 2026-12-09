@@ -1202,7 +1202,7 @@ function agConnect(){let ws,got=0;try{ws=new WebSocket(AG_URLS[agI%AG_URLS.lengt
  ws.onclose=()=>{if(agWs===ws){agWs=null;if(!got)agI++;setTimeout(agConnect,got?2000:4000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
 setInterval(()=>{if(agWs&&Date.now()-agLast>10000){const w=agWs;agWs=null;wsKill(w);agConnect();}},2000);agConnect();
 function flowN(sec,now=Date.now()){let b=0,v=0;for(let i=FLOW.length-1;i>=0&&FLOW[i].t>=now-sec*1000;i--){v+=FLOW[i].q;if(FLOW[i].buy)b+=FLOW[i].q;}return v?(2*b-v)/v:0;}
-function burstDir(now=Date.now()){const n=FLOW.length;if(n<30||FLOW[0].t>now-120000||now-FLOW[n-1].t>3000)return 0;let n10=0;for(let i=n-1;i>=0&&FLOW[i].t>=now-10000;i--)n10++;return (n10/10)>=3*(n/300)?Math.sign(flowN(10,now)):0;}
+function burstDir(now=Date.now()){const n=FLOW.length;if(n<30||FLOW[0].t>now-290000||now-FLOW[n-1].t>3000)return 0;let n10=0;for(let i=n-1;i>=0&&FLOW[i].t>=now-10000;i--)n10++;return (n10/10)>=3*(n/300)?Math.sign(flowN(10,now)):0;}
 // fast MACD line on rolling 15s bars: sample the Binance price every 15s, EMA5-EMA13; reads 0 for the first 13 samples (~3 min) so a restart never gives a half-warm signal
 class FastMACD{constructor(){this.a5=2/6;this.a13=2/14;this.e5=null;this.e13=null;this.n=0;}
  push(px){if(this.e5==null){this.e5=this.e13=px;}else{this.e5+=this.a5*(px-this.e5);this.e13+=this.a13*(px-this.e13);}this.n++;return this.e5-this.e13;}}
