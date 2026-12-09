@@ -149,8 +149,8 @@ body.dsk #chartBox{height:560px!important}
 .cmpV{display:none}
 .cmpOn>.cmpV{display:block}
 .cmpOn .cmpV.inS{display:inline-flex;margin-left:6px;vertical-align:middle}
-.cmpP.abs+.cmpV{margin-top:20px}
-.cmpOn>*:not(.cmpV):not(.cmpHd):not(.cmpP):not(.gbMv):not(.gbRz){display:none!important}
+.cmpP.abs+.cmpV,.cmpP.abs+.gbXp+.cmpV{margin-top:20px}
+.cmpOn>*:not(.cmpV):not(.cmpHd):not(.cmpP):not(.gbXp):not(.gbMv):not(.gbRz){display:none!important}
 /* owner t550f: Testing in compact = the record (W–L, %, Win/Loss, undo) and the Notes box only; GREEN/All, go-live gate, lxTab and captions stay hidden. Full mode unchanged. */
 #testCard.cmpOn>#trk{display:inline-flex!important}#testCard.cmpOn>#trkNotes{display:block!important;margin-top:8px}#testCard.cmpOn>.cmpV{display:none!important}#testCard.cmpOn>h3{margin-bottom:6px!important}
 details.cmpOn[open]>*:not(summary):not(.cmpV){display:none!important}
@@ -309,6 +309,19 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
   document.documentElement.classList.add("gb-gated");
 })();
 </script>
+<style id="gbXpCss">/* owner t595u (Dec 9): per-panel Extra pill (next to Compact/Full) */
+.gbXp{font:600 10px/1.2 system-ui,sans-serif;padding:2px 8px;border-radius:999px;border:1px solid var(--l);background:#1c1d21;color:#9aa0a6;cursor:pointer;margin-left:4px;vertical-align:middle;white-space:nowrap;letter-spacing:0;text-transform:none}
+.gbXp.on{color:#e6edf3;border-color:#5b6170}
+.gbXp:hover{color:#fff}
+.gbXp.abs{position:absolute;top:6px;z-index:7;margin:0}
+.cmpOn>.gbXp.abs{display:inline-block!important}
+.cmpHd>.cmpP+.gbXp{margin-left:4px}
+.cmpHd>.cmpPe{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:26px;flex:none}.cmpHd>.cmpPe>.cmpP{margin-left:0}.cmpHd>.cmpPe>.gbXp{margin:0}
+.cmpHd>.gbXp{margin-right:26px}
+body.detach .gbXp{background:#111215;border-color:#1c1e23;color:#a3a9b8}
+body.detach .gbXp.on{color:#1fb595;border-color:#13937b}
+body.detach .gbXp:hover{color:#e6e8ee}
+</style>
 <style id="gbLayCss">/* owner t584 (Dec 9): free panel layout: ✥ move grip (top-right) + ⤡ resize arrow (bottom-right) on every panel; saved per Yen on/off + desktop/mobile in localStorage btc5m2_layout */
 .gbMv,.gbRz{position:absolute;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--f);color:#8a8f98;opacity:.85;touch-action:none;user-select:none;-webkit-user-select:none;z-index:8;border-radius:3px}
 .gbMv{top:1px;right:1px;cursor:move}.gbRz{right:1px;bottom:1px;cursor:nwse-resize}
@@ -390,7 +403,7 @@ body.detach #gbLayR.on{border-color:#a3a9b8!important;color:#ffffff!important}
 <li>Depth ladder text (Dec 9): the Level 2 depth ladder font is 2px bigger (12px → 14px, mid row 13px → 15px) and its fixed row height went from 17px to 20px (mid row 28px → 30px), so all 41 rows still fit and stay locked in place. Display only.</li>
 <li>Calls held-to filter (Dec 9): History → Calls has All / 75¢ / 85¢ / 99¢. A level shows only windows where a call's side reached that price (matching boxes outlined, others dimmed) over the last 100 windows, with a count such as "12 of 20 calls held to 85¢". Reached means the called side's sellable bid hit the level after the call and before settle, using saved data only: the 0:30 best bid after the call, each box's stored bid highs (next 90s and through 2:45), its scalp best bid, later boxes (other side counted as 1 − its ask), and for PRE/0:30 calls the MACD log's best bid on this device. 99¢ uses the same prints. Calls with no print after them are n/a and left out of the count. The later part of a window is only covered by later boxes, so a miss can be an undercount. Scoring with a level on (Dec 9): a call whose side's bid reached that level after the call counts as a win even if it lost at settlement, and one that did not reach it counts as a loss; row boxes turn green (held) / red (not held) / grey (no price data), and the checkpoint summary reads e.g. "2:00 8-12 40% held to 99¢ · n 20". In compact mode with a level on (Dec 9), each box shows the share of its own checkpoint's calls that held to that level (e.g. 2:00 · 40% n 20 = 8 of 20 calls made at 2:00 reached 99¢); with All it shows that checkpoint's win rate at settlement. Remembered on this device; display only.</li>
 <li>Layout fix (Dec 9): in Desktop mode the columns could tear after a while (the "Last window … won" line floating outside its card, the lock strip pushed down, empty gaps). Cause: that line sat loose in the page grid, so each new window turned it into a full-width row inside the saved columns. It now sits inside the lock strip card; cards added later are watched for size changes; and if a saved arrangement drifts into a gap over 160px for 8s, the columns are chosen again. Display only.</li>
-<li>Clean mode (Dec 9): the ＋/－ Extra button next to Compact all hides captions, notes, explanations, the About card and secondary numbers, leaving the live numbers that matter (MACD and Level 2 tabs included); remembered on this device. Display only.</li><li>MACD and Level 2 tabs (Dec 9, Floor's tool; Dec 9 later: split into two tabs, "MACD" and "Level 2", each its own card and compact view; display and shadow logging only: it never changes THE CALL, the 0:30 call, the lock strip, the paper trader, scoring or the go-live gate): MACD tab: (1) MACD chart, 1m/5m/15m candles with MACD 12/26/9 or fast 6/13/5 (choice remembered), green/light-green/red/light-red histogram, 5-minute window lines, the current window shaded, and chips for MACD vs 0, last cross, histogram slope and momentum; signals use completed candles only. (2) MACD window call at T−5s and 0:30: FOLLOW (the 1m MACD line-vs-signal side, 5m shown too) and FADE (the opposite), each with a static line giving its real-ask result (Dec 1–7) and its 6-month model-price backtest, plus a live scoreboard at real Polymarket prices (entry = that side's 0:30 ask; 75/85/95¢ = its best bid reached before 4:55; full win at settlement; profit held to 98¢ after a 0.05·p·(1−p) fee) for today / 7 days / all, with streaks. Level 2 tab: (3) Binance top-20 order book ladder, walls (≥3× the median size within 0.3% of mid), pulled-wall alerts (possible spoof), imbalance (top 10 and within $50) with a 60s sparkline, a tape of trades ≥0.5 BTC with 60s net taker flow, and a 5-minute liquidity heatmap. MACD tab, below the call: (4) Research log saved on this device at 0:30 each window (MACD states for all 3 timeframes and both presets, imbalance, nearest walls, pulled walls, taker flow, both sides' bid/ask, later the outcomes; the last 1000 windows are kept); owner / AI Admin Team devices get "Export MACD+L2 CSV" there and in Details. The Research log panel and each of the three Level 2 panels (ladder, walls/alerts/imbalance/tape, heatmap) collapse with ▾/▸, remembered on this device; display only, feeds and the 0:30 log keep running. Candles share the existing Binance kline feed (history falls back to binance.us, then Coinbase); the order book socket runs only while the Level 2 tab is shown (the research log still saves at 0:30; its book fields are blank while Level 2 is hidden); renders at 4 frames/sec. The Yen preset hides both</li><li>Go-live gate (Dec 8): shadow rules (skip on RED, GREEN, follow MACD+flow, ask 85c+) switch on by themselves only after 300+ real-ask trades profitable on both the oldest 70% and newest 30%, beating all calls by 3+ points, 95% bootstrap, 4 of 7 days up; they switch back off if the last 150 trades lose. Side rules (MACD + Level 2 + inflection model, flow+MACD flip) can change THE CALL side per slot only after 150+ flips win 55%+ on both halves, accuracy +1 point and profit +2 points at real asks.</li>
+<li>Per-panel Extra (Dec 9): every panel (except About, Dictionary and Details) has its own small ＋/－ Extra pill next to Compact/Full, so you can show or hide one panel's captions, notes and extra numbers without touching the others; remembered on this device. The header Extra button still sets every panel at once. Display only.</li><li>Clean mode (Dec 9): the ＋/－ Extra button next to Compact all hides captions, notes, explanations, the About card and secondary numbers, leaving the live numbers that matter (MACD and Level 2 tabs included); remembered on this device. Display only.</li><li>MACD and Level 2 tabs (Dec 9, Floor's tool; Dec 9 later: split into two tabs, "MACD" and "Level 2", each its own card and compact view; display and shadow logging only: it never changes THE CALL, the 0:30 call, the lock strip, the paper trader, scoring or the go-live gate): MACD tab: (1) MACD chart, 1m/5m/15m candles with MACD 12/26/9 or fast 6/13/5 (choice remembered), green/light-green/red/light-red histogram, 5-minute window lines, the current window shaded, and chips for MACD vs 0, last cross, histogram slope and momentum; signals use completed candles only. (2) MACD window call at T−5s and 0:30: FOLLOW (the 1m MACD line-vs-signal side, 5m shown too) and FADE (the opposite), each with a static line giving its real-ask result (Dec 1–7) and its 6-month model-price backtest, plus a live scoreboard at real Polymarket prices (entry = that side's 0:30 ask; 75/85/95¢ = its best bid reached before 4:55; full win at settlement; profit held to 98¢ after a 0.05·p·(1−p) fee) for today / 7 days / all, with streaks. Level 2 tab: (3) Binance top-20 order book ladder, walls (≥3× the median size within 0.3% of mid), pulled-wall alerts (possible spoof), imbalance (top 10 and within $50) with a 60s sparkline, a tape of trades ≥0.5 BTC with 60s net taker flow, and a 5-minute liquidity heatmap. MACD tab, below the call: (4) Research log saved on this device at 0:30 each window (MACD states for all 3 timeframes and both presets, imbalance, nearest walls, pulled walls, taker flow, both sides' bid/ask, later the outcomes; the last 1000 windows are kept); owner / AI Admin Team devices get "Export MACD+L2 CSV" there and in Details. The Research log panel and each of the three Level 2 panels (ladder, walls/alerts/imbalance/tape, heatmap) collapse with ▾/▸, remembered on this device; display only, feeds and the 0:30 log keep running. Candles share the existing Binance kline feed (history falls back to binance.us, then Coinbase); the order book socket runs only while the Level 2 tab is shown (the research log still saves at 0:30; its book fields are blank while Level 2 is hidden); renders at 4 frames/sec. The Yen preset hides both</li><li>Go-live gate (Dec 8): shadow rules (skip on RED, GREEN, follow MACD+flow, ask 85c+) switch on by themselves only after 300+ real-ask trades profitable on both the oldest 70% and newest 30%, beating all calls by 3+ points, 95% bootstrap, 4 of 7 days up; they switch back off if the last 150 trades lose. Side rules (MACD + Level 2 + inflection model, flow+MACD flip) can change THE CALL side per slot only after 150+ flips win 55%+ on both halves, accuracy +1 point and profit +2 points at real asks.</li>
 <li>Chart follow (Dec 2): the live candle is pinned at 68% of the chart width (was 58%), so more history stays on screen and a little more room is left to the right of the latest bar. The same ratio is used at every zoom, timeframe and chart size; the drift tolerance stays 0.03. The price scale now leaves a little more space below than above (10% top, 20% bottom), so the price sits slightly higher in the plot without clipping Bollinger bands. When you stretch the price axis, follow no longer shifts the price below the middle, and it no longer depends on the chart card's width. Display only — no change to trading.</li>
 <li>Bollinger bands (Dec 2): the chart's Bollinger 20/2 lines (purple, dashed mid) were not drawing at any timeframe, even with the Bollinger toggle on. Removing Ichimoku (Dec 2) also deleted the band and last-tick helpers the chart still called, so the overlay failed silently. Those helpers are restored. Display only — no change to trading.</li>
 <li>Chart time-axis hit area (Dec 2): a comment had run into the line that sizes the time-axis strip (the ↔ drag to stretch time), so that strip never updated after a resize. The sizer runs again. Display only — no change to trading.</li>
@@ -535,24 +548,27 @@ body.light :is(#ml2Card,#ml2L2),html.light :is(#ml2Card,#ml2L2),[data-theme="lig
 @media(max-width:480px){:is(#ml2Card,#ml2L2){padding:10px 8px 34px!important}:is(#ml2Card,#ml2L2) .mlP{padding:8px}:is(#ml2Card,#ml2L2) .mlCall b{font-size:17px}:is(#ml2Card,#ml2L2) .mlCall .bt{height:96px}:is(#ml2Card,#ml2L2) #ml2Cv{height:240px}:is(#ml2Card,#ml2L2) .tgf button{padding:3px 7px}:is(#ml2Card,#ml2L2) th,:is(#ml2Card,#ml2L2) td{padding:4px 3px}:is(#ml2Card,#ml2L2) #ml2Sb th,:is(#ml2Card,#ml2L2) #ml2Sb td{font-size:12px}}
 </style>
 <style>
-/* owner t550: CLEAN MODE (body.xoff = Extra hidden; default for new visitors). Display only: CSS hides, no markup removed. */
-body.xoff h3 span.r.mu,body.xoff [data-x],body.xoff #aboutCard,body.xoff [data-tab="Dictionary"],body.xoff [data-tab="Details"],
-body.xoff #callMain>.mu,body.xoff #call .scMeta,body.xoff #be,body.xoff #sigLn,body.xoff #watch,
-body.xoff #last,body.xoff #simPrev,
-body.xoff #bpsCard .vgW:first-child .vcap,body.xoff #bpsCard .gzL,body.xoff #rkLine,body.xoff #bpsCard .og,body.xoff #bpsCard .rc,body.xoff #spark,body.xoff #bpsVol,
-body.xoff #signsB>:nth-child(n+4),
-body.xoff #chHint,body.xoff #lat,body.xoff #featRd,body.xoff .pxMore,body.xoff [data-tab="Chart"] .tg,
-body.xoff :is(#ml2Card,#ml2L2) .mlS,body.xoff #ml2Card .bt,body.xoff #ml2Pre,body.xoff #ml2Card .mlP.full,body.xoff #ml2Src,body.xoff #ml2BkSrc,
-body.xoff #ml2Alr .al:nth-child(n+4),body.xoff #ml2Tape .tr:nth-child(n+16){display:none!important}
-body.xoff #why,body.xoff #against{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body.xoff #why *,body.xoff #against *{display:inline!important;white-space:nowrap!important}
-body.xoff #ml2Alr,body.xoff #ml2Tape{height:auto!important}
+/* owner t550 + t595u: CLEAN MODE. Whole-card hides (About, Dictionary, Details) follow the global Extra button (body.xoff); everything else is per panel (.xoffP on the card, set by the global button or the panel's own Extra pill). */
+body.xoff #aboutCard,body.xoff [data-tab="Dictionary"],body.xoff [data-tab="Details"]{display:none!important}
+body.xoff header .hr #sess{font-size:10px!important}
+/* owner t550: CLEAN MODE (.xoffP = Extra hidden; default for new visitors). Display only: CSS hides, no markup removed. */
+.xoffP h3 span.r.mu,.xoffP [data-x],
+.xoffP #callMain>.mu,#call.xoffP .scMeta,.xoffP #be,.xoffP #sigLn,.xoffP #watch,
+.xoffP #last,.xoffP #simPrev,
+#bpsCard.xoffP .vgW:first-child .vcap,#bpsCard.xoffP .gzL,.xoffP #rkLine,#bpsCard.xoffP .og,#bpsCard.xoffP .rc,.xoffP #spark,.xoffP #bpsVol,
+.xoffP #signsB>:nth-child(n+4),
+.xoffP #chHint,.xoffP #lat,.xoffP #featRd,.xoffP .pxMore,.xoffP .tg,
+:is(#ml2Card,#ml2L2).xoffP .mlS,#ml2Card.xoffP .bt,.xoffP #ml2Pre,#ml2Card.xoffP .mlP.full,.xoffP #ml2Src,.xoffP #ml2BkSrc,
+.xoffP #ml2Alr .al:nth-child(n+4),.xoffP #ml2Tape .tr:nth-child(n+16){display:none!important}
+.xoffP #why,.xoffP #against{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.xoffP #why *,.xoffP #against *{display:inline!important;white-space:nowrap!important}
+.xoffP #ml2Alr,.xoffP #ml2Tape{height:auto!important}
 /* short labels: data-s holds the short text */
-body.xoff [data-s]{font-size:0!important}
-body.xoff [data-s]::after{content:attr(data-s);font-size:max(10px,var(--ds,11px))}
+.xoffP [data-s]{font-size:0!important}
+.xoffP [data-s]::after{content:attr(data-s);font-size:max(10px,var(--ds,11px))}
 /* font floor: no text under 10px; small live numbers at least 11px */
-body.xoff :is(#strip .pp,#strip .hs,#strip .tl,.bx .hs,.bx .la,.vl,.vk em,.cbx .cb i,.cbx .cb s,#hRes,#hRes s,header .hr #sess,#resRow .nwL,.pxB span:not([data-s]),.sessTLax,#histCalls .hcX i,#histCalls .hcT,[style*="font-size:8px"],[style*="font-size:9px"],[style*="font-size:9.5px"],[style*=" 8px "],[style*=" 9px "]){font-size:10px!important}
-body.xoff :is(#histCalls .hcX b,#rkTxt,b[style*="font-size:9px"],b[style*="font-size:10px"]){font-size:11px!important}
+.xoffP :is(#strip .pp,#strip .hs,#strip .tl,.bx .hs,.bx .la,.vl,.vk em,.cbx .cb i,.cbx .cb s,#hRes,#hRes s,#resRow .nwL,.pxB span:not([data-s]),.sessTLax,#histCalls .hcX i,#histCalls .hcT,[style*="font-size:8px"],[style*="font-size:9px"],[style*="font-size:9.5px"],[style*=" 8px "],[style*=" 9px "]){font-size:10px!important}
+.xoffP :is(#histCalls .hcX b,#rkTxt,b[style*="font-size:9px"],b[style*="font-size:10px"]){font-size:11px!important}
 </style>
 <style>
 /* owner t550b: collapsible Research log (MACD tab) and the 3 Level 2 panels. Display only; feeds and the 0:30 log keep running. */
@@ -582,10 +598,10 @@ body.xoff :is(#histCalls .hcX b,#rkTxt,b[style*="font-size:9px"],b[style*="font-
 #lsBody .lsI i{flex:none;width:12px;text-align:center;font-style:normal;font-weight:800}
 #lsBody .lv-good i{color:var(--g)}#lsBody .lv-bad i{color:var(--r)}#lsBody .lv-warn i{color:#e8e8e8}#lsBody .lv-info i{color:var(--m)}   /* warn = neutral white dot, no amber */
 #lsBody .lsPrev{font-size:11px;color:var(--m);margin-top:2px}
-body.xoff #lsBody .lsPrev,body.xoff #lsHdr .lsT{display:none!important}
+.xoffP #lsBody .lsPrev,.xoffP #lsHdr .lsT{display:none!important}
 /* owner t573 (Dec 9): lock strip boxes keep the call, % + light dots, ⊖ chip and star; gray hist lines, 'starts … bps ahead', 'low accuracy' and SCALP lines only with Extra */
-body.xoff #strip .bx>.hs,body.xoff #strip .bx>.la,body.xoff #strip .bx>.sc{display:none!important}
-body.xoff #strip .bx .sx{display:none!important}
+.xoffP #strip .bx>.hs,.xoffP #strip .bx>.la,.xoffP #strip .bx>.sc{display:none!important}
+.xoffP #strip .bx .sx{display:none!important}
 /* owner t576 (Dec 9): nothing in a lock strip box may run past its box, at any width. Each box is a size container; the side label scales with the box (↑/↓ + UP/DOWN stay on one line), other lines clip/wrap inside. */
 #strip .bx{container-type:inline-size;overflow:hidden;box-sizing:border-box;min-width:0}
 #strip .bx>*{min-width:0;max-width:100%}
@@ -3617,9 +3633,9 @@ try{packInit();}catch(e){console.error(e);}
  // short-label font size is read once with extras shown, so the ::after label keeps the original size
  try{for(const e of document.querySelectorAll('[data-s]'))e.style.setProperty('--ds',getComputedStyle(e).fontSize);}catch(e){}
  const on=()=>{try{return localStorage.getItem(K)==='1';}catch(e){return false;}};
- let btn=null;const ap=()=>{const x=on();B.classList.toggle('xoff',!x);if(btn){btn.textContent=x?'－ Extra':'＋ Extra';btn.title=x?'Extras shown · tap for clean mode (hides captions, notes, About)':'Clean mode · tap to show captions, notes and explanations';}};
+ let btn=null;const ap=()=>{const x=on();B.classList.toggle('xoff',!x);try{window.__gbXp&&window.__gbXp.all();}catch(e){}if(btn){btn.textContent=x?'－ Extra':'＋ Extra';btn.title=x?'Extras shown · tap for clean mode (hides captions, notes, About)':'Clean mode · tap to show captions, notes and explanations';}};
  const mk=()=>{if($('xtraB'))return;const ca=$('cmpAll');btn=document.createElement('button');btn.id='xtraB';btn.className='cmpP';btn.type='button';
-  btn.addEventListener('click',()=>{try{localStorage.setItem(K,on()?'0':'1');}catch(e){}ap();try{CMP.H={};if(S.lastR)cmpTick(S.lastR,1);}catch(e){}});
+  btn.addEventListener('click',()=>{try{localStorage.setItem(K,on()?'0':'1');for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('gb.xtra.'))localStorage.removeItem(k);}}catch(e){}ap();try{CMP.H={};if(S.lastR)cmpTick(S.lastR,1);}catch(e){}});
   if(ca&&ca.parentElement)ca.insertAdjacentElement('afterend',btn);else{const h=document.querySelector('header .hr')||document.querySelector('header');if(h)h.appendChild(btn);}ap();};
  ap();mk();if(!$('cmpAll'))setTimeout(()=>{const b=$('xtraB');if(b&&$('cmpAll')&&b.previousElementSibling!==$('cmpAll'))$('cmpAll').insertAdjacentElement('afterend',b);},1500);
  // #why / #against: one line in clean mode, full text on hover
@@ -3864,6 +3880,20 @@ function start(){if(timer)return;timer=setInterval(()=>{try{paint();}catch(e){}}
 window.LiveStatus={start,lsEval,lsStable,_mem:()=>mem};
 })();
 try{LiveStatus.start();}catch(e){}
+// ===== owner t595u (Dec 9): per-panel Extra pill. Each panel (except About, Dictionary, Details, which are whole-card extras) gets ＋/－ Extra next to Compact/Full.
+// localStorage gb.xtra.<card id> = '1' shown / '0' hidden; unset = follow the global Extra button (btc5m2_xtra). The global button clears every override. Display only.
+;(()=>{const SKIP=new Set(['About','Dictionary','Details']),G=()=>{try{return localStorage.getItem('btc5m2_xtra')==='1';}catch(e){return false;}};
+ const cards=()=>[...document.querySelectorAll('.wrap>[data-tab]')].filter(c=>!SKIP.has(c.dataset.tab));
+ const id=c=>{try{return cmpId(c);}catch(e){return c.id||c.dataset.tab;}};
+ const get=c=>{let v=null;try{v=localStorage.getItem('gb.xtra.'+id(c));}catch(e){}return v==null?G():v==='1';};
+ const ap=c=>{const x=get(c);c.classList.toggle('xoffP',!x);const p=c.querySelector('.gbXp');if(p){p.textContent=x?'－ Extra':'＋ Extra';p.classList.toggle('on',x);p.title=x?'this panel shows its extras · tap to hide them here only':'this panel is clean · tap to show its captions, notes and extra numbers here only';}};
+ const mk=c=>{if(c.querySelector('.gbXp'))return;const cp=c.querySelector(':scope>.cmpHd>.cmpP,:scope>.cmpP');const b=document.createElement('button');b.type='button';b.className='gbXp';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem('gb.xtra.'+id(c),get(c)?'0':'1');}catch(x){}ap(c);try{CMP.H={};if(S.lastR)cmpTick(S.lastR,1);}catch(x){}setTimeout(()=>dispatchEvent(new Event('resize')),30);});
+  if(cp&&cp.classList.contains('abs')){b.classList.add('abs');c.insertBefore(b,cp.nextSibling);requestAnimationFrame(()=>{b.style.right=(cp.offsetWidth+12)+'px';});}
+  else if(cp){let g=cp.parentElement;if(!g.classList.contains('cmpPe')){g=document.createElement('span');g.className='cmpPe';cp.insertAdjacentElement('beforebegin',g);g.appendChild(cp);}g.appendChild(b);}else{const h=c.querySelector(':scope>h3,:scope>summary');if(h)h.appendChild(b);else{b.classList.add('abs');b.style.right='30px';c.insertBefore(b,c.firstChild);}}};
+ const all=()=>{for(const c of cards()){mk(c);ap(c);}};
+ window.__gbXp={all};all();setTimeout(all,1600);
+})();
 // ===== owner t584 (Dec 9): FREE PANEL LAYOUT. Every panel (.wrap>[data-tab]) has a ✥ move grip (top-right corner) and a ⤡ resize arrow (bottom-right corner).
 // The first drag freezes ALL visible panels at their current spots (absolute inside .wrap), so nothing else jumps. Positions/sizes are saved in localStorage btc5m2_layout,
 // one layout per Yen on/off + Desktop/mobile ("y|d", "n|m" ...). Nothing here runs on a timer or on data updates: only the user's drag changes a saved spot.
