@@ -880,7 +880,7 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
       var nm = savedDiscord(), z = lsGet("btc5m2_tz");
       wb.innerHTML = '<div class="v2wh"><img class="v2ico v2logo" src="' + ASSET + 'icon-512.png" alt="" width="36" height="36"><div><div class="v2wt">Welcome, ' + esc(nm) + '</div><div class="v2ws">Times shown in ' + esc(tzLabel(z)) + '</div></div></div>'
         + '<h1 class="v2sr">GreedBot</h1>'
-        + '<section class="v2sec"><h2>What GreedBot does</h2><p>GreedBot watches live BTC price feeds and makes an \u2191 or \u2193 call for every Polymarket BTC 5-minute Up/Down window. It shows the call, the signals behind it, and an honest paper record of how those calls have done.</p>'
+        + '<section class="v2sec"><h2>What GreedBot does</h2><p>GreedBot watches Polymarket\u2019s 5-minute BTC Up/Down market and gives a call for every window: which side is likely to finish ahead of the price to beat, and how sure it is.</p>'
         + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the lock tiles, the MACD chart with its FOLLOW/FADE calls, and Live status.</span></li>'
         + '<li><b>Risk</b><span>Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by time.</span></li>'
         + '<li><b>L2</b><span>The Binance order book: depth, walls and buy/sell imbalance.</span></li>'
@@ -888,11 +888,11 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
         + '<li><b>Settings</b><span>Colour scheme (Detach or Standard), layout, and sign out.</span></li></ul></section>'
         + '<button type="button" class="v2row" id="v2WelDict">' + BOOK + '<span>Open dictionary</span><i>\u203a</i></button>'
         + '<section class="v2sec"><h2>Risk disclaimer</h2><ul class="v2risk">'
-        + '<li><b>Not financial advice.</b> GreedBot is an information tool. Every trade you make is your own decision.</li>'
-        + '<li><b>Calls can be wrong.</b> Past hit rates don\u2019t guarantee future results, and a strong streak can end on the next window.</li>'
-        + '<li><b>Records are paper trades.</b> They use simulated fills, not real money. Real fills, fees and slippage will be different.</li>'
-        + '<li><b>You can lose everything you put in.</b> Prediction markets and crypto are high risk. Only trade money you can afford to lose, and check that it\u2019s legal where you live.</li>'
-        + '<li><b>Data can be late or wrong.</b> Binance, Chainlink and Polymarket feeds can lag, drop out or disagree, and the site can go offline.</li></ul>'
+        + '<li>GreedBot is an informational tool. Nothing on it is financial, investment or trading advice.</li>'
+        + '<li>Prediction markets and crypto are high-risk. You can lose all the money you put in a window.</li>'
+        + '<li>Calls, probabilities and win rates are estimates. Past results, backtests and paper trades do not guarantee future results.</li>'
+        + '<li>Prices and data feeds can be delayed, wrong or offline. Always check the market before you trade.</li>'
+        + '<li>You are responsible for your own trades and for following the laws where you live.</li></ul>'
         + '<label class="v2chk"><input type="checkbox" id="v2Ack"><span>I understand the risks and that this is not financial advice.</span></label>'
         + '<button type="button" id="v2GoDash" class="v2go" disabled>Go to dashboard</button></section>'
         + '<button type="button" class="v2link" id="v2NotMe">Not ' + esc(nm) + '? Change username or timezone</button>';
@@ -4450,8 +4450,8 @@ try{phone.addEventListener('change',function(){setTab(B.getAttribute('data-v2tab
 /* ---- Dictionary: one source of truth = the existing #dcList terms + the v2 terms ---- */
 var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way (Agree) or opposite ways (Split). A Split call is weaker.'],
  ['Rising/Falling · building/fading','MACD direction and momentum. Rising or Falling says which way the MACD line is moving; building means the histogram bars are growing, fading means they are shrinking.'],
- ['2nd band level','The second VWAP band, 2 standard deviations from VWAP. Price there is stretched far from its average and often snaps back.'],
- ['Band readout','The line under the chart that says which VWAP band price is in right now and how far it is from VWAP.'],
+ ['2nd band level','The outer VWAP band, twice as far from VWAP as the first band. Price out there is very stretched.'],
+ ['Band readout','The \'Bands ▲ $x ▼ $y\' chip next to the price: how far price is from the upper and lower band.'],
  ['Spoof','A big order-book wall that is pulled before price reaches it. It is likely fake size meant to scare or pull other traders.'],
  ['Liquidation (LIQ)','A futures position the exchange closes by force because its margin ran out. Bursts of big liquidations can push price fast.'],
  ['Buy vs sell','How much was bought vs sold with market orders over a rolling window (15s, 30s, 1m, 2m), by trade count and $ volume, from Binance trades.'],
