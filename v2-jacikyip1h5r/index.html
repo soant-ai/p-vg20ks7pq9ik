@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- t624: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t625: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5135,7 +5135,7 @@ html body.v2 .v2HRg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));g
 @media (max-width:700px){html body.v2 .v2HRg{grid-template-columns:repeat(5,minmax(0,1fr))!important}html body.v2 .v2HRp button{min-height:30px}}
 html body.v2 .v2HRb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;background:#16161a;border:1px solid #1f1f23;border-radius:10px;padding:6px 2px}
 html body.v2 .v2HRb>span{font:600 10px/1.15 Inter,sans-serif;color:#8b8b94;max-width:100%}
-html body.v2 .v2HRb>b{font:700 17px/1.1 Inter,sans-serif;color:#f4f4f5;margin-top:auto;padding-top:4px}
+html body.v2 .v2HRb>b{font:700 15.5px/1.1 Inter,sans-serif;/* t625: lowered from 17px */color:#f4f4f5;margin-top:auto;padding-top:4px}
 html body.v2 .v2HRb>small{font:500 10px/1.1 Inter,sans-serif;color:#a1a1aa;min-height:11px}
 html body.v2 .v2HRb.nd>b{color:#6b6b74;font-weight:600}
 html body.v2 .v2HRb.pass{background:var(--v2uS);border-color:var(--v2u)}
@@ -5147,6 +5147,9 @@ html body.v2 .v2HRps>.v2HRp{flex:none}
 @container v2hr (max-width:540px){html body.v2 .v2HRh{flex-wrap:wrap}html body.v2 .v2HRh>b{flex:1 1 100%}html body.v2 .v2HRps{width:100%;justify-content:flex-start}}
 @container v2hr (max-width:419px){html body.v2 .v2HRps{gap:4px}html body.v2 .v2HRps .v2HRp{gap:1px;padding:2px 1px}html body.v2 .v2HRps .v2HRp button{font-size:10px;padding:0 5px}}
 html body.v2 .v2HRb.late{opacity:.45}
+@media (min-width:701px){html body.v2.v2p5 #v2LiveR #v2Cell_hits{grid-column:1/span 6}}/* t625: start at the left edge so the 6-col card lines up with Chart/MACD */
+@media (max-width:700px){html body.v2 .v2HRb>b{font-size:14px}}
+@container v2hr (max-width:419px){html body.v2 .v2HRb>b{font-size:14px}}
 html body.v2 .v2HRg.top5,html body.v2 .v2HRg.top5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html body.v2 .v2HRb.t5>span{white-space:normal}
 html body.v2 .v2HRb.t5>span i{font-style:normal;font-weight:700;margin-left:1px}
@@ -5207,7 +5210,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
  cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Big trades','\u2265 0.5 BTC');
- ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));
+ ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
  ['chart','status','call','locks','record','lead','prices','last10','hits','flow','trades'].forEach(function(id){var c=CELL[id];c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
