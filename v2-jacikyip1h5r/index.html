@@ -4817,7 +4817,8 @@ html body.v2 #v2Call .v2Ck>span.ok{background:var(--v2uS);color:var(--v2uT);bord
 html body.v2 #v2Call.offChecks .v2Ck{display:none}
 /* Lock tiles */
 html body.v2 #v2Locks .v2LG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-html body.v2 #v2Locks .v2T{position:relative;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:8px 10px;min-width:0;min-height:74px}
+html body.v2 #v2Locks .v2T{position:relative;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:7px 10px;min-width:0;min-height:66px}
+html body.v2 #v2Locks .v2T.mid{border-style:dashed;border-color:#2a2a30;opacity:1}html body.v2 #v2Locks .v2T.mid .v2Tm b,html body.v2 #v2Locks .v2T.mid .sd{color:#8b8b94}
 html body.v2 #v2Locks .v2T.first{border-color:#3f3f46}
 html body.v2 #v2Locks .v2T.pass{border-color:var(--v2u);box-shadow:inset 0 0 0 1px var(--v2u)}
 html body.v2 #v2Locks .v2T.weak{opacity:.5}
@@ -4917,7 +4918,7 @@ function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
 function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!$('v2LiveR');
  R=D.createElement('div');R.id='v2LiveR';R.setAttribute('data-v2','Live');
- cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','next 4 \u00b7 win % \u00b7 W\u2013L');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
+ cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','all 10 \u00b7 win % \u00b7 W\u2013L');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CL" id="v2CL"></div>'
   +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div>';
  cLocks.querySelector('.v2LcB').innerHTML='<div class="v2LG" id="v2LG"></div>';
@@ -4967,30 +4968,33 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var fired=LOCKS.filter(function(t){return t<=el;}),curL=fired.length?fired[fired.length-1]:LOCKS[0],curR=recOf(curL);
  /* --- Call card (0:30 call) --- */
  if(!R.offsetParent){ST.hidden=true;return;}ST.hidden=false;
- var x=stamps['30'],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
- var csE=$('v2CS'),cpE=$('v2CP'),fr=cCall.querySelector('.v2LcH>span');
- if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>':'';fr.textContent=agoT(el-30);}
- else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-30);}
+ /* t617: follow every fired 30s lock (0:30-4:30): the latest lock with a recorded call this window */var cT=30;for(var ci=LOCKS.length-1;ci>=0;ci--){if(LOCKS[ci]<=el&&stamps[String(LOCKS[ci])]){cT=LOCKS[ci];break;}}var x=stamps[String(cT)],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
+ var csE=$('v2CS'),cpE=$('v2CP'),fr=cCall.querySelector('.v2LcH>span');var cH=cCall.querySelector('.v2LcH>b'),cHt=(x||el>=30?mss(cT):'0:30')+' call';if(cH.textContent!==cHt)cH.textContent=cHt;
+ if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>':'';fr.textContent=agoT(el-cT);}
+ else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-cT);}
  else if(el<30){csE.textContent='WAIT';csE.className='v2CS';cpE.innerHTML='<small>0:30 call in '+mss(30-el)+'</small>';fr.textContent='in '+mss(30-el);}
- else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no 0:30 call<br>recorded this window</small>';fr.textContent='no 0:30 call';}
+ else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no lock call<br>recorded this window</small>';fr.textContent='no lock call';}
  var ct=txt($('callTxt')),ll=txt($('lockLn'));$('v2CL').textContent=ct?'The call: '+ct+(ll?' \u00b7 '+ll:''):'';
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',!!agree],['Lock \u226579%',!!(curR&&curR.pass)]];
+ var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',!!agree],['Lock \u226579%',!!(recOf(cT)&&recOf(cT).pass)]];
  var ch=ck.map(function(c){return '<span class="'+(c[1]?'ok':'')+'">'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
  /* --- Lock tiles: next 4 lock times not yet fired, rolling into the next window --- */
- var list=[];LOCKS.forEach(function(t){if(t>el&&!stamps[String(t)])list.push({t:t,nw:false,at:ws+t});});
- for(var i=0;list.length<4&&i<LOCKS.length;i++)list.push({t:LOCKS[i],nw:true,at:ws+300+LOCKS[i]});
- list=list.slice(0,4);
+/* t617: all 10 tiles = the 9 regular 30s locks (0:30-4:30) of this window + a Mid-window tile (new feature, pending: placeholder only) */
  var lead=null;try{var ptb=okW&&win.ptb,cl=S&&S.clV;if(ptb>0&&cl>0)lead=cl>=ptb?'UP':'DOWN';}catch(e){}
- var th='',tiles=[];list.forEach(function(q,j){var r=recOf(q.t),sd=q.nw?null:lead,pass=!!(r&&r.pass);
-  tiles.push({t:lab(q.t),nw:q.nw,side:sd,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
-  th+='<div class="v2T'+(j===0?' first':'')+(pass?' pass':' weak')+'" data-t="'+q.t+'"><div class="v2Tl"><span>'+(j===0?'next \u00b7 '+mss(q.at-now):'lock')+'</span>'+(q.nw?'<em>next window</em>':'')+'</div>'
-   +'<div class="v2Tm"><b>'+lab(q.t)+'</b><span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':'\u2014')+'</span></div>'
+ var nx=null;LOCKS.forEach(function(t){if(nx==null&&t>el&&!stamps[String(t)])nx=t;});var nwAt=nx==null?ws+300+LOCKS[0]:null;
+ var th='',tiles=[];LOCKS.forEach(function(t){var r=recOf(t),pass=!!(r&&r.pass),sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LOCKS[0]);
+  var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd;
+  var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LOCKS[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
+  tiles.push({t:lab(t),fired:fired,side:sd,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
+  th+='<div class="v2T'+(first?' first':'')+(pass?' pass':' weak')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LOCKS[0]?'<em>next window</em>':'')+'</div>'
+   +'<div class="v2Tm"><b>'+lab(t)+'</b><span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':nc?'NO CALL':'\u2014')+'</span></div>'
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
- var lg=$('v2LG');if(lg.innerHTML!==th)lg.innerHTML=th;cLocks.classList.toggle('offDim',!!o.dim);ST.tiles=tiles;
+ th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
+ tiles.push({t:'Mid-window',mid:true,side:null});
+ var lg=$('v2LG');if(lg.innerHTML!==th)lg.innerHTML=th;cLocks.classList.toggle('offDim',!!o.dim);ST.tiles=tiles;ST.next=nx;
  /* --- Live status: summary row + one clean line per item --- */
  var h=$('lsHdr'),pl=h&&h.querySelector('.lsPill'),bb=h&&h.querySelector('b'),lt=h&&h.querySelector('.lsT'),fm=h&&h.querySelector('.lsM i'),ff=h&&h.querySelector('.lsF');
  var lsSide=pl?(pl.classList.contains('lsUp')?'UP':pl.classList.contains('lsDn')?'DOWN':null):null,fw=fm?parseFloat(fm.style.width)||0:0;
@@ -5139,7 +5143,7 @@ var phone=W.matchMedia('(max-width:700px)');
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
-var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD agree marker','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','0:30 call card','Live'],
+var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD agree marker','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','from Risk'],['prices','Binance / Chainlink / gap','from Risk'],['last10','Last 10 windows','from Risk'],
  ['hits','Hit rate by time','from Risk'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
@@ -5209,7 +5213,7 @@ function rHits(){var L=W.__gbV2Live;if(!L||!L.recOf||!L.locks){put('hits','<div 
 function rFlow(){var F=W.__gbFLOW;if(!F||!F.length){put('flow','<div class="v2Emp">waiting for Binance trades</div>');return;}var now=Date.now(),t0=F[0].t,h='';
  [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bq=0,sq=0,bd=0,sdl=0,nb=0,ns=0;for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)break;var v=x.q*(x.p||0);if(x.buy){bq+=x.q;bd+=v;nb++;}else{sq+=x.q;sdl+=v;ns++;}}
   var tot=bd+sdl,pc=tot>0?bd/tot:null,part=t0>cut;
-  h+='<div class="v2Fr"><b>'+w[1]+'</b><span class="v2Fb" title="buy share of $ volume"><i style="width:'+(pc==null?50:(pc*100).toFixed(1))+'%"></i></span><span><span class="up">Buy '+(pc==null?'\u2014':Math.round(pc*100)+'%')+' \u00b7 '+kM(bd)+'</span><span>'+(nb+ns)+' trades'+(part?' (so far)':'')+'</span><span class="dn">'+kM(sdl)+' \u00b7 Sell</span></span></div>';});
+  h+='<div class="v2Fr" title="'+(nb+ns)+' trades'+(part?' so far (data since page load)':'')+'"><b>'+w[1]+'</b><span class="v2Fb" title="buy share of $ volume"><i style="width:'+(pc==null?50:(pc*100).toFixed(1))+'%"></i></span><span><span class="up">Buy '+(pc==null?'\u2014':Math.round(pc*100)+'%')+' \u00b7 '+kM(bd)+'</span><span>'+(nb+ns)+(part?'*':'')+'</span><span class="dn">'+kM(sdl)+' \u00b7 Sell</span></span></div>';});
  put('flow',h);}
 function rTrades(){var F=W.__gbFLOW||[],a=[];for(var i=F.length-1;i>=0&&a.length<8;i--)if(F[i].q>=0.5)a.push(F[i]);
  if(!a.length){put('trades','<div class="v2Emp">no trades \u2265 0.5 BTC in the last 5 min</div>');return;}
