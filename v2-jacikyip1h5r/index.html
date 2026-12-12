@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- t623: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t624: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5141,7 +5141,12 @@ html body.v2 .v2HRb.nd>b{color:#6b6b74;font-weight:600}
 html body.v2 .v2HRb.pass{background:var(--v2uS);border-color:var(--v2u)}
 html body.v2 .v2HRb.pass>b,html body.v2 .v2HRb.pass>span,html body.v2 .v2HRb.pass>small{color:var(--v2uT)}
 /* t623: view pills + Top 5 */
-html body.v2 .v2HRps{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+/* t624: the two pill groups always sit side by side on one line (never stacked); on narrow cards the title takes line 1 and both groups share line 2 */
+html body.v2 .v2HRps{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-end;min-width:0;max-width:100%}
+html body.v2 .v2HRps>.v2HRp{flex:none}
+@container v2hr (max-width:540px){html body.v2 .v2HRh{flex-wrap:wrap}html body.v2 .v2HRh>b{flex:1 1 100%}html body.v2 .v2HRps{width:100%;justify-content:flex-start}}
+@container v2hr (max-width:419px){html body.v2 .v2HRps{gap:4px}html body.v2 .v2HRps .v2HRp{gap:1px;padding:2px 1px}html body.v2 .v2HRps .v2HRp button{font-size:10px;padding:0 5px}}
+html body.v2 .v2HRb.late{opacity:.45}
 html body.v2 .v2HRg.top5,html body.v2 .v2HRg.top5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html body.v2 .v2HRb.t5>span{white-space:normal}
 html body.v2 .v2HRb.t5>span i{font-style:normal;font-weight:700;margin-left:1px}
@@ -5255,9 +5260,9 @@ function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0}
    var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
  return o;}
 function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return HRK.map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
-  return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+'" data-t="'+k+'" title="'+esc(lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
+  return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+(k==='240'||k==='270'?' late':'')+'" data-t="'+k+'" title="'+esc((k==='240'||k==='270'?'After 3:30 \u2014 market is usually resolved by then \u00b7 ':'')+lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
 /* t623: Top 5 = the 5 best (lock time, direction) pairs by winrate for the selected goal, shown in lock-time order (up before down at the same time) */
-function hrTop(c,goal){var a=[];HRK.forEach(function(k,i){['UP','DOWN'].forEach(function(d,di){var r=c[k][d]['h'+goal];if(r.n>0)a.push({k:k,i:i,d:d,di:di,w:r.w,n:r.n,l:r.n-r.w});});});
+function hrTop(c,goal){var a=[];HRK.forEach(function(k,i){if(k==='240'||k==='270')return;/* t624: calls after 3:30 are never Top 5 */['UP','DOWN'].forEach(function(d,di){var r=c[k][d]['h'+goal];if(r.n>0)a.push({k:k,i:i,d:d,di:di,w:r.w,n:r.n,l:r.n-r.w});});});
  a.sort(function(x,y){return y.w/y.n-x.w/x.n||y.w-x.w||x.l-y.l||x.i-y.i||x.di-y.di;});a=a.slice(0,5);
  a.sort(function(x,y){return x.i-y.i||x.di-y.di;});return a;}
 function hrTopHtml(c,goal){var a=hrTop(c,goal),h='';for(var j=0;j<5;j++){var e=a[j];
