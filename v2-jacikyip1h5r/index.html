@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- t622: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t623: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5140,6 +5140,14 @@ html body.v2 .v2HRb>small{font:500 10px/1.1 Inter,sans-serif;color:#a1a1aa;min-h
 html body.v2 .v2HRb.nd>b{color:#6b6b74;font-weight:600}
 html body.v2 .v2HRb.pass{background:var(--v2uS);border-color:var(--v2u)}
 html body.v2 .v2HRb.pass>b,html body.v2 .v2HRb.pass>span,html body.v2 .v2HRb.pass>small{color:var(--v2uT)}
+/* t623: view pills + Top 5 */
+html body.v2 .v2HRps{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+html body.v2 .v2HRg.top5,html body.v2 .v2HRg.top5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html body.v2 .v2HRb.t5>span{white-space:normal}
+html body.v2 .v2HRb.t5>span i{font-style:normal;font-weight:700;margin-left:1px}
+html body.v2 .v2HRb.t5>span i.up{color:var(--v2uT)}html body.v2 .v2HRb.t5>span i.dn{color:var(--v2dT)}
+html body.v2 .v2HRb.t5.pass>span i.up,html body.v2 .v2HRb.t5.pass>span i.dn{color:inherit}
+html body.v2 .v2HRb.ph{opacity:.55}
 </style>
 <script>
 (function(){
@@ -5230,27 +5238,38 @@ function rLast10(){var a=[].slice.call(D.querySelectorAll('#resRow s'));if(!a.le
 /* t622: Hit rate by lock time = ONE shared component mounted on the Risk tab (#v2HitRisk) and in the Live 'hits' window (#v2Hits). Display only:
    reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Lock tiles), never writes calls, locks, records, the engine or shadow logs.
    75c/85c = the call's side reached that price after the lock (same post-lock peak extraction as the 0:30 Sell-rules record); 99c hold = the side held to 99c / won.
-   Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). */
+   Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). t623: view pills All / up / down / Top 5, saved per device in gb2.hitView ('all'|'up'|'down'|'top5'). */
 var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price today.",HRI=[];
 function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
 var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
-function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};});if(!S||!S.log)return o;var today=hrFD.format(new Date());
+function hrView(){var v=hrGet('gb2.hitView');return v==='up'||v==='down'||v==='top5'?v:'all';}
+function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
+function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;var today=hrFD.format(new Date());
  S.log.forEach(function(x){if(!x||!x.st||x.up==null)return;var w=+x.w;if(!(w>0)||hrFD.format(new Date(w*1000))!==today)return;
   HRK.forEach(function(k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0],t=k==='mid'?null:+k,mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
    var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));
    if(t==null){if(Array.isArray(a[13])){add(a[13][1]);add(a[13][3]);}}
    else for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
-   var r=o[k];r.h99.n++;if(full)r.h99.w++;if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){r[z[0]].n++;if(mx+1e-9>=z[1])r[z[0]].w++;});}});});
+   var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
  return o;}
-function hrHtml(c,goal){return HRK.map(function(k){var r=c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
+function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return HRK.map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
   return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+'" data-t="'+k+'" title="'+esc(lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
-function hrRender(){var c=hrCalc(),gl=hrGoal();HRI.forEach(function(e){[].forEach.call(e.querySelectorAll('.v2HRp button'),function(b){var on=b.getAttribute('data-g')===gl;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
-  var h=hrHtml(c,gl),gd=e.querySelector('.v2HRg');if(e._h!==h){e._h=h;gd.innerHTML=h;}});}
+/* t623: Top 5 = the 5 best (lock time, direction) pairs by winrate for the selected goal, shown in lock-time order (up before down at the same time) */
+function hrTop(c,goal){var a=[];HRK.forEach(function(k,i){['UP','DOWN'].forEach(function(d,di){var r=c[k][d]['h'+goal];if(r.n>0)a.push({k:k,i:i,d:d,di:di,w:r.w,n:r.n,l:r.n-r.w});});});
+ a.sort(function(x,y){return y.w/y.n-x.w/x.n||y.w-x.w||x.l-y.l||x.i-y.i||x.di-y.di;});a=a.slice(0,5);
+ a.sort(function(x,y){return x.i-y.i||x.di-y.di;});return a;}
+function hrTopHtml(c,goal){var a=hrTop(c,goal),h='';for(var j=0;j<5;j++){var e=a[j];
+  if(!e){h+='<div class="v2HRb nd t5 ph" aria-hidden="true"><span>&nbsp;</span><b>\u2014</b><small>&nbsp;</small></div>';continue;}
+  var pc=e.w/e.n,pass=pc>=0.79&&e.l<3,lab=e.k==='mid'?'Mid-window':mss(+e.k);
+  h+='<div class="v2HRb t5'+(pass?' pass':'')+'" data-t="'+e.k+'" data-d="'+e.d+'" title="'+esc(lab+' '+(e.d==='UP'?'up':'down')+' \u00b7 '+e.w+' of '+e.n+' calls')+'"><span>'+lab+' <i class="'+(e.d==='UP'?'up':'dn')+'">'+(e.d==='UP'?'\u2191':'\u2193')+'</i></span><b>'+Math.round(pc*100)+'%</b><small>'+e.w+'\u2013'+e.l+'</small></div>';}
+ return h;}
+function hrRender(){var c=hrCalc(),gl=hrGoal(),vw=hrView();HRI.forEach(function(e){[].forEach.call(e.querySelectorAll('.v2HRp button'),function(b){var on=b.hasAttribute('data-v')?b.getAttribute('data-v')===vw:b.getAttribute('data-g')===gl;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  var h=vw==='top5'?hrTopHtml(c,gl):hrHtml(c,gl,vw),gd=e.querySelector('.v2HRg');gd.classList.toggle('top5',vw==='top5');if(e._h!==h){e._h=h;gd.innerHTML=h;}});}
 function hrMount(parent){var e=D.createElement('div');e.className='v2HR';
- e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></div><div class="v2HRg"></div>';
- e.addEventListener('click',function(ev){var b=ev.target.closest('.v2HRp button');if(!b)return;try{localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}hrRender();});
+ e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRps"><span class="v2HRp" role="group" aria-label="Call direction / view"><button type="button" data-v="all" title="All calls" aria-label="All calls">All</button><button type="button" data-v="up" title="Up calls" aria-label="Up calls">\u2191</button><button type="button" data-v="down" title="Down calls" aria-label="Down calls">\u2193</button><button type="button" data-v="top5" title="Top 5 winrate calls in time order" aria-label="Top 5 winrate calls in time order">Top 5</button></span><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></span></div><div class="v2HRg"></div>';
+ e.addEventListener('click',function(ev){var b=ev.target.closest('.v2HRp button');if(!b)return;try{if(b.hasAttribute('data-v'))localStorage.setItem('gb2.hitView',b.getAttribute('data-v'));else localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}hrRender();});
  parent.appendChild(e);HRI.push(e);hrRender();return e;}
 function hrMountRisk(){if($('v2HitRisk'))return;var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(!cc||!cc.parentNode)return;var s=D.createElement('section');s.id='v2HitRisk';s.className='v2HRcard';s.setAttribute('data-v2','Risk');s.setAttribute('data-tab','Hit rate (v2)');/* data-tab keeps the legacy adopt() from pulling it into the previous card */cc.parentNode.insertBefore(s,cc.nextSibling);hrMount(s);}
 setInterval(function(){if(!D.hidden&&HRI.length)try{hrRender();}catch(e){}},1000);
