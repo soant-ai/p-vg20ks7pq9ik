@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- t617: GreedBot layout v2 TEST BUILD (Phases 1-5). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t622: GreedBot layout v2 TEST BUILD (Phases 1-5 + Hit rate by lock time). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5120,6 +5120,26 @@ html body.v2 #v2LiveR .v2Emp{font-size:12px;color:#8b8b94;padding:4px 0}
  html body.v2.v2p5 #v2LiveR #v2Cell_mx,html body.v2.v2p5 #v2LiveR #v2Mx,html body.v2.v2p5 #v2LiveR #v2Mx>.v2MxG{display:contents}
  html body.v2.v2p5 #v2LiveR #v2Rec{display:block!important}
 }
+/* t622: Hit rate by lock time (shared Risk tab + Live hits window) */
+html body.v2 .v2HR{container-type:inline-size;container-name:v2hr;min-width:0;color:#f4f4f5;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+html body.v2 .v2HRcard{background:#0f0f11;border:1px solid #1f1f23;border-radius:14px;padding:12px;min-width:0;overflow:hidden;grid-column:1/-1}
+html body.v2 #v2Hits>.v2LcH{display:none}
+@media (min-width:701px){html body.v2 .wrap>#v2HitRisk{grid-column:1/-1!important;grid-row:3!important}}
+html body.v2 .v2HRh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+html body.v2 .v2HRh>b{font:600 14px/1.2 Inter,sans-serif;color:#f4f4f5;cursor:help}
+html body.v2 .v2HRp{display:inline-flex;gap:2px;padding:2px;background:#16161a;border:1px solid #1f1f23;border-radius:999px}
+html body.v2 .v2HRp button{font:600 11px/1 Inter,sans-serif;color:#a1a1aa;background:transparent;border:0;border-radius:999px;padding:0 9px;min-height:26px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.v2 .v2HRp button.on{background:#2a2a30;color:#f4f4f5}
+html body.v2 .v2HRg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@container v2hr (min-width:640px){html body.v2 .v2HRg{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media (max-width:700px){html body.v2 .v2HRg{grid-template-columns:repeat(5,minmax(0,1fr))!important}html body.v2 .v2HRp button{min-height:30px}}
+html body.v2 .v2HRb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;background:#16161a;border:1px solid #1f1f23;border-radius:10px;padding:6px 2px}
+html body.v2 .v2HRb>span{font:600 10px/1.15 Inter,sans-serif;color:#8b8b94;max-width:100%}
+html body.v2 .v2HRb>b{font:700 17px/1.1 Inter,sans-serif;color:#f4f4f5;margin-top:auto;padding-top:4px}
+html body.v2 .v2HRb>small{font:500 10px/1.1 Inter,sans-serif;color:#a1a1aa;min-height:11px}
+html body.v2 .v2HRb.nd>b{color:#6b6b74;font-weight:600}
+html body.v2 .v2HRb.pass{background:var(--v2uS);border-color:var(--v2u)}
+html body.v2 .v2HRb.pass>b,html body.v2 .v2HRb.pass>span,html body.v2 .v2HRb.pass>small{color:var(--v2uT)}
 </style>
 <script>
 (function(){
@@ -5145,7 +5165,7 @@ var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-dig
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD agree marker','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','from Risk'],['prices','Binance / Chainlink / gap','from Risk'],['last10','Last 10 windows','from Risk'],
- ['hits','Hit rate by time','from Risk'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
+ ['hits','Hit rate by lock time','from Risk'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5173,8 +5193,8 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
- cards.hits=card5('v2Hits','Hit rate by time','today \u00b7 win % \u00b7 W\u2013L');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Big trades','\u2265 0.5 BTC');
- ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});
+ cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Big trades','\u2265 0.5 BTC');
+ ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
  ['chart','status','call','locks','record','lead','prices','last10','hits','flow','trades'].forEach(function(id){var c=CELL[id];c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
@@ -5207,9 +5227,34 @@ function rPrices(){var S=W.__gbS||{},bn=S.bnPx>0?+S.bnPx:null,cl=S.clV>0?+S.clV:
 function rLast10(){var a=[].slice.call(D.querySelectorAll('#resRow s'));if(!a.length){put('last10','<div class="v2Emp">waiting for settled windows</div>');return;}
  var u=0,h='<div class="v2L10">';a.slice(-10).forEach(function(e){var up=e.classList.contains('u');if(up)u++;h+='<i class="'+(up?'u':'d')+(e.classList.contains('nw')?' nw':'')+'" title="'+esc(e.title||'')+'">'+(up?'\u2191':'\u2193')+'</i>';});
  var n=Math.min(10,a.length);put('last10',h+'</div><div class="v2Nt"><span>oldest \u2192 newest</span><span>UP '+u+' \u00b7 DOWN '+(n-u)+'</span></div>');}
-function rHits(){var L=W.__gbV2Live;if(!L||!L.recOf||!L.locks){put('hits','<div class="v2Emp">loading records</div>');return;}var h='';
- L.locks.forEach(function(t){var r=L.recOf(t),pc=r&&r.n?r.pc:null;h+='<div class="v2Hr"><b>'+mss(t)+'</b><span class="v2Hb"><i class="'+(r&&r.pass?'ok':'')+'" style="width:'+(pc==null?0:Math.round(pc*100))+'%"></i></span><em>'+(pc==null?'\u2014':'<b>'+Math.round(pc*100)+'%</b>')+' \u00b7 '+(r?r.w+'\u2013'+r.l:'0\u20130')+'</em></div>';});
- put('hits',h+'<div class="v2Nt"><span>each lock\u2019s record today on this device</span></div>');}
+/* t622: Hit rate by lock time = ONE shared component mounted on the Risk tab (#v2HitRisk) and in the Live 'hits' window (#v2Hits). Display only:
+   reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Lock tiles), never writes calls, locks, records, the engine or shadow logs.
+   75c/85c = the call's side reached that price after the lock (same post-lock peak extraction as the 0:30 Sell-rules record); 99c hold = the side held to 99c / won.
+   Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). */
+var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price today.",HRI=[];
+function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
+var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
+function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
+function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};});if(!S||!S.log)return o;var today=hrFD.format(new Date());
+ S.log.forEach(function(x){if(!x||!x.st||x.up==null)return;var w=+x.w;if(!(w>0)||hrFD.format(new Date(w*1000))!==today)return;
+  HRK.forEach(function(k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0],t=k==='mid'?null:+k,mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
+   var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));
+   if(t==null){if(Array.isArray(a[13])){add(a[13][1]);add(a[13][3]);}}
+   else for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
+   var r=o[k];r.h99.n++;if(full)r.h99.w++;if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){r[z[0]].n++;if(mx+1e-9>=z[1])r[z[0]].w++;});}});});
+ return o;}
+function hrHtml(c,goal){return HRK.map(function(k){var r=c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
+  return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+'" data-t="'+k+'" title="'+esc(lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
+function hrRender(){var c=hrCalc(),gl=hrGoal();HRI.forEach(function(e){[].forEach.call(e.querySelectorAll('.v2HRp button'),function(b){var on=b.getAttribute('data-g')===gl;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  var h=hrHtml(c,gl),gd=e.querySelector('.v2HRg');if(e._h!==h){e._h=h;gd.innerHTML=h;}});}
+function hrMount(parent){var e=D.createElement('div');e.className='v2HR';
+ e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></div><div class="v2HRg"></div>';
+ e.addEventListener('click',function(ev){var b=ev.target.closest('.v2HRp button');if(!b)return;try{localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}hrRender();});
+ parent.appendChild(e);HRI.push(e);hrRender();return e;}
+function hrMountRisk(){if($('v2HitRisk'))return;var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(!cc||!cc.parentNode)return;var s=D.createElement('section');s.id='v2HitRisk';s.className='v2HRcard';s.setAttribute('data-v2','Risk');s.setAttribute('data-tab','Hit rate (v2)');/* data-tab keeps the legacy adopt() from pulling it into the previous card */cc.parentNode.insertBefore(s,cc.nextSibling);hrMount(s);}
+setInterval(function(){if(!D.hidden&&HRI.length)try{hrRender();}catch(e){}},1000);
+function rHits(){hrRender();}
 function rFlow(){var F=W.__gbFLOW;if(!F||!F.length){put('flow','<div class="v2Emp">waiting for Binance trades</div>');return;}var now=Date.now(),t0=F[0].t,h='';
  [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bq=0,sq=0,bd=0,sdl=0,nb=0,ns=0;for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)break;var v=x.q*(x.p||0);if(x.buy){bq+=x.q;bd+=v;nb++;}else{sq+=x.q;sdl+=v;ns++;}}
   var tot=bd+sdl,pc=tot>0?bd/tot:null,part=t0>cut;
@@ -5264,7 +5309,7 @@ function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAl
  var det=B.classList.contains('detach'),d=$('v2S5Det');if(d)d.setAttribute('aria-checked',String(det));var pv=$('v2S5Pv');if(pv){var i=pv.children;i[0].style.background=det?'#3b82f6':'#22c55e';i[1].style.background=det?'#a1a1aa':'#ef4444';pv.title=det?'blue \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
-function start(){if(!buildSet()||!build())return false;show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
+function start(){if(!buildSet()||!build())return false;hrMountRisk();show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
  try{phone.addEventListener('change',function(){applyLayout();drawLay();});}catch(e){}
  new MutationObserver(function(){syncSet();setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
  W.addEventListener('resize',sched);setInterval(function(){if(!D.hidden){try{render();}catch(e){}sched();}},500);render();
