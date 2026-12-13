@@ -31,7 +31,7 @@ var init=function(){css();cls();watch();};if(D.readyState==='loading')D.addEvent
 W.addEventListener('load',init);[1500,4000,10000].forEach(function(t){setTimeout(init,t);});W.addEventListener('resize',cls);
 })();
 </script>
-<!-- t628: GreedBot layout v2 TEST BUILD (t628: MACD call header + risk meter, live Polymarket prices on the call card, lock tile fixes, price logger, header Mobile mode button; Phases 1-6: Records / L2 tabs, Risk tab removed, shared Live windows, max window heights; Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t629: GreedBot layout v2 TEST BUILD (t629: Polymarket odds repaint on every websocket tick + next-window pre-subscribe; Testing notes and Records detail addable to Live in Settings > Layout; Market table winrates; t628: MACD call header + risk meter, live Polymarket prices on the call card, lock tile fixes, price logger, header Mobile mode button; Phases 1-6: Records / L2 tabs, Risk tab removed, shared Live windows, max window heights; Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1812,17 +1812,20 @@ function redLight(callSide,entry){try{const s=callSide==='UP'?1:-1;return entry!
 // Polymarket market websocket: best ask / best bid per outcome token. A quote older than 1s is rejected (l2Q returns null).
 const PMWS={ws:null,last:0,subs:[],init:0,q:{}};
 function pmwsMsg(o){try{if(!o)return;const t=Date.now(),ev=o.event_type,qq=id=>PMWS.q[id]||(PMWS.q[id]={a:null,b:null,t:0}),num=v=>v!=null&&v!==''&&+v>0?+v:null;
- if(ev==='book'&&o.asset_id){const q=qq(o.asset_id),A=(o.asks||[]).map(x=>+x.price).filter(x=>x>0),B=(o.bids||[]).map(x=>+x.price).filter(x=>x>0);q.a=A.length?Math.min(...A):null;q.b=B.length?Math.max(...B):null;q.t=t;}
- else if(ev==='price_change'){for(const c of o.price_changes||[]){if(!c||!c.asset_id)continue;const q=qq(c.asset_id),a=num(c.best_ask),b=num(c.best_bid);if(a!=null||b!=null){if(a!=null)q.a=a;if(b!=null)q.b=b;q.t=t;}}}
- else if(ev==='best_bid_ask'&&o.asset_id){const q=qq(o.asset_id),a=num(o.best_ask),b=num(o.best_bid);if(a!=null||b!=null){if(a!=null)q.a=a;if(b!=null)q.b=b;q.t=t;}}}catch(e){}}
-function pmwsSync(){try{const ws=PMWS.ws,o=S.W&&PM.ev[S.W],mk=o&&o.mk;if(!ws||ws.readyState!==1||!mk)return;const ids=[mk.up,mk.dn].filter(x=>x&&!PMWS.subs.includes(x));if(!ids.length)return;
+ if(ev==='book'&&o.asset_id){const q=qq(o.asset_id),ts=+o.timestamp;if(ts>1e12&&q.ts&&ts<q.ts)return;/* t629: an older book snapshot never overwrites fresher best_bid_ask */if(ts>1e12)q.ts=ts;const A=(o.asks||[]).map(x=>+x.price).filter(x=>x>0),B=(o.bids||[]).map(x=>+x.price).filter(x=>x>0);q.a=A.length?Math.min(...A):null;q.b=B.length?Math.max(...B):null;q.t=t;}
+ else if(ev==='price_change'){const ts=+o.timestamp;for(const c of o.price_changes||[]){if(!c||!c.asset_id)continue;const q=qq(c.asset_id),a=num(c.best_ask),b=num(c.best_bid);if(a!=null||b!=null){if(ts>1e12&&(!q.ts||ts>q.ts))q.ts=ts;if(a!=null)q.a=a;if(b!=null)q.b=b;q.t=t;}}}
+ else if(ev==='best_bid_ask'&&o.asset_id){const q=qq(o.asset_id),a=num(o.best_ask),b=num(o.best_bid),ts=+o.timestamp;if(a!=null||b!=null){if(ts>1e12&&(!q.ts||ts>q.ts))q.ts=ts;if(a!=null)q.a=a;if(b!=null)q.b=b;q.t=t;}}try{if(window.__gbPMTick)window.__gbPMTick();}catch(e){}/* t629: display-only repaint hook, coalesced to one rAF */}catch(e){}}
+function pmwsSync(){try{const ws=PMWS.ws,o=S.W&&PM.ev[S.W],mk=o&&o.mk;if(!ws||ws.readyState!==1||!mk)return;const nx=PMWS.nx,nm=nx&&nx.mk&&nx.w===+S.W+300?nx.mk:null;/* t629: the next window's tokens are subscribed ahead of the rollover */const ids=[mk.up,mk.dn,nm&&nm.up,nm&&nm.dn].filter((x,i,a)=>x&&!PMWS.subs.includes(x)&&a.indexOf(x)===i);if(!ids.length)return;
  ws.send(JSON.stringify(PMWS.init?{assets_ids:ids,operation:'subscribe'}:{assets_ids:ids,type:'market',custom_feature_enabled:true}));PMWS.init=1;PMWS.subs.push(...ids);
  if(PMWS.subs.length>6){const old=PMWS.subs.splice(0,PMWS.subs.length-4);ws.send(JSON.stringify({assets_ids:old,operation:'unsubscribe'}));for(const id of old)delete PMWS.q[id];}}catch(e){}}
 function pmwsConnect(){let ws;try{ws=new WebSocket('wss://ws-subscriptions-clob.polymarket.com/ws/market');}catch(e){return setTimeout(pmwsConnect,5000);}PMWS.ws=ws;PMWS.last=Date.now();PMWS.subs=[];PMWS.init=0;
  ws.onopen=()=>{ws._ping=setInterval(()=>{try{ws.send('PING');}catch(e){}},10000);pmwsSync();};
  ws.onmessage=e=>{PMWS.last=Date.now();const d=String(e.data),c=d.charAt(0);if(c!=='['&&c!=='{')return;let j;try{j=JSON.parse(d);}catch(x){return;}for(const o of Array.isArray(j)?j:[j])pmwsMsg(o);};
  ws.onclose=()=>{try{clearInterval(ws._ping);}catch(e){}if(PMWS.ws===ws){PMWS.ws=null;setTimeout(pmwsConnect,3000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
-setInterval(()=>{pmwsSync();if(PMWS.ws&&Date.now()-PMWS.last>15000){const w=PMWS.ws;PMWS.ws=null;wsKill(w);setTimeout(pmwsConnect,1000);}},1000);pmwsConnect();
+/* t629: display-only. From 40s before the end of the window, read the NEXT window's two token ids (gamma, read only) so PMWS can subscribe before the rollover and the first quotes are already there. */
+function pmwsNext(){try{const W=+S.W;if(!(W>0)||document.hidden)return;const nw=W+300,t=Date.now(),nx=PMWS.nx||(PMWS.nx={w:0,t:0,mk:null,busy:0});if(t/1000<nw-40)return;if(nx.w!==nw){nx.w=nw;nx.mk=null;nx.t=0;nx.busy=0;}if(nx.mk||nx.busy||t-nx.t<3000)return;nx.t=t;nx.busy=1;
+ pj('https://gamma-api.polymarket.com/events?slug=btc-updown-5m-'+nw).then(e=>{nx.busy=0;const m=e&&e[0]&&e[0].markets&&e[0].markets[0];if(!m||nx.w!==nw)return;const ids=JSON.parse(m.clobTokenIds),oc=JSON.parse(m.outcomes),up=ids[oc.findIndex(x=>/^up$/i.test(x))],dn=ids[oc.findIndex(x=>/^down$/i.test(x))];if(up&&dn){nx.mk={up,dn};pmwsSync();}}).catch(()=>{nx.busy=0;});}catch(e){}}
+setInterval(()=>{pmwsNext();pmwsSync();if(PMWS.ws&&Date.now()-PMWS.last>15000){const w=PMWS.ws;PMWS.ws=null;wsKill(w);setTimeout(pmwsConnect,1000);}},250);pmwsConnect();
 function l2Q(side,now=Date.now()){try{const o=S.W&&PM.ev[S.W],mk=o&&o.mk,q=mk&&PMWS.q[side==='UP'?mk.up:mk.dn];return q&&now-q.t<=1000?{a:q.a,b:q.b,age:now-q.t}:null;}catch(e){return null;}}
 // owner t545 (Dec 8): kline MACD hub (greedbot-macd.js) for the S_MODEL side rule. Own 1m/5m/15m kline socket + REST seed; stays null (no MACD term) until warm.
 class MACD{constructor(f,s,g){this.af=2/(f+1);this.as=2/(s+1);this.ag=2/(g+1);this.ef=null;this.es=null;this.eg=null;this.h=[];this.n=0;this.lv=null;}
@@ -5139,12 +5142,14 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var rb2=cRec.querySelector('.v2LcB');if(rb2.innerHTML!==rh)rb2.innerHTML=rh;ST.rec=rc;}
 function start(){if(!mk())return;try{recalc();}catch(e){}tick();setInterval(function(){if(!D.hidden)try{tick();}catch(e){}},500);
  W.__gbV2Live={tick:tick,recalc:recalc,state:function(){return JSON.parse(JSON.stringify(ST));},setPs:setPs,/* t617: Phase 5 Hit rate by time */recOf:recOf,locks:LOCKS.slice(),/* t628 */pm:function(){return JSON.parse(JSON.stringify({up:PMS.up,dn:PMS.dn,hi:PMS.hi,off:PMS.off,writes:PMS.writes}));}};
- setInterval(pmTick,250);pmTick();}
+ /* t629: every websocket book / price_change / best_bid_ask repaints within one frame (rAF-coalesced); the 500ms interval only expires stale quotes (ws > 3s -> poll -> dash) */
+ var pmRaf=0;W.__gbPMTick=function(){if(pmRaf)return;pmRaf=requestAnimationFrame(function(){pmRaf=0;try{pmTick();}catch(e){}});};
+ setInterval(pmTick,500);pmTick();}
 /* t628: live Polymarket UP / DOWN prices on the call card. DISPLAY ONLY: reads window.__gbPM / __gbPMWS (websocket quote < 3s old, else the 2s book
    poll PM.px < 5s old from the same window, else a grey dash). Updates every 250ms, writes the DOM only when a value changes; an ask change flashes 600ms. */
 var PMS={up:{a:null,b:null,src:null,fl:0},dn:{a:null,b:null,src:null,fl:0},hi:undefined,off:undefined,writes:0,init:false};
 function pmQ(side){try{var S=W.__gbS,PM=W.__gbPM,WS=W.__gbPMWS,n=Date.now();if(!S||!PM)return null;var w=S.W;if(!w)return null;var wn=+w>1e11?Math.floor(+w/1000):+w,ws=Math.floor(n/300000)*300;if(Math.abs(wn-ws)>=3)return null;
- var o=PM.ev&&PM.ev[w],mk=o&&o.mk;if(!mk)return null;var id=side==='UP'?mk.up:mk.dn,q=id&&WS&&WS.q&&WS.q[id];
+ var o=PM.ev&&PM.ev[w],mk=o&&o.mk;if(!mk&&WS&&WS.nx&&WS.nx.w===+w&&WS.nx.mk)mk=WS.nx.mk;/* t629: tokens pre-read before the rollover */if(!mk)return null;var id=side==='UP'?mk.up:mk.dn,q=id&&WS&&WS.q&&WS.q[id];
  if(q&&q.t&&n-q.t<3000&&(q.a!=null||q.b!=null))return{a:q.a,b:q.b,src:'ws'};
  var p=PM.px;if(p&&p.w===w&&n-p.t<5000){var a=side==='UP'?p.up:p.dn,b=side==='UP'?p.upB:p.dnB;if(a!=null||b!=null)return{a:a,b:b,src:'poll'};}return null;}catch(e){return null;}}
 W.__gbV2PMQ=pmQ;
@@ -5214,6 +5219,15 @@ html body.v2.v2p5[data-v2tab="Live"] .wrap>#ml2Card{display:block!important;posi
 html body.v2.v2p5 #v2LiveR .v2Cell{min-width:0;position:relative}
 html body.v2.v2p5 #v2LiveR .v2Cell>*{margin:0!important}
 html body.v2.v2p5 #v2LiveR .v2Off{display:none!important}
+/* t629: Testing notes / Records detail hosted on Live */
+html body.v2 #v2LiveNotes>.v2LcB,html body.v2 #v2LiveRecD>.v2LcB{max-height:420px;overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:700px){html body.v2 #v2LiveNotes>.v2LcB,html body.v2 #v2LiveRecD>.v2LcB{max-height:min(70vh,520px)}}
+html body.v2 #v2LiveR #testCard{display:block!important;position:static!important;grid-column:auto!important;grid-row:auto!important;order:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body.v2 #v2LiveR #testCard>h3{display:none}
+html body.v2 #v2LiveR #testCard #trkNotes{width:100%;box-sizing:border-box;min-height:120px}
+html body.v2 #v2LiveR #v2LiveRecD>.v2LcB>details.v2Sec>summary{display:none}
+html body.v2 #v2LiveR #v2LiveRecD .v2SecB{padding:0}
+html body.v2 #v2LiveR #v2LiveRecD .v2SecB>.card,html body.v2 #v2LiveR #v2LiveRecD .v2SecB>details{display:block!important;margin:0!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;background:transparent!important;border:0!important;padding:0!important}
 html body.v2.v2p5 #v2LiveR #v2Px{background:#0f0f11;border:1px solid #1f1f23;border-radius:14px;padding:12px;box-sizing:border-box}
 html body.v2.v2p5 #v2LiveR #v2Mx{display:flex;flex-direction:column;gap:12px}
 html body.v2.v2p5 #v2LiveR #v2Agree .v2MxPill{margin:0}
@@ -5255,6 +5269,7 @@ html body.v2 #v2LiveR .v2Emp{font-size:12px;color:#8b8b94;padding:4px 0}
  html body.v2.v2p5 .wrap>#v2LiveR{grid-column:1/-1!important;grid-row:2!important}
  html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:4px;row-gap:0;column-gap:12px;grid-auto-flow:row dense;align-items:start;gap:0 12px}
  html body.v2.v2p5 #v2LiveR .v2C6{grid-column:span 6}
+ html body.v2.v2p5 #v2LiveR .v2C4{grid-column:span 4}
  html body.v2.v2p5 #v2LiveR .v2C2{grid-column:span 2}
  html body.v2.v2p5 #v2LiveR #v2Mx>*,html body.v2.v2p5 #v2LiveR .v2MxG>*{order:0!important}
 }
@@ -5384,6 +5399,11 @@ html body.v2 .v2MT td{padding:8px 6px;border-top:1px solid #1a1a1e;text-align:ri
 html body.v2 .v2MT tr:first-child td{border-top:0}
 html body.v2 .v2MT th:first-child,html body.v2 .v2MT td:first-child{text-align:left;font-weight:500}
 html body.v2 .v2MT td:last-child{color:#a1a1aa;font-weight:500}
+html body.v2 .v2MT td b{display:block;font-weight:600;color:inherit}
+html body.v2 .v2MT td small{display:block;margin-top:2px;font-size:10.5px;font-weight:500;color:#8b8b94}
+html body.v2 .v2MT td.up{color:var(--v2uT,#22c55e)}
+html body.v2 .v2MT tr.tot td{border-top:1px solid #2a2a30}
+html body.v2 .v2MT td{padding:7px 4px}
 html body.v2 .v2CLr{display:grid;grid-template-columns:minmax(70px,auto) 18px 40px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:7px 2px 7px 0;border-top:1px solid #1a1a1e;font-size:12.5px;color:#a1a1aa;white-space:nowrap}
 html body.v2 .v2CLr:first-child{border-top:0;padding-top:2px}
 html body.v2 .v2CLr>b{font:700 14px/1 Inter,sans-serif;text-align:center}
@@ -5441,7 +5461,7 @@ var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-dig
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
- ['hits','Hit rate by lock time','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
+ ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5471,14 +5491,23 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
  cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Big trades','\u2265 0.5 BTC');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
+ /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
+ cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','old Records card');CELL.notes=cell(cards.notes,4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
- ['chart','status','call','locks','record','lead','prices','last10','hits','flow','trades'].forEach(function(id){var c=CELL[id];c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
+ ['chart','status','call','locks','record','lead','prices','last10','hits','notes','recdet','flow','trades'].forEach(function(id){var c=CELL[id];c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
  var ia=ix('agree'),i15=ix('m15'),i1=ix('m1');cMx.style.order=Math.min(ia,i15,i1);agreeC.style.order=ia;P15.style.order=i15;P1m.style.order=i1;
  agreeC.classList.toggle('v2Off',!L.on.agree);P15.classList.toggle('v2Off',!L.on.m15);P1m.classList.toggle('v2Off',!L.on.m1);
  var n=(L.on.m15?1:0)+(L.on.m1?1:0);G2.classList.toggle('one',n===1);G2.classList.toggle('v2Off',n===0);cMx.classList.toggle('v2Off',!L.on.agree&&n===0);
- ST.layout=L;CELLS.forEach(function(c){c._h=null;});respan();
+ ST.layout=L;try{hostSync();}catch(e){}CELLS.forEach(function(c){c._h=null;});respan();
  setTimeout(function(){try{W.dispatchEvent(new Event('resize'));}catch(e){}tickAll();sched();},40);}
+/* t629: reparent the real Testing card / Records detail section into their Live window while that window is on, and back home (a placeholder comment keeps the spot) on the desktop Test tab or when switched off. One copy at a time = no duplicate ids. */
+var HM={};
+function hostFind(id){var h=HM[id]||(HM[id]={});if(h.el)return h.el;var e=null;if(id==='notes')e=$('testCard');else{var tr=$('v2TestR');if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')e=sm.parentNode;});}if(e)h.el=e;return e;}
+function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab')==='Test'&&!phone.matches;
+ ['notes','recdet'].forEach(function(id){var el=hostFind(id),h=HM[id];if(!el||!cards[id])return;var want=!!L.on[id]&&!testVis,bd2=cards[id].querySelector('.v2LcB');
+  if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
+  else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
 function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
 function respan(){raf=0;var ph=phone.matches;CELLS.forEach(function(c){if(ph){if(c.style.gridRow)c.style.gridRow='';c._h=null;return;}
   if(c.classList.contains('v2Off'))return;var h=c.firstElementChild.getBoundingClientRect().height;if(!(h>0))return;
@@ -5599,8 +5628,9 @@ function rRec(force){var el=$('v2RecT');if(!vis(el))return;var rg=recRange();if(
  var R5={l75:lv(0.75,rows),l85:lv(0.85,rows),l95:lv(0.95,rows),full:fl(rows)},b4=function(n,v){return '<div><span>'+n+'</span><b>'+pc6(v)+'</b><small>'+(v.n?v.w+'\u2013'+(v.n-v.w):'0\u20130')+'</small></div>';},s4=function(n,v,s){return '<div><span>'+n+'</span><b>'+v+'</b><small>'+s+'</small></div>';};
  var sh='<div class="v2SR4">'+b4('75\u00a2',R5.l75)+b4('85\u00a2',R5.l85)+b4('95\u00a2',R5.l95)+b4('Full',R5.full)+'</div><div class="v2SR4 st">'+s4('Win',cw,'now')+s4('Best',bw,'longest')+s4('Loss',cl,'now')+s4('Worst',bl,'longest')+'</div>'
   +'<div class="v2RN6">n = '+rows.length+' call'+(rows.length===1?'':'s')+' \u00b7 75/85/95\u00a2 = the 0:30 side reached that price after the call \u00b7 Full = won at settlement \u00b7 streaks count reaching 85\u00a2</div>';
- var mt='<table class="v2MT"><thead><tr><th>Session</th><th>85\u00a2</th><th>Full</th><th>n</th></tr></thead><tbody>'+SESS6.map(function(s){var a=rows.filter(function(r){return sessOf(r.w)===s[0];}),h8=lv(0.85,a),fu=fl(a),c8=h8.n&&h8.w/h8.n>=0.79?' class="up"':'',cf=fu.n&&fu.w/fu.n>=0.79?' class="up"':'';
-   return '<tr data-ses="'+s[0]+'"><td>'+s[1]+'</td><td'+c8+'>'+pc6(h8)+'</td><td'+cf+'>'+pc6(fu)+'</td><td>'+a.length+'</td></tr>';}).join('')+'</tbody></table>';
+ /* t629: Market table = winrate per session for 75 / 85 / 95\u00a2 and Full (percent, wins\u2013losses under it); >= 79% in the up colour; a total row closes the table */
+ var mc=function(v){var hi=v.n&&v.w/v.n>=0.79;return '<td'+(hi?' class="up"':'')+'><b>'+pc6(v)+'</b><small>'+(v.n?v.w+'\u2013'+(v.n-v.w):'\u00a0')+'</small></td>';},mr=function(key,lab,a,cl){return '<tr data-ses="'+key+'"'+(cl?' class="'+cl+'"':'')+'><td>'+lab+'</td>'+[lv(0.75,a),lv(0.85,a),lv(0.95,a),fl(a)].map(mc).join('')+'<td>'+a.length+'</td></tr>';};
+ var mt='<table class="v2MT"><thead><tr><th>Session</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th><th>Full</th><th>n</th></tr></thead><tbody>'+SESS6.map(function(s){return mr(s[0],s[1],rows.filter(function(r){return sessOf(r.w)===s[0];}));}).join('')+mr('all','All',rows,'tot')+'</tbody></table>';
  var lg=rows.slice(-300).reverse(),dt=function(r,L){return r.mx==null?'<i class="u" title="'+L+' \u00b7 no price after the call"></i>':'<i class="'+(r.mx+1e-9>=+L.replace(/\D/g,'')/100?'y':'n')+'" title="'+L+'"></i>';};
  var ch=lg.length?lg.map(function(r){var d=new Date(r.w*1000);return '<div class="v2CLr"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b class="'+(r.sd==='UP'?'up':'dn')+'">'+(r.sd==='UP'?'\u2191':'\u2193')+'</b><span class="en">'+(r.en!=null?Math.round(r.en*100)+'\u00a2':'\u2014')+'</span><span class="v2D4">'+dt(r,'75\u00a2')+dt(r,'85\u00a2')+dt(r,'95\u00a2')+'<i class="'+(r.full?'y':'n')+'" title="Full"></i></span><span class="res '+(r.full?'w':'l')+'">'+(r.full?'Won':'Lost')+'</span></div>';}).join(''):'<div class="v2Emp">no scored 0:30 calls in this range yet</div>';
  var set=function(id,h){var b=$(id);if(b&&b.innerHTML!==h)b.innerHTML=h;};set('v2RSellB',sh);set('v2RMktB',mt);set('v2RLogB',ch);
@@ -5617,7 +5647,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
  /* Records */
  var rc=grp('v2RecT','Records');rc.innerHTML='<div class="v2RecH"><b>Records</b><span class="v2Seg2" id="v2RecR" role="group" aria-label="Range"><button type="button" data-r="today">Today</button><button type="button" data-r="7d">7 days</button><button type="button" data-r="all">All</button></span></div><div class="v2RecG"><div class="v2RecL"></div><div class="v2RecRt"></div></div>';
- rc.querySelector('.v2RecL').appendChild(tc('v2RSell','0:30 call \u00b7 sell rules','hit rate \u00b7 streaks','v2RSellB'));rc.querySelector('.v2RecL').appendChild(tc('v2RMkt','Market table','85\u00a2 \u00b7 Full by session','v2RMktB'));
+ rc.querySelector('.v2RecL').appendChild(tc('v2RSell','0:30 call \u00b7 sell rules','hit rate \u00b7 streaks','v2RSellB'));rc.querySelector('.v2RecL').appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));
  rc.querySelector('.v2RecRt').appendChild(tc('v2RLog','Call log','','v2RLogB'));
  rc.addEventListener('click',function(e){var bb=e.target.closest('#v2RecR button');if(!bb)return;s('gb2.recRange',bb.getAttribute('data-r'));rRec(true);});
  var old=$('recCard');if(old&&old.parentNode===wrap)wrap.insertBefore(rc,old);else wrap.appendChild(rc);
@@ -5673,7 +5703,7 @@ function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAl
 /* ---------- start ---------- */
 function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
  try{phone.addEventListener('change',function(){applyLayout();drawLay();});}catch(e){}
- new MutationObserver(function(){syncSet();setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
+ new MutationObserver(function(){syncSet();try{hostSync();}catch(e){}setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
  W.addEventListener('resize',sched);setInterval(function(){if(!D.hidden){try{render();}catch(e){}sched();}},500);render();
  W.__gbV2P6={okxMsg:okxMsg,bnfMsg:bnfMsg,rec:function(){rRec(true);return RR.st;},liq:function(){return{okx:LQ.okx,bnf:LQ.bnf,n:LQ.n};},trades:function(){return BT.slice();},render:render};
  W.__gbV2P5={state:function(){var L=readL();return{layout:L,off:offs(),scheme:B.classList.contains('detach')?'detach':'standard',cat:cur,spans:JSON.parse(JSON.stringify(ST.spans))};},apply:applyLayout,show:show};
