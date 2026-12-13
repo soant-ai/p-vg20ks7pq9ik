@@ -794,9 +794,11 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
       else if (ls && (at === "0" || at === "false")) ls.removeItem("btcAdminTeam");
     } catch (e) {}
     var oT = W.setTimeout.bind(W), oI = W.setInterval.bind(W), done = false;
-    function lsGet(k){ try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } }
-    function lsSet(k, v){ try { ls && ls.setItem(k, v); } catch (e) {} }
-    function lsDel(k){ try { ls && ls.removeItem(k); } catch (e) {} }
+    /* t628: in-memory fallback. If localStorage throws (Discord in-app browser, Safari private mode, blocked cookies) or silently drops writes, the session still passes Gate -> Welcome -> Dashboard (it just asks again on the next visit). */
+    var MEM = {};
+    function lsGet(k){ if (Object.prototype.hasOwnProperty.call(MEM, k)) return MEM[k]; try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } }
+    function lsSet(k, v){ MEM[k] = String(v); try { ls && ls.setItem(k, v); } catch (e) {} }
+    function lsDel(k){ MEM[k] = null; try { ls && ls.removeItem(k); } catch (e) {} }
     function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
     function validDiscord(s){
       if (!s) return false; s = String(s).trim();
@@ -894,11 +896,22 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
         + '<li>Prices and data feeds can be delayed, wrong or offline. Always check the market before you trade.</li>'
         + '<li>You are responsible for your own trades and for following the laws where you live.</li></ul>'
         + '<label class="v2chk"><input type="checkbox" id="v2Ack"><span>I understand the risks and that this is not financial advice.</span></label>'
-        + '<button type="button" id="v2GoDash" class="v2go" disabled>Go to dashboard</button></section>'
+        + '<button type="button" id="v2GoDash" class="v2go" aria-describedby="v2AckMsg">Go to dashboard</button><div class="err" id="v2AckMsg" role="alert"></div></section>'
         + '<button type="button" class="v2link" id="v2NotMe">Not ' + esc(nm) + '? Change username or timezone</button>';
       var ck = wb.querySelector("#v2Ack"), go = wb.querySelector("#v2GoDash");
-      ck.addEventListener("change", function(){ go.disabled = !ck.checked; go.classList.toggle("ready", ck.checked); });
-      go.onclick = function(e){ e.preventDefault(); if (!ck.checked) return; lsSet("gb2.ack", JSON.stringify({ v: ACK_V, t: Date.now() })); try { send("ping"); } catch (x) {} progress(); };
+      var amsg = wb.querySelector("#v2AckMsg");
+      /* t628: the button is never natively disabled (a disabled button swallows taps with no feedback); it looks inactive until the box is ticked and says why if tapped early */
+      var sync = function(){ var on = !!ck.checked; go.classList.toggle("ready", on); if (on && amsg) amsg.textContent = ""; };
+      ["change", "input", "click"].forEach(function(ev){ ck.addEventListener(ev, sync); });
+      sync();
+      go.onclick = function(e){
+        if (e) e.preventDefault();
+        sync();
+        if (!ck.checked) { if (amsg) amsg.textContent = "Tick the box above to continue."; try { ck.focus(); } catch (x) {} return; }
+        lsSet("gb2.ack", JSON.stringify({ v: ACK_V, t: Date.now() }));
+        try { send("ping"); } catch (x) {}
+        try { progress(); } catch (x) {}
+      };
       wb.querySelector("#v2WelDict").onclick = function(e){ e.preventDefault(); try { W.__gbV2Dict && W.__gbV2Dict(); } catch (x) {} };
       wb.querySelector("#v2NotMe").onclick = function(e){ e.preventDefault(); show("gate", true); };
     }
@@ -910,7 +923,7 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
       var d = gateBox(), wb = d.querySelector(".wb");
       if (force || s !== step) {
         step = s; d.setAttribute("data-step", s);
-        if (s === "gate") renderGate(wb); else if (s === "welcome") renderWelcome(wb); else renderLoad(wb);
+        if (s === "gate") renderGate(wb); else if (s === "welcome") renderWelcome(wb); else { renderLoad(wb); oT(function(){ if (!W.__GB_OK && step === "load" && srv === null && nameOK() && tzOK() && ackOK()) { srv = true; progress(); } }, 4000); }   /* t628: fail open like the network-error path if the server has not answered after 4s */
         try { wb.scrollTop = 0; } catch (e) {}
       }
       lockPage();
@@ -969,7 +982,7 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
       }, true);
       function eat(e){
         if (W.__GB_OK) return;
-        if (e.target && e.target.closest && e.target.closest("#dcGate .wb, #v2Dict")) return;
+        if (e.target && e.target.closest && e.target.closest("#dcGate, #v2Dict")) return;
         e.preventDefault();
       }
       D.addEventListener("wheel", eat, { passive: false, capture: true });
