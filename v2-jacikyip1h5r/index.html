@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- t626: GreedBot layout v2 TEST BUILD (Phases 1-6: Risk / Records / L2 tabs, shared Live windows, max window heights; Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
+<!-- t627: GreedBot layout v2 TEST BUILD (Phases 1-6: Records / L2 tabs, Risk tab removed, shared Live windows, max window heights; Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
 <title>k7Qx2pVm</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -883,8 +883,7 @@ html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.deta
       wb.innerHTML = '<div class="v2wh"><img class="v2ico v2logo" src="' + ASSET + 'icon-512.png" alt="" width="36" height="36"><div><div class="v2wt">Welcome, ' + esc(nm) + '</div><div class="v2ws">Times shown in ' + esc(tzLabel(z)) + '</div></div></div>'
         + '<h1 class="v2sr">GreedBot</h1>'
         + '<section class="v2sec"><h2>What GreedBot does</h2><p>GreedBot watches Polymarket\u2019s 5-minute BTC Up/Down market and gives a call for every window: which side is likely to finish ahead of the price to beat, and how sure it is.</p>'
-        + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the lock tiles, the MACD chart with its FOLLOW/FADE calls, and Live status.</span></li>'
-        + '<li><b>Risk</b><span>Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by time.</span></li>'
+        + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the lock tiles, the MACD chart with its FOLLOW/FADE calls, and Live status, plus optional windows you can turn on in Settings \u203a Layout: Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by lock time.</span></li>'
         + '<li><b>L2</b><span>The Binance order book: depth, walls and buy/sell imbalance.</span></li>'
         + '<li><b>Records</b><span>The paper record of every call: hit rates, streaks and the call log. Losses stay on it.</span></li>'
         + '<li><b>Settings</b><span>Colour scheme (Detach or Standard), layout, and sign out.</span></li></ul></section>'
@@ -4270,7 +4269,7 @@ html body.v2 .gbMv,html body.v2 .gbRz,html body.v2 #chWGrip{display:none!importa
 html body.v2 .wrap>[data-tab]:not([data-v2]),html body.v2 .wrap>.card:not([data-v2]),html body.v2 .wrap>details:not([data-v2]){display:none!important}
 html body.v2 .wrap>[data-v2]{display:none!important}
 html body.v2:not([data-v2tab="Test"]) .wrap>#testCard,html body.v2:not([data-v2tab="Test"]) .wrap>#v2TestR{display:none!important}
-html body.v2[data-v2tab="Live"] .wrap>[data-v2="Live"],html body.v2[data-v2tab="Risk"] .wrap>[data-v2="Risk"],html body.v2[data-v2tab="L2"] .wrap>[data-v2="L2"],html body.v2[data-v2tab="Records"] .wrap>[data-v2="Records"],html body.v2[data-v2tab="Test"] .wrap>[data-v2="Test"]{display:block!important}
+html body.v2[data-v2tab="Live"] .wrap>[data-v2="Live"],html body.v2[data-v2tab="L2"] .wrap>[data-v2="L2"],html body.v2[data-v2tab="Records"] .wrap>[data-v2="Records"],html body.v2[data-v2tab="Test"] .wrap>[data-v2="Test"]{display:block!important}
 html body.v2 .wrap>#call{order:1}html body.v2 .wrap>#stripCard{order:2}html body.v2 .wrap>#ml2Card{order:3}html body.v2 .wrap>#lsCard{order:4}html body.v2 .wrap>header{order:0}html body.v2 .wrap>footer{order:9}
 html body.v2 .wrap>footer{color:#8b8b94;font-size:11px;text-align:center;padding:8px 0}
 @media (min-width:701px){
@@ -4497,7 +4496,7 @@ B.classList.toggle('detach',sch==='detach');
 W.__gbV2Scheme=function(x){x=x==='standard'?'standard':'detach';s('gb2.scheme',x);if(W.__gbDetach)W.__gbDetach(x==='detach');else B.classList.toggle('detach',x==='detach');syncSet();};
 var BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 var SLID='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
-var TABS=['Live','Risk','L2','Records','Test'];
+var TABS=['Live','L2','Records','Test'];/* t627: Risk tab removed; a saved gb2.tab 'Risk' is not in TABS, so setTab falls back to Live */
 var wrap=D.querySelector('.wrap'),hdr=D.querySelector('.wrap>header');
 /* ---- header: wordmark · tabs · session · Dictionary · Settings ---- */
 if(hdr){var hb=D.createElement('div');hb.id='v2Hdr';
@@ -4514,7 +4513,7 @@ var tf=$('tabF');if(tf)tf.classList.add('gbHidden');
 (function(){var src=$('sess'),dst=$('v2Sess');if(!src||!dst)return;var up=function(){var t=(src.textContent||'').trim()||'--';var sp=dst.querySelector('span');sp.textContent=t;sp.setAttribute('data-short',t.split(/\s*[·|]\s*/)[0]);dst.title=t;};up();new MutationObserver(up).observe(src,{childList:true,characterData:true,subtree:true});})();
 /* ---- phone tab bar ---- */
 var bar=D.createElement('nav');bar.id='v2Bar';bar.setAttribute('aria-label','Tabs');
-bar.innerHTML=TABS.slice(0,4).map(function(t){return '<button type="button" data-v2t="'+t+'">'+t+'</button>';}).join('');B.appendChild(bar);
+bar.innerHTML=TABS.filter(function(t){return t!=='Test';}).map(function(t){return '<button type="button" data-v2t="'+t+'">'+t+'</button>';}).join('');B.appendChild(bar);
 /* ---- card -> tab mapping (cards are moved/hidden, never rebuilt) ---- */
 var chartCard=D.querySelector('.wrap>[data-tab="Chart"]');
 var map={Live:['ml2Card','call','stripCard','lsCard'],L2:['ml2L2'],Records:['recCard'],Test:['testCard']};
@@ -5137,7 +5136,6 @@ html body.v2 #v2LiveR .v2Emp{font-size:12px;color:#8b8b94;padding:4px 0}
 html body.v2 .v2HR{container-type:inline-size;container-name:v2hr;min-width:0;color:#f4f4f5;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
 html body.v2 .v2HRcard{background:#0f0f11;border:1px solid #1f1f23;border-radius:14px;padding:12px;min-width:0;overflow:hidden;grid-column:1/-1}
 html body.v2 #v2Hits>.v2LcH{display:none}
-@media (min-width:701px){html body.v2 .wrap>#v2HitRisk{grid-column:1/-1!important;grid-row:3!important}}
 html body.v2 .v2HRh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 html body.v2 .v2HRh>b{font:600 14px/1.2 Inter,sans-serif;color:#f4f4f5;cursor:help}
 html body.v2 .v2HRp{display:inline-flex;gap:2px;padding:2px;background:#16161a;border:1px solid #1f1f23;border-radius:999px}
@@ -5184,11 +5182,9 @@ html body.v2 .v2Nt{font-size:11px;color:#8b8b94;margin-top:8px;display:flex;just
 html body.v2 .v2Tc .up,html body.v2 .v2Lc .v2PT .up,html body.v2 .v2Lc .v2LdB .up,html body.v2 .v2Lc .v2BSm .up{color:var(--v2uT)!important}
 html body.v2 .v2Tc .dn,html body.v2 .v2Lc .v2PT .dn,html body.v2 .v2Lc .v2LdB .dn,html body.v2 .v2Lc .v2BSm .dn{color:var(--v2dT)!important}
 /* tab grids */
-html body.v2[data-v2tab="Risk"] .wrap>#v2RiskT,html body.v2[data-v2tab="L2"] .wrap>#v2L2T{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px}
+html body.v2[data-v2tab="L2"] .wrap>#v2L2T{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px}
 html body.v2[data-v2tab="Records"] .wrap>#v2RecT{display:flex!important;flex-direction:column;gap:10px}
 @media (min-width:701px){
- html body.v2[data-v2tab="Risk"] .wrap>#v2RiskT{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
- html body.v2 #v2RiskT>#v2RL10{grid-column:1/-1}
  html body.v2[data-v2tab="L2"] .wrap>#v2L2T{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
  html body.v2 .wrap>#ml2L2{grid-row:3!important}
  html body.v2[data-v2tab="Records"] .wrap>#v2RecT{gap:12px}
@@ -5313,8 +5309,8 @@ var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeF
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD agree marker','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
- ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','from Risk'],['prices','Binance / Chainlink / gap','from Risk'],['last10','Last 10 windows','from Risk'],
- ['hits','Hit rate by lock time','from Risk'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
+ ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
+ ['hits','Hit rate by lock time','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5360,7 +5356,7 @@ function respan(){raf=0;var ph=phone.matches;CELLS.forEach(function(c){if(ph){if
 var cls=function(sd){return sd==='UP'?'up':sd==='DOWN'?'dn':'';};
 function body(id){return cards[id].querySelector('.v2LcB');}
 function win(){var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,w=S&&S.win;var ok=w&&(w.w==null||Math.abs((+w.w>1e11?Math.floor(+w.w/1000):+w.w)-ws)<3);return{ws:ws,ptb:ok&&w.ptb>0?+w.ptb:null};}
-/* t622: Hit rate by lock time = ONE shared component mounted on the Risk tab (#v2HitRisk) and in the Live 'hits' window (#v2Hits). Display only:
+/* t622: Hit rate by lock time = ONE shared component mounted in the Live 'hits' window (#v2Hits) (t627: Risk tab mount removed). Display only:
    reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Lock tiles), never writes calls, locks, records, the engine or shadow logs.
    75c/85c = the call's side reached that price after the lock (same post-lock peak extraction as the 0:30 Sell-rules record); 99c hold = the side held to 99c / won.
    Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). t623: view pills All / up / down / Top 5, saved per device in gb2.hitView ('all'|'up'|'down'|'top5'). */
@@ -5396,7 +5392,7 @@ function hrMount(parent){var e=D.createElement('div');e.className='v2HR';
  e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRps"><span class="v2HRp" role="group" aria-label="Call direction / view"><button type="button" data-v="all" title="All calls" aria-label="All calls">All</button><button type="button" data-v="up" title="Up calls" aria-label="Up calls">\u2191</button><button type="button" data-v="down" title="Down calls" aria-label="Down calls">\u2193</button><button type="button" data-v="top5" title="Top 5 winrate calls in time order" aria-label="Top 5 winrate calls in time order">Top 5</button></span><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></span></div><div class="v2HRg"></div>';
  e.addEventListener('click',function(ev){var b=ev.target.closest('.v2HRp button');if(!b)return;try{if(b.hasAttribute('data-v'))localStorage.setItem('gb2.hitView',b.getAttribute('data-v'));else localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}hrRender();});
  parent.appendChild(e);HRI.push(e);hrRender();return e;}
-function hrMountRisk(){if($('v2HitRisk'))return;var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(!cc||!cc.parentNode)return;var s=D.createElement('section');s.id='v2HitRisk';s.className='v2HRcard';s.setAttribute('data-v2','Risk');s.setAttribute('data-tab','Hit rate (v2)');/* data-tab keeps the legacy adopt() from pulling it into the previous card */cc.parentNode.insertBefore(s,cc.nextSibling);hrMount(s);}
+/* t627: Risk tab removed, so the Risk-only hit-rate mount (#v2HitRisk) is gone; the shared component now lives only in the Live 'hits' window */
 setInterval(function(){if(!D.hidden&&HRI.length)try{hrRender();}catch(e){}},1000);
 function rHits(){hrRender();}
 /* ---------- t626 (Phase 6): shared Risk / L2 components + Records tab. DISPLAY ONLY: reads #leadRd, the #pxLd / #pxPm / #pxGap boxes, #resRow,
@@ -5413,7 +5409,7 @@ function rLead(){var t=txt($('leadRd')),m=t.match(/(UP|DOWN)\s*([+\-\u2212]?\s*\
  var S=W.__gbS||{},O=S.lastR&&S.lastR.O>0?+S.lastR.O:win().ptb,bs=null;try{if(typeof lcBasis==='function'){var q=lcBasis();if(q!=null&&isFinite(q))bs=q;}}catch(e){}
  if(bs==null){var gm=(bx('pxGap').i.match(/^([+\-−]?\d+(?:\.\d+)?)\s*bps/)||[])[1];if(gm!=null)bs=parseFloat(gm.replace('−','-'));}/* fall back to the CL proxy vs Polymarket basis from the Gap box */
  var sd=m?m[1].toUpperCase():null,bps=m?parseFloat(m[2].replace(/\s+/g,'').replace('\u2212','-')):null;
- var hd=tl?tl+' left':'';cards.lead.querySelector('.v2LcH>span').textContent=hd;var rh=$('v2RLead');if(rh){var sp=rh.querySelector('.v2TcH>span');if(sp.textContent!==hd)sp.textContent=hd;}
+ var hd=tl?tl+' left':'';cards.lead.querySelector('.v2LcH>span').textContent=hd;
  put('lead','<div class="v2LdB"><b class="'+cls(sd)+'">'+(sd&&bps!=null?(sd==='UP'?'\u2191 ':'\u2193 ')+sgn(bps,1)+'<small> bps</small>':'\u2014')+'</b><span>'+(sd?'lead-adjusted call vs PTB':'waiting for prices')+'</span></div>'
   +'<div class="v2LdM">PTB '+(O?O.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2014')+' \u00b7 CL lag '+esc(lag||'\u2014')+' \u00b7 basis '+(bs!=null?sgn(bs,1)+' bps':'\u2014')+'</div>');}
 function tile(lab,v,sub,c,sc){return '<div class="v2PT"><span>'+lab+'</span><b class="'+(c||'')+'">'+esc(v||'\u2014')+'</b><small class="'+(sc||'')+'">'+esc(sub||'\u00a0')+'</small></div>';}
@@ -5482,11 +5478,9 @@ function rRec(force){var el=$('v2RecT');if(!vis(el))return;var rg=recRange();if(
 /* ---------- mount the tab cards ---------- */
 function tc(id,title,sub,bid){var e=D.createElement('section');e.className='v2Tc';e.id=id;e.innerHTML='<div class="v2TcH"><b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span></div><div class="v2TcB"'+(bid?' id="'+bid+'"':'')+'></div>';return e;}
 function grp(id,tab){var e=D.createElement('div');e.id=id;e.className='v2TabG';e.setAttribute('data-v2',tab);e.setAttribute('data-tab',tab+' (v2)');/* data-tab keeps the legacy adopt() away */return e;}
-function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2RiskT'))return;
- /* Risk: lead-adjusted call, three price tiles, last 10; the old Chart card (window summary + sparkline) is hidden, not removed */
- var cc=D.querySelector('.wrap>[data-tab="Chart"]'),rk=grp('v2RiskT','Risk'),a=tc('v2RLead','Lead-adjusted call vs PTB',''),b=tc('v2RPx','Prices','Binance \u00b7 Chainlink \u00b7 gap'),c=tc('v2RL10','Last 10 windows','settled \u00b7 newest outlined');
- [a,b,c].forEach(function(x){rk.appendChild(x);});if(cc&&cc.parentNode===wrap){wrap.insertBefore(rk,cc);cc.classList.add('gbHidden');}else wrap.appendChild(rk);
- xt('lead',a.querySelector('.v2TcB'));xt('prices',b.querySelector('.v2TcB'));xt('last10',c.querySelector('.v2TcB'));
+function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return;
+ /* t627: Risk tab removed (its lead / prices / last 10 windows live on Live); the old Chart card (window summary + sparkline) stays hidden, not removed, so background logic keeps reading it */
+ var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(cc)cc.classList.add('gbHidden');
  /* L2: buy vs sell + big trades; the order book card stays below (desktop only) */
  var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','Binance taker flow \u00b7 rolling'),t=tc('v2LTr','Big trades','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
@@ -5546,7 +5540,7 @@ function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAl
  var det=B.classList.contains('detach'),d=$('v2S5Det');if(d)d.setAttribute('aria-checked',String(det));var pv=$('v2S5Pv');if(pv){var i=pv.children;i[0].style.background=det?'#3b82f6':'#22c55e';i[1].style.background=det?'#a1a1aa':'#ef4444';pv.title=det?'blue \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
-function start(){if(!buildSet()||!build())return false;hrMountRisk();try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
+function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
  try{phone.addEventListener('change',function(){applyLayout();drawLay();});}catch(e){}
  new MutationObserver(function(){syncSet();setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
  W.addEventListener('resize',sched);setInterval(function(){if(!D.hidden){try{render();}catch(e){}sched();}},500);render();
