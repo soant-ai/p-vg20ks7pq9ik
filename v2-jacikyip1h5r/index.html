@@ -4680,8 +4680,15 @@ function build(){var out=[];
   for(var i=0;i<ks.length;i++){var t=ks[i],b=Math.floor(t/tf)*tf,v=K.get(t);if(!cur||cur.t!==b){cur={t:b,o:v[0],h:v[1],l:v[2],c:v[3],v:v[4]};out.push(cur);}else{cur.h=Math.max(cur.h,v[1]);cur.l=Math.min(cur.l,v[2]);cur.c=v[3];cur.v+=v[4];}}
   if(out.length&&out[0].t<ks[0])out.shift();}
  else{var C=W.__gbC,a=C&&C[tf];if(!a)return out;for(var j=0;j<a.length;j++){var c=a[j];out.push({t:c.t,o:c.o,h:c.h,l:c.l,c:c.c,v:c.v||0});}}
- var F=W.__gbFLOW;if(F&&F.length&&out.length){var L=F[F.length-1];if(L&&L.p>0){var b2=Math.floor(Math.floor(L.t/1000)/tf)*tf,lc=out[out.length-1];
-  if(b2===lc.t){lc.c=L.p;lc.h=Math.max(lc.h,L.p);lc.l=Math.min(lc.l,L.p);}else if(b2>lc.t&&b2-lc.t<=tf*3){out.push({t:b2,o:lc.c,h:Math.max(lc.c,L.p),l:Math.min(lc.c,L.p),c:L.p,v:0});}}}
+ /* t631 (Claude, Dec 14): live candles from EVERY Binance aggTrade, not just the latest one. The REST 1s poll (sub-minute) and the kline socket (1m/5m)
+    each lag ~2s; trades fill the gap tick by tick: high/low/close of the forming candle, and new candles open on their first trade (open = that trade).
+    Sub-minute volume adds only trades newer than the last polled second (no double count); 1m/5m volume stays the kline's. Display only. */
+ var F=W.__gbFLOW;if(F&&F.length&&out.length){var lc0=out[out.length-1],from=lc0.t*1000,kT=0,j=F.length;
+  if(tf<60){var K2=W.__gbK1,mx=0;if(K2&&K2.size){K2.forEach(function(v,k){if(k>mx)mx=k;});kT=(mx+1)*1000;}}
+  while(j>0&&F[j-1].t>=from)j--;
+  for(;j<F.length;j++){var x=F[j];if(!x||!(x.p>0))continue;var bt=Math.floor(x.t/1000/tf)*tf,cc=out[out.length-1];
+   if(bt===cc.t){if(x.p>cc.h)cc.h=x.p;if(x.p<cc.l)cc.l=x.p;cc.c=x.p;if(tf<60&&x.t>=kT)cc.v+=x.q||0;}
+   else if(bt>cc.t){out.push({t:bt,o:x.p,h:x.p,l:x.p,c:x.p,v:tf<60?(x.q||0):0});}}}
  var cap=tf===1?900:600;return out.length>cap?out.slice(-cap):out;}
 function bands(a){try{if(!W.VWB||!VWB.vwbSeries||a.length<25)return null;var P=VWB.params||{},N=Math.max(5,P.N|0||100),K=+P.K||2,Sm=+P.S||1;var nv=0;
   var cd=a.map(function(c){if(c.v>0)nv++;return{time:c.t,high:c.h,low:c.l,close:c.c,volume:c.v>0?c.v:0};});if(nv<0.6*a.length)return null;
@@ -4788,7 +4795,7 @@ function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.time
  if(!o.vol){var vw=D.getElementById('v2PxC').clientWidth,vh=phone.matches?30:36,vx=dpr(vol,vw,vh),bs=(ts.options().barSpacing||6),bw=Math.max(1,bs*0.7),mx=0,vis=[];var p2=pal();
   for(var k2=0;k2<DATA.length;k2++){var c=DATA[k2],cx=X(c.t);if(cx==null||cx<-bs||cx>pw+bs)continue;vis.push([cx,c]);if(c.v>mx)mx=c.v;}
   vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}}
-function start(){if(started)return;if(!mk()&&!D.getElementById('v2Px'))return;started=1;syncMl2();setTf(tf,false);ui();setInterval(function(){if(!D.hidden)tick();},500);setInterval(function(){if(!D.hidden)drawOv();},250);
+function start(){if(started)return;if(!mk()&&!D.getElementById('v2Px'))return;started=1;syncMl2();setTf(tf,false);ui();setInterval(function(){if(!D.hidden)tick();},250);setInterval(function(){if(!D.hidden)drawOv();},250);
  W.__gbV2Px={tick:tick,state:function(){return{tf:tf,scale:scale,ys:ys,n:DATA.length,last:last&&last.c,ptb:ptbV,ptbB:ptbB,ptbTmp:ptbT,ptbSrc:ptbT?TMP.src:'official',ptbN:TMP.n,ptbDash:ptbLn?ptbLn.options().lineStyle:null,bands:!!B1};}};}
 if(W.__gbS)start();else W.addEventListener('gb2:unlocked',function(){setTimeout(start,50);});
 })();
