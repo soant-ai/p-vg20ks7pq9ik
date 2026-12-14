@@ -4808,7 +4808,7 @@ if(W.__gbS)start();else W.addEventListener('gb2:unlocked',function(){setTimeout(
 var W=window,D=document;
 function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
-var PS={std:[12,26,9],fast:[6,13,5]};function ps(){try{var p=JSON.parse(g('gb.ml2.pref')||'{}')||{};return p.ps==='fast'?'fast':'std';}catch(e){return 'std';}}
+var PS={std:[12,26,9],fast:[6,13,5]};function ps(){try{var p=JSON.parse(g('gb.ml2.pref')||'{}')||{};return p.ps==='std'?'std':'fast';}catch(e){return 'fast';}}/* t632: panels default to Fast 6/13/5 (same as the pill); Standard still selectable */
 var phone=W.matchMedia('(max-width:700px)');function det(){return D.body.classList.contains('detach');}
 function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'}:{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
 function mss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -4816,7 +4816,7 @@ function ago(s){s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(
 function f2(v){return v==null||!isFinite(v)?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);}
 function ser(a,P){var af=2/(P[0]+1),as=2/(P[1]+1),ag=2/(P[2]+1),R={t:[],m:[],s:[],h:[],live:null},ef=null,es=null,eg=null;
  for(var i=0;i<a.length;i++){var x=a[i];if(!x.x)continue;if(ef==null){ef=es=x.c;}else{ef+=af*(x.c-ef);es+=as*(x.c-es);}var m=ef-es;eg=eg==null?m:eg+ag*(m-eg);R.t.push(x.t);R.m.push(m);R.s.push(eg);R.h.push(m-eg);}
- var L=a[a.length-1];if(L&&!L.x&&ef!=null){var fa=ef+af*(L.c-ef),sa=es+as*(L.c-es),mm=fa-sa,ga=eg+ag*(mm-eg);R.live={t:L.t,m:mm,s:ga,h:mm-ga};}return R;}
+ var L=a[a.length-1];if(L&&!L.x&&ef!=null){var lp=(W.__gbFreshP&&W.__gbFreshP())||L.c,fa=ef+af*(lp-ef),sa=es+as*(lp-es),mm=fa-sa,ga=eg+ag*(mm-eg);R.live={t:L.t,m:mm,s:ga,h:mm-ga};}return R;}
 /* side rule = the MACD tool's: MACD line vs signal on the last completed candle (hist sign); momentum = |hist| growing (building) or shrinking (fading) */
 function info(R,tf,P){var n=R.h.length;if(n<P[1]+P[2]+2)return null;var h=R.h[n-1],hp=R.h[n-2],ci=-1;for(var i=n-1;i>0;i--){if(Math.sign(R.h[i])!==Math.sign(R.h[i-1])&&R.h[i]!==0){ci=i;break;}}
  var now=Date.now()/1000,cx=ci>=0?{up:R.h[ci]>0,ago:now-(R.t[ci]+tf)}:null,build=Math.abs(h)>Math.abs(hp);
@@ -4894,9 +4894,11 @@ function pUp(now,ws,cl,ptb,sig,S){var t=now-ws,mean,sd;
  else{var n=Math.max(0,300-t),k=[];for(var x=ws+240;x<now;x++){var v=S&&S.cl&&S.cl.get(x);if(v>0)k.push(v);}
   mean=(k.reduce(function(a,b){return a+b;},0)+cl*n)/(k.length+n);sd=cl*sig*Math.sqrt(n*n*n/(3*3600))+1e-9;}
  return Phi((mean-ptb)/sd);}
-function conf(st,h,now){var r=h==null||!isFinite(h)?0:Math.sign(h);if(r!==st.raw){st.raw=r;st.since=now;}if(r&&now-st.since>=5)st.side=r;}
+function conf(st,h,now){var r=h==null||!isFinite(h)?0:Math.sign(h);if(r!==st.raw){st.raw=r;st.since=now;}if(r&&now-st.since>=4)st.side=r;}
 function closesOf(a){var r=[];for(var i=Math.max(0,a.length-500);i<a.length;i++){if(a[i]&&a[i].x&&a[i].c>0)r.push(a[i].c);}return r;}
-function liveP(a){var L=a[a.length-1],S=W.__gbS;if(L&&!L.x&&L.c>0)return L.c;if(S&&S.bnPx>0&&Date.now()-S.bnT<5000)return S.bnPx;return L?L.c:null;}
+/* t632 (Claude): freshest price = latest Binance aggTrade (<3s old). The 15s/1m candles refresh only every ~2s, so the live MACD point lagged. */
+function freshP(){try{var F=W.__gbFLOW,L=F&&F.length?F[F.length-1]:null;if(L&&L.p>0&&Date.now()-L.t<3000)return L.p;}catch(e){}return null;}try{W.__gbFreshP=freshP;}catch(e){}
+function liveP(a){var L=a[a.length-1],S=W.__gbS,fp=freshP();if(fp)return fp;if(L&&!L.x&&L.c>0)return L.c;if(S&&S.bnPx>0&&Date.now()-S.bnT<5000)return S.bnPx;return L?L.c:null;}
 function sigCalc(){var K=W.__gbK1,S=W.__gbS,now=Math.floor(Date.now()/1000),v=[];
  if(K&&K.size){var ks=[];K.forEach(function(x,k){if(k>now-3700)ks.push(k);});ks.sort(function(a,b){return a-b;});ks=ks.slice(-3600);for(var i=0;i<ks.length;i++){var q=K.get(ks[i]);if(q&&q[3]>0)v.push(q[3]);}}
  if(v.length<600&&S&&S.sec&&S.sec.get){var v2=[];for(var k=now-3600;k<now;k++){var p=S.sec.get(k);if(p>0)v2.push(p);}if(v2.length>v.length)v=v2;}
