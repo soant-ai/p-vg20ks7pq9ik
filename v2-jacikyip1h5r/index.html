@@ -2,6 +2,18 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
+/* t630 (Claude, Dec 13): Detach colour. gb2.detachColor = 'blue' (default) | 'lavender'. Every Detach "up" colour reads from here:
+   CSS via --gbU/--gbT/--gbF/--gbR on html.dlav, JS via gbU(k). Display only. Changing it reloads the page so charts and canvases repaint. */
+(function(){var B={u:'#3b82f6',t:'#60a5fa',f:'#2563eb',r:'59,130,246'},L={u:'#c4b5fd',t:'#c4b5fd',f:'#7c3aed',r:'196,181,253'},lav=false;
+try{lav=localStorage.getItem('gb2.detachColor')==='lavender';}catch(e){}
+window.gbLav=function(){return lav;};window.gbU=function(k){return (lav?L:B)[k];};
+if(lav)document.documentElement.classList.add('dlav');
+window.gbSetDetachColor=function(v){try{localStorage.setItem('gb2.detachColor',v==='lavender'?'lavender':'blue');}catch(e){}location.reload();};
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#v2S5Dc button');if(!b)return;var v=b.getAttribute('data-dc');if((v==='lavender')!==lav)gbSetDetachColor(v);});})();
+</script>
+<style>html.dlav{--gbU:#c4b5fd;--gbT:#c4b5fd;--gbF:#7c3aed;--gbR:196,181,253}
+.v2DcDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}</style>
+<script>
 /* t628 (v2 test build): header Mobile mode. gb2.viewMode = 'mobile' | 'desktop' | 'auto' (default). A forced mode rewrites the (max-width:700px) / (min-width:701px)
    (and legacy 760px) @media rules to 'all' / 'not all' and makes matchMedia() for those queries follow the mode, so every phone CSS rule and JS phone check
    (masonry off, single-column Live grid, phone tabs, compact tiles) applies. Display only. API: window.__gbView. */
@@ -109,7 +121,7 @@ body.yenOn.dsk .wrap>[data-tab="Testing"]{align-self:stretch;display:flex!import
 /* owner t588u (Dec 9): Desktop/Mobile toggle lives in the header (was a fixed tab on the right edge) */
 header .hr #dskT{position:static;writing-mode:horizontal-tb;text-orientation:mixed;flex:none;margin-left:8px;padding:3px 9px;font:800 11px/1.2 var(--f);letter-spacing:.04em;border:1.5px solid #58a6ff;border-radius:7px;box-shadow:none;top:auto;right:auto}
 body.detach header .hr #dskT{background:#111215!important;border-color:#8e96ab!important;color:#ffffff!important}
-body.detach.dsk header .hr #dskT{border-color:#60a5fa!important}body.dsk #dskT{background:#2a0f33;border-color:#e879f9;color:#fff;box-shadow:0 0 12px rgba(232,121,249,.35)}
+body.detach.dsk header .hr #dskT{border-color:var(--gbT,#60a5fa)!important}body.dsk #dskT{background:#2a0f33;border-color:#e879f9;color:#fff;box-shadow:0 0 12px rgba(232,121,249,.35)}
 body.dsk .wrap{max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;column-gap:12px;align-items:start;padding:0 34px 24px 24px}
 body.dsk .wrap>*{grid-column:1/-1;order:20}
 body.dsk .wrap>[data-tab="Call"]{grid-column:span 1;order:1}
@@ -127,7 +139,7 @@ body.dsk header,body.dsk #tabF,body.dsk .wrap>[data-tab="About"]{order:0}
 body.dsk #chartBox{height:560px!important}
 .simRow{font-size:12px;margin-top:4px;opacity:.92}.simRow .wn{color:#6e7681;font-weight:600;margin-right:6px}
 .sa-buy{color:#3fe07a}.sa-sell,.sa-sell-w{color:#3fe07a}.sa-sell-l{color:#ff6b6b}.sa-hold{color:#22d3ee}.sa-scalp{color:#b48cff}.sa-cut{color:#ff1f3d;font-weight:800}.sa-fullport{color:#ff6be6}
-#chCtl,#chTf{position:relative;z-index:8;pointer-events:auto}#chCtl{display:flex;gap:6px;align-items:center;margin-top:6px}#chCtl .b,#chLive{position:relative;z-index:8;pointer-events:auto;cursor:pointer;min-width:34px;padding:3px 8px;font-size:13px;font-weight:700}#chLive.on{color:#22d3ee;border-color:#22d3ee}#chVr.on{color:#22d3ee;border-color:#22d3ee}html body.detach.detach #chCtl #chVr.on{color:#60a5fa!important;border-color:#3b82f6!important}#chFol{font-size:10px;cursor:pointer;color:#22d3ee;user-select:none;position:relative;z-index:8;pointer-events:auto}#chFol.off{color:#8a8f98;text-decoration:underline}#chHint{font-size:10px;margin-left:auto}
+#chCtl,#chTf{position:relative;z-index:8;pointer-events:auto}#chCtl{display:flex;gap:6px;align-items:center;margin-top:6px}#chCtl .b,#chLive{position:relative;z-index:8;pointer-events:auto;cursor:pointer;min-width:34px;padding:3px 8px;font-size:13px;font-weight:700}#chLive.on{color:#22d3ee;border-color:#22d3ee}#chVr.on{color:#22d3ee;border-color:#22d3ee}html body.detach.detach #chCtl #chVr.on{color:var(--gbT,#60a5fa)!important;border-color:var(--gbU,#3b82f6)!important}#chFol{font-size:10px;cursor:pointer;color:#22d3ee;user-select:none;position:relative;z-index:8;pointer-events:auto}#chFol.off{color:#8a8f98;text-decoration:underline}#chHint{font-size:10px;margin-left:auto}
 #chGrip{position:absolute;left:0;right:0;bottom:-8px;height:16px;cursor:ns-resize;touch-action:none;z-index:6;display:flex;justify-content:center;align-items:center}#chGrip:after{content:'';width:44px;height:4px;border-radius:2px;background:#3a3f47}#chGrip:hover:after{background:#8a8f98}
 #chWm{position:absolute;left:8px;top:6px;z-index:5;font:800 11px/1 var(--f);letter-spacing:.18em;color:#fff;opacity:1;pointer-events:none;user-select:none}
 #chXax{position:absolute;left:0;bottom:8px;height:20px;width:calc(100% - 60px);z-index:7;cursor:ew-resize;touch-action:none;background:linear-gradient(to bottom,rgba(170,182,200,0),rgba(170,182,200,.07));border-top:1px dashed rgba(170,182,200,.18)}
@@ -350,7 +362,7 @@ html.gb-gated #dcGate,html.gb-gated #dcGate *{visibility:visible!important;point
 .cmpHd>.cmpPe{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:26px;flex:none}.cmpHd>.cmpPe>.cmpP{margin-left:0}.cmpHd>.cmpPe>.gbXp{margin:0}
 .cmpHd>.gbXp{margin-right:26px}
 body.detach .gbXp{background:#111215;border-color:#1c1e23;color:#a3a9b8}
-body.detach .gbXp.on{color:#60a5fa;border-color:#3b82f6}
+body.detach .gbXp.on{color:var(--gbT,#60a5fa);border-color:var(--gbU,#3b82f6)}
 body.detach .gbXp:hover{color:#e6e8ee}
 </style>
 <style id="gbLayCss">/* owner t584 (Dec 9): free panel layout: ✥ move grip (top-right) + ⤡ resize arrow (bottom-right) on every panel; saved per Yen on/off + desktop/mobile in localStorage btc5m2_layout */
@@ -633,8 +645,8 @@ body.light :is(#ml2Card,#ml2L2),html.light :is(#ml2Card,#ml2L2),[data-theme="lig
 #ml2Card .mlCall .ln .lb{display:inline-flex;gap:3px}
 #ml2Card .mlCall .ln .lb i{display:block;width:16px;height:8px;border-radius:2px;background:var(--mlln);opacity:.9}
 #ml2Card .mlCall .ln .lb i.on.up{background:#22c55e}#ml2Card .mlCall .ln .lb i.on.dn{background:#ef4444}
-html body.detach #ml2Card .mlCall .ln .lb i.on.up{background:#2563eb}html body.detach #ml2Card .mlCall .ln .lb i.on.dn{background:#52525b}
-html body.detach #ml2Card .mlCall .ln .la.up{color:#60a5fa}html body.detach #ml2Card .mlCall .ln .la.dn{color:#a1a1aa}
+html body.detach #ml2Card .mlCall .ln .lb i.on.up{background:var(--gbF,#2563eb)}html body.detach #ml2Card .mlCall .ln .lb i.on.dn{background:#52525b}
+html body.detach #ml2Card .mlCall .ln .la.up{color:var(--gbT,#60a5fa)}html body.detach #ml2Card .mlCall .ln .la.dn{color:#a1a1aa}
 @media(max-width:480px){#ml2Card .mlCall .ln .la{font-size:20px}}
 @media(max-width:480px){:is(#ml2Card,#ml2L2){padding:10px 8px 34px!important}:is(#ml2Card,#ml2L2) .mlP{padding:8px}:is(#ml2Card,#ml2L2) .mlCall b{font-size:17px}:is(#ml2Card,#ml2L2) .mlCall .bt{height:96px}:is(#ml2Card,#ml2L2) #ml2Cv{height:240px}:is(#ml2Card,#ml2L2) .tgf button{padding:3px 7px}:is(#ml2Card,#ml2L2) th,:is(#ml2Card,#ml2L2) td{padding:4px 3px}:is(#ml2Card,#ml2L2) #ml2Sb th,:is(#ml2Card,#ml2L2) #ml2Sb td{font-size:12px}}
 </style>
@@ -705,14 +717,14 @@ body.xoff header .hr #sess{font-size:10px!important}
 #strip .bx .hs,#strip .bx .la,#strip .bx .sc{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 #strip .bx.star::before{font-size:min(56px,70cqi)!important}
 /* owner t580 (Dec 9): Detach - History Calls boxes readable at a glance: white text on a dim fill, no dark ink, dimmed boxes still legible, summary line neutral */
-body.detach :is(.hcS,#histCalls) .hcX{background-color:rgba(59,130,246,.16)!important}
+body.detach :is(.hcS,#histCalls) .hcX{background-color:rgba(var(--gbR,59,130,246),.16)!important}
 body.detach :is(.hcS,#histCalls) .hcX.r{background-color:rgba(255,255,255,.10)!important}
 body.detach :is(.hcS,#histCalls) .hcX.n{background-color:#111215!important}
 body.detach :is(.hcS,#histCalls) .hcX b{color:#ffffff!important;-webkit-text-fill-color:#ffffff}
 body.detach :is(.hcS,#histCalls) .hcX :is(i,s){color:#c9cdd6!important;-webkit-text-fill-color:#c9cdd6}
 body.detach #histCalls .hcX.dm{opacity:.6!important}
 body.detach .hcF .hcN,body.detach .hcF .hcN *{color:#c9cdd6!important;-webkit-text-fill-color:#c9cdd6}
-body.detach .hcF .hcN b{color:#60a5fa!important;-webkit-text-fill-color:#60a5fa}
+body.detach .hcF .hcN b{color:var(--gbT,#60a5fa)!important;-webkit-text-fill-color:var(--gbT,#60a5fa)}
 /* owner t578 (Dec 9): Detach - lock strip numbers white, 1px bigger */
 body.detach #strip .bx .pp,body.detach #strip .bx .tl{color:#ffffff!important;-webkit-text-fill-color:#ffffff}
 body.detach #strip .bx .pp{font-size:clamp(9px,calc(17cqi + 1px),13px)!important}
@@ -727,34 +739,34 @@ body.detach #strip .bx.empty{opacity:1!important}
 body.dsk .wrap>[data-tab="Live Status"]{grid-column:span 1;order:3}
 @media(max-width:480px){#lsBody .lsI{font-size:12px}#lsHdr{gap:6px}#lsHdr .lsM{max-width:90px}}
 /* owner t551 (Dec 9) + t577 (Dec 9 later): DETACH mode (body.detach), matched to Anthony's reference chart. Navy page #070707 · cards #0f0f11 · borders #1f1f23 · primary text #f4f4f5 · muted/axis #a1a1aa · UP = teal (#3b82f6 fills/candles, #60a5fa for text glyphs so they pass 4.5:1) · DOWN = white #ffffff (fills white with navy text). No other hues. Stylesheet colors are remapped by the detach engine (JS) into #dtCss; these are the fixed layer. */
-body.detach{--g:#60a5fa;--r:#a1a1aa;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5}
+body.detach{--g:var(--gbT,#60a5fa);--r:#a1a1aa;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5}
 html body.detach{background:#070707!important;color:#f4f4f5}
 html body.detach.detach .card,html body.detach.detach details.card,html body.detach.detach .wrap>details{background:#0f0f11!important;border-color:#1f1f23!important}
-body.detach :is(#ml2Card,#ml2L2){--mlbg:#0f0f11;--mlfg:#f4f4f5;--mlmu:#a1a1aa;--mlgrid:#1f1f23;--mlshade:rgba(59,130,246,.14);--mlln:#1f1f23}
-html body.detach.detach :is(.up,.g,.lv-good i){color:#60a5fa!important}
+body.detach :is(#ml2Card,#ml2L2){--mlbg:#0f0f11;--mlfg:#f4f4f5;--mlmu:#a1a1aa;--mlgrid:#1f1f23;--mlshade:rgba(var(--gbR,59,130,246),.14);--mlln:#1f1f23}
+html body.detach.detach :is(.up,.g,.lv-good i){color:var(--gbT,#60a5fa)!important}
 html body.detach.detach :is(.dn,.r,.lv-bad i){color:#a1a1aa!important}
 html body.detach.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl,.yl,.lv-warn i){color:#a1a1aa!important}
 html body.detach.detach .lv-info i{color:#a1a1aa!important}
-html body.detach.detach .cc.g{background:#2563eb!important;color:#ffffff!important;border-color:#3b82f6!important}
+html body.detach.detach .cc.g{background:var(--gbF,#2563eb)!important;color:#ffffff!important;border-color:var(--gbU,#3b82f6)!important}
 html body.detach.detach .cc.r{background:#52525b!important;color:#ffffff!important;border-color:#52525b!important}
 html body.detach.detach :is(.cc.cy,.cc.pu,.cc.mg,.cc.yl){background:rgba(163,169,184,.14)!important;border-color:#a1a1aa!important}
-html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.g,html body.detach.detach .hcS .hcX.g{background:#2563eb!important;border-color:#3b82f6!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.g :is(b,i,s){color:#ffffff!important;-webkit-text-fill-color:#ffffff}
+html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.g,html body.detach.detach .hcS .hcX.g{background:var(--gbF,#2563eb)!important;border-color:var(--gbU,#3b82f6)!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.g :is(b,i,s){color:#ffffff!important;-webkit-text-fill-color:#ffffff}
 html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.r,html body.detach.detach .hcS .hcX.r{background:#52525b!important;border-color:#52525b!important}html body.detach.detach :is(#histCalls,.cmpV,#patCard,.hcS) .hcX.r :is(b,i,s){color:#ffffff!important}
 html body.detach.detach :is(#histCalls,.cmpV,#patCard) .hcX.n,html body.detach.detach .hcS .hcX.n{background:transparent!important;border-color:#8b8b94!important}
-html body.detach.detach #lsHdr .lsUp{background:#2563eb!important;color:#ffffff!important;border-color:#3b82f6!important}
+html body.detach.detach #lsHdr .lsUp{background:var(--gbF,#2563eb)!important;color:#ffffff!important;border-color:var(--gbU,#3b82f6)!important}
 html body.detach.detach #lsHdr .lsDn{background:#52525b!important;color:#ffffff!important;border-color:#52525b!important}
 html body.detach.detach #lsHdr .lsM{background:#1f1f23!important}
 html body.detach.detach #lsBody .lsI{color:#f4f4f5}
-html body.detach.detach #callTxt.bu{background:#2563eb!important;color:#ffffff!important}html body.detach.detach #callTxt.bd{background:#52525b!important;color:#ffffff!important;border-color:#52525b!important}
-html body.detach.detach #callTxt.lu{border-color:#3b82f6!important;color:#60a5fa!important}html body.detach.detach #callTxt.ld{border-color:#a1a1aa!important;color:#a1a1aa!important}
+html body.detach.detach #callTxt.bu{background:var(--gbF,#2563eb)!important;color:#ffffff!important}html body.detach.detach #callTxt.bd{background:#52525b!important;color:#ffffff!important;border-color:#52525b!important}
+html body.detach.detach #callTxt.lu{border-color:var(--gbU,#3b82f6)!important;color:var(--gbT,#60a5fa)!important}html body.detach.detach #callTxt.ld{border-color:#a1a1aa!important;color:#a1a1aa!important}
 html body.detach.detach :is(img,video,.dtEmo){filter:grayscale(1)}
-html body.detach.detach ::selection{background:#2563eb;color:#ffffff}
+html body.detach.detach ::selection{background:var(--gbF,#2563eb);color:#ffffff}
 /* t577: down fills = white with navy text; up fills = teal with near-black navy text; neutral text -> #f4f4f5 / #a1a1aa (compiled by the Detach engine, see mapC) */
 html body.detach.detach :is(.dot.bad,.rk .bar i.r,.vg.vr #rkBar.r,:is(#ml2Card,#ml2L2) .lr.s .lbar){background:#52525b!important}
-html body.detach.detach :is(.dot.good,.rk .bar i.g,.vg.vr #rkBar.g,:is(#ml2Card,#ml2L2) .lr.b .lbar){background:#2563eb!important}
+html body.detach.detach :is(.dot.good,.rk .bar i.g,.vg.vr #rkBar.g,:is(#ml2Card,#ml2L2) .lr.b .lbar){background:var(--gbF,#2563eb)!important}
 html body.detach.detach :is(#callTxt.bd,#scCall .sh.d,#trk #trkLoss){background:#52525b!important;color:#ffffff!important}
-html body.detach.detach #strip .bx .sd.up{color:#60a5fa!important}html body.detach.detach #strip .bx .sd.dn{color:#a1a1aa!important}
-#detB.on{border-color:#3b82f6!important;color:#f4f4f5!important;background:#1f1f23!important}
+html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}html body.detach.detach #strip .bx .sd.dn{color:#a1a1aa!important}
+#detB.on{border-color:var(--gbU,#3b82f6)!important;color:#f4f4f5!important;background:#1f1f23!important}
 </style>
 <div class="card wm" id="ml2Card" data-tab="MACD" style="padding:10px 12px 22px"><h3 style="margin:0">MACD <span class="mu" data-x="1" style="font-size:11px;font-weight:400">· Floor's tool · display + shadow log only</span></h3><div class="mlG">
 <div class="mlP"><div class="mlH">MACD chart<span class="tgf" id="ml2Tf"><button type="button" data-v="15">15s</button><button type="button" data-v="30">30s</button><button type="button" data-v="60">1m</button><button type="button" data-v="300">5m</button><button type="button" data-v="900">15m</button></span><span class="tgf" id="ml2Ps"><button type="button" data-v="std" title="Standard 12/26/9: EMA 12 minus EMA 26, signal = EMA 9 of that. Slower and smoother, fewer false flips. The window calls (FOLLOW/FADE) use Standard on 15s bars, decided by MACD line vs signal line; 1m Standard is shown as a reference.">Standard 12/26/9</button><button type="button" data-v="fast" title="Fast 6/13/5: EMA 6 minus EMA 13, signal = EMA 5. Reacts about twice as soon but flips more often (more noise). Chart and research log only, never the call.">Fast 6/13/5</button></span><span class="tgf" id="ml2Zm"><button type="button" data-z="out" title="zoom out">−</button><button type="button" data-z="in" title="zoom in">+</button><button type="button" data-z="fit" title="fit / back to live (double-click the chart does the same)">Fit</button><button type="button" data-z="vw" id="ml2Vw" title="VWAP bands: volume-weighted average price with ±1σ and ±2σ">VWAP</button></span></div>
@@ -2710,7 +2722,7 @@ function wickLive(){if(CH.tf==='5m'||!S.curC||!S.chW)return;const st=S.subSt||1,
 // owner t316: faded volume bars from the Binance BTCUSDT trade stream (Chainlink has no volume), summed per candle of the selected timeframe;
 // current window backfilled from Binance REST 1s klines, 5m history from 5m klines. Own hidden scale in the bottom ~18% of the plot.
 const BV={s:new Map(),k5:new Map(),b:new Map(),c:new Map(),pv:new Map(),h:new Map(),l:new Map(),m1:new Map()};
-const vcol=c=>document.body.classList.contains('detach')?(c.close>=c.open?'#3b82f6':'#a3a9b8'):(c.close>=c.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)');   // t551: Detach volume up mid gray / down black
+const vcol=c=>document.body.classList.contains('detach')?(c.close>=c.open?gbU('u'):'#a3a9b8'):(c.close>=c.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)');   // t551: Detach volume up mid gray / down black
 function bvSum(a,b){let v=0;for(let k=a;k<b;k++)v+=BV.s.get(k)||0;return +v.toFixed(5);}
 function volLive(){if(!CH.vol)return;const c=S.curC;if(!c)return;try{if(CH.tf==='5m'){const W=c.time;volS.update({time:W,value:Math.max(BV.k5.get(W)||0,bvSum(W,W+300)),color:vcol(c)});}else{const st=S.subSt||1;volS.update({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)});}}catch(e){}}
 const BN_REST=['https://data-api.binance.vision','https://api.binance.com'];
@@ -2787,10 +2799,10 @@ let clTrk=null;
 function ptbTint(x){if(x==null)return;const d=document.body.classList.contains('detach');
  if(!d){if(clTrk){try{cS.removePriceLine(clTrk);}catch(e){}clTrk=null;try{cS.applyOptions({lastValueVisible:true});}catch(e){}}}
  if(ptbV==null){return;}const up=x>=ptbV;
- if(d){const c=up?'#3b82f6':'#a1a1aa';try{if(!clTrk){cS.applyOptions({lastValueVisible:false});clTrk=cS.createPriceLine({price:x,color:c,lineWidth:1,lineStyle:1,axisLabelVisible:true,axisLabelColor:c,axisLabelTextColor:'#08090b',title:''});clTrk._up=up;}
+ if(d){const c=up?gbU('u'):'#a1a1aa';try{if(!clTrk){cS.applyOptions({lastValueVisible:false});clTrk=cS.createPriceLine({price:x,color:c,lineWidth:1,lineStyle:1,axisLabelVisible:true,axisLabelColor:c,axisLabelTextColor:'#08090b',title:''});clTrk._up=up;}
   else{const o={price:x};if(clTrk._up!==up){o.color=c;o.axisLabelColor=c;clTrk._up=up;}clTrk.applyOptions(o);}cS.applyOptions({priceLineVisible:false});}catch(e){}}
  else{try{cS.applyOptions({priceLineVisible:true});}catch(e){}}
- if(!ptbLine)return;const k=(d?'d':'n')+up;if(ptbLine._up===k)return;ptbLine._up=k;try{ptbLine.applyOptions({color:d?(up?'#3b82f6':'#a1a1aa'):(up?'#22c55e':'#ef4444')});}catch(e){}}
+ if(!ptbLine)return;const k=(d?'d':'n')+up;if(ptbLine._up===k)return;ptbLine._up=k;try{ptbLine.applyOptions({color:d?(up?gbU('u'):'#a1a1aa'):(up?'#22c55e':'#ef4444')});}catch(e){}}
 
 // owner t462u: horizontal scaling: drag on the time axis stretches / squeezes bars (anchored at the right edge, keeps live follow); double-click / double-tap resets
 ;(()=>{const xa=$('chXax'),ts=ch.timeScale();if(!xa)return;const BS0=6;
@@ -3772,7 +3784,7 @@ try{packInit();}catch(e){console.error(e);}
  // ---------- drawing ----------
  const cv=q$('#ml2Cv'),hc=q$('#ml2Heat'),sp=q$('#ml2Spk');
  const cvar=n=>getComputedStyle(card).getPropertyValue(n).trim()||'#888';
- let G,Gl,Rd,Rl;const mlCol=()=>{const d=document.body.classList.contains('detach');G=d?'#3b82f6':'#22c55e';Gl=d?'rgba(59,130,246,.45)':'rgba(34,197,94,.45)';Rd=d?'#a1a1aa':'#ef4444';Rl=d?'rgba(161,161,170,.45)':'rgba(239,68,68,.45)';};mlCol();   // t551: Detach colours read at draw time
+ let G,Gl,Rd,Rl;const mlCol=()=>{const d=document.body.classList.contains('detach');G=d?gbU('u'):'#22c55e';Gl=d?'rgba('+gbU('r')+',.45)':'rgba(34,197,94,.45)';Rd=d?'#a1a1aa':'#ef4444';Rl=d?'rgba(161,161,170,.45)':'rgba(239,68,68,.45)';};mlCol();   // t551: Detach colours read at draw time
  function fit(c,h){h=Math.floor(c.clientHeight)||h;const w=Math.max(200,Math.floor(c.clientWidth||c.parentElement.clientWidth||300)),dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return{x,w,h};}
  // owner t602 (Dec 9): MACD chart upgrade (Floor). Display only. Zoom/pan view state, volume-weighted VWAP bands on the price pane, 15s/30s candles built from Binance 1s klines.
  const AX=58,VW={n:0,off:0,hov:null,q:0,vw:(()=>{try{return localStorage.getItem('gb.macdVwap')!=='0';}catch(e){return true;}})()},vwC={k:'',r:null};
@@ -3840,7 +3852,7 @@ try{packInit();}catch(e){console.error(e);}
  function drawHeat(){const{x,w,h}=fit(hc,140);x.clearRect(0,0,w,h);if(HEAT.length<2){x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText('collecting order book…',8,18);return;}
   let lo=Infinity,hi=-Infinity,qm=0;for(const s of HEAT){for(const r of s.b){lo=Math.min(lo,r[0]);qm=Math.max(qm,r[1]);}for(const r of s.a){hi=Math.max(hi,r[0]);qm=Math.max(qm,r[1]);}}if(!(hi>lo))hi=lo+1;
   const n=HEAT.length,cw=w/300,y=p=>(hi-p)/(hi-lo)*(h-4)+2,rh=Math.max(1.5,(h-4)/Math.max(40,(hi-lo)/0.5));
-  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle=(document.body.classList.contains('detach')?'rgba(59,130,246,':'rgba(34,197,94,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle=(document.body.classList.contains('detach')?'rgba(255,255,255,':'rgba(239,68,68,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
+  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle=(document.body.classList.contains('detach')?'rgba('+gbU('r')+',':'rgba(34,197,94,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle=(document.body.classList.contains('detach')?'rgba(255,255,255,':'rgba(239,68,68,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
   x.strokeStyle=cvar('--mlfg');x.lineWidth=1.5;x.beginPath();for(let i=0;i<n;i++){const X=(300-n+i+0.5)*cw,Y=y(HEAT[i].mid);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.lineWidth=1;
   x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText(fp(hi),w-74,11);x.fillText(fp(lo),w-74,h-4);}
  function drawSpk(){const{x,w,h}=fit(sp,28);x.clearRect(0,0,w,h);x.strokeStyle=cvar('--mlgrid');x.beginPath();x.moveTo(0,h/2+0.5);x.lineTo(w,h/2+0.5);x.stroke();const v=SPK.filter(z=>z!=null);if(v.length<2)return;x.strokeStyle=document.body.classList.contains('detach')?'#a3a9b8':'#22d3ee';x.lineWidth=1.5;x.beginPath();
@@ -3923,7 +3935,7 @@ try{packInit();}catch(e){console.error(e);}
 // compiled into #dtCss, inline styles / SVG fill+stroke (MutationObserver while on), canvas fillStyle/strokeStyle/gradients (all canvases incl. the chart),
 // emoji grayscale, and the main chart's own options.
 ;(()=>{const B=document.body,K='gb2.scheme',on=()=>B.classList.contains('detach');
- const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:'#3b82f6',dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94',line1:'#f4f4f5',line2:'#a1a1aa',fill:'#0f0f11'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#22c55e',dn:'#ef4444',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
+ const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:gbU('u'),dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94',line1:'#f4f4f5',line2:'#a1a1aa',fill:'#0f0f11'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#22c55e',dn:'#ef4444',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
  window.tc=r=>(on()?PAL:NRM)[r]||(on()?PAL.info:NRM.info);
  const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
  const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
@@ -3933,7 +3945,7 @@ try{packInit();}catch(e){console.error(e);}
  const role=p=>{const[r,g,b]=p,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn,l=(mx+mn)/510,s=c===0?0:(c/255)/(1-Math.abs(2*l-1));if(c<14||s<0.15)return null;if(l<0.25)return null;   // t568 darker Detach: dark surfaces (cards #232831, borders #2f3540) keep their own dark tone
   let h;if(mx===r)h=((g-b)/c)%6;else if(mx===g)h=(b-r)/c+2;else h=(r-g)/c+4;h=(h*60+360)%360;
   if(h>=75&&h<170)return'up';if(h<15||h>=335)return'dn';if(h<75)return'warn';return'info';};
- const MAPK={text:{up:'#60a5fa',dn:'#a1a1aa',warn:'#a1a1aa',info:'#a1a1aa'},bg:{up:'#2563eb',dn:'#52525b',warn:'#52525b',info:'#16161a'},line:{up:'#3b82f6',dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94'}};   /* t609 v2 Detach: blue up, grey down */
+ const MAPK={text:{up:gbU('t'),dn:'#a1a1aa',warn:'#a1a1aa',info:'#a1a1aa'},bg:{up:gbU('f'),dn:'#52525b',warn:'#52525b',info:'#16161a'},line:{up:gbU('u'),dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94'}};   /* t609 v2 Detach: blue up, grey down */
  const PASS=new Set(['3b82f6','60a5fa','2563eb','a1a1aa','52525b','eab308','8b8b94','f4f4f5','0f0f11','16161a','1f1f23','2a2a30','1a1a1e','070707']),hx6=p=>p.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');   // t577 navy/teal/white   // t568 darker Detach: down text/lines = gray glyph #8891a0 (black fails on dark cards)
  const out=(h,a)=>{if(a>=1)return h;const[r,g,b]=hx(h);return'rgba('+r+','+g+','+b+','+(+a.toFixed(3))+')';};
  // one colour -> mapped string or null (unchanged). Dark neutral backgrounds become the slate inner tone so black stays reserved for DOWN.
@@ -3976,7 +3988,7 @@ try{packInit();}catch(e){console.error(e);}
  const chart=d=>{try{if(typeof ch==='undefined')return;
    ch.applyOptions(d?{layout:{background:{color:'#0f0f11'},textColor:'#a1a1aa'},grid:{vertLines:{color:'#1a1a1e'},horzLines:{color:'#1a1a1e'}},crosshair:{vertLine:{color:'#a1a1aa',labelBackgroundColor:'#16161a'},horzLine:{color:'#a1a1aa',labelBackgroundColor:'#16161a'}},rightPriceScale:{borderColor:'#1f1f23'},timeScale:{borderColor:'#1f1f23'}}
     :{layout:CHN.lay,grid:CHN.grid,crosshair:CHN.xh,rightPriceScale:CHN.sc,timeScale:CHN.sc});
-   cS.applyOptions(d?{upColor:'#3b82f6',borderVisible:true,borderUpColor:'#3b82f6',wickUpColor:'#3b82f6',downColor:'rgba(0,0,0,0)',borderDownColor:'#a1a1aa',wickDownColor:'#a1a1aa',priceLineColor:'#a1a1aa',priceLineStyle:1,priceLineWidth:1}
+   cS.applyOptions(d?{upColor:gbU('u'),borderVisible:true,borderUpColor:gbU('u'),wickUpColor:gbU('u'),downColor:'rgba(0,0,0,0)',borderDownColor:'#a1a1aa',wickDownColor:'#a1a1aa',priceLineColor:'#a1a1aa',priceLineStyle:1,priceLineWidth:1}
     :{upColor:'#22c55e',downColor:'#ef4444',borderVisible:false,wickUpColor:'#22c55e',wickDownColor:'#ef4444',priceLineColor:'#8a8f98',priceLineStyle:2,priceLineWidth:1});
    ldS.applyOptions(d?{color:'#e6e8ee',lineStyle:0,lineWidth:2}:{color:'#00e5ff',lineStyle:0,lineWidth:2});
    twS.applyOptions(d?{color:'#a3a9b8',lineStyle:2,lineWidth:2}:{color:'rgba(255,255,255,.85)',lineStyle:0,lineWidth:2});
@@ -4285,7 +4297,7 @@ html body.v2{--up:#22c55e;--upT:#4ade80;--upF:#16a34a;--dn:#ef4444;--dnT:#f87171
  --pg:#070707;--cd:#0f0f11;--cdB:#1f1f23;--dv:#1a1a1e;--ctl:#16161a;--ctlOn:#2a2a30;--tx:#f4f4f5;--tx2:#a1a1aa;--lb:#8b8b94;
  --g:#22c55e;--r:#ef4444;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5;--f:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
  background:#070707!important;color:#f4f4f5;font-family:var(--f);font-variant-numeric:tabular-nums}
-html body.v2.detach{--up:#3b82f6;--upT:#60a5fa;--upF:#2563eb;--dn:#a1a1aa;--dnT:#a1a1aa;--dnF:#52525b;--upSoft:rgba(59,130,246,.14);--g:#60a5fa;--r:#a1a1aa;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5;background:#070707!important}
+html body.v2.detach{--up:var(--gbU,#3b82f6);--upT:var(--gbT,#60a5fa);--upF:var(--gbF,#2563eb);--dn:#a1a1aa;--dnT:#a1a1aa;--dnF:#52525b;--upSoft:rgba(var(--gbR,59,130,246),.14);--g:var(--gbT,#60a5fa);--r:#a1a1aa;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5;background:#070707!important}
 html:has(body.v2){background:#070707}
 html body.v2 *{font-variant-numeric:tabular-nums}
 html body.v2 .gbHidden{display:none!important}
@@ -4493,7 +4505,7 @@ html body.v2 .v2MxPill>span{display:inline-flex;align-items:center;gap:6px;paddi
 html body.v2 .v2MxPill b{font-weight:700}
 html body.v2 .v2MxPill.agree.up>span{color:#4ade80;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4)}
 html body.v2 .v2MxPill.agree.dn>span{color:#f87171;background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4)}
-html body.v2.detach .v2MxPill.agree.up>span{color:#60a5fa;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.4)}
+html body.v2.detach .v2MxPill.agree.up>span{color:var(--gbT,#60a5fa);background:rgba(var(--gbR,59,130,246),.14);border-color:rgba(var(--gbR,59,130,246),.4)}
 html body.v2.detach .v2MxPill.agree.dn>span{color:#a1a1aa;background:rgba(161,161,170,.12);border-color:rgba(161,161,170,.35)}
 html body.v2 .v2MxPill.split>span{color:#a1a1aa;background:#16161a;border-color:#27272a}
 /* t628: MACD call header = [pill] [Risk meter] [chevron] */
@@ -4518,7 +4530,7 @@ html body.v2.v2MxCol #v2Mx .v2MxG,html body.v2.v2MxCol #v2Mx15,html body.v2.v2Mx
 html body.v2.v2p5 #v2LiveR #v2Agree>.v2LcH{display:none}
 /* t628: header Mobile mode button */
 html body.v2 #v2Hdr{flex-wrap:wrap;row-gap:6px}html body.v2 #v2Hdr>*{flex-shrink:0}html body.v2 #v2Hdr>#v2Sess{flex:0 1 auto;min-width:0}html body.v2 #v2MobB{position:relative;z-index:2}
-html body.v2 #v2MobB.on{background:var(--v2uS,rgba(59,130,246,.14));border-color:var(--v2u,#3b82f6);color:var(--v2uT,#60a5fa)}
+html body.v2 #v2MobB.on{background:var(--v2uS,rgba(var(--gbR,59,130,246),.14));border-color:var(--v2u,var(--gbU,#3b82f6));color:var(--v2uT,var(--gbT,#60a5fa))}
 @media (max-width:700px){html body.v2 #v2MobB{width:auto;padding:0 8px;gap:5px;font-size:12px}html body.v2 .v2MxPill>span{font-size:11.5px;padding:4px 9px}}
 @media (max-width:380px){html body.v2 #v2MobB .v2MobL{display:none}html body.v2 #v2MobB{width:32px;padding:0}}
 html body.v2 .v2MxG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -4655,7 +4667,7 @@ var ys=+g('gb2.ystretch');if(!(ys>=1&&ys<=4))ys=1;
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
 var phone=W.matchMedia('(max-width:700px)');
 function det(){return D.body.classList.contains('detach');}
-function pal(){return det()?{up:'#3b82f6',dn:'#a1a1aa',dnB:'rgba(0,0,0,0)',upV:'rgba(59,130,246,.55)',dnV:'rgba(161,161,170,.55)',b1:'#a1a1aa',b2:'rgba(161,161,170,.55)',vw:'#a1a1aa'}
+function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',dnB:'rgba(0,0,0,0)',upV:'rgba('+gbU('r')+',.55)',dnV:'rgba(161,161,170,.55)',b1:'#a1a1aa',b2:'rgba(161,161,170,.55)',vw:'#a1a1aa'}
  :{up:'#22c55e',dn:'#ef4444',dnB:'#ef4444',upV:'rgba(34,197,94,.55)',dnV:'rgba(239,68,68,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'};}
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),fM=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
@@ -4791,7 +4803,7 @@ function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
 var PS={std:[12,26,9],fast:[6,13,5]};function ps(){try{var p=JSON.parse(g('gb.ml2.pref')||'{}')||{};return p.ps==='fast'?'fast':'std';}catch(e){return 'std';}}
 var phone=W.matchMedia('(max-width:700px)');function det(){return D.body.classList.contains('detach');}
-function pal(){return det()?{up:'#3b82f6',dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:'#60a5fa',dnT:'#a1a1aa'}:{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
+function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'}:{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
 function mss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function ago(s){s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h';}
 function f2(v){return v==null||!isFinite(v)?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);}
@@ -4933,7 +4945,7 @@ if(W.__gbS)setTimeout(go,120);else W.addEventListener('gb2:unlocked',function(){
 <style>
 /* t613 (v2 test build, Phase 4): Live tab right column - Call card, Lock tiles, Live status, Record card. Display only. */
 html body.v2{--v2u:#22c55e;--v2uT:#4ade80;--v2uF:#16a34a;--v2d:#ef4444;--v2dT:#f87171;--v2dF:#dc2626;--v2uS:rgba(34,197,94,.12)}
-html body.v2.detach{--v2u:#3b82f6;--v2uT:#60a5fa;--v2uF:#2563eb;--v2d:#a1a1aa;--v2dT:#a1a1aa;--v2dF:#52525b;--v2uS:rgba(59,130,246,.14)}
+html body.v2.detach{--v2u:var(--gbU,#3b82f6);--v2uT:var(--gbT,#60a5fa);--v2uF:var(--gbF,#2563eb);--v2d:#a1a1aa;--v2dT:#a1a1aa;--v2dF:#52525b;--v2uS:rgba(var(--gbR,59,130,246),.14)}
 html body.v2 .wrap>header>.hr{display:none!important}
 html body.v2 #ml2Card>h3{display:none!important}
 html body.v2 #v2LiveR{display:none;flex-direction:column;gap:12px;min-width:0;order:4}
@@ -5706,7 +5718,8 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
   +'<section class="v2S5Cat" data-cat="Display"><h4>Display</h4>'
   +'<div class="v2S5R v2DeskOnly"><div class="nm"><b>Test tab</b><small>Show the Test tab in the header (desktop only)</small></div>'+sw('test','Test tab')+'</div>'
   +row(['session','Session label','Market session dot and name in the header'])
-  +'<div class="v2S5R"><div class="nm"><b>Detach mode</b><small>On: blue \u2191, grey \u2193. Off (Standard): green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><button type="button" class="v2Sw" role="switch" id="v2S5Det" aria-label="Detach mode"></button></div>'
+  +'<div class="v2S5R"><div class="nm"><b>Detach mode</b><small>On: '+(gbLav()?'lavender':'blue')+' \u2191, grey \u2193. Off (Standard): green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><button type="button" class="v2Sw" role="switch" id="v2S5Det" aria-label="Detach mode"></button></div>'
+  +'<div class="v2S5R"><div class="nm"><b>Detach colour</b><small>The \u2191 colour while Detach mode is on. Changing it reloads the page.</small></div><div class="v2Seg" id="v2S5Dc"><button type="button" data-dc="blue"'+(gbLav()?'':' class="on"')+'><i class="v2DcDot" style="background:#3b82f6"></i>Blue</button><button type="button" data-dc="lavender"'+(gbLav()?' class="on"':'')+'><i class="v2DcDot" style="background:#c4b5fd"></i>Lavender</button></div></div>'
   +'<div class="v2S5R"><div class="nm"><b>Timezone</b><small>Every time on the site. Changing it reloads the page.</small></div><span id="v2S5Tz"></span></div>'
   +'<div class="v2S5R"><div class="nm"><b>Signed in as <span id="v2S5Me"></span></b><small>Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</small></div><span id="v2S5Out"></span></div>'
   +'</section></div>';
@@ -5728,7 +5741,7 @@ function drawLay(){var el=$('v2S5Lay');if(!el)return;var L=readL(),n=L.order.len
 function show(c){if(CATS.indexOf(c)<0)c='Layout';cur=c;if(!nav)return;[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-cat')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
  [].forEach.call(bd.querySelectorAll('.v2S5Cat'),function(s2){if(s2.getAttribute('data-cat')===c)s2.removeAttribute('hidden');else s2.setAttribute('hidden','');});try{bd.scrollTop=0;}catch(e){}}
 function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
- var det=B.classList.contains('detach'),d=$('v2S5Det');if(d)d.setAttribute('aria-checked',String(det));var pv=$('v2S5Pv');if(pv){var i=pv.children;i[0].style.background=det?'#3b82f6':'#22c55e';i[1].style.background=det?'#a1a1aa':'#ef4444';pv.title=det?'blue \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
+ var det=B.classList.contains('detach'),d=$('v2S5Det');if(d)d.setAttribute('aria-checked',String(det));var pv=$('v2S5Pv');if(pv){var i=pv.children;i[0].style.background=det?gbU('u'):'#22c55e';i[1].style.background=det?'#a1a1aa':'#ef4444';pv.title=det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
 function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
