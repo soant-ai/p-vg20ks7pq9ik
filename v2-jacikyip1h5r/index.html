@@ -5675,10 +5675,10 @@ function pinCols(ph){var col=B.classList.contains('v2MxCol')&&!ph;
  if(!col){if(PIN){CELLS.forEach(function(c){if(c.style.gridColumn)c.style.gridColumn='';});PIN=null;}return;}
  var rw=Math.round(R.getBoundingClientRect().width),key=JSON.stringify(ST.layout||{})+'|'+rw+'|'+CELLS.map(function(c){return c.className;}).join(',')+'|'+CELLS.map(function(c){return c===cMx?'':c.style.gridRow;}).join(',');
  if(!PIN||PIN.key!==key){CELLS.forEach(function(c){c.style.gridColumn='';});B.classList.remove('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);
-  var rr=R.getBoundingClientRect(),gp=12,cw=(rr.width-7*gp)/8,m={};
-  CELLS.forEach(function(c){if(c.classList.contains('v2Off'))return;var x=c.getBoundingClientRect().left-rr.left;m[c.id]=Math.max(1,Math.min(8,Math.round(x/(cw+gp))+1));});
+  var rr=R.getBoundingClientRect(),gp=12,NC=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),cw=(rr.width-(NC-1)*gp)/NC,m={};
+  CELLS.forEach(function(c){if(c.classList.contains('v2Off'))return;var x=c.getBoundingClientRect().left-rr.left;m[c.id]=Math.max(1,Math.min(NC,Math.round(x/(cw+gp))+1));});
   B.classList.add('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);PIN={key:key,m:m};}
- CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k)return;var sp=c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2,v=k+' / span '+sp;if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
+ CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k)return;var NC2=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),sp=Math.min(NC2,c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2),v=k+' / span '+sp;if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
 function spanAll(ph){ /* t649: on desktop, Whale Tracker matches the Buy vs sell window's height (its list scrolls inside) so the two sit side by side in one row */
  try{var tf=cards.trades,ff=cards.flow,fon=CELL.flow&&!CELL.flow.classList.contains('v2Off')&&CELL.trades&&!CELL.trades.classList.contains('v2Off');
   if(!ph&&fon){var fh=Math.round(ff.getBoundingClientRect().height);if(fh>120){var hs=fh+'px';if(tf.style.height!==hs)tf.style.height=hs;tf.classList.add('v2Fix');}}
@@ -6287,4 +6287,15 @@ html body.v2 #v2LTr .v2BT>.px .xs{display:none}
  var t=document.querySelector('#ml2L2>h3');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Order book ';var m=t&&t.querySelector('.mu');if(m)m.textContent='Binance BTC/USDT \u00b7 \u25C6 = wall';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 <style>/* t665 */html body.v2 #v2Rec.v2SKon>.v2LcB:not(.v2RecSK){display:none!important}html body.v2 #v2Rec .v2RecSK .v2RL7{grid-template-columns:minmax(0,1fr) 72px 72px}html body.v2 #v2Rec .v2RecSK .v2RL7.h>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<style>/* t666 (Claude, Dec 15): zoomed-out phones and narrow windows (701-1100px wide) get the desktop layout in a 4-column grid:
+   big windows full width, small windows half width, so tiles, pills and tables never run off the edge. */
+@media (min-width:701px) and (max-width:1100px){
+ html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body.v2.v2p5 #v2LiveR .v2C6,html body.v2.v2p5 #v2LiveR .v2C4{grid-column:span 4}
+ html body.v2.v2p5 #v2LiveR .v2C2{grid-column:span 2}
+ html body.v2 #v2RecT .v2RecG{grid-template-columns:minmax(0,1fr)!important}
+}
+html body.v2 #v2Locks .v2LcH{flex-wrap:wrap;row-gap:6px}html body.v2 #v2Locks .v2LkGl{flex:none;margin-left:auto}
+html body.v2 #v2RecT .v2Tc{min-width:0;overflow-x:auto}html body.v2 .v2HdR,html body.v2 header{min-width:0}
+</style>
 </body></html>
