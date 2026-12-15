@@ -6298,4 +6298,76 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 html body.v2 #v2Locks .v2LcH{flex-wrap:wrap;row-gap:6px}html body.v2 #v2Locks .v2LkGl{flex:none;margin-left:auto}
 html body.v2 #v2RecT .v2Tc{min-width:0;overflow-x:auto}html body.v2 .v2HdR,html body.v2 header{min-width:0}
 </style>
+<style>
+/* t667 (Claude, Dec 15): Test tab right panel = one tab per section (Records · MACD · Strategies · System · About · Logger), one open at a time,
+   with a cleaned-up look. The sections are the same elements as before (just shown one at a time); nothing they do changes. */
+html body.v2 #v2TestR.v2TtOn{padding:14px 16px 16px!important}
+html body.v2 .v2TtN{display:flex;flex-wrap:wrap;gap:2px;background:#16161a;border:1px solid #1f1f23;border-radius:10px;padding:3px;margin:0 0 14px}
+html body.v2 .v2TtN button{flex:1 1 auto;background:transparent;border:0;color:#8b8b94;font:500 12.5px/1 Inter,sans-serif;padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+html body.v2 .v2TtN button.on{background:#2a2a30;color:#f4f4f5;font-weight:600}
+html body.v2 #v2TestR.v2TtOn>.v2Sec{display:none;border:0!important}
+html body.v2 #v2TestR.v2TtOn>.v2Sec,html body.v2 #v2TestR.v2TtOn .v2SecB>*{background:transparent!important}
+html body.v2 #v2TestR .v2Sec[data-sub="about"] details>summary{display:none!important}html body.v2 #v2TestR .v2Sec[data-sub="about"] details,html body.v2 #v2TestR .v2Sec[data-sub="about"] .card{background:transparent!important;border:0!important;padding:0!important}
+html body.v2 #v2TestR #recCard .rp{background:#16161a!important;border:1px solid #1f1f23;border-radius:12px!important;padding:12px!important}
+html body.v2 #v2TestR #scCall{background:#16161a!important}html body.v2 #v2FF .mlCall{background:#16161a!important}html body.v2 #v2TestR #det #health{background:#16161a!important}
+html body.v2 #v2TestR.v2TtOn>.v2Sec.v2TtA{display:block}
+html body.v2 #v2TestR.v2TtOn>.v2Sec>summary{display:none!important}
+html body.v2 #v2TestR.v2TtOn .v2SecB{padding:0!important}
+html body.v2 #v2TestR.v2TtOn .v2note2{display:none}
+html body.v2 #v2TestR.v2TtOn .wm::after{display:none}
+html body.v2 #v2TestR.v2TtOn .v2SecB>.card,html body.v2 #v2TestR.v2TtOn .v2SecB>details{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+/* Records */
+html body.v2 #v2TestR #recCard>h3{display:flex;align-items:center;gap:8px;margin:0 0 10px!important;font:600 12px Inter,sans-serif!important;color:#8b8b94!important;letter-spacing:0!important;text-transform:none!important}
+html body.v2 #v2TestR #ptTog{display:none}
+html body.v2 #v2TestR .rtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+html body.v2 #v2TestR .rtabs button{background:#16161a!important;border:1px solid #232327!important;color:#a1a1aa!important;font:500 12px/1 Inter,sans-serif!important;padding:7px 10px!important;border-radius:8px!important}
+html body.v2 #v2TestR .rtabs button.on,html body.v2 #v2TestR .rtabs button[aria-pressed="true"],html body.v2 #v2TestR .rtabs button.act{background:#2a2a30!important;color:#f4f4f5!important}
+html body.v2 #v2TestR .rp{font-size:12.5px;color:#d4d4d8}
+html body.v2 #v2TestR #scCall{margin-top:12px!important;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:12px}
+/* MACD follow / fade */
+html body.v2 #v2FF .mlP{background:transparent!important;border:0!important;padding:0!important}
+html body.v2 #v2FF .mlH{font:600 12px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#8b8b94!important;margin:0 0 8px!important;display:flex;align-items:center;gap:8px}
+html body.v2 #v2FF .mlP{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+html body.v2 #v2FF .mlP>*{grid-column:1/-1}html body.v2 #v2FF .mlP>.mlCall{grid-column:auto}
+html body.v2 #v2FF .mlCall{background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+html body.v2 #v2FF .mlCall .ct{font:700 13px Inter,sans-serif;color:#f4f4f5}
+html body.v2 #v2FF .mlCall .ln{font-size:12px;color:#a1a1aa}
+html body.v2 #v2FF .mlCall .fo,html body.v2 #v2FF .mlCall .fa{border-top:1px solid #232327;padding-top:8px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+html body.v2 #v2FF .mlCall .k{font:700 11px Inter,sans-serif;color:#8b8b94}html body.v2 #v2FF .mlCall .fo>b,html body.v2 #v2FF .mlCall .fa>b{text-align:right;font-size:13px}
+html body.v2 #v2FF .mlCall .rd,html body.v2 #v2FF .mlCall .bt{grid-column:1/-1;font-size:11px;line-height:1.4;color:#71717a}
+html body.v2 #v2FF #ml2Sb{width:100%;border-collapse:collapse;font-size:12px}html body.v2 #v2FF #ml2Sb th{color:#8b8b94;font-weight:500;padding:4px;text-align:right;border-bottom:1px solid #1a1a1e}html body.v2 #v2FF #ml2Sb td{padding:6px 4px;text-align:right;border-top:1px solid #1a1a1e;color:#f4f4f5}
+html body.v2 #v2FF #ml2Sb th:first-child,html body.v2 #v2FF #ml2Sb td:first-child{text-align:left}
+html body.v2 #v2FF .mlS{font-size:11px;line-height:1.45;color:#71717a;margin-top:6px}
+html body.v2 #v2FF #ml2SbP button{background:transparent;border:0;color:#8b8b94;font:500 12px Inter,sans-serif;padding:6px 10px;border-radius:7px}html body.v2 #v2FF #ml2SbP button.on{background:#2a2a30;color:#f4f4f5}
+/* Strategies / System */
+html body.v2 #v2TestR #stratCard>h3,html body.v2 #v2TestR #det>summary{display:none!important}
+html body.v2 #v2TestR #det>.in{padding:0!important}
+html body.v2 #v2TestR #det h3{font:600 12px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#8b8b94!important;margin:16px 0 6px!important}
+html body.v2 #v2TestR #det #health{font:600 12.5px Inter,sans-serif;color:#f4f4f5;background:#16161a;border:1px solid #1f1f23;border-radius:10px;padding:10px 12px}
+html body.v2 #v2TestR #det .b{background:#16161a!important;border:1px solid #2a2a30!important;color:#d4d4d8!important;font:500 12px Inter,sans-serif!important;padding:8px 12px!important;border-radius:8px!important;margin:4px 6px 0 0!important}
+html body.v2 #v2TestR #det pre#raw{max-height:160px;overflow:auto;font-size:11px;background:#0a0a0c;border-radius:8px;padding:8px}
+html body.v2 #v2TestR #det .brand{display:none}
+html body.v2 #v2TestR #botSet .set{display:flex!important;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #1a1a1e;font-size:12.5px;color:#a1a1aa}
+html body.v2 #v2TestR #botSet .set:first-child{border-top:0}html body.v2 #v2TestR #botSet .set>span:first-child{flex:1 1 auto;min-width:0}
+html body.v2 #v2TestR #botSet input[type=number]{width:64px;background:#16161a;border:1px solid #2a2a30;border-radius:7px;color:#f4f4f5;padding:5px 8px;font:600 12.5px Inter,sans-serif;text-align:right}
+html body.v2 #v2TestR #setB>div{padding:5px 0;border-top:1px solid #1a1a1e;font-size:12px}
+html body.v2 #v2TestR .v2Sec[data-sub="about"] .v2SecB{max-height:min(70vh,640px);overflow-y:auto;font-size:12.5px;line-height:1.55;color:#d4d4d8;padding-right:6px!important}
+html body.v2 #v2TestR #abTog{display:none!important}html body.v2 #v2TestR #abBody{display:block!important}html body.v2 #v2TestR #aboutCard>h3{margin:0 0 10px!important}
+html body.v2 #v2TestR .v2Sec[data-sub="about"] h3{font:700 13px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#f4f4f5!important}
+html body.v2 #v2TestR .v2Sec[data-sub="about"] li{margin:0 0 8px}
+html body.v2 #v2TestR .v2Sec[data-sub="logger"] .v2PxlR{gap:12px}
+</style>
+<script>
+(function(){var D=document,NM={'Records detail':['records','Records'],'MACD follow/fade':['macd','MACD'],'Strategies':['strat','Strategies'],'Details':['system','System'],'About':['about','About'],'Price logger':['logger','Logger']},sig='';
+function cur(){try{return localStorage.getItem('gb2.testSub')||'records';}catch(e){return 'records';}}
+function build(){var R=D.getElementById('v2TestR');if(!R)return;var ds=[].slice.call(R.querySelectorAll(':scope>details.v2Sec'));if(!ds.length)return;
+ var k=ds.map(function(d){var s=d.querySelector(':scope>summary');return s?s.textContent.trim():'';}).join('|');var nav=R.querySelector(':scope>.v2TtN');if(k===sig&&nav)return apply();sig=k;
+ if(!nav){nav=D.createElement('div');nav.className='v2TtN';nav.setAttribute('role','tablist');R.insertBefore(nav,ds[0]);nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('gb2.testSub',b.getAttribute('data-tsub'));}catch(x){}apply();});}
+ nav.innerHTML='';ds.forEach(function(d){var t=(d.querySelector(':scope>summary')||{}).textContent||'',m=NM[t.trim()]||[t.trim().toLowerCase().replace(/\W+/g,''),t.trim()];d.setAttribute('data-sub',m[0]);var b=D.createElement('button');b.type='button';b.setAttribute('data-tsub',m[0]);b.setAttribute('role','tab');b.textContent=m[1];nav.appendChild(b);});
+ R.classList.add('v2TtOn');apply();}
+function apply(){var R=D.getElementById('v2TestR');if(!R)return;var ds=[].slice.call(R.querySelectorAll(':scope>details.v2Sec')),c=cur();if(!ds.some(function(d){return d.getAttribute('data-sub')===c;}))c=ds[0]&&ds[0].getAttribute('data-sub');
+ ds.forEach(function(d){var on=d.getAttribute('data-sub')===c;d.classList.toggle('v2TtA',on);if(on&&!d.open)d.open=true;if(on&&c==='about'){var ab=D.getElementById('aboutCard'),bd=d.querySelector('.v2SecB');if(ab&&bd&&ab.parentNode!==bd){ab.setAttribute('data-tab','About (v2)');ab.dataset.tabHide='false';bd.appendChild(ab);}}/* the About card is kept in the legacy tab area; bring it in */if(on&&(c==='about'||c==='system'))[].forEach.call(d.querySelectorAll('details'),function(x){if(!x.open)x.open=true;});});
+ [].forEach.call(R.querySelectorAll('.v2TtN button'),function(b){var on=b.getAttribute('data-tsub')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});}
+setInterval(function(){if(!D.hidden)try{build();}catch(e){}},1000);setTimeout(build,800);})();
+</script>
 </body></html>
