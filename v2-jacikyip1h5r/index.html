@@ -5129,7 +5129,7 @@ function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!
   +'<div class="v2CL" id="v2CL"></div>'
   +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div>';
  cLocks.querySelector('.v2LcB').innerHTML='<div class="v2LG" id="v2LG"></div>';
- cLocks.querySelector('.v2LcH>span').title='Win % and W\u2013L = each lock\u2019s own record today. Outlined = passes the buy rule (\u226579% and under 3 losses).';
+ (cLocks.querySelector('.v2LcH>span')||cLocks.querySelector('.v2LkGl')||{}).title=/* t643b: subtitle replaced by goal pills */'Win % and W\u2013L = each lock\u2019s own record today. Outlined = passes the buy rule (\u226579% and under 3 losses).';
  [cLs,cCall,cLocks,cRec].forEach(function(c){R.appendChild(c);});
  var hd=wrap.querySelector(':scope>header');wrap.insertBefore(R,hd?hd.nextSibling:wrap.firstChild);/* right after the header so the legacy adopt() never pulls it into a card */
  ['call','stripCard','lsCard'].forEach(function(id){var e=$(id);if(e)e.classList.add('gbHidden');});
