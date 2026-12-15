@@ -6582,4 +6582,15 @@ html body.v2[data-v2tab="L2"] .wrap>#v2L2T>#v2LTr>.v2TcB{flex:1 1 0;min-height:0
 :is(#ml2Card,#ml2L2) :is(#ml2I10,#ml2I50,#ml2Net)>i{transition:width .3s ease-out,left .3s ease-out}
 html body.v2 :is(#ml2L2,#v2L2T,#v2LiveR,#v2RecT){font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){:is(#ml2Card,#ml2L2) .lr .lbar,:is(#ml2Card,#ml2L2) :is(#ml2I10,#ml2I50,#ml2Net)>i{transition:none}}
+</style><style id="t678">/* t678 (Claude, Dec 15): Hit rate on phones. 5 columns squeezed the up/down rows so "1–0" wrapped out of its box.
+ Phones (and narrow cards) now use 3 columns (3x3) and the record never wraps. Top 5 keeps its 5 columns. */
+html body.v2 .v2HRh2,html body.v2 .v2HRh2>b,html body.v2 .v2HRh2>small{white-space:nowrap}
+html body.v2 .v2HRh2{flex-wrap:nowrap;min-width:0;overflow:hidden}
+@media (max-width:700px){
+ html body.v2 .v2HRg:not(.top5){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body.v2 .v2HRh2{gap:4px}
+ html body.v2 .v2HRh2>b{font-size:14px}
+ html body.v2 .v2HRh2>small{font-size:10.5px}
+}
+@container v2hr (max-width:419px){html body.v2 .v2HRg:not(.top5){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style></body></html>
