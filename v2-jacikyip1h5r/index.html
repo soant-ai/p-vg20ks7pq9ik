@@ -5367,6 +5367,12 @@ html body.v2 .v2HRb.t5>span i{font-style:normal;font-weight:700;margin-left:1px}
 html body.v2 .v2HRb.t5>span i.up{color:var(--v2uT)}html body.v2 .v2HRb.t5>span i.dn{color:var(--v2dT)}
 html body.v2 .v2HRb.t5.pass>span i.up,html body.v2 .v2HRb.t5.pass>span i.dn{color:inherit}
 html body.v2 .v2HRb.ph{opacity:.55}
+.v2HRb.bo{gap:3px;padding:5px 3px}
+.v2HRh2{width:100%;display:flex;align-items:baseline;justify-content:center;gap:3px;border-radius:6px;padding:2px 1px;border:1px solid transparent}
+.v2HRh2>i{font-style:normal;font-weight:700;font-size:11px}.v2HRh2.u>i{color:var(--v2uT)}.v2HRh2.d>i{color:var(--v2dT)}
+.v2HRh2>b{font:700 13px/1.1 Inter,sans-serif;color:#f4f4f5}.v2HRh2>small{font:500 9.5px/1.1 Inter,sans-serif;color:#a1a1aa}
+.v2HRh2.nd>b{color:#6b6b74;font-weight:600}.v2HRh2+.v2HRh2{border-top:1px solid #1f1f23;border-top-left-radius:0;border-top-right-radius:0}
+.v2HRh2.pass{background:var(--v2uS);border-color:var(--v2u)}.v2HRh2.pass>small{color:var(--v2uT)}
 </style>
 <style id="gbV2P6Css">
 /* t626 (v2 test build, Phase 6): Risk / Records / L2 tabs + shared Live windows + max window heights. Display only. */
@@ -5579,7 +5585,7 @@ function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
 var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
-function hrView(){var v=hrGet('gb2.hitView');return v==='up'||v==='down'||v==='top5'?v:'all';}
+function hrView(){var v=hrGet('gb2.hitView');return v==='up'||v==='down'||v==='top5'||v==='both'?v:'all';}
 function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
 function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;var today=hrFD.format(new Date());
  S.log.forEach(function(x){if(!x||!x.st||x.up==null)return;var w=+x.w;if(!(w>0)||hrFD.format(new Date(w*1000))!==today)return;
@@ -5591,6 +5597,10 @@ function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0}
  return o;}
 function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return HRK.map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
   return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+(k==='240'||k==='270'?' late':'')+'" data-t="'+k+'" title="'+esc((k==='240'||k==='270'?'After 3:30 \u2014 market is usually resolved by then \u00b7 ':'')+lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
+/* t634 (Claude, Dec 15): Both view = each lock time box split in two: Up calls on top, Down calls below (winrate, wins-losses). A half lights up when it passes the buy rule (>= 79%, under 3 losses). */
+function hrBothHtml(c,goal){return HRK.map(function(k){var lab=k==='mid'?'Mid-window':mss(+k),late=k==='240'||k==='270',half=function(d){var r=c[k][d]['h'+goal],n=r.n,l=n-r.w,pc=n?r.w/n:null,pass=n>0&&pc>=0.79&&l<3;
+   return '<div class="v2HRh2 '+(d==='UP'?'u':'d')+(n?'':' nd')+(pass?' pass':'')+'" title="'+esc(lab+' '+(d==='UP'?'up':'down')+' calls · '+(n?r.w+' of '+n:'none yet today'))+'"><i>'+(d==='UP'?'↑':'↓')+'</i><b>'+(n?Math.round(pc*100)+'%':'—')+'</b><small>'+(n?r.w+'–'+l:' ')+'</small></div>';};
+  return '<div class="v2HRb bo'+(late?' late':'')+'" data-t="'+k+'"><span>'+lab+'</span>'+half('UP')+half('DOWN')+'</div>';}).join('');}
 /* t623: Top 5 = the 5 best (lock time, direction) pairs by winrate for the selected goal, shown in lock-time order (up before down at the same time) */
 function hrTop(c,goal){var a=[];HRK.forEach(function(k,i){if(k==='240'||k==='270')return;/* t624: calls after 3:30 are never Top 5 */['UP','DOWN'].forEach(function(d,di){var r=c[k][d]['h'+goal];if(r.n>0)a.push({k:k,i:i,d:d,di:di,w:r.w,n:r.n,l:r.n-r.w});});});
  a.sort(function(x,y){return y.w/y.n-x.w/x.n||y.w-x.w||x.l-y.l||x.i-y.i||x.di-y.di;});a=a.slice(0,5);
@@ -5601,9 +5611,9 @@ function hrTopHtml(c,goal){var a=hrTop(c,goal),h='';for(var j=0;j<5;j++){var e=a
   h+='<div class="v2HRb t5'+(pass?' pass':'')+'" data-t="'+e.k+'" data-d="'+e.d+'" title="'+esc(lab+' '+(e.d==='UP'?'up':'down')+' \u00b7 '+e.w+' of '+e.n+' calls')+'"><span>'+lab+' <i class="'+(e.d==='UP'?'up':'dn')+'">'+(e.d==='UP'?'\u2191':'\u2193')+'</i></span><b>'+Math.round(pc*100)+'%</b><small>'+e.w+'\u2013'+e.l+'</small></div>';}
  return h;}
 function hrRender(){var c=hrCalc(),gl=hrGoal(),vw=hrView();HRI.forEach(function(e){[].forEach.call(e.querySelectorAll('.v2HRp button'),function(b){var on=b.hasAttribute('data-v')?b.getAttribute('data-v')===vw:b.getAttribute('data-g')===gl;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
-  var h=vw==='top5'?hrTopHtml(c,gl):hrHtml(c,gl,vw),gd=e.querySelector('.v2HRg');gd.classList.toggle('top5',vw==='top5');if(e._h!==h){e._h=h;gd.innerHTML=h;}});}
+  var h=vw==='top5'?hrTopHtml(c,gl):vw==='both'?hrBothHtml(c,gl):hrHtml(c,gl,vw),gd=e.querySelector('.v2HRg');gd.classList.toggle('top5',vw==='top5');if(e._h!==h){e._h=h;gd.innerHTML=h;}});}
 function hrMount(parent){var e=D.createElement('div');e.className='v2HR';
- e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRps"><span class="v2HRp" role="group" aria-label="Call direction / view"><button type="button" data-v="all" title="All calls" aria-label="All calls">All</button><button type="button" data-v="up" title="Up calls" aria-label="Up calls">\u2191</button><button type="button" data-v="down" title="Down calls" aria-label="Down calls">\u2193</button><button type="button" data-v="top5" title="Top 5 winrate calls in time order" aria-label="Top 5 winrate calls in time order">Top 5</button></span><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></span></div><div class="v2HRg"></div>';
+ e.innerHTML='<div class="v2HRh" title="'+esc(HRTIP)+'"><b>Hit rate by lock time</b><span class="v2HRps"><span class="v2HRp" role="group" aria-label="Call direction / view"><button type="button" data-v="all" title="All calls" aria-label="All calls">All</button><button type="button" data-v="up" title="Up calls" aria-label="Up calls">\u2191</button><button type="button" data-v="down" title="Down calls" aria-label="Down calls">\u2193</button><button type="button" data-v="both" title="Up calls on top, down calls below" aria-label="Up and down calls stacked">\u2191\u2193</button><button type="button" data-v="top5" title="Top 5 winrate calls in time order" aria-label="Top 5 winrate calls in time order">Top 5</button></span><span class="v2HRp" role="group" aria-label="Price goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button></span></span></div><div class="v2HRg"></div>';
  e.addEventListener('click',function(ev){var b=ev.target.closest('.v2HRp button');if(!b)return;try{if(b.hasAttribute('data-v'))localStorage.setItem('gb2.hitView',b.getAttribute('data-v'));else localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}hrRender();});
  parent.appendChild(e);HRI.push(e);hrRender();return e;}
 /* t627: Risk tab removed, so the Risk-only hit-rate mount (#v2HitRisk) is gone; the shared component now lives only in the Live 'hits' window */
