@@ -5613,7 +5613,7 @@ var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeF
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
- ['locks','Lock tiles','Live'],['record','Streak counter','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
+ ['locks','Lock tiles','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
@@ -5667,21 +5667,35 @@ function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab'
   if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
   else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
 function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
-function respan(){raf=0;var ph=phone.matches;spanAll(ph);try{pinCols(ph);}catch(e){}}
+function respan(){raf=0;var ph=phone.matches;spanAll(ph);try{pinCols(ph);}catch(e){}try{placeTr(ph);}catch(e){}}
+/* t668: Whale Tracker sits right beside a half-width Testing notes (same rows, 4 columns), when that space is free; otherwise it flows as usual */
+function placeTr(ph){var t=CELL.trades,n=CELL.notes;if(!t||!n)return;var want=!ph&&t.classList.contains('v2C4')&&!t.classList.contains('v2Off')&&!n.classList.contains('v2Off');
+ var clear=function(){if(t._tp){t._tp=0;t.style.gridColumn='';t.style.gridRow='span '+(ST.spans[t.id]||1);}};if(!want){clear();return;}
+ var Rr=R.getBoundingClientRect(),gp=12,NC=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),cw=(Rr.width-(NC-1)*gp)/NC;
+ var nb=n.getBoundingClientRect(),col=Math.round((nb.left-Rr.left)/(cw+gp))+1,row=Math.round((nb.top-Rr.top)/4)+1,ns=(n.style.gridRow.match(/span (\d+)/)||[])[1]||ST.spans[n.id]||1;
+ var tc=col+2+3<=NC?col+2:(col-4>=1?col-4:null);if(tc==null||NC<8){clear();return;}
+ var x0=Rr.left+(tc-1)*(cw+gp),x1=x0+4*cw+3*gp,y0=nb.top,y1=nb.bottom,hit=false;
+ CELLS.forEach(function(c){if(c===t||c===n||c.classList.contains('v2Off'))return;var r=c.getBoundingClientRect();if(r.width<2)return;if(r.left<x1-2&&r.right>x0+2&&r.top<y1-2&&r.bottom>y0+2)hit=true;});
+ if(hit&&!t._tp){clear();return;}
+ var gc=tc+' / span 4',gr=row+' / span '+ns;if(t.style.gridColumn!==gc)t.style.gridColumn=gc;if(t.style.gridRow!==gr)t.style.gridRow=gr;t._tp=1;}
 /* t652: when the MACD panels are collapsed (header only), every window keeps the column it had with the panels open; rows just close up.
    Columns are measured with the panels open in the same frame (no flicker), re-measured when the layout or width changes. */
 var PIN=null;
 function pinCols(ph){var col=B.classList.contains('v2MxCol')&&!ph;
  if(!col){if(PIN){CELLS.forEach(function(c){if(c.style.gridColumn)c.style.gridColumn='';});PIN=null;}return;}
  var rw=Math.round(R.getBoundingClientRect().width),key=JSON.stringify(ST.layout||{})+'|'+rw+'|'+CELLS.map(function(c){return c.className;}).join(',')+'|'+CELLS.map(function(c){return c===cMx?'':c.style.gridRow;}).join(',');
- if(!PIN||PIN.key!==key){CELLS.forEach(function(c){c.style.gridColumn='';});B.classList.remove('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);
+ if(!PIN||PIN.key!==key){CELLS.forEach(function(c){if(!c._tp)c.style.gridColumn='';});B.classList.remove('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);
   var rr=R.getBoundingClientRect(),gp=12,NC=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),cw=(rr.width-(NC-1)*gp)/NC,m={};
   CELLS.forEach(function(c){if(c.classList.contains('v2Off'))return;var x=c.getBoundingClientRect().left-rr.left;m[c.id]=Math.max(1,Math.min(NC,Math.round(x/(cw+gp))+1));});
   B.classList.add('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);PIN={key:key,m:m};}
- CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k)return;var NC2=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),sp=Math.min(NC2,c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2),v=k+' / span '+sp;if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
+ CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k||c._tp)return;var NC2=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),sp=Math.min(NC2,c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2),v=k+' / span '+sp;if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
 function spanAll(ph){ /* t649: on desktop, Whale Tracker matches the Buy vs sell window's height (its list scrolls inside) so the two sit side by side in one row */
  try{var tf=cards.trades,ff=cards.flow,fon=CELL.flow&&!CELL.flow.classList.contains('v2Off')&&CELL.trades&&!CELL.trades.classList.contains('v2Off');
-  if(!ph&&fon){var fh=Math.round(ff.getBoundingClientRect().height);if(fh>120){var hs=fh+'px';if(tf.style.height!==hs)tf.style.height=hs;tf.classList.add('v2Fix');}}
+  /* t668: when Testing notes is half width, Whale Tracker goes 4 columns wide at the notes' height so the two fill that row together */
+  var nf=cards.notes,non=!ph&&CELL.notes&&!CELL.notes.classList.contains('v2Off')&&CELL.notes.classList.contains('v2C2')&&CELL.trades&&!CELL.trades.classList.contains('v2Off');
+  CELL.trades.classList.toggle('v2C4',!!non);CELL.trades.classList.toggle('v2C2',!non);
+  if(non){var nh=Math.round(nf.getBoundingClientRect().height);if(nh>120){var hs2=nh+'px';if(tf.style.height!==hs2)tf.style.height=hs2;tf.classList.add('v2Fix');}}
+  else if(!ph&&fon){var fh=Math.round(ff.getBoundingClientRect().height);if(fh>120){var hs=fh+'px';if(tf.style.height!==hs)tf.style.height=hs;tf.classList.add('v2Fix');}}
   else if(tf.classList.contains('v2Fix')){tf.style.height='';tf.classList.remove('v2Fix');}}catch(e){}CELLS.forEach(function(c){if(ph){if(c.style.gridRow)c.style.gridRow='';c._h=null;return;}
   if(c.classList.contains('v2Off'))return;var h=c.firstElementChild.getBoundingClientRect().height;if(!(h>0))return;
   if(c._h==null||Math.abs(h-c._h)>1){c._h=h;var sp=Math.max(1,Math.ceil((h+12)/4));c.style.gridRow='span '+sp;ST.spans[c.id]=sp;}});}
@@ -5938,7 +5952,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t656 (Claude, Dec 15): Records = one 2-column grid: Sell rules | Streak counter, Market table | Best time per market, Flip record (full width), Call log last (full width). */
  var rg6=rc.querySelector('.v2RecG');rg6.innerHTML='';
  /* t659: 0:30 sell rules card removed; rows = Market table | Best time, Streak counter | Flip record, then the Call log */
- rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);rg6.appendChild(tc('v2RStk','Streak counter','0:30 call','v2RStkB'));
+ rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);rg6.appendChild(tc('v2RStk','Streak Watch','0:30 call','v2RStkB'));
  var fl6=tc('v2RFlip','Flip record','','v2RFlipB');fl6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2FlR" role="group" aria-label="Flip range"><button type="button" data-f="sess">Session</button><button type="button" data-f="3d">3 days</button><button type="button" data-f="all">All</button></span>');rg6.appendChild(fl6);
  var lg6=tc('v2RLog','Call log','','v2RLogB');lg6.classList.add('v2Wide');rg6.appendChild(lg6);
  rc.addEventListener('click',function(e){var fb=e.target.closest('#v2FlR button');if(!fb)return;s('gb2.flipRange',fb.getAttribute('data-f'));rRec(true);});
@@ -5952,7 +5966,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
 var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 /* t665 (Claude, Dec 15): the Live 'Sell rules + streaks' window now shows only the Streak counter for the CURRENT market session
    (same rules as Records: Scalp 75c = 0:30 call reached 75c after the call, 99c rule = won at settlement). The old card body is hidden, not removed. */
-function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb)hb.textContent='Streak counter';}
+function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb)hb.textContent='Streak Watch';}
  var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600,A=allWin6().filter(function(x){return +x.w>=t0;}),R30=[];A.forEach(function(x){var r=st6(x,'30');if(r)R30.push(r);});
  var sc=stk6(R30.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),fw=stk6(R30.map(function(r){return !!r.full;}));
  var cur=function(k){var q=k.cur;return q?'<i class="'+(q.w?'w':'l')+'">'+(q.w?'W ':'L ')+q.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
@@ -6124,7 +6138,7 @@ var G=[
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = chance it wins (\u2713 at 79%+). Shows live Polymarket prices.'],
  ['Lock tiles','The call locked at each time and its record this session. Pick 75\u00a2 / 85\u00a2 / 99\u00a2 at top right.'],
- ['Streak counter','This session\u2019s 0:30 call streaks: Scalp 75\u00a2 (reached 75\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average, longest win and loss.'],
+ ['Streak Watch','This session\u2019s 0:30 call streaks: Scalp 75\u00a2 (reached 75\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average, longest win and loss.'],
  ['Hit rate by lock time','Win rate per lock time this session, Up on top, Down below. Top 5 = best times.'],
  ['Whale Tracker','Trades $100K+ and liquidations $66K+. Meter = big money buying, selling or quiet in the last 60s, and if it backs your lean. Squeeze / Flush = liquidation burst.'],
  ['Buy vs sell','Market buys vs sells over 15s\u20132m. One-sided = who\u2019s in control.'],
