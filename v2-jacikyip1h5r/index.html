@@ -4984,6 +4984,7 @@ html body.v2 #v2Call .v2Ck>span{font:600 11px/1 Inter,sans-serif;padding:6px 9px
 html body.v2 #v2Call .v2Ck>span.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}
 html body.v2 #v2Call.offChecks .v2Ck{display:none}
 /* Lock tiles */
+html body.v2 #v2Locks .v2LcH{align-items:center}html body.v2 #v2Locks .v2LkGl{margin-left:auto}
 html body.v2 #v2Locks .v2LG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 html body.v2 #v2Locks .v2T{position:relative;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:7px 10px;min-width:0;min-height:66px}
 html body.v2 #v2Locks .v2T.mid{border-style:dashed;border-color:#2a2a30;opacity:1}html body.v2 #v2Locks .v2T.mid .v2Tm b,html body.v2 #v2Locks .v2T.mid .sd{color:#8b8b94}
@@ -5106,6 +5107,7 @@ function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Dat
  var fw=0;rows.forEach(function(r){if(r.full)fw++;});
  var cw=0,cl=0,bw=0,bl=0,rw=0,rl=0;rows.forEach(function(r){if(r.full){rw++;rl=0;}else{rl++;rw=0;}if(rw>bw)bw=rw;if(rl>bl)bl=rl;});cw=rw;cl=rl;
  RC.rec={ses:SNM[cs.k]||cs.k,since:cs.start,n:rows.length,l75:lv(0.75),l85:lv(0.85),l95:lv(0.95),full:{w:fw,l:rows.length-fw,n:rows.length},win:cw,best:bw,loss:cl,worst:bl};RC.day=day;RC.t=Date.now();}
+function lkGoalSync(){var gp=cLocks&&cLocks.querySelector('.v2LkGl');if(!gp)return;var g=W.__gbHR&&W.__gbHR.goal?W.__gbHR.goal():'85';[].forEach.call(gp.querySelectorAll('button'),function(b){var on=b.getAttribute('data-g')===g;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}});}
 function recOf(t,side){/* t642: same numbers as Hit rate by lock time (this session, the goal picked there: 75 / 85 / 99c hold) */
  var H=W.__gbHR;if(H){try{var c=H.calc(),g=H.goal(),e=c&&c[String(t)];if(e){var q=(side==='UP'||side==='DOWN')?e[side]['h'+g]:e['h'+g],n=q.n,w=q.w,l=n-w;return{w:w,l:l,n:n,pc:n?w/n:null,pass:n>0&&w/n>=0.79&&l<3,side:side||null,goal:g};}}catch(x){}}
  var d=RC.day[t];if(!d)return null;if(side==='UP'||side==='DOWN')d=d[side];var n2=d.w+d.l;return{w:d.w,l:d.l,n:n2,pc:n2?d.w/n2:null,pass:n2>0&&d.w/n2>=0.79&&d.l<3,side:side||null};}
@@ -5115,7 +5117,13 @@ function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
 function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!$('v2LiveR');
  R=D.createElement('div');R.id='v2LiveR';R.setAttribute('data-v2','Live');
- cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','win % of the side shown \u00b7 this session \u00b7 Hit rate goal');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
+ cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','');
+ /* t643: price-goal pills in the Lock tiles header (same setting as Hit rate by lock time: gb2.hitGoal); the subtitle is gone */
+ (function(){var hs=cLocks.querySelector('.v2LcH>span'),gp=D.createElement('div');gp.className='v2HRp v2LkGl';gp.setAttribute('role','group');gp.setAttribute('aria-label','Price goal');
+  gp.innerHTML='<button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button>';
+  if(hs)hs.replaceWith(gp);else cLocks.querySelector('.v2LcH').appendChild(gp);
+  gp.addEventListener('click',function(ev){var b=ev.target.closest('button[data-g]');if(!b)return;try{localStorage.setItem('gb2.hitGoal',b.getAttribute('data-g'));}catch(x){}
+   try{if(W.__gbHR&&W.__gbHR.render)W.__gbHR.render();}catch(x){}lkGoalSync();try{tick();}catch(x){}});})();cRec=card('v2Rec','Sell rules + streaks','0:30 call');
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
@@ -5195,7 +5203,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
  /* t637: Mid-window tile hidden until the feature is built (set window.__gbShowMid=1 to show) */if(W.__gbShowMid)th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
  if(W.__gbShowMid)tiles.push({t:'Mid-window',mid:true,side:null});
- var lg=$('v2LG');if(lg.innerHTML!==th)lg.innerHTML=th;cLocks.classList.toggle('offDim',!!o.dim);ST.tiles=tiles;ST.next=nx;
+ var lg=$('v2LG');if(lg.innerHTML!==th)lg.innerHTML=th;lkGoalSync();cLocks.classList.toggle('offDim',!!o.dim);ST.tiles=tiles;ST.next=nx;
  /* --- Live status: summary row + one clean line per item --- */
  var h=$('lsHdr'),pl=h&&h.querySelector('.lsPill'),bb=h&&h.querySelector('b'),lt=h&&h.querySelector('.lsT'),fm=h&&h.querySelector('.lsM i'),ff=h&&h.querySelector('.lsF');
  var lsSide=pl?(pl.classList.contains('lsUp')?'UP':pl.classList.contains('lsDn')?'DOWN':null):null,fw=fm?parseFloat(fm.style.width)||0:0;
@@ -5604,7 +5612,7 @@ function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
 var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
-W.__gbHR={calc:function(){return hrCalc();},goal:function(){return hrGoal();}};/* t642: shared with the Lock tiles */
+W.__gbHR={calc:function(){return hrCalc();},goal:function(){return hrGoal();},render:function(){hrRender();}};/* t642: shared with the Lock tiles */
 function hrView(){var v=hrGet('gb2.hitView');return v==='top5'?'top5':'both';}/* t635: only Up/Down stacked (default) and Top 5 */
 function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
 /* t642 (Claude, Dec 15): Hit rate by lock time and the Lock tiles share THIS calculation, so the same lock + direction always shows the same number.
