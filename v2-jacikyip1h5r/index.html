@@ -5087,11 +5087,11 @@ function sess2(w){var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=
  return wk?'closed':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';}
 var SNM={asia:'Asia',lon:'London',lnny:'London + NY',ny:'NY',closed:'Stocks closed'},SES={k:null,start:0,w:0};
 function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),st=w0;for(var i=0;i<600;i++){if(sess2(st-300)!==k)break;st-=300;}SES={k:k,start:st,w:w0};return SES;}
-function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0};});
+function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0,UP:{w:0,l:0},DOWN:{w:0,l:0}};});
  var rows=[],cs=curSess(),by=new Map();
  [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||!(+x.w>0))return;var o=by.get(+x.w);if(!o||Object.keys(x.st).length>Object.keys(o.st||{}).length)by.set(+x.w,x);});});
- S.log.forEach(function(x){if(!x||!x.st)return;var w=+x.w;if(!(w>0))return;
-  if(fD.format(new Date(w*1000))===today)LOCKS.forEach(function(t){var a=x.st[String(t)];if(a&&a[4]!=null){a[4]?day[t].w++:day[t].l++;}});});
+ /* t640: per-lock win records = this market session, split by the direction each lock called (settle result, same as before) */
+ by.forEach(function(x){var w=+x.w;if(!(w>0)||w<cs.start)return;LOCKS.forEach(function(t){var a=x.st[String(t)];if(!a||a[2]||a[4]==null||!(a[0]==='UP'||a[0]==='DOWN'))return;var d=day[t];if(a[4]){d.w++;d[a[0]].w++;}else{d.l++;d[a[0]].l++;}});});
  by.forEach(function(x){var w=+x.w;if(w<cs.start)return;
   var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')||x.up==null)return;var sd=a[0];
   var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));var mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
@@ -5105,14 +5105,14 @@ function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Dat
  var fw=0;rows.forEach(function(r){if(r.full)fw++;});
  var cw=0,cl=0,bw=0,bl=0,rw=0,rl=0;rows.forEach(function(r){if(r.full){rw++;rl=0;}else{rl++;rw=0;}if(rw>bw)bw=rw;if(rl>bl)bl=rl;});cw=rw;cl=rl;
  RC.rec={ses:SNM[cs.k]||cs.k,since:cs.start,n:rows.length,l75:lv(0.75),l85:lv(0.85),l95:lv(0.95),full:{w:fw,l:rows.length-fw,n:rows.length},win:cw,best:bw,loss:cl,worst:bl};RC.day=day;RC.t=Date.now();}
-function recOf(t){var d=RC.day[t];if(!d)return null;var n=d.w+d.l;return{w:d.w,l:d.l,n:n,pc:n?d.w/n:null,pass:n>0&&d.w/n>=0.79&&d.l<3};}
+function recOf(t,side){var d=RC.day[t];if(!d)return null;if(side==='UP'||side==='DOWN')d=d[side];var n=d.w+d.l;return{w:d.w,l:d.l,n:n,pc:n?d.w/n:null,pass:n>0&&d.w/n>=0.79&&d.l<3,side:side||null};}/* t640: side = that direction's record */
 function fSes(w){try{return new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',weekday:(Date.now()/1000-w>86400?'short':undefined)}).format(new Date(w*1000));}catch(e){return '';}}
 function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 /* ---------- build ---------- */
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
 function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!$('v2LiveR');
  R=D.createElement('div');R.id='v2LiveR';R.setAttribute('data-v2','Live');
- cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','all 10 \u00b7 win % \u00b7 W\u2013L');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
+ cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','win % of the side shown \u00b7 this session');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
@@ -5174,7 +5174,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],['Lock \u226579%',!!(recOf(cT)&&recOf(cT).pass)]];
+ var lr=side?recOf(cT,side):null,lrT=side?mss(cT)+' '+(side==='UP'?'\u2191':'\u2193')+' '+(lr&&lr.n?Math.round(lr.pc*100)+'% \u00b7 '+lr.w+'\u2013'+lr.l:'\u2014 \u00b7 0\u20130'):'Lock \u226579%';
+ var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[lrT,!!(lr&&lr.pass)]];/* t640: the called direction's record this session */
  var ch=ck.map(function(c){return '<span class="'+(c[1]?'ok':'')+'">'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -5182,8 +5183,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
 /* t617: all 10 tiles = the 9 regular 30s locks (0:30-4:30) of this window + a Mid-window tile (new feature, pending: placeholder only) */
  var lead=null;try{var ptb=okW&&win.ptb,cl=S&&S.clV;if(ptb>0&&cl>0)lead=cl>=ptb?'UP':'DOWN';}catch(e){}
  var nx=null;LKS().forEach(function(t){if(nx==null&&t>el&&!stamps[String(t)])nx=t;});var nwAt=nx==null?ws+300+LKS()[0]:null;
- var th='',tiles=[];LKS().forEach(function(t){var r=recOf(t),pass=!!(r&&r.pass),sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LKS()[0]);
-  var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null;/* t628: unfired = grey 'leads' */
+ var th='',tiles=[];LKS().forEach(function(t){var sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LKS()[0]);
+  var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null,r=recOf(t,sd),pass=!!(r&&r.pass);/* t640: winrate of the direction shown (called side, or the current leader before it fires) *//* t628: unfired = grey 'leads' */
   var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LKS()[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
   tiles.push({t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
   th+='<div class="v2T'+(first?' first':'')+(pass?' pass':' weak')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
