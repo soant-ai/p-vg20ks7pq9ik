@@ -5238,7 +5238,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null,r=recOf(t,sd),pass=!!(r&&r.pass);/* t640: winrate of the direction shown (called side, or the current leader before it fires) *//* t628: unfired = grey 'leads' */
   var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LKS()[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
   tiles.push({star:!!(r&&r.n&&r.pc>0.8),t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
-  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'">'+(r&&r.n&&r.pc>0.8?'<i class="v2Star" title="Win rate over 80% this session">\u2605</i>':'')+'<div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
+  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'">'+(r&&r.n&&r.pc>0.8?'<i class="v2Star" title="Win rate over 80% this session">\u2605</i>':'')+'<div class="v2Tl"><span>'+lb.replace('next \u00b7 ','<s class="v2Nx">next \u00b7 </s>')+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
    +'<div class="v2Tm"><b>'+lab(t)+'</b>'+(ld?'<span class="sd lead" title="Leader now (Chainlink vs PTB); this lock has not fired yet">leads '+(ld==='UP'?'\u2191':'\u2193')+'</span>':'<span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':nc?'NO CALL':'\u2014')+'</span>')+'</div>'
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
  /* t637: Mid-window tile hidden until the feature is built (set window.__gbShowMid=1 to show) */if(W.__gbShowMid)th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
@@ -6553,4 +6553,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style>html body.v2 .v2AbNew p{margin:0 0 10px}html body.v2 .v2AbNew ul{margin:0 0 12px 18px;padding:0}html body.v2 .v2AbNew li{margin:0 0 6px}
 html body.v2 .v2AbOld{margin-top:8px;border-top:1px solid #1a1a1e;padding-top:8px}html body.v2 .v2AbOld>summary{cursor:pointer;color:#8b8b94;font:600 12px Inter,sans-serif;display:block!important}
 html body.v2 #v2TestR .v2Sec[data-sub="about"] details.v2AbOld>summary{display:block!important}</style>
-<style id="t674">.v2T .v2Star{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px;line-height:1;color:#facc15;pointer-events:none;z-index:1}.v2T:has(.v2Star) .v2Tl{padding-right:12px}</style></body></html>
+<style id="t674">.v2T .v2Star{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px;line-height:1;color:#facc15;pointer-events:none;z-index:1}.v2T:has(.v2Star) .v2Tl{padding-right:12px}</style><style id="t675">.v2T .v2Nx{text-decoration:none}
+@media (max-width:700px){
+ html body.v2 #v2Locks .v2T .v2Star{top:auto;bottom:7px;right:8px;font-size:11px}
+ html body.v2 #v2Locks .v2T:has(.v2Star) .v2Tl{padding-right:0}
+ html body.v2 #v2Locks .v2T .v2Nx{display:none}
+ html body.v2 #v2Locks .v2T.first .v2Tl{top:8px;font-size:10.5px;font-weight:700;color:var(--v2u)}
+ html body.v2 #v2Locks .v2Tm{gap:4px;flex-wrap:nowrap}
+ html body.v2 #v2Locks .v2Tm .sd{white-space:nowrap}
+ html body.v2 #v2Locks .v2Tr{padding-right:14px}
+}
+@media (max-width:360px){
+ html body.v2 #v2Locks .v2Tm b{font-size:14px}
+ html body.v2 #v2Locks .v2Tm .sd{font-size:9.5px}
+ html body.v2 #v2Locks .v2T{padding:6px 6px 7px}
+ html body.v2 #v2Locks .v2Tr{font-size:9.5px;padding-right:11px}
+ html body.v2 #v2Locks .v2T .v2Star{right:5px;bottom:8px;font-size:9.5px}
+}</style><style id="t676">/* t676 (Claude, Dec 15): L2 page no bounce. The Whale Tracker grew one row per big trade and pushed the order book down.
+ Now it is locked to the Buy vs sell height (2 columns) or 320px (1 column) and its list scrolls inside. */
+html body.v2[data-v2tab="L2"] .wrap>#v2L2T>#v2LTr{display:flex;flex-direction:column;height:320px;min-height:0;overflow:hidden}
+html body.v2[data-v2tab="L2"] .wrap>#v2L2T>#v2LTr>.v2TcB{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+@media (min-width:701px){
+ html body.v2[data-v2tab="L2"] .wrap>#v2L2T{align-items:stretch}
+ html body.v2[data-v2tab="L2"] .wrap>#v2L2T>#v2LTr{height:auto;contain:size;min-height:240px}
+}</style><style id="t677">/* t677 (Claude, Dec 15): calmer L2. Depth and imbalance bars ease between updates instead of snapping;
+ digits are fixed width so changing numbers don't nudge the text sideways. */
+:is(#ml2Card,#ml2L2) .lr .lbar{transition:width .3s ease-out}
+:is(#ml2Card,#ml2L2) :is(#ml2I10,#ml2I50,#ml2Net)>i{transition:width .3s ease-out,left .3s ease-out}
+html body.v2 :is(#ml2L2,#v2L2T,#v2LiveR,#v2RecT){font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){:is(#ml2Card,#ml2L2) .lr .lbar,:is(#ml2Card,#ml2L2) :is(#ml2I10,#ml2I50,#ml2Net)>i{transition:none}}
+</style></body></html>
