@@ -5453,6 +5453,16 @@ html body.v2 .v2BSb>i.b{background:var(--v2uF);justify-content:flex-start}html b
 html body.v2 .v2BSb em{font:600 11px/1 Inter,sans-serif;font-style:normal;color:#fff;padding:0 7px;white-space:nowrap}
 html body.v2 .v2BSm{grid-column:2;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#a1a1aa;white-space:nowrap;min-width:0}
 html body.v2 .v2BSm>b{font-weight:600;color:#a1a1aa}
+html body.v2 .v2WT{padding:2px 0 9px;margin-bottom:2px;border-bottom:1px solid #1a1a1e}
+html body.v2 .v2WT+.v2BT{border-top:0}
+html body.v2 .v2WTr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body.v2 .v2WTr>b{font:700 13px/1.2 Inter,sans-serif;color:#8b8b94}html body.v2 .v2WTr>b.up{color:var(--v2uT)}html body.v2 .v2WTr>b.dn{color:var(--v2dT)}
+html body.v2 .v2WTv,html body.v2 .v2WTz{font:700 10.5px/1 Inter,sans-serif;padding:4px 6px;border-radius:6px;white-space:nowrap}
+html body.v2 .v2WTv.ok{color:#f4f4f5;border:1px solid #3f3f46}html body.v2 .v2WTv.no{color:#eab308;border:1px solid rgba(234,179,8,.45)}
+html body.v2 .v2WTz.up{color:var(--v2uT);background:var(--v2uS)}html body.v2 .v2WTz.dn{color:var(--v2dT);background:var(--v2dS)}
+html body.v2 .v2WTb{height:5px;border-radius:3px;background:#1a1a1e;margin:7px 0 5px;overflow:hidden}
+html body.v2 .v2WTb>i{display:block;height:100%;border-radius:3px;transition:width .3s}html body.v2 .v2WTb>i.up{background:var(--v2uT)}html body.v2 .v2WTb>i.dn{background:var(--v2dT)}
+html body.v2 .v2WTm{display:flex;justify-content:space-between;font-size:11px;color:#8b8b94}
 /* big trades */
 html body.v2 .v2BT{display:grid;grid-template-columns:78px minmax(0,1fr) 70px 56px 34px;gap:8px;align-items:center;font-size:12px;color:#a1a1aa;padding:6px 0;border-top:1px solid #1a1a1e;white-space:nowrap}
 html body.v2 .v2BT:first-child{border-top:0;padding-top:2px}
@@ -5548,7 +5558,7 @@ var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-dig
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
- ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Big trades','from L2']];
+ ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5576,7 +5586,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
- cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Big trades','\u2265 $100K \u00b7 LIQ \u2265 $66K');
+ cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
  cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','old Records card');CELL.notes=cell(cards.notes,4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
@@ -5697,9 +5707,22 @@ function okxConn(){var ws,pi=null,got=0;try{ws=new WebSocket('wss://ws.okx.com:8
 function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/ws/btcusdt@forceOrder');}catch(e){LQ.bnF++;setTimeout(bnfConn,LQ.bnF>4?300000:15000);return;}
  ws.onopen=function(){got=1;LQ.bnf=1;LQ.bnF=0;};ws.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}try{bnfMsg(m);}catch(x){}};
  ws.onclose=function(){LQ.bnf=0;if(!got)LQ.bnF++;setTimeout(bnfConn,got?3000:LQ.bnF>4?300000:Math.min(60000,5000*LQ.bnF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
-function rTrades(){btHook();var now=Date.now(),a=BT.filter(function(e){return now-e.t<3600e3;}).sort(function(x,y){return y.t-x.t;}).slice(0,40);
- if(!a.length){put('trades','<div class="v2Emp">no trades \u2265 $100K yet</div>');return;}
- put('trades',a.map(function(e){return '<div class="v2BT'+(e.liq?' liq':'')+'"><span class="v2Tg"><b class="'+(e.side==='BUY'?'buy':'sell')+'">'+e.side+'</b>'+(e.liq?'<em title="liquidation">LIQ</em>':'')+'</span><span class="px">'+usd(e.p,0)+'</span><span class="ex">'+esc(e.ex)+'</span><span class="us">'+kU(e.usd)+'</span><span class="ag">'+age(now-e.t)+'</span></div>';}).join(''));}
+/* t645 (Claude, Dec 15): Whale pressure meter on top of Whale Tracker. DISPLAY ONLY, untested signal (no backtest yet: needs Binance aggTrades files).
+   Net = big buys - big sells in the last 60s, each weighted exp(-age/30s); liquidations count 1.5x (short liq = buying, long liq = selling).
+   |net| < $250K or under 2 trades = Quiet. Compared with the call card lean (__gbLean): Backs / Against. Liq burst >= $500K one side in 30s = Squeeze / Flush. */
+function whale(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a=(now-e.t)/1000;if(!(a>=-2&&a<=60))return;var w=Math.exp(-Math.max(a,0)/30)*(e.liq?1.5:1),v=e.usd*w*(e.side==='BUY'?1:-1);net+=v;gross+=e.usd*w;n++;if(e.liq&&a<=30){if(e.side==='BUY')lb+=e.usd;else ls+=e.usd;}});
+ var dir=Math.abs(net)<250000||n<2?0:net>0?1:-1,st=Math.min(1,Math.abs(net)/1500000),lean=null;try{var L=W.__gbLean&&W.__gbLean.calc();if(L&&L.str)lean=L.side;}catch(e){}
+ var burst=lb>=500000&&lb>=ls*2?'sq':ls>=500000&&ls>=lb*2?'fl':null;
+ var lab=dir>0?'Buyers pushing':dir<0?'Sellers pushing':'Quiet',cls=dir>0?'up':dir<0?'dn':'q',vs='';
+ if(dir&&lean)vs='<span class="v2WTv '+((dir>0)===(lean==='UP')?'ok':'no')+'">'+((dir>0)===(lean==='UP')?'Backs ':'Against ')+lean+'</span>';
+ var bz=burst?'<span class="v2WTz '+(burst==='sq'?'up':'dn')+'">'+(burst==='sq'?'Squeeze \u2191 ':'Flush \u2193 ')+kU(burst==='sq'?lb:ls)+'</span>':'';
+ return '<div class="v2WT" title="Big trades + liquidations in the last 60s, newest weighted most. Display only, not part of the call.">'+
+  '<div class="v2WTr"><b class="'+cls+'">'+lab+'</b>'+bz+vs+'</div>'+
+  '<div class="v2WTb"><i class="'+cls+'" style="width:'+(dir?Math.max(6,st*100):0).toFixed(0)+'%"></i></div>'+
+  '<div class="v2WTm"><span>60s net '+(net>=0?'+':'\u2212')+kU(net)+'</span><span>'+n+' trade'+(n===1?'':'s')+'</span></div></div>';}
+function rTrades(){btHook();var now=Date.now(),a=BT.filter(function(e){return now-e.t<3600e3;}).sort(function(x,y){return y.t-x.t;}).slice(0,40),wm='';try{wm=whale(now);}catch(e){}
+ if(!a.length){put('trades',wm+'<div class="v2Emp">no trades \u2265 $100K yet</div>');return;}
+ put('trades',wm+a.map(function(e){return '<div class="v2BT'+(e.liq?' liq':'')+'"><span class="v2Tg"><b class="'+(e.side==='BUY'?'buy':'sell')+'">'+e.side+'</b>'+(e.liq?'<em title="liquidation">LIQ</em>':'')+'</span><span class="px">'+usd(e.p,0)+'</span><span class="ex">'+esc(e.ex)+'</span><span class="us">'+kU(e.usd)+'</span><span class="ag">'+age(now-e.t)+'</span></div>';}).join(''));}
 /* ---------- Records tab (new design; the old Records card moves to Test > Records detail) ---------- */
 function recRange(){var v=g('gb2.recRange');return v==='7d'||v==='all'?v:'today';}
 var fDay=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}),fTm=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}),fMd=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'numeric',day:'numeric'});
@@ -5753,7 +5776,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t627: Risk tab removed (its lead / prices / last 10 windows live on Live); the old Chart card (window summary + sparkline) stays hidden, not removed, so background logic keeps reading it */
  var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(cc)cc.classList.add('gbHidden');
  /* L2: buy vs sell + big trades; the order book card stays below (desktop only) */
- var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','Binance taker flow \u00b7 rolling'),t=tc('v2LTr','Big trades','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
+ var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','Binance taker flow \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
  /* Records */
  var rc=grp('v2RecT','Records');rc.innerHTML='<div class="v2RecH"><b>Records</b><span class="v2Seg2" id="v2RecR" role="group" aria-label="Range"><button type="button" data-r="today">Today</button><button type="button" data-r="7d">7 days</button><button type="button" data-r="all">All</button></span></div><div class="v2RecG"><div class="v2RecL"></div><div class="v2RecRt"></div></div>';
