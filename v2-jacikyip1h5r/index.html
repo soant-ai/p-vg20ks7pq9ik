@@ -5520,7 +5520,7 @@ html body.v2 .v2FLb b{display:block;font:700 17px/1.1 Inter,sans-serif;color:#f4
 html body.v2 .v2D4.v2Ch6{display:flex;gap:5px;align-items:center;justify-content:flex-start}html body.v2 .v2D4.v2Ch6>i{border-radius:6px!important;box-sizing:border-box;opacity:1;border-style:solid;font:700 10.5px/1 Inter,sans-serif;font-style:normal;padding:4px 6px;border-radius:6px;background:#16161a;color:#52525b;border:1px solid #232327;width:auto;height:auto}
 html body.v2 .v2D4.v2Ch6>i.y{color:var(--v2uT);border-color:currentColor;background:transparent}html body.v2 .v2D4.v2Ch6>i.n{color:#71717a}html body.v2 .v2D4.v2Ch6>i.u{color:#3f3f46}
 html body.v2 .v2D4.v2Ch6>i.fl{color:#eab308;border-color:rgba(234,179,8,.45);background:rgba(234,179,8,.1)}
-html body.v2 #v2RFlip .v2TcH{align-items:center}html body.v2 #v2RFlip .v2TcH>span:not(.v2Seg2){margin-right:auto;margin-left:8px}
+html body.v2 #v2RFlip .v2TcH,html body.v2 #v2RBest .v2TcH{align-items:center}html body.v2 #v2RFlip .v2TcH>span:not(.v2Seg2),html body.v2 #v2RBest .v2TcH>span:not(.v2Seg2){margin-right:auto;margin-left:8px}
 html body.v2 .v2SR4+.v2SR4{margin-top:8px}
 html body.v2 .v2SR4>div{background:#16161a;border-radius:12px;padding:9px 6px;text-align:center;min-width:0}
 html body.v2 .v2SR4 span{display:block;font-size:11px;color:#8b8b94;margin-bottom:4px}
@@ -5686,6 +5686,11 @@ function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
 /* t642 (Claude, Dec 15): Hit rate by lock time and the Lock tiles share THIS calculation, so the same lock + direction always shows the same number.
    Rows = engine record + this device's log (deduped by window), CURRENT market session only (same as the Lock tiles / Sell rules). */
 var HRC={t:0,o:null};
+/* t658 (Claude, Dec 15): frozen Polymarket feed guard. Checked against the engine log (3,802 windows, Nov 29 - Dec 15): Dec 13 10:05pm - Dec 14 12:00am PT
+   the price feed was stuck at ~50c (bid never moved, mid identical at every stamp) while windows still settled normally, so 23 windows showed as
+   'never reached 75c' and made a fake 24-loss streak. Such a window keeps its settle result (Full / 99c rule) but its scalp price is unknown (no 75/85/95). */
+function frz6(x){try{var a=x&&x.st&&x.st['30'];if(!a||!Array.isArray(a[13])||a[13][1]==null||a[13][2]==null||Math.abs(a[13][1]-a[13][2])>1e-9)return false;
+ var lo=1e9,hi=-1e9,n=0;for(var k in x.st){var b=x.st[k];if(!(+k>=0)||!b||b[11]==null)continue;n++;lo=Math.min(lo,b[11]);hi=Math.max(hi,b[11]);}return n>=3&&hi-lo<=2;}catch(e){return false;}}
 function hrCalc(){if(HRC.o&&Date.now()-HRC.t<1000)return HRC.o;var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;
  var ss=W.__gbSess?W.__gbSess():null,st0=ss?ss.start:0,by=new Map();
  [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||x.up==null||!(+x.w>0))return;var q=by.get(+x.w);if(!q||Object.keys(x.st).length>Object.keys(q.st||{}).length)by.set(+x.w,x);});});
@@ -5695,7 +5700,7 @@ function hrCalc(){if(HRC.o&&Date.now()-HRC.t<1000)return HRC.o;var S=W.__gbS,o={
    if(t==null){if(Array.isArray(a[13])){add(a[13][1]);add(a[13][3]);}}
    if(k==='30'&&a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);/* t642: continuous 0:30 bid, same as Records */
    else for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
-   var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
+   if(frz6(x))mx=null;var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
  HRC.o=o;HRC.t=Date.now();return o;}
 function hrKeys(){var hl=W.gbHideLate&&W.gbHideLate();return HRK.filter(function(k){return !(k==='mid'&&!W.__gbShowMid)&&!(hl&&(k==='240'||k==='270'));});}/* t637: Mid-window hidden until built */
 function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return hrKeys().map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
@@ -5831,7 +5836,7 @@ function recRows6(){var S=W.__gbS||{},by=new Map();[(S.pvRec&&S.pvRec.windows)||
  var out=[];by.forEach(function(x,w){var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=a[4]!=null?!!a[4]:((sd==='UP')===(+x.up===1)),mx=null,add=function(v){if(v==null)return;v=+v;if(v>0&&v<=1)mx=mx==null?v:Math.max(mx,v);};
   if(a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);/* t633: continuous 0:30 call-side bid to 4:58 */
   for(var k in x.st){var t=+k;if(!(t>=30))continue;var b=x.st[k];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(t>30&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
-  var en=Array.isArray(a[13])&&a[13][0]!=null?+a[13][0]:(a[14]&&a[14].a!=null?+a[14].a:null);
+  if(frz6(x))mx=null;var en=Array.isArray(a[13])&&a[13][0]!=null?+a[13][0]:(a[14]&&a[14].a!=null?+a[14].a:null);
   out.push({w:w,sd:sd,full:full,mx:mx,en:en>0&&en<=1?en:null,prov:x.prov?1:0});});
  out.sort(function(a,b){return a.w-b.w;});skip.sort(function(a,b){return a.w-b.w;});out.skip=skip;return out;}
 var RR={t:0,k:'',st:null};
@@ -5842,7 +5847,7 @@ function st6(x,k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))retur
  var full=a[4]!=null?!!a[4]:((sd==='UP')===(+x.up===1));if(k==='30'&&a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);
  for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
  var flip=false;for(var k2 in x.st){var t2=+k2,b2=x.st[k2];if(t2>t&&b2&&!b2[2]&&(b2[0]==='UP'||b2[0]==='DOWN')&&b2[0]!==sd){flip=true;break;}}
- return{sd:sd,full:full,mx:mx,flip:flip};}
+ if(frz6(x))mx=null;return{sd:sd,full:full,mx:mx,flip:flip};}
 function gw6(r,G){return G>=99?!!r.full:(r.mx!=null&&r.mx+1e-9>=G/100);}
 /* streaks over a list of booleans (oldest first): current run, average win/loss run, longest win/loss run */
 function stk6(b){var runs=[],cur=null,n=0;b.forEach(function(v){if(v===cur)n++;else{if(cur!==null)runs.push([cur,n]);cur=v;n=1;}});if(cur!==null)runs.push([cur,n]);
@@ -5859,12 +5864,14 @@ function rNew6(rows,AW,set){
     at 85c (score = lower 90% bound of the hit rate, needs 20+ calls on 3+ days), then that block's 0:30 / 1:30 / 3:00 hit rates at the Hit rate goal. */
  var G=+(g('gb2.hitGoal')||85);if([75,85,99].indexOf(G)<0)G=85;var fH=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),fh=function(h){h=(h+24)%24;return (h%12||12)+(h<12?'a':'p');};
  var hourOf=function(w){return +fH.format(new Date((w+150)*1000))%24;};
- var bh='<table class="v2MT v2BT6"><thead><tr><th>Session</th><th>Best time</th><th>0:30</th><th>1:30</th><th>3:00</th></tr></thead><tbody>'+SESS6.map(function(sx){var A=AW.filter(function(x){return sessOf(+x.w)===sx[0];}),best=null;
+ var br=g('gb2.bestRange');br=br==='3d'||br==='1m'?br:'all';[].forEach.call(D.querySelectorAll('#v2BtR button'),function(b){var on=b.getAttribute('data-b')===br;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+ var bt0=br==='3d'?Date.now()/1000-3*86400:br==='1m'?Date.now()/1000-30*86400:0,AWb=AW.filter(function(x){return +x.w>=bt0;}),MINN=br==='3d'?12:20,MIND=br==='3d'?2:3;
+ var bh='<table class="v2MT v2BT6"><thead><tr><th>Session</th><th>Best time</th><th>0:30</th><th>1:30</th><th>3:00</th></tr></thead><tbody>'+SESS6.map(function(sx){var A=AWb.filter(function(x){return sessOf(+x.w)===sx[0];}),best=null;
   [1,2].forEach(function(len){for(var h0=0;h0<24;h0++){var B=A.filter(function(x){var h=hourOf(+x.w);return ((h-h0+24)%24)<len;}),n=0,wn=0,days={};B.forEach(function(x){var r=st6(x,'30');if(!r||r.mx==null)return;n++;if(r.mx+1e-9>=0.85)wn++;days[dayOf(+x.w)]=1;});
-   if(n<20||Object.keys(days).length<3)continue;var ph=wn/n,lo=ph-1.2816*Math.sqrt(ph*(1-ph)/n);if(!best||lo>best.lo+1e-9)best={lo:lo,h0:h0,len:len,B:B};}});
+   if(n<MINN||Object.keys(days).length<MIND)continue;var ph=wn/n,lo=ph-1.2816*Math.sqrt(ph*(1-ph)/n);if(!best||lo>best.lo+1e-9)best={lo:lo,h0:h0,len:len,B:B};}});
   if(!best)return '<tr><td>'+sx[1]+'</td><td class="mu">not enough data</td><td>\u2014</td><td>\u2014</td><td>\u2014</td></tr>';
   var cellH=function(k){var w=0,n=0;best.B.forEach(function(x){var r=st6(x,k);if(!r)return;if(G<99&&r.mx==null)return;n++;if(gw6(r,G))w++;});var hi=n&&w/n>=0.79;return '<td'+(hi?' class="up"':'')+'><b>'+(n?Math.round(w/n*100)+'%':'\u2014')+'</b><small>'+(n?w+'\u2013'+(n-w):'\u00a0')+'</small></td>';};
-  return '<tr><td>'+sx[1]+'</td><td class="v2BTt">'+fh(best.h0)+'\u2013'+fh(best.h0+best.len)+'</td>'+cellH('30')+cellH('90')+cellH('180')+'</tr>';}).join('')+'</tbody></table><div class="v2RN6">'+(G>=99?'Full win':'Reached '+G+'\u00a2')+' (Hit rate goal) \u00b7 times in your time zone \u00b7 picked on the steadiest 0:30 85\u00a2 rate, 20+ calls on 3+ days</div>';
+  return '<tr><td>'+sx[1]+'</td><td class="v2BTt">'+fh(best.h0)+'\u2013'+fh(best.h0+best.len)+'</td>'+cellH('30')+cellH('90')+cellH('180')+'</tr>';}).join('')+'</tbody></table><div class="v2RN6">'+(G>=99?'Full win':'Reached '+G+'\u00a2')+' (Hit rate goal) \u00b7 '+(br==='3d'?'last 3 days':br==='1m'?'last 30 days':'all saved windows')+' \u00b7 your time zone \u00b7 picked on the steadiest 0:30 85\u00a2 rate, '+MINN+'+ calls on '+MIND+'+ days</div>';
  set('v2RBestB',bh);
  /* Flip record: share of each lock-time call where a LATER call in the same window switched to the other side. */
  var fr=g('gb2.flipRange');fr=fr==='3d'||fr==='all'?fr:'sess';[].forEach.call(D.querySelectorAll('#v2FlR button'),function(b){var on=b.getAttribute('data-f')===fr;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
@@ -5907,10 +5914,11 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t656 (Claude, Dec 15): Records = one 2-column grid: Sell rules | Streak counter, Market table | Best time per market, Flip record (full width), Call log last (full width). */
  var rg6=rc.querySelector('.v2RecG');rg6.innerHTML='';
  rg6.appendChild(tc('v2RSell','0:30 call \u00b7 sell rules','hit rate \u00b7 streaks','v2RSellB'));rg6.appendChild(tc('v2RStk','Streak counter','0:30 call','v2RStkB'));
- rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));rg6.appendChild(tc('v2RBest','Best time per market','all data \u00b7 0:30 \u00b7 1:30 \u00b7 3:00','v2RBestB'));
+ rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);
  var fl6=tc('v2RFlip','Flip record','how often each call flips','v2RFlipB');fl6.classList.add('v2Wide');fl6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2FlR" role="group" aria-label="Flip range"><button type="button" data-f="sess">Session</button><button type="button" data-f="3d">3 days</button><button type="button" data-f="all">All</button></span>');rg6.appendChild(fl6);
  var lg6=tc('v2RLog','Call log','','v2RLogB');lg6.classList.add('v2Wide');rg6.appendChild(lg6);
  rc.addEventListener('click',function(e){var fb=e.target.closest('#v2FlR button');if(!fb)return;s('gb2.flipRange',fb.getAttribute('data-f'));rRec(true);});
+ rc.addEventListener('click',function(e){var bb=e.target.closest('#v2BtR button');if(!bb)return;s('gb2.bestRange',bb.getAttribute('data-b'));rRec(true);});
  rc.addEventListener('click',function(e){var bb=e.target.closest('#v2RecR button');if(!bb)return;s('gb2.recRange',bb.getAttribute('data-r'));rRec(true);});
  var old=$('recCard');if(old&&old.parentNode===wrap)wrap.insertBefore(rc,old);else wrap.appendChild(rc);
  var tr=$('v2TestR'),rd=null;if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')rd=sm.parentNode;});
