@@ -5087,6 +5087,7 @@ function sess2(w){var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=
  return wk?'closed':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';}
 var SNM={asia:'Asia',lon:'London',lnny:'London + NY',ny:'NY',closed:'Stocks closed'},SES={k:null,start:0,w:0};
 function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),st=w0;for(var i=0;i<600;i++){if(sess2(st-300)!==k)break;st-=300;}SES={k:k,start:st,w:w0};return SES;}
+W.__gbSess=function(){var c=curSess();return{k:c.k,name:SNM[c.k]||c.k,start:c.start};};/* t642 */
 function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0,UP:{w:0,l:0},DOWN:{w:0,l:0}};});
  var rows=[],cs=curSess(),by=new Map();
  [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||!(+x.w>0))return;var o=by.get(+x.w);if(!o||Object.keys(x.st).length>Object.keys(o.st||{}).length)by.set(+x.w,x);});});
@@ -5105,14 +5106,16 @@ function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Dat
  var fw=0;rows.forEach(function(r){if(r.full)fw++;});
  var cw=0,cl=0,bw=0,bl=0,rw=0,rl=0;rows.forEach(function(r){if(r.full){rw++;rl=0;}else{rl++;rw=0;}if(rw>bw)bw=rw;if(rl>bl)bl=rl;});cw=rw;cl=rl;
  RC.rec={ses:SNM[cs.k]||cs.k,since:cs.start,n:rows.length,l75:lv(0.75),l85:lv(0.85),l95:lv(0.95),full:{w:fw,l:rows.length-fw,n:rows.length},win:cw,best:bw,loss:cl,worst:bl};RC.day=day;RC.t=Date.now();}
-function recOf(t,side){var d=RC.day[t];if(!d)return null;if(side==='UP'||side==='DOWN')d=d[side];var n=d.w+d.l;return{w:d.w,l:d.l,n:n,pc:n?d.w/n:null,pass:n>0&&d.w/n>=0.79&&d.l<3,side:side||null};}/* t640: side = that direction's record */
+function recOf(t,side){/* t642: same numbers as Hit rate by lock time (this session, the goal picked there: 75 / 85 / 99c hold) */
+ var H=W.__gbHR;if(H){try{var c=H.calc(),g=H.goal(),e=c&&c[String(t)];if(e){var q=(side==='UP'||side==='DOWN')?e[side]['h'+g]:e['h'+g],n=q.n,w=q.w,l=n-w;return{w:w,l:l,n:n,pc:n?w/n:null,pass:n>0&&w/n>=0.79&&l<3,side:side||null,goal:g};}}catch(x){}}
+ var d=RC.day[t];if(!d)return null;if(side==='UP'||side==='DOWN')d=d[side];var n2=d.w+d.l;return{w:d.w,l:d.l,n:n2,pc:n2?d.w/n2:null,pass:n2>0&&d.w/n2>=0.79&&d.l<3,side:side||null};}
 function fSes(w){try{return new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',weekday:(Date.now()/1000-w>86400?'short':undefined)}).format(new Date(w*1000));}catch(e){return '';}}
 function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 /* ---------- build ---------- */
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
 function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!$('v2LiveR');
  R=D.createElement('div');R.id='v2LiveR';R.setAttribute('data-v2','Live');
- cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','win % of the side shown \u00b7 this session');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
+ cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','win % of the side shown \u00b7 this session \u00b7 Hit rate goal');cRec=card('v2Rec','Sell rules + streaks','0:30 call');
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
@@ -5596,27 +5599,34 @@ function win(){var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,w=S&
    reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Lock tiles), never writes calls, locks, records, the engine or shadow logs.
    75c/85c = the call's side reached that price after the lock (same post-lock peak extraction as the 0:30 Sell-rules record); 99c hold = the side held to 99c / won.
    Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). t623: view pills All / up / down / Top 5, saved per device in gb2.hitView ('all'|'up'|'down'|'top5'). */
-var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price today.",HRI=[];
+var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price this market session (the Lock tiles show the same numbers).",HRI=[];
 function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
 var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
+W.__gbHR={calc:function(){return hrCalc();},goal:function(){return hrGoal();}};/* t642: shared with the Lock tiles */
 function hrView(){var v=hrGet('gb2.hitView');return v==='top5'?'top5':'both';}/* t635: only Up/Down stacked (default) and Top 5 */
 function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
-function hrCalc(){var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;var today=hrFD.format(new Date());
- S.log.forEach(function(x){if(!x||!x.st||x.up==null)return;var w=+x.w;if(!(w>0)||hrFD.format(new Date(w*1000))!==today)return;
+/* t642 (Claude, Dec 15): Hit rate by lock time and the Lock tiles share THIS calculation, so the same lock + direction always shows the same number.
+   Rows = engine record + this device's log (deduped by window), CURRENT market session only (same as the Lock tiles / Sell rules). */
+var HRC={t:0,o:null};
+function hrCalc(){if(HRC.o&&Date.now()-HRC.t<1000)return HRC.o;var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;
+ var ss=W.__gbSess?W.__gbSess():null,st0=ss?ss.start:0,by=new Map();
+ [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||x.up==null||!(+x.w>0))return;var q=by.get(+x.w);if(!q||Object.keys(x.st).length>Object.keys(q.st||{}).length)by.set(+x.w,x);});});
+ by.forEach(function(x){var w=+x.w;if(w<st0)return;
   HRK.forEach(function(k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0],t=k==='mid'?null:+k,mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
    var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));
    if(t==null){if(Array.isArray(a[13])){add(a[13][1]);add(a[13][3]);}}
+   if(k==='30'&&a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);/* t642: continuous 0:30 bid, same as Records */
    else for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
    var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
- return o;}
+ HRC.o=o;HRC.t=Date.now();return o;}
 function hrKeys(){var hl=W.gbHideLate&&W.gbHideLate();return HRK.filter(function(k){return !(k==='mid'&&!W.__gbShowMid)&&!(hl&&(k==='240'||k==='270'));});}/* t637: Mid-window hidden until built */
 function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return hrKeys().map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
-  return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+(k==='240'||k==='270'?' late':'')+'" data-t="'+k+'" title="'+esc((k==='240'||k==='270'?'After 3:30 \u2014 market is usually resolved by then \u00b7 ':'')+lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet today'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
+  return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+(k==='240'||k==='270'?' late':'')+'" data-t="'+k+'" title="'+esc((k==='240'||k==='270'?'After 3:30 \u2014 market is usually resolved by then \u00b7 ':'')+lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet this session'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
 /* t634 (Claude, Dec 15): Both view = each lock time box split in two: Up calls on top, Down calls below (winrate, wins-losses). A half lights up when it passes the buy rule (>= 79%, under 3 losses). */
 function hrBothHtml(c,goal){return hrKeys().map(function(k){var lab=k==='mid'?'Mid-window':mss(+k),late=k==='240'||k==='270',half=function(d){var r=c[k][d]['h'+goal],n=r.n,l=n-r.w,pc=n?r.w/n:null,pass=n>0&&pc>=0.79&&l<3;
-   return '<div class="v2HRh2 '+(d==='UP'?'u':'d')+(n?'':' nd')+(pass?' pass':'')+'" title="'+esc(lab+' '+(d==='UP'?'up':'down')+' calls · '+(n?r.w+' of '+n:'none yet today'))+'"><i>'+(d==='UP'?'↑':'↓')+'</i><b>'+(n?Math.round(pc*100)+'%':'—')+'</b><small>'+(n?r.w+'–'+l:' ')+'</small></div>';};
+   return '<div class="v2HRh2 '+(d==='UP'?'u':'d')+(n?'':' nd')+(pass?' pass':'')+'" title="'+esc(lab+' '+(d==='UP'?'up':'down')+' calls · '+(n?r.w+' of '+n:'none yet this session'))+'"><i>'+(d==='UP'?'↑':'↓')+'</i><b>'+(n?Math.round(pc*100)+'%':'—')+'</b><small>'+(n?r.w+'–'+l:' ')+'</small></div>';};
   return '<div class="v2HRb bo'+(late?' late':'')+'" data-t="'+k+'"><span>'+lab+'</span>'+half('UP')+half('DOWN')+'</div>';}).join('');}
 /* t623: Top 5 = the 5 best (lock time, direction) pairs by winrate for the selected goal, shown in lock-time order (up before down at the same time) */
 function hrTop(c,goal){var a=[];HRK.forEach(function(k,i){if(k==='240'||k==='270'||(k==='mid'&&!W.__gbShowMid))return;/* t624: calls after 3:30 are never Top 5 */['UP','DOWN'].forEach(function(d,di){var r=c[k][d]['h'+goal];if(r.n>0)a.push({k:k,i:i,d:d,di:di,w:r.w,n:r.n,l:r.n-r.w});});});
