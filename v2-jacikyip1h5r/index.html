@@ -5217,11 +5217,14 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
 /* t617: all 10 tiles = the 9 regular 30s locks (0:30-4:30) of this window + a Mid-window tile (new feature, pending: placeholder only) */
  var lead=null;try{var ptb=okW&&win.ptb,cl=S&&S.clV;if(ptb>0&&cl>0)lead=cl>=ptb?'UP':'DOWN';}catch(e){}
  var nx=null;LKS().forEach(function(t){if(nx==null&&t>el&&!stamps[String(t)])nx=t;});var nwAt=nx==null?ws+300+LKS()[0]:null;
+ /* t663 (Claude, Dec 15): only ONE tile is highlighted: the call that just fired, for 15s (half of the 30s gap); then the highlight moves to the next call.
+   Win rate no longer highlights a tile. */
+ var lastF=null;LKS().forEach(function(t){if(stamps[String(t)]||t<=el)lastF=t;});var hiT=lastF!=null&&el-lastF<15?lastF:(nx!=null?nx:LKS()[0]);
  var th='',tiles=[];LKS().forEach(function(t){var sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LKS()[0]);
   var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null,r=recOf(t,sd),pass=!!(r&&r.pass);/* t640: winrate of the direction shown (called side, or the current leader before it fires) *//* t628: unfired = grey 'leads' */
   var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LKS()[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
   tiles.push({t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
-  th+='<div class="v2T'+(first?' first':'')+(pass?' pass':' weak')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
+  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
    +'<div class="v2Tm"><b>'+lab(t)+'</b>'+(ld?'<span class="sd lead" title="Leader now (Chainlink vs PTB); this lock has not fired yet">leads '+(ld==='UP'?'\u2191':'\u2193')+'</span>':'<span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':nc?'NO CALL':'\u2014')+'</span>')+'</div>'
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
  /* t637: Mid-window tile hidden until the feature is built (set window.__gbShowMid=1 to show) */if(W.__gbShowMid)th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
@@ -6219,5 +6222,10 @@ html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color
  html body.v2 .v2PxH #v2PxT{order:1}html body.v2 .v2PxH #v2PxB{order:2}html body.v2 .v2PxH #v2PxSc{order:3;margin-left:auto}
  html body.v2 .v2PxH #v2PxTf{order:4;flex:1 1 auto}html body.v2 .v2PxH #v2PxSt{order:5;margin-left:auto}
 }
+</style>
+<style>/* t663: single highlighted lock tile */
+html body.v2 #v2Locks .v2T,html body.v2 #v2Locks .v2T.first{border-color:#1f1f23;box-shadow:none;opacity:1;transition:border-color .25s,box-shadow .25s}
+html body.v2 #v2Locks .v2T.cur{border-color:var(--v2u);box-shadow:inset 0 0 0 1px var(--v2u)}
+html body.v2 #v2Locks .v2T.done:not(.cur){opacity:.75}
 </style>
 </body></html>
