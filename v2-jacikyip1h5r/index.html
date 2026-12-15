@@ -1804,7 +1804,7 @@ function bnConnect(){let ws,got=0;try{ws=new WebSocket(BN_URLS[bnI%BN_URLS.lengt
 // Logged per 0:30 stamp as stamp.lx and shown as a chip. SHADOW ONLY: nothing here is read by a call, lock, stamp side, Top 3 or the sim. Every function is guarded (empty/short buffer -> 0/null, never throws).
 const AG_URLS=['wss://data-stream.binance.vision/ws/btcusdt@aggTrade','wss://stream.binance.com:9443/ws/btcusdt@aggTrade'];let agI=0,agWs=null,agLast=0;
 const FLOW=[]; // [{t,q,buy}] last 300s of Binance aggTrades
-function onAgg(a){try{const n=Date.now(),T=+a.T,q=+a.q;if(!(q>0))return;FLOW.push({t:(T>0&&Math.abs(T-n)<5000)?T:n,q,buy:!a.m,p:+a.p||null});const cut=n-300000;while(FLOW.length&&FLOW[0].t<cut)FLOW.shift();}catch(e){}}
+function onAgg(a){try{const n=Date.now(),T=+a.T,q=+a.q;if(!(q>0))return;FLOW.push({t:(T>0&&Math.abs(T-n)<5000)?T:n,q,buy:!a.m,p:+a.p||null,n:(+a.l>=+a.f)?(+a.l-+a.f+1):1});const cut=n-300000;while(FLOW.length&&FLOW[0].t<cut)FLOW.shift();}catch(e){}}
 function agConnect(){let ws,got=0;try{ws=new WebSocket(AG_URLS[agI%AG_URLS.length]);}catch(e){agI++;return setTimeout(agConnect,3000);}agWs=ws;agLast=Date.now();
  ws.onmessage=e=>{agLast=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.q!==undefined&&m.T!==undefined){got=1;onAgg(m);}};
  ws.onclose=()=>{if(agWs===ws){agWs=null;if(!got)agI++;setTimeout(agConnect,got?2000:4000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
@@ -5478,6 +5478,7 @@ html body.v2 .v2BSm{grid-column:2;display:flex;justify-content:space-between;gap
 html body.v2 .v2BSm>b{font-weight:600;color:#a1a1aa}
 html body.v2 .v2WT{padding:2px 0 9px;margin-bottom:2px;border-bottom:1px solid #1a1a1e}
 html body.v2 .v2WT+.v2BT{border-top:0}
+html body.v2 .v2LcH .v2WP{font:700 11px/1 Inter,sans-serif;font-style:normal;padding:4px 7px;border-radius:999px;margin-left:8px;margin-right:auto;border:1px solid #27272a;color:#8b8b94}html body.v2 .v2LcH .v2WP.up{color:var(--v2uT);border-color:currentColor}html body.v2 .v2LcH .v2WP.dn{color:var(--v2dT);border-color:currentColor}
 html body.v2 #v2Trades.v2Fix{display:flex;flex-direction:column;overflow:hidden}html body.v2 #v2Trades.v2Fix>.v2LcB{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 html body.v2 .v2WTr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 html body.v2 .v2WTr>b{font:700 13px/1.2 Inter,sans-serif;color:#8b8b94}html body.v2 .v2WTr>b.up{color:var(--v2uT)}html body.v2 .v2WTr>b.dn{color:var(--v2dT)}
@@ -5494,7 +5495,7 @@ html body.v2 .v2BT>.v2Tg{display:flex;gap:4px;align-items:center}
 html body.v2 .v2BT>.v2Tg>b{font:700 10.5px/1 Inter,sans-serif;padding:4px 6px;border-radius:6px;letter-spacing:.02em}
 html body.v2 .v2BT>.v2Tg>b.buy{color:var(--v2uT);background:var(--v2uS)}html body.v2 .v2BT>.v2Tg>b.sell{color:var(--v2dT);background:var(--v2dS)}
 html body.v2 .v2BT>.v2Tg>em{font:700 9.5px/1 Inter,sans-serif;font-style:normal;padding:3px 4px;border-radius:5px;border:1px solid #2a2a30;color:#f4f4f5}
-html body.v2 .v2BT>.px{color:#f4f4f5;overflow:hidden;text-overflow:ellipsis}html body.v2 .v2BT>.ex{color:#8b8b94;overflow:hidden;text-overflow:ellipsis}
+html body.v2 .v2BT>.px{color:#f4f4f5;overflow:hidden;text-overflow:ellipsis}html body.v2 .v2BT>.ex{color:#8b8b94;overflow:hidden;text-overflow:ellipsis}html body.v2 .v2BT>.px .xs{font-size:10px;color:#71717a;margin-left:6px;font-weight:600}html body.v2 .v2BT>.px{overflow:hidden;text-overflow:ellipsis}
 html body.v2 .v2BT>.us{color:#f4f4f5;font-weight:700;text-align:right}html body.v2 .v2BT>.ag{color:#8b8b94;text-align:right}
 html body.v2 #v2LiveR .v2BT{grid-template-columns:auto minmax(0,1fr) auto 26px;gap:6px}html body.v2 #v2LiveR .v2BT>.ex{display:none}
 /* records */
@@ -5727,30 +5728,56 @@ function rLast10(){var a=[].slice.call(D.querySelectorAll('#resRow s'));if(!a.le
  a=a.slice(-10);var u=0,d=0,h='<div class="v2L10b">';a.forEach(function(e,i){var up=e.classList.contains('u'),dn=e.classList.contains('d');if(up)u++;if(dn)d++;h+='<i class="'+(up?'u':dn?'d':'n')+(i===a.length-1?' nw':'')+'" title="'+esc(e.title||'')+'">'+(up?'\u2191':dn?'\u2193':'\u00b7')+'</i>';});
  put('last10',h+'</div><div class="v2Nt"><span>oldest \u2192 newest</span><span>\u2191 '+u+' \u00b7 \u2193 '+d+'</span></div>');}
 function rFlow(){var F=W.__gbFLOW;if(!F||!F.length){put('flow','<div class="v2Emp">waiting for Binance trades</div>');return;}var now=Date.now(),t0=F[0].t,h='';
- [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bd=0,sdl=0,nb=0,ns=0;for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)break;var v=x.q*(x.p||0);if(x.buy){bd+=v;nb++;}else{sdl+=v;ns++;}}
+ [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bd=0,sdl=0,nb=0,ns=0;for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)break;var v=x.q*(x.p||0),c=x.n>0?x.n:1;if(x.buy){bd+=v;nb+=c;}else{sdl+=v;ns+=c;}}/* t654: counts = real fills (aggTrade first..last id), $ = price x size */
   var tot=bd+sdl,pb=tot>0?bd/tot*100:50,part=t0>cut,net=tot>0?(bd>=sdl?'<b class="up">Buy '+Math.round(pb)+'%</b>':'<b class="dn">Sell '+Math.round(100-pb)+'%</b>'):'<b>\u2014</b>';
-  h+='<div class="v2BS" data-w="'+w[1]+'" title="'+(nb+ns)+' trades'+(part?' so far (data since page load)':'')+'"><span class="lb">'+w[1]+'</span><div class="v2BSb"><i class="b" style="width:'+pb.toFixed(1)+'%"><em>'+nb+'</em></i><i class="s" style="width:'+(100-pb).toFixed(1)+'%"><em>'+ns+'</em></i></div><div class="v2BSm"><span>'+kU(bd)+' / '+kU(sdl)+'</span>'+net+'</div></div>';});
+  h+='<div class="v2BS" data-w="'+w[1]+'" title="'+(nb+ns)+' trades'+(part?' so far (data since page load)':'')+'"><span class="lb">'+w[1]+'</span><div class="v2BSb"><i class="b" style="width:'+pb.toFixed(1)+'%"><em>'+kU(bd)+'</em></i><i class="s" style="width:'+(100-pb).toFixed(1)+'%"><em>'+kU(sdl)+'</em></i></div><div class="v2BSm"><span>'+nb.toLocaleString('en-US')+' buys / '+ns.toLocaleString('en-US')+' sells</span>'+net+'</div></div>';});
  put('flow',h);}
 /* big trades: every Binance aggTrade >= $100K (quote = price x qty) + liquidations >= $66K from OKX (and Binance futures when reachable) */
 var BT=[],LQ={okx:0,bnf:0,okF:0,bnF:0,n:0};
-function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>60)BT.length=60;}
-function btHook(){var F=W.__gbFLOW;if(!F||F.__v2h)return !!F;F.__v2h=1;F.forEach(function(x){if(x&&x.p>0&&x.q*x.p>=1e5)btAdd({t:x.t,side:x.buy?'BUY':'SELL',p:x.p,ex:'Binance',usd:x.q*x.p});});
- var op=F.push;F.push=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];try{if(x&&x.p>0&&x.q*x.p>=1e5)btAdd({t:x.t||Date.now(),side:x.buy?'BUY':'SELL',p:x.p,ex:'Binance',usd:x.q*x.p});}catch(e){}}return op.apply(this,arguments);};return true;}
-function okxMsg(m){if(!m||!m.data||!m.arg||m.arg.channel!=='liquidation-orders')return;m.data.forEach(function(d){if(!d||d.instId!=='BTC-USDT-SWAP')return;(d.details||[]).forEach(function(x){var p=+x.bkPx,usd=p*(+x.sz)*0.01;/* BTC-USDT-SWAP: 1 contract = 0.01 BTC */
-  if(usd>=66000){LQ.n++;btAdd({t:+x.ts||Date.now(),side:x.side==='buy'?'BUY':'SELL',p:p,ex:'OKX',usd:usd,liq:1});}});});}
-function bnfMsg(m){var o=m&&m.o;if(!o||o.s!=='BTCUSDT')return;var p=+o.ap||+o.p,usd=p*(+o.z||+o.q);if(usd>=66000){LQ.n++;btAdd({t:+o.T||Date.now(),side:o.S==='BUY'?'BUY':'SELL',p:p,ex:'Binance F',usd:usd,liq:1});}}
+function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>120)BT.length=120;}
+/* t653 (Claude, Dec 15): aggr.trade-style feed. Every exchange's trades are grouped per market: same taker side within 50ms of the first fill = one order
+   (size summed, price = size-weighted average), flushed 50ms after it starts. Orders >= $100K are listed; liquidations grouped the same way, >= $66K.
+   Markets: Binance spot (page feed), Binance USDT perp, Bybit USDT perp, OKX perp + spot, Coinbase spot. Display only. */
+var AGM={};function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();t=t>0&&Math.abs(t-now)<10000?t:now;
+ if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
+function aggOut(a){if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
+setInterval(function(){var now=Date.now();for(var k in AGM){var a=AGM[k];if(a&&now>a.exp){aggOut(a);delete AGM[k];}}},50);
+var XS={};/* exchange status: 1 = connected */
+function btHook(){var F=W.__gbFLOW;if(!F||F.__v2h)return !!F;F.__v2h=1;var now=Date.now();F.forEach(function(x){if(x&&x.p>0&&now-x.t<3600e3)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t);});
+ var op=F.push;F.push=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];try{if(x&&x.p>0)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t||Date.now());}catch(e){}}return op.apply(this,arguments);};XS.Binance=1;return true;}
+function wsKeep(name,url,onopen,onmsg,ping){var F=0;function go(){var ws,got=0,pi=null;try{ws=new WebSocket(url);}catch(e){F++;setTimeout(go,F>4?300000:15000);return;}
+ ws.onopen=function(){got=1;F=0;XS[name]=1;try{onopen&&onopen(ws);}catch(e){}if(ping)pi=setInterval(function(){try{ws.send(ping);}catch(e){}},20000);};
+ ws.onmessage=function(e){if(e.data==='pong')return;var m;try{m=JSON.parse(e.data);}catch(x){return;}try{onmsg(m,ws);}catch(x){}};
+ ws.onclose=function(){clearInterval(pi);XS[name]=0;if(!got)F++;setTimeout(go,got?3000:F>4?300000:Math.min(60000,5000*F));};ws.onerror=function(){try{ws.close();}catch(x){}};}go();}
+function cbConn(){wsKeep('Coinbase','wss://ws-feed.exchange.coinbase.com',function(ws){ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['matches']}));},
+ function(m){if(m.type!=='match')return;/* Coinbase side = maker side, so the taker is the other side */
+  aggF('Coinbase',m.side==='sell'?'BUY':'SELL',+m.price,+m.size,Date.parse(m.time));});}
+function byConn(){wsKeep('Bybit','wss://stream.bybit.com/v5/public/linear',function(ws){ws.send(JSON.stringify({op:'subscribe',args:['publicTrade.BTCUSDT','allLiquidation.BTCUSDT']}));},
+ function(m){if(!m||!m.topic||!m.data)return;if(m.topic==='publicTrade.BTCUSDT')m.data.forEach(function(d){aggF('Bybit',d.S==='Buy'?'BUY':'SELL',+d.p,+d.v,+d.T);});
+  else if(m.topic==='allLiquidation.BTCUSDT')m.data.forEach(function(d){/* Bybit S = side of the liquidated position: Buy = a long was closed by a forced SELL */aggF('Bybit',d.S==='Buy'?'SELL':'BUY',+d.p,+d.v,+d.T,1);});},'{"op":"ping"}');}
+function okxMsg(m){if(!m||!m.data||!m.arg)return;var ch=m.arg.channel;
+ if(ch==='trades'){var sw=m.arg.instId==='BTC-USDT-SWAP';m.data.forEach(function(d){aggF(sw?'OKX':'OKX spot',d.side==='buy'?'BUY':'SELL',+d.px,(+d.sz)*(sw?0.01:1),+d.ts);});return;}
+ if(ch!=='liquidation-orders')return;m.data.forEach(function(d){if(!d||d.instId!=='BTC-USDT-SWAP')return;(d.details||[]).forEach(function(x){/* BTC-USDT-SWAP: 1 contract = 0.01 BTC; side = the forced order's side */
+  aggF('OKX',x.side==='buy'?'BUY':'SELL',+x.bkPx,(+x.sz)*0.01,+x.ts,1);});});}
+function bnfMsg(m){var o=m&&m.o;if(!o||o.s!=='BTCUSDT')return;aggF('Binance F',o.S==='BUY'?'BUY':'SELL',+o.ap||+o.p,+o.z||+o.q,+o.T,1);}
 function okxConn(){var ws,pi=null,got=0;try{ws=new WebSocket('wss://ws.okx.com:8443/ws/v5/public');}catch(e){LQ.okF++;setTimeout(okxConn,LQ.okF>4?300000:15000);return;}
- ws.onopen=function(){try{ws.send(JSON.stringify({op:'subscribe',args:[{channel:'liquidation-orders',instType:'SWAP'}]}));}catch(e){}pi=setInterval(function(){try{ws.send('ping');}catch(e){}},20000);};
+ ws.onopen=function(){try{ws.send(JSON.stringify({op:'subscribe',args:[{channel:'liquidation-orders',instType:'SWAP'},{channel:'trades',instId:'BTC-USDT-SWAP'},{channel:'trades',instId:'BTC-USDT'}]}));XS.OKX=1;}catch(e){}pi=setInterval(function(){try{ws.send('ping');}catch(e){}},20000);};
  ws.onmessage=function(e){if(e.data==='pong')return;var m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.event==='subscribe'){got=1;LQ.okx=1;LQ.okF=0;return;}try{okxMsg(m);}catch(x){}};
- ws.onclose=function(){clearInterval(pi);LQ.okx=0;if(!got)LQ.okF++;setTimeout(okxConn,got?3000:LQ.okF>4?300000:Math.min(60000,5000*LQ.okF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
-function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/ws/btcusdt@forceOrder');}catch(e){LQ.bnF++;setTimeout(bnfConn,LQ.bnF>4?300000:15000);return;}
- ws.onopen=function(){got=1;LQ.bnf=1;LQ.bnF=0;};ws.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}try{bnfMsg(m);}catch(x){}};
- ws.onclose=function(){LQ.bnf=0;if(!got)LQ.bnF++;setTimeout(bnfConn,got?3000:LQ.bnF>4?300000:Math.min(60000,5000*LQ.bnF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
+ ws.onclose=function(){clearInterval(pi);LQ.okx=0;XS.OKX=0;if(!got)LQ.okF++;setTimeout(okxConn,got?3000:LQ.okF>4?300000:Math.min(60000,5000*LQ.okF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
+function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/stream?streams=btcusdt@aggTrade/btcusdt@forceOrder');}catch(e){LQ.bnF++;setTimeout(bnfConn,LQ.bnF>4?300000:15000);return;}
+ ws.onopen=function(){got=1;LQ.bnf=1;LQ.bnF=0;XS['Binance F']=1;};ws.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}try{var d=m&&m.data;if(d&&d.e==='aggTrade')aggF('Binance F',d.m?'SELL':'BUY',+d.p,+d.q,+d.T);else bnfMsg(d||m);}catch(x){}};
+ ws.onclose=function(){LQ.bnf=0;XS['Binance F']=0;if(!got)LQ.bnF++;setTimeout(bnfConn,got?3000:LQ.bnF>4?300000:Math.min(60000,5000*LQ.bnF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
 /* t645 (Claude, Dec 15): Whale pressure meter on top of Whale Tracker. DISPLAY ONLY, untested signal (no backtest yet: needs Binance aggTrades files).
    Net = big buys - big sells in the last 60s, each weighted exp(-age/30s); liquidations count 1.5x (short liq = buying, long liq = selling).
    |net| < $250K or under 2 trades = Quiet. Compared with the call card lean (__gbLean): Backs / Against. Liq burst >= $500K one side in 30s = Squeeze / Flush. */
+/* t653 pill: 50% +/- 25 x tanh(net / $2M) -> 25..75%. ESTIMATE, not backtested yet (needs multi-exchange trade history). */
+function whalePct(net){return 0.5+0.25*Math.tanh(net/2e6);}
+function whalePill(net,n){var hd=cards.trades&&cards.trades.querySelector('.v2LcH');if(!hd)return;var pl=hd.querySelector('.v2WP');if(!pl){pl=D.createElement('em');pl.className='v2WP';hd.insertBefore(pl,hd.children[1]||null);}
+ var p=whalePct(net),up=p>=0.5,pc=Math.round((up?p:1-p)*100),q=n<2||pc<53,t=q?'50%':(up?'\u2191 ':'\u2193 ')+pc+'%',c='v2WP '+(q?'q':up?'up':'dn');
+ if(pl.textContent!==t)pl.textContent=t;if(pl.className!==c)pl.className=c;pl.title=q?'Big money is quiet: no lean in the last 60s':'Estimated chance BTC moves '+(up?'up':'down')+' next, from big trades and liquidations across exchanges in the last 60s. Estimate only, not part of the call.';}
 function whale(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a=(now-e.t)/1000;if(!(a>=-2&&a<=60))return;var w=Math.exp(-Math.max(a,0)/30)*(e.liq?1.5:1),v=e.usd*w*(e.side==='BUY'?1:-1);net+=v;gross+=e.usd*w;n++;if(e.liq&&a<=30){if(e.side==='BUY')lb+=e.usd;else ls+=e.usd;}});
  var dir=Math.abs(net)<250000||n<2?0:net>0?1:-1,st=Math.min(1,Math.abs(net)/1500000),lean=null;try{var L=W.__gbLean&&W.__gbLean.calc();if(L&&L.str)lean=L.side;}catch(e){}
+ try{whalePill(net,n);}catch(e){}
  var burst=lb>=500000&&lb>=ls*2?'sq':ls>=500000&&ls>=lb*2?'fl':null;
  var lab=dir>0?'Buyers pushing':dir<0?'Sellers pushing':'Quiet',cls=dir>0?'up':dir<0?'dn':'q',vs='';
  if(dir&&lean)vs='<span class="v2WTv '+((dir>0)===(lean==='UP')?'ok':'no')+'">'+((dir>0)===(lean==='UP')?'Backs ':'Against ')+lean+'</span>';
@@ -5758,10 +5785,10 @@ function whale(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a
  return '<div class="v2WT" title="Big trades + liquidations in the last 60s, newest weighted most. Display only, not part of the call.">'+
   '<div class="v2WTr"><b class="'+cls+'">'+lab+'</b>'+bz+vs+'</div>'+
   '<div class="v2WTb"><i class="'+cls+'" style="width:'+(dir?Math.max(6,st*100):0).toFixed(0)+'%"></i></div>'+
-  '<div class="v2WTm"><span>60s net '+(net>=0?'+':'\u2212')+kU(net)+'</span><span>'+n+' trade'+(n===1?'':'s')+'</span></div></div>';}
+  '<div class="v2WTm"><span>60s net '+(net>=0?'+':'\u2212')+kU(net)+'</span><span>'+n+' trade'+(n===1?'':'s')+' \u00b7 '+['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){return XS[x];}).length+'/5 exchanges</span></div></div>';}
 function rTrades(){btHook();var now=Date.now(),a=BT.filter(function(e){return now-e.t<3600e3;}).sort(function(x,y){return y.t-x.t;}).slice(0,40),wm='';try{wm=whale(now);}catch(e){}
  if(!a.length){put('trades',wm+'<div class="v2Emp">no trades \u2265 $100K yet</div>');return;}
- put('trades',wm+a.map(function(e){return '<div class="v2BT'+(e.liq?' liq':'')+'"><span class="v2Tg"><b class="'+(e.side==='BUY'?'buy':'sell')+'">'+e.side+'</b>'+(e.liq?'<em title="liquidation">LIQ</em>':'')+'</span><span class="px">'+usd(e.p,0)+'</span><span class="ex">'+esc(e.ex)+'</span><span class="us">'+kU(e.usd)+'</span><span class="ag">'+age(now-e.t)+'</span></div>';}).join(''));}
+ put('trades',wm+a.map(function(e){return '<div class="v2BT'+(e.liq?' liq':'')+'"><span class="v2Tg"><b class="'+(e.side==='BUY'?'buy':'sell')+'">'+e.side+'</b>'+(e.liq?'<em title="liquidation">LIQ</em>':'')+'</span><span class="px">'+usd(e.p,0)+'<small class="xs" title="'+esc(e.ex)+(e.n>1?' \u00b7 '+e.n+' fills grouped':'')+'">'+({'Binance':'BN','Binance F':'BN perp','Bybit':'Bybit','OKX':'OKX perp','OKX spot':'OKX','Coinbase':'CB'}[e.ex]||esc(e.ex))+'</small></span><span class="ex" title="'+(e.n>1?e.n+' fills grouped':'1 fill')+'">'+esc(e.ex)+'</span><span class="us">'+kU(e.usd)+'</span><span class="ag">'+age(now-e.t)+'</span></div>';}).join(''));}
 /* ---------- Records tab (new design; the old Records card moves to Test > Records detail) ---------- */
 function recRange(){var v=g('gb2.recRange');return v==='7d'||v==='all'?v:'today';}
 var fDay=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}),fTm=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}),fMd=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'numeric',day:'numeric'});
@@ -5826,7 +5853,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  var tr=$('v2TestR'),rd=null;if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')rd=sm.parentNode;});
  if(old&&rd){var sb=rd.querySelector('.v2SecB');var nt=sb.querySelector('.v2note2');if(nt)nt.textContent='The old Records card and its sub-tabs (moved here from the Records tab in Phase 6).';sb.insertBefore(old,nt?nt.nextSibling:sb.firstChild);}
  cards.trades.querySelector('.v2LcH>span').textContent='\u2265 $100K \u00b7 LIQ \u2265 $66K';
- btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);}
+ btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);setTimeout(byConn,3000);setTimeout(cbConn,3500);}
 var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 function render(){var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{RND[k]();}catch(e){}}try{rRec();}catch(e){}}
 /* ---------- Settings panel ---------- */
