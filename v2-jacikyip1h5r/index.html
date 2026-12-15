@@ -5613,7 +5613,7 @@ var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeF
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
- ['locks','Lock tiles','Live'],['record','Sell rules + streaks','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
+ ['locks','Lock tiles','Live'],['record','Streak counter','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
@@ -5950,7 +5950,16 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  cards.trades.querySelector('.v2LcH>span').textContent='\u2265 $100K \u00b7 LIQ \u2265 $66K';
  btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);setTimeout(byConn,3000);setTimeout(cbConn,3500);}
 var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
-function render(){var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{RND[k]();}catch(e){}}try{rRec();}catch(e){}}
+/* t665 (Claude, Dec 15): the Live 'Sell rules + streaks' window now shows only the Streak counter for the CURRENT market session
+   (same rules as Records: Scalp 75c = 0:30 call reached 75c after the call, 99c rule = won at settlement). The old card body is hidden, not removed. */
+function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb)hb.textContent='Streak counter';}
+ var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600,A=allWin6().filter(function(x){return +x.w>=t0;}),R30=[];A.forEach(function(x){var r=st6(x,'30');if(r)R30.push(r);});
+ var sc=stk6(R30.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),fw=stk6(R30.map(function(r){return !!r.full;}));
+ var cur=function(k){var q=k.cur;return q?'<i class="'+(q.w?'w':'l')+'">'+(q.w?'W ':'L ')+q.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
+ var RW=[['Current',cur(sc),cur(fw)],['Avg win',f1(sc.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
+ var h='<div class="v2RL7 h"><span>'+R30.length+' call'+(R30.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span></div>';}).join('');
+ if(bd.innerHTML!==h)bd.innerHTML=h;}
+function render(){try{rLiveStk();}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{RND[k]();}catch(e){}}try{rRec();}catch(e){}}
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
 var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
@@ -6115,7 +6124,7 @@ var G=[
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = chance it wins (\u2713 at 79%+). Shows live Polymarket prices.'],
  ['Lock tiles','The call locked at each time and its record this session. Pick 75\u00a2 / 85\u00a2 / 99\u00a2 at top right.'],
- ['Sell rules + streaks','This session\u2019s 75 / 85 / 95\u00a2 / full-win results and streaks.'],
+ ['Streak counter','This session\u2019s 0:30 call streaks: Scalp 75\u00a2 (reached 75\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average, longest win and loss.'],
  ['Hit rate by lock time','Win rate per lock time this session, Up on top, Down below. Top 5 = best times.'],
  ['Whale Tracker','Trades $100K+ and liquidations $66K+. Meter = big money buying, selling or quiet in the last 60s, and if it backs your lean. Squeeze / Flush = liquidation burst.'],
  ['Buy vs sell','Market buys vs sells over 15s\u20132m. One-sided = who\u2019s in control.'],
@@ -6277,4 +6286,5 @@ html body.v2 #v2LTr .v2BT>.px .xs{display:none}
 (function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size BTC</span><span>Total</span>';l.parentNode.insertBefore(h,l);
  var t=document.querySelector('#ml2L2>h3');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Order book ';var m=t&&t.querySelector('.mu');if(m)m.textContent='Binance BTC/USDT \u00b7 \u25C6 = wall';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
+<style>/* t665 */html body.v2 #v2Rec.v2SKon>.v2LcB:not(.v2RecSK){display:none!important}html body.v2 #v2Rec .v2RecSK .v2RL7{grid-template-columns:minmax(0,1fr) 72px 72px}html body.v2 #v2Rec .v2RecSK .v2RL7.h>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
 </body></html>
