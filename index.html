@@ -927,7 +927,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
       wb.innerHTML = '<div class="v2wh"><img class="v2ico v2logo" src="' + ASSET + 'icon-512.png" alt="" width="36" height="36"><div><div class="v2wt">Welcome, ' + esc(nm) + '</div><div class="v2ws">Times shown in ' + esc(tzLabel(z)) + '</div></div></div>'
         + '<h1 class="v2sr">GreedBot</h1>'
         + '<section class="v2sec"><h2>What GreedBot does</h2><p>GreedBot watches Polymarket\u2019s 5-minute BTC Up/Down market and gives a call for every window: which side is likely to finish ahead of the price to beat, and how sure it is.</p>'
-        + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the lock tiles, the MACD chart with its FOLLOW/FADE calls, and Live status, plus optional windows you can turn on in Settings \u203a Layout: Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by lock time.</span></li>'
+        + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the Window Calls, the MACD chart with its FOLLOW/FADE calls, and Live status, plus optional windows you can turn on in Settings \u203a Layout: Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by lock time.</span></li>'
         + '<li><b>L2</b><span>The Binance order book: depth, walls and buy/sell imbalance.</span></li>'
         + '<li><b>Records</b><span>The paper record of every call: hit rates, streaks and the call log. Losses stay on it.</span></li>'
         + '<li><b>Settings</b><span>Colour scheme (Detach or Standard), layout, and sign out.</span></li></ul></section>'
@@ -4632,7 +4632,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['MACD','Momentum indicator: the gap between a fast and slow moving average. The histogram bars show if momentum is building or fading.'],
  ['Risk meter','The bar next to the MACD pill: how likely the MACD direction is to lose before the window ends.'],
  ['~PTB','Estimated price to beat (dashed yellow), from Chainlink\u2019s 60s average before the window start. Replaced when the official PTB arrives.'],
- ['Lock tiles','One tile per lock time (0:30, 1:00\u2026). Each shows the call at that time and that direction\u2019s record this session at the chosen sell goal.'],
+ ['Window Calls','One tile per lock time (0:30, 1:00\u2026). Each shows the call at that time and that direction\u2019s record this session at the chosen sell goal. A gold \u2605 in the corner means that call has won over 80% this session.'],
  ['Sell goal (75\u00a2 / 85\u00a2 / 99\u00a2)','A call counts as a win if its side reached that price after the call, or won at settle (99\u00a2 \u2248 full win).'],
  ['Hit rate by lock time','Win rate of each lock time this session, Up calls on top and Down calls below.'],
  ['Session record','Wins and losses counted only since the current market session started. Resets when the session changes.'],
@@ -4645,7 +4645,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
- ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Lock tiles.'],
+ ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
  ['Streak Watch','Streaks of the 0:30 call: Scalp 75\u00a2 (reached 75\u00a2 after the call) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
  ['Scalp streak','Calls in a row whose side reached 75\u00a2 after the call.'],
  ['Flip','A later call in the same window switched to the other side.'],
@@ -4993,7 +4993,7 @@ if(W.__gbS)setTimeout(go,120);else W.addEventListener('gb2:unlocked',function(){
 })();
 </script>
 <style>
-/* t613 (v2 test build, Phase 4): Live tab right column - Call card, Lock tiles, Live status, Record card. Display only. */
+/* t613 (v2 test build, Phase 4): Live tab right column - Call card, Window Calls, Live status, Record card. Display only. */
 html body.v2{--v2u:#22c55e;--v2uT:#4ade80;--v2uF:#16a34a;--v2d:#ef4444;--v2dT:#f87171;--v2dF:#dc2626;--v2uS:rgba(34,197,94,.12)}
 html body.v2.detach{--v2u:var(--gbU,#3b82f6);--v2uT:var(--gbT,#60a5fa);--v2uF:var(--gbF,#2563eb);--v2d:#a1a1aa;--v2dT:#a1a1aa;--v2dF:#52525b;--v2uS:rgba(var(--gbR,59,130,246),.14)}
 html body.v2 .wrap>header>.hr{display:none!important}
@@ -5020,7 +5020,7 @@ html body.v2 #v2Call .v2Ck{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 html body.v2 #v2Call .v2Ck>span{font:600 11px/1 Inter,sans-serif;padding:6px 9px;border-radius:999px;background:#16161a;color:#8b8b94;border:1px solid #1f1f23;white-space:nowrap}
 html body.v2 #v2Call .v2Ck>span.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}
 html body.v2 #v2Call.offChecks .v2Ck{display:none}
-/* Lock tiles */
+/* Window Calls */
 html body.v2 #v2Locks .v2LcH{align-items:center}html body.v2 #v2Locks .v2LkGl{margin-left:auto}
 html body.v2 #v2Locks .v2LG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 html body.v2 #v2Locks .v2T{position:relative;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:7px 10px;min-width:0;min-height:66px}
@@ -5095,7 +5095,7 @@ html body.v2 #v2TestR #scCall{margin:8px 0 0}
 </style>
 <script>
 (function(){
-/* t613 (v2 test build, Phase 4): Live tab right column = Live status, Call card (0:30 call), rotating 2x2 Lock tiles, Record card (Sell rules + streaks).
+/* t613 (v2 test build, Phase 4): Live tab right column = Live status, Call card (0:30 call), rotating 2x2 Window Calls, Record card (Sell rules + streaks).
    DISPLAY ONLY: reads the existing #volLn / #callTxt / #lockLn / #lsHdr / #lsBody DOM, window.__gbS (win stamps + log) and window.__gbV2Mx.state().
    Never feeds or changes calls, the lock, the sim, records, the gate, the engine or shadow logs. The legacy #call, #stripCard and #lsCard are hidden
    (.gbHidden), never removed, so their code keeps running. Also (owner t613 steer): header price/arrows/countdown row and the MACD card title hidden,
@@ -5154,8 +5154,8 @@ function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
 function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!$('v2LiveR');
  R=D.createElement('div');R.id='v2LiveR';R.setAttribute('data-v2','Live');
- cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Lock tiles','');
- /* t643: price-goal pills in the Lock tiles header (same setting as Hit rate by lock time: gb2.hitGoal); the subtitle is gone */
+ cLs=card('v2Ls','Live status','what the chart is doing now');cCall=card('v2Call','0:30 call','');cLocks=card('v2Locks','Window Calls','');
+ /* t643: price-goal pills in the Window Calls header (same setting as Hit rate by lock time: gb2.hitGoal); the subtitle is gone */
  (function(){var hs=cLocks.querySelector('.v2LcH>span'),gp=D.createElement('div');gp.className='v2HRp v2LkGl';gp.setAttribute('role','group');gp.setAttribute('aria-label','Price goal');
   gp.innerHTML='<button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">99\u00a2 hold</button>';
   if(hs)hs.replaceWith(gp);else cLocks.querySelector('.v2LcH').appendChild(gp);
@@ -5227,7 +5227,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var ch=ck.map(function(c){return '<span class="'+(c[1]?'ok':'')+'">'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
- /* --- Lock tiles: next 4 lock times not yet fired, rolling into the next window --- */
+ /* --- Window Calls: next 4 lock times not yet fired, rolling into the next window --- */
 /* t617: all 10 tiles = the 9 regular 30s locks (0:30-4:30) of this window + a Mid-window tile (new feature, pending: placeholder only) */
  var lead=null;try{var ptb=okW&&win.ptb,cl=S&&S.clV;if(ptb>0&&cl>0)lead=cl>=ptb?'UP':'DOWN';}catch(e){}
  var nx=null;LKS().forEach(function(t){if(nx==null&&t>el&&!stamps[String(t)])nx=t;});var nwAt=nx==null?ws+300+LKS()[0]:null;
@@ -5237,8 +5237,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var th='',tiles=[];LKS().forEach(function(t){var sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LKS()[0]);
   var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null,r=recOf(t,sd),pass=!!(r&&r.pass);/* t640: winrate of the direction shown (called side, or the current leader before it fires) *//* t628: unfired = grey 'leads' */
   var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LKS()[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
-  tiles.push({t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
-  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
+  tiles.push({star:!!(r&&r.n&&r.pc>0.8),t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
+  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'">'+(r&&r.n&&r.pc>0.8?'<i class="v2Star" title="Win rate over 80% this session">\u2605</i>':'')+'<div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
    +'<div class="v2Tm"><b>'+lab(t)+'</b>'+(ld?'<span class="sd lead" title="Leader now (Chainlink vs PTB); this lock has not fired yet">leads '+(ld==='UP'?'\u2191':'\u2193')+'</span>':'<span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':nc?'NO CALL':'\u2014')+'</span>')+'</div>'
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
  /* t637: Mid-window tile hidden until the feature is built (set window.__gbShowMid=1 to show) */if(W.__gbShowMid)th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
@@ -5627,7 +5627,7 @@ var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeF
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
- ['locks','Lock tiles','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
+ ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
@@ -5718,19 +5718,19 @@ var cls=function(sd){return sd==='UP'?'up':sd==='DOWN'?'dn':'';};
 function body(id){return cards[id].querySelector('.v2LcB');}
 function win(){var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,w=S&&S.win;var ok=w&&(w.w==null||Math.abs((+w.w>1e11?Math.floor(+w.w/1000):+w.w)-ws)<3);return{ws:ws,ptb:ok&&w.ptb>0?+w.ptb:null};}
 /* t622: Hit rate by lock time = ONE shared component mounted in the Live 'hits' window (#v2Hits) (t627: Risk tab mount removed). Display only:
-   reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Lock tiles), never writes calls, locks, records, the engine or shadow logs.
+   reads window.__gbS.log (today's resolved windows, same day bucket / tz as the Window Calls), never writes calls, locks, records, the engine or shadow logs.
    75c/85c = the call's side reached that price after the lock (same post-lock peak extraction as the 0:30 Sell-rules record); 99c hold = the side held to 99c / won.
    Mid-window (10th box) reads x.st.mid in the same stamp format once the engine writes it; until then it shows a dash. Goal saved per device in gb2.hitGoal ('75'|'85'|'99'). t623: view pills All / up / down / Top 5, saved per device in gb2.hitView ('all'|'up'|'down'|'top5'). */
-var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price this market session (the Lock tiles show the same numbers).",HRI=[];
+var HRL=[30,60,90,120,150,180,210,240,270],HRK=['30','60','90','120','150','180','210','240','270','mid'],HRTIP="How often each lock's call reached the chosen price this market session (the Window Calls show the same numbers).",HRI=[];
 function hrGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var hrTZ=hrGet('btc5m2_tz');if(!hrTZ||hrTZ==='browser')hrTZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:hrTZ});}catch(e){hrTZ=undefined;}
 var hrFD=new Intl.DateTimeFormat('en-CA',{timeZone:hrTZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function hrGoal(){var v=hrGet('gb2.hitGoal');return v==='75'||v==='99'?v:'85';}
-W.__gbHR={calc:function(){return hrCalc();},goal:function(){return hrGoal();},render:function(){hrRender();}};/* t642: shared with the Lock tiles */
+W.__gbHR={calc:function(){return hrCalc();},goal:function(){return hrGoal();},render:function(){hrRender();}};/* t642: shared with the Window Calls */
 function hrView(){var v=hrGet('gb2.hitView');return v==='top5'?'top5':'both';}/* t635: only Up/Down stacked (default) and Top 5 */
 function mk3(){return {h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0}};}
-/* t642 (Claude, Dec 15): Hit rate by lock time and the Lock tiles share THIS calculation, so the same lock + direction always shows the same number.
-   Rows = engine record + this device's log (deduped by window), CURRENT market session only (same as the Lock tiles / Sell rules). */
+/* t642 (Claude, Dec 15): Hit rate by lock time and the Window Calls share THIS calculation, so the same lock + direction always shows the same number.
+   Rows = engine record + this device's log (deduped by window), CURRENT market session only (same as the Window Calls / Sell rules). */
 var HRC={t:0,o:null};
 /* t658 (Claude, Dec 15): frozen Polymarket feed guard. Checked against the engine log (3,802 windows, Nov 29 - Dec 15): Dec 13 10:05pm - Dec 14 12:00am PT
    the price feed was stuck at ~50c (bid never moved, mid identical at every stamp) while windows still settled normally, so 23 windows showed as
@@ -5993,7 +5993,7 @@ var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
 var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
-var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade lock tiles that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (lock tiles, call card) and in Hit rate by lock time. Records always keep them.']];
+var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
 function row(r){return '<div class="v2S5R"><div class="nm"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></div>'+sw(r[0],r[1])+'</div>';}
 function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$('v2S5'))return !!$('v2S5');
@@ -6151,12 +6151,12 @@ var G=[
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = model + Polymarket price (✓ at 79%+).'],
- ['Lock tiles','Each lock time and its record this session. Only the current call is highlighted. Pick 75¢ / 85¢ / 99¢ at top right.'],
+ ['Window Calls','Each lock time and its record this session. Only the current call is highlighted. A \u2605 marks calls winning over 80%. Pick 75¢ / 85¢ / 99¢ at top right.'],
  ['Streak Watch','This session’s streaks: Scalp 75¢ and 99¢ rule — current, average, longest win and loss.'],
  ['Hit rate by lock time','Win rate per lock time this session, Up on top, Down below. Top 5 = best times.'],
  ['Whale Tracker','Big trades ($100K+) and liquidations from Binance, Bybit, OKX and Coinbase. The % pill = which way big money leans in the last 60s.'],
  ['Buy vs sell','$ bought vs sold with market orders over 15s–2m, and the number of buys and sells.'],
- ['Layout','Windows sit in fixed places: chart, MACD and small windows on the left, status, call and lock tiles on the right. Turn windows on/off in Settings.']]],
+ ['Layout','Windows sit in fixed places: chart, MACD and small windows on the left, status, call and Window Calls on the right. Turn windows on/off in Settings.']]],
 ['L2 tab',[
  ['Order book','Depth ladder, walls ◆, heatmap, pulled-wall (spoof) alerts and imbalance. A wall pulled before price hits it is often fake.']]],
 ['Records tab',[
@@ -6233,7 +6233,7 @@ html body.v2 .v2Spk.tp{color:var(--v2uT,#22c55e);border-color:currentColor}
 html body.v2 .v2Spk.wt{color:#71717a}html body.v2 .v2Spk.wt i{font-weight:600}
 html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.45)}</style>
 <style>
-/* t662 (Claude, Dec 15): phone layout pass (checked in an iPhone 13 emulator). Lock tiles 3 across and compact, Live status no longer fixed at 210px,
+/* t662 (Claude, Dec 15): phone layout pass (checked in an iPhone 13 emulator). Window Calls 3 across and compact, Live status no longer fixed at 210px,
    Records tables fit the screen (percent only, records in the tooltip), no sideways scrolling. */
 @media (max-width:700px){
  html body.v2 #v2Locks .v2LG{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -6492,7 +6492,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
 <script>
 /* t671 (Claude, Dec 15): fixed Live layout on wide screens (1101px+). Instead of the free masonry, windows go into fixed places:
    MAIN column (3/4 width): Price chart, MACD, then a 3-column grid of the smaller windows in your order (each row's windows share the same
-   top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Lock tiles.
+   top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
 var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes'];
@@ -6541,7 +6541,7 @@ html body.v2 #v2LiveR.v2Fx .v2LayM>*,html body.v2 #v2LiveR.v2Fx .v2LayS>*,html b
 (function(){function go(){var b=document.getElementById('abBody');if(!b){setTimeout(go,800);return;}if(b.querySelector('.v2AbNew'))return;
  var old=document.createElement('details');old.className='v2AbOld';old.innerHTML='<summary>Older change notes (before v2)</summary>';while(b.firstChild)old.appendChild(b.firstChild);
  var n=document.createElement('div');n.className='v2AbNew';n.innerHTML='<p><b>GreedBot v2</b> is a live helper for Polymarket’s BTC 5-minute Up/Down markets. It gives one clear UP/DOWN call per window, lock calls every 30 seconds, and the tools around them. Settlement follows Polymarket: the 60-second Chainlink average at the close vs the price to beat (PTB). Display only — it never trades for you. Not financial advice.</p>'
-  +'<ul><li><b>Live:</b> price chart with a PTB line that changes colour above/below, VWAP bands, Live status, MACD Agree/Split pill with risk meter and ⚡ Spike chip, Call card (Leaning, Confidence = model + Polymarket price), Lock tiles, Streak Watch, Hit rate by lock time, Whale Tracker (Binance, Bybit, OKX, Coinbase), Buy vs sell.</li>'
+  +'<ul><li><b>Live:</b> price chart with a PTB line that changes colour above/below, VWAP bands, Live status, MACD Agree/Split pill with risk meter and ⚡ Spike chip, Call card (Leaning, Confidence = model + Polymarket price), Window Calls, Streak Watch, Hit rate by lock time, Whale Tracker (Binance, Bybit, OKX, Coinbase), Buy vs sell.</li>'
   +'<li><b>L2:</b> order book with walls, spoof alerts, imbalance and heatmap.</li>'
   +'<li><b>Records:</b> Current Market / 7 days / All · Market table · Best time per market · Streak Watch · Flip record · Call log.</li>'
   +'<li><b>Test:</b> Testing notes, Risk Management (session P&L, loss limit, max trades), Strategies, System, Logger.</li>'
@@ -6553,4 +6553,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style>html body.v2 .v2AbNew p{margin:0 0 10px}html body.v2 .v2AbNew ul{margin:0 0 12px 18px;padding:0}html body.v2 .v2AbNew li{margin:0 0 6px}
 html body.v2 .v2AbOld{margin-top:8px;border-top:1px solid #1a1a1e;padding-top:8px}html body.v2 .v2AbOld>summary{cursor:pointer;color:#8b8b94;font:600 12px Inter,sans-serif;display:block!important}
 html body.v2 #v2TestR .v2Sec[data-sub="about"] details.v2AbOld>summary{display:block!important}</style>
-</body></html>
+<style id="t674">.v2T .v2Star{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px;line-height:1;color:#facc15;pointer-events:none;z-index:1}.v2T:has(.v2Star) .v2Tl{padding-right:12px}</style></body></html>
