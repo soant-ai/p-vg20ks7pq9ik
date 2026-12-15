@@ -4624,8 +4624,26 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Buy vs sell','How much was bought vs sold with market orders over a rolling window (15s, 30s, 1m, 2m), by trade count and $ volume, from Binance trades.'],
  ['Flip chance','How likely the current leader is to lose its lead before the window closes, from distance to the price to beat, speed and time left.'],
  ['Lead-adjusted','The Binance price shifted by its recent gap to Chainlink, so it lines up with the settlement price. It hints where Chainlink is heading.'],
- ['Live status','The card that says in plain words what the chart is doing right now: trend, momentum and nearby walls.']];
-function terms(){var o=[],seen={};[].forEach.call(D.querySelectorAll('#dcList .dt'),function(d){var b=d.querySelector('b');if(!b)return;var t=(b.textContent||'').trim(),all=(d.textContent||'').trim(),def=all.slice(all.indexOf(t)+t.length).replace(/^\s*[—–-]\s*/,'').trim();var k=t.toLowerCase();if(!t||seen[k])return;seen[k]=1;o.push([t,def]);});
+ ['Live status','The card that says in plain words what the chart is doing right now: trend, momentum and nearby walls.'],
+ ['Confidence','The calibrated chance the called side wins at settle, shown on the Call card pill. \u2713 appears at 79% or more.'],
+ ['Leaning','The line under the call: which side price is on vs the PTB, how strong that lead is and how fast it is moving.'],
+ ['Strength','How safe the current lean is: Strong (85%+ to win), Solid (70\u201385%), Light (57\u201370%), Toss-up (under 57%, no lean named).'],
+ ['Pace','How fast price moved in the last 15s vs a normal 15s move: Fast toward the lean, Steady, or Fading (moving back toward the PTB).'],
+ ['MACD','Momentum indicator: the gap between a fast and slow moving average. The histogram bars show if momentum is building or fading.'],
+ ['Risk meter','The bar next to the MACD pill: how likely the MACD direction is to lose before the window ends.'],
+ ['~PTB','Estimated price to beat (dashed yellow), from Chainlink\u2019s 60s average before the window start. Replaced when the official PTB arrives.'],
+ ['Lock tiles','One tile per lock time (0:30, 1:00\u2026). Each shows the call at that time and that direction\u2019s record this session at the chosen sell goal.'],
+ ['Sell goal (75\u00a2 / 85\u00a2 / 99\u00a2)','A call counts as a win if its side reached that price after the call, or won at settle (99\u00a2 \u2248 full win).'],
+ ['Hit rate by lock time','Win rate of each lock time this session, Up calls on top and Down calls below.'],
+ ['Session record','Wins and losses counted only since the current market session started. Resets when the session changes.'],
+ ['Won ~ / Lost ~','A provisional result shown right after a window ends, before Polymarket confirms it.'],
+ ['Whale Tracker','List of Binance trades of $100K+ and liquidations of $66K+, with a pressure meter on top.'],
+ ['Whale pressure','Big buys minus big sells in the last 60s, newest weighted most: Buyers pushing, Sellers pushing or Quiet.'],
+ ['Backs / Against','Whether whale pressure points the same way as the current lean (Backs) or the other way (Against).'],
+ ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
+ ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
+ ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.']];
+function terms(){var o=[],seen={},nw={};NEW.forEach(function(n){nw[n[0].toLowerCase()]=1;});[].forEach.call(D.querySelectorAll('#dcList .dt'),function(d){var b=d.querySelector('b');if(!b)return;var t=(b.textContent||'').trim(),all=(d.textContent||'').trim(),def=all.slice(all.indexOf(t)+t.length).replace(/^\s*[—–-]\s*/,'').trim();var k=t.toLowerCase();if(!t||seen[k]||nw[k])return;seen[k]=1;o.push([t,def]);});
  NEW.forEach(function(n){var k=n[0].toLowerCase();if(!seen[k]){seen[k]=1;o.push(n);}});o.sort(function(a,b){return a[0].localeCompare(b[0],'en',{sensitivity:'base'});});return o;}
 var dict=D.createElement('div');dict.id='v2Dict';dict.className='v2Ov';dict.setAttribute('hidden','');dict.setAttribute('role','dialog');dict.setAttribute('aria-modal','true');dict.setAttribute('aria-label','Dictionary');
 dict.innerHTML='<div class="v2Pn"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Dictionary</b><span class="mu" id="v2DictN"></span><button type="button" class="v2Done" id="v2DictX">Done</button></div><input type="search" id="v2DictQ" placeholder="Search terms and definitions" autocomplete="off" spellcheck="false" aria-label="Search the dictionary"><div id="v2DictL" class="v2PnB"></div></div>';
