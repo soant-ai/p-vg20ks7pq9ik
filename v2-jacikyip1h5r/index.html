@@ -4642,8 +4642,12 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Backs / Against','Whether whale pressure points the same way as the current lean (Backs) or the other way (Against).'],
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
- ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.']];
-function terms(){var o=[],seen={},nw={};NEW.forEach(function(n){nw[n[0].toLowerCase()]=1;});[].forEach.call(D.querySelectorAll('#dcList .dt'),function(d){var b=d.querySelector('b');if(!b)return;var t=(b.textContent||'').trim(),all=(d.textContent||'').trim(),def=all.slice(all.indexOf(t)+t.length).replace(/^\s*[—–-]\s*/,'').trim();var k=t.toLowerCase();if(!t||seen[k]||nw[k])return;seen[k]=1;o.push([t,def]);});
+ ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
+ ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
+ ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Lock tiles.']];
+/* t648: old-design terms hidden from the v2 Dictionary (kept in the page, not deleted) */
+var OLD=/^(lock strip|action view\b)/i;
+function terms(){var o=[],seen={},nw={};NEW.forEach(function(n){nw[n[0].toLowerCase()]=1;});[].forEach.call(D.querySelectorAll('#dcList .dt'),function(d){var b=d.querySelector('b');if(!b)return;var t=(b.textContent||'').trim(),all=(d.textContent||'').trim(),def=all.slice(all.indexOf(t)+t.length).replace(/^\s*[—–-]\s*/,'').trim();var k=t.toLowerCase();if(!t||seen[k]||nw[k]||OLD.test(t))return;seen[k]=1;o.push([t,def]);});
  NEW.forEach(function(n){var k=n[0].toLowerCase();if(!seen[k]){seen[k]=1;o.push(n);}});o.sort(function(a,b){return a[0].localeCompare(b[0],'en',{sensitivity:'base'});});return o;}
 var dict=D.createElement('div');dict.id='v2Dict';dict.className='v2Ov';dict.setAttribute('hidden','');dict.setAttribute('role','dialog');dict.setAttribute('aria-modal','true');dict.setAttribute('aria-label','Dictionary');
 dict.innerHTML='<div class="v2Pn"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Dictionary</b><span class="mu" id="v2DictN"></span><button type="button" class="v2Done" id="v2DictX">Done</button></div><input type="search" id="v2DictQ" placeholder="Search terms and definitions" autocomplete="off" spellcheck="false" aria-label="Search the dictionary"><div id="v2DictL" class="v2PnB"></div></div>';
