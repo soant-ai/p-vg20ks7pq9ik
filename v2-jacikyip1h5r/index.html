@@ -4642,6 +4642,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Backs / Against','Whether whale pressure points the same way as the current lean (Backs) or the other way (Against).'],
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
+ ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Lock tiles.']];
@@ -5970,6 +5971,7 @@ var G=[
  ['Price chart','Candles with the PTB line and VWAP bands. Pick 1s / 5s / 1m and Auto / PTB / Window zoom. Above PTB at the end = UP.'],
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don\u2019t. Risk meter = chance it fails. Arrow collapses the charts.'],
+ ['MACD Spike','\u26a1 chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = chance it wins (\u2713 at 79%+). Shows live Polymarket prices.'],
  ['Lock tiles','The call locked at each time and its record this session. Pick 75\u00a2 / 85\u00a2 / 99\u00a2 at top right.'],
@@ -6007,4 +6009,39 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',go);else go();
 <style>html body.v2 #v2GuideQ{margin:0 16px 10px;background:#16161a;border:1px solid #1f1f23;border-radius:10px;color:#f4f4f5;padding:10px 12px;font:14px var(--f);outline:none}html body.v2 #v2GuideQ:focus{border-color:#2a2a30;box-shadow:0 0 0 2px #2a2a30}html.gb-gated body>#v2Guide,html.gb-gated body>#v2Guide *{visibility:visible!important;pointer-events:auto!important;touch-action:auto}
 html body.v2 .v2GdI{cursor:pointer}html body.v2 .v2GdH{display:flex;align-items:center;justify-content:space-between;gap:10px}html body.v2 .v2GdH>b{margin:0}html body.v2 .v2GdR{flex:none;font:600 12px/1 Inter,sans-serif;color:#d4d4d8;background:#16161a;border:1px solid #2a2a30;border-radius:8px;padding:6px 11px;cursor:pointer}html body.v2 .v2GdI.op .v2GdR{color:var(--v2uT,#60a5fa);border-color:#3f3f46}html body.v2 .v2GdT{display:none;margin-top:6px}html body.v2 .v2GdI.op .v2GdT{display:block}
 html body.v2 .v2GdS{font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b8b94;padding:14px 0 6px}html body.v2 #v2GuideL>.v2GdS:first-child{padding-top:4px}</style>
+<script>
+/* t650 (Claude, Dec 15): MACD Spike call chip in the MACD call header. DISPLAY ONLY, never trades.
+   Setup from the May-Oct backtest (+4.5%/trade at model prices, 6/6 months, n=1,816; not yet confirmed on real Polymarket asks):
+   blue Agree (pill state 4) + "rising strong" (UP) / "dropping hard" (DOWN) in the Agree direction + that side's live ask 40-65c, before 4:30.
+   Target = entry x1.5 (max 99c). Exit when the Agree pill drops or changes side, or the movement turns "fading". One spike at a time; ended chips stay 20s. */
+(function(){var W=window,D=document,SP=null;
+function c(v){return Math.round(v*100)+'¢';}function pc(v){var r=Math.round(v*100);return(r>=0?'+':'−')+Math.abs(r)+'%';}
+function tick(){var hd=D.getElementById('v2MxHd'),M=W.__gbV2Mx,Q=W.__gbV2PMQ;if(!hd||!M||!M.pill||!Q)return;var ch=D.getElementById('v2Spk');
+ if(!ch){ch=D.createElement('span');ch.id='v2Spk';ch.className='v2Spk';ch.hidden=true;var mv=D.getElementById('v2MxMv');if(mv&&mv.parentNode===hd)hd.insertBefore(ch,mv.nextSibling);else hd.appendChild(ch);}
+ var now=Date.now()/1000,ws=Math.floor(now/300)*300,t=now-ws,P=null;try{P=M.pill();}catch(e){}
+ if(SP&&SP.w!==ws)SP=null;
+ var sd=P&&P.side?(P.side>0?'UP':'DOWN'):null,agree=P&&P.st===4,strong=P&&((P.mv==='rising strong'&&P.side>0)||(P.mv==='dropping hard'&&P.side<0));
+ if(SP&&SP.state!=='set'&&now-SP.t>20)SP=null;
+ if(!SP&&agree&&strong&&t<270){var q=Q(sd),a=q&&q.a;if(a>=0.40&&a<=0.65)SP={w:ws,side:sd,e:a,tp:Math.min(0.99,a*1.5),state:'set',t:now,bid:null};}
+ if(SP&&SP.state==='set'){var q2=Q(SP.side),b=q2&&q2.b;if(b!=null)SP.bid=b;
+  if(SP.bid!=null&&SP.bid>=SP.tp-1e-9){SP.state='tp';SP.t=now;SP.why='target hit';}
+  else if(!agree||sd!==SP.side){SP.state='exit';SP.t=now;SP.why='Agree dropped';}
+  else if(P.mv==='fading'){SP.state='exit';SP.t=now;SP.why='fading';}
+  else if(t>=297){SP.state='exit';SP.t=now;SP.why='window ending';}}
+ var h='',cls='v2Spk',tip='MACD Spike: blue Agree + rising strong / dropping hard + ask 40–65¢. Target +50%, exit if the Agree pill drops or it turns fading. Backtested at model prices (+4.5%/trade, May–Oct); display only.';
+ if(SP){var ar=SP.side==='UP'?'↑':'↓',g=SP.bid!=null?SP.bid/SP.e-1:null;
+  if(SP.state==='set'){cls+=' set '+(SP.side==='UP'?'up':'dn');h='⚡ Spike '+ar+' '+SP.side+' <b>'+c(SP.e)+'</b> → '+c(SP.tp)+(g!=null?' <i>'+c(SP.bid)+' '+pc(g)+'</i>':'');}
+  else if(SP.state==='tp'){cls+=' tp';h='✓ Spike '+ar+' target hit <b>'+c(SP.tp)+'</b> +50%';}
+  else{cls+=' ex';h='Exit spike '+ar+' · '+SP.why+(g!=null?' <b>'+c(SP.bid)+' '+pc(g)+'</b>':'');}}
+ if(!h){if(!ch.hidden)ch.hidden=true;return;}
+ if(ch.hidden)ch.hidden=false;if(ch.className!==cls)ch.className=cls;if(ch.innerHTML!==h)ch.innerHTML=h;if(ch.title!==tip)ch.title=tip;}
+W.__gbSpike={state:function(){return SP&&JSON.parse(JSON.stringify(SP));},tick:tick};
+setInterval(function(){if(!D.hidden)try{tick();}catch(e){}},250);})();
+</script>
+<style>html body.v2 .v2Spk{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font:700 11.5px/1 Inter,sans-serif;white-space:nowrap;border:1px solid #27272a;background:#16161a;color:#d4d4d8;cursor:help}
+html body.v2 .v2Spk[hidden]{display:none}html body.v2 .v2Spk b{font-weight:800}html body.v2 .v2Spk i{font-style:normal;font-weight:600;opacity:.85}
+html body.v2 .v2Spk.set.up{color:var(--v2uT,#22c55e);border-color:currentColor;background:var(--v2uS,rgba(34,197,94,.12))}
+html body.v2 .v2Spk.set.dn{color:var(--v2dT,#ef4444);border-color:currentColor;background:var(--v2dS,rgba(239,68,68,.12))}
+html body.v2 .v2Spk.tp{color:var(--v2uT,#22c55e);border-color:currentColor}
+html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.45)}</style>
 </body></html>
