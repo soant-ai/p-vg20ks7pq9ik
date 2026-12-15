@@ -5079,22 +5079,34 @@ function lab(t){return mss(t);}
 var R,cCall,cLocks,cLs,cRec,ST={};
 /* ---------- records (display only, read from __gbS.log) ---------- */
 var RC={t:0,day:{},rec:null};
+/* t639 (Claude, Dec 15): Sell rules + streaks = the 0:30 calls of the CURRENT market session only (Asia / London / London + NY / NY / Stocks closed,
+   same hours as the Records tab), counted from the window that session opened. Rows = engine record + this device's log (deduped). Display only. */
+var SFm={};function hmz2(tz,d){var f=SFm[tz]||(SFm[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));var o={};f.formatToParts(d).forEach(function(p){o[p.type]=p.value;});return{wd:o.weekday,m:((+o.hour)%24)*60+(+o.minute)};}
+function sess2(w){var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=hmz2('Europe/London',d),tk=hmz2('Asia/Tokyo',d),we=function(x){return x.wd==='Sat'||x.wd==='Sun';};
+ var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020),inT=tk.m>=540&&tk.m<1080&&!we(tk),inL=lo.m>=480&&lo.m<990&&!we(lo),inN=ny.m>=480&&ny.m<1020&&!we(ny);
+ return wk?'closed':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';}
+var SNM={asia:'Asia',lon:'London',lnny:'London + NY',ny:'NY',closed:'Stocks closed'},SES={k:null,start:0,w:0};
+function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),st=w0;for(var i=0;i<600;i++){if(sess2(st-300)!==k)break;st-=300;}SES={k:k,start:st,w:w0};return SES;}
 function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0};});
- var rows=[];
+ var rows=[],cs=curSess(),by=new Map();
+ [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||!(+x.w>0))return;var o=by.get(+x.w);if(!o||Object.keys(x.st).length>Object.keys(o.st||{}).length)by.set(+x.w,x);});});
  S.log.forEach(function(x){if(!x||!x.st)return;var w=+x.w;if(!(w>0))return;
-  if(fD.format(new Date(w*1000))===today)LOCKS.forEach(function(t){var a=x.st[String(t)];if(a&&a[4]!=null){a[4]?day[t].w++:day[t].l++;}});
+  if(fD.format(new Date(w*1000))===today)LOCKS.forEach(function(t){var a=x.st[String(t)];if(a&&a[4]!=null){a[4]?day[t].w++:day[t].l++;}});});
+ by.forEach(function(x){var w=+x.w;if(w<cs.start)return;
   var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')||x.up==null)return;var sd=a[0];
   var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));var mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
   for(var k in x.st){var t=+k;if(!(t>=30))continue;var b=x.st[k];if(!b)continue;
    if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}
    if(t>30&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
+  if(a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);
   rows.push({w:w,full:full,mx:mx});});
  rows.sort(function(a,b){return a.w-b.w;});
  var lv=function(L){var w=0,n=0;rows.forEach(function(r){if(r.mx==null)return;n++;if(r.mx+1e-9>=L)w++;});return{w:w,l:n-w,n:n};};
  var fw=0;rows.forEach(function(r){if(r.full)fw++;});
  var cw=0,cl=0,bw=0,bl=0,rw=0,rl=0;rows.forEach(function(r){if(r.full){rw++;rl=0;}else{rl++;rw=0;}if(rw>bw)bw=rw;if(rl>bl)bl=rl;});cw=rw;cl=rl;
- RC.rec={n:rows.length,l75:lv(0.75),l85:lv(0.85),l95:lv(0.95),full:{w:fw,l:rows.length-fw,n:rows.length},win:cw,best:bw,loss:cl,worst:bl};RC.day=day;RC.t=Date.now();}
+ RC.rec={ses:SNM[cs.k]||cs.k,since:cs.start,n:rows.length,l75:lv(0.75),l85:lv(0.85),l95:lv(0.95),full:{w:fw,l:rows.length-fw,n:rows.length},win:cw,best:bw,loss:cl,worst:bl};RC.day=day;RC.t=Date.now();}
 function recOf(t){var d=RC.day[t];if(!d)return null;var n=d.w+d.l;return{w:d.w,l:d.l,n:n,pc:n?d.w/n:null,pass:n>0&&d.w/n>=0.79&&d.l<3};}
+function fSes(w){try{return new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',weekday:(Date.now()/1000-w>86400?'short':undefined)}).format(new Date(w*1000));}catch(e){return '';}}
 function pct(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 /* ---------- build ---------- */
 function card(id,title,sub){var e=D.createElement('section');e.className='v2Lc';e.id=id;e.innerHTML='<div class="v2LcH"><b>'+title+'</b><span>'+sub+'</span></div><div class="v2LcB"></div>';return e;}
@@ -5142,7 +5154,7 @@ function setMacd(){var pb=D.querySelector('#v2Set .v2PnB');if(!pb||$('v2SetMx'))
 function sideCls(s){return s==='UP'?'up':s==='DOWN'?'dn':'';}
 function home(){var wrap=D.querySelector('.wrap'),ml=$('ml2Card');if(!wrap||R.parentNode===wrap)return;ST.rehomed=(ST.rehomed||0)+1;var hd=wrap.querySelector(':scope>header');wrap.insertBefore(R,hd?hd.nextSibling:wrap.firstChild);/* right after the header so the legacy adopt() never pulls it into a card */}
 function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws;
- if(Date.now()-RC.t>10000)try{recalc();}catch(e){}
+ if(Date.now()-RC.t>10000||(S&&S.log&&S.log.length!==RC.ln))try{recalc();RC.ln=S&&S.log?S.log.length:0;}catch(e){}/* t639: also right after a window is saved */
  var mx=null;try{mx=W.__gbV2Mx&&W.__gbV2Mx.state();}catch(e){}
  var s15=mx&&mx.s15&&mx.s15.side,s1m=mx&&mx.s1m&&mx.s1m.side,agree=mx&&mx.agree;
  var win=S&&S.win,okW=win&&(win.w==null||Math.abs((+win.w>1e11?Math.floor(+win.w/1000):+win.w)-ws)<3),stamps=(okW&&win.stamps)||{};
@@ -5193,8 +5205,9 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  /* --- Record card --- */
  var rc=RC.rec,rh;if(rc&&rc.n){var bx=function(n,v){return '<div><span>'+n+'</span><b>'+pct(v)+'</b><small>'+v.w+'\u2013'+v.l+'</small></div>';},sx=function(n,v,s){return '<div><span>'+n+'</span><b>'+v+'</b><small>'+s+'</small></div>';};
   rh='<div class="v2RG">'+bx('75\u00a2',rc.l75)+bx('85\u00a2',rc.l85)+bx('95\u00a2',rc.l95)+bx('Full',rc.full)+'</div><div class="v2RG">'+sx('Win',rc.win,'now')+sx('Best',rc.best,'longest')+sx('Loss',rc.loss,'now')+sx('Worst',rc.worst,'longest')+'</div>'
-   +'<div class="v2RN">last '+rc.n+' windows on this device \u00b7 75/85/95\u00a2 = the 0:30 side\u2019s price reached that level after the call \u00b7 Full = won at settlement</div>';}
- else rh='<div class="v2RN">no scored 0:30 calls on this device yet</div>';
+   +'<div class="v2RN">'+rc.n+' window'+(rc.n===1?'':'s')+' this '+rc.ses+' session (since '+fSes(rc.since)+') \u00b7 75/85/95\u00a2 = the 0:30 side\u2019s price reached that level after the call \u00b7 Full = won at settlement</div>';}
+ else rh='<div class="v2RN">no scored 0:30 calls yet this '+(SNM[curSess().k]||'')+' session (since '+fSes(curSess().start)+')</div>';
+ var hs=cRec.querySelector('.v2LcH>span'),ht='0:30 call \u00b7 '+(SNM[curSess().k]||'')+' session';if(hs&&hs.textContent!==ht)hs.textContent=ht;
  var rb2=cRec.querySelector('.v2LcB');if(rb2.innerHTML!==rh)rb2.innerHTML=rh;ST.rec=rc;}
 function start(){if(!mk())return;try{recalc();}catch(e){}tick();setInterval(function(){if(!D.hidden)try{tick();}catch(e){}},500);
  W.__gbV2Live={tick:tick,recalc:recalc,state:function(){return JSON.parse(JSON.stringify(ST));},setPs:setPs,/* t617: Phase 5 Hit rate by time */recOf:recOf,locks:LOCKS.slice(),/* t628 */pm:function(){return JSON.parse(JSON.stringify({up:PMS.up,dn:PMS.dn,hi:PMS.hi,off:PMS.off,writes:PMS.writes}));}};
