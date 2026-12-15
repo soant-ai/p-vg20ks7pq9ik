@@ -5217,11 +5217,14 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
 /* t617: all 10 tiles = the 9 regular 30s locks (0:30-4:30) of this window + a Mid-window tile (new feature, pending: placeholder only) */
  var lead=null;try{var ptb=okW&&win.ptb,cl=S&&S.clV;if(ptb>0&&cl>0)lead=cl>=ptb?'UP':'DOWN';}catch(e){}
  var nx=null;LKS().forEach(function(t){if(nx==null&&t>el&&!stamps[String(t)])nx=t;});var nwAt=nx==null?ws+300+LKS()[0]:null;
+ /* t663 (Claude, Dec 15): only ONE tile is highlighted: the call that just fired, for 15s (half of the 30s gap); then the highlight moves to the next call.
+   Win rate no longer highlights a tile. */
+ var lastF=null;LKS().forEach(function(t){if(stamps[String(t)]||t<=el)lastF=t;});var hiT=lastF!=null&&el-lastF<15?lastF:(nx!=null?nx:LKS()[0]);
  var th='',tiles=[];LKS().forEach(function(t){var sx=stamps[String(t)],fired=!!sx||t<=el,first=nx===t||(nx==null&&t===LKS()[0]);
   var sd=sx?(!sx.dash&&(sx.side==='UP'||sx.side==='DOWN')?sx.side:null):(fired?null:lead),nc=sx&&!sd,ld=!sx&&!fired&&sd?sd:null,r=recOf(t,sd),pass=!!(r&&r.pass);/* t640: winrate of the direction shown (called side, or the current leader before it fires) *//* t628: unfired = grey 'leads' */
   var lb=nx===t?'next \u00b7 '+mss(ws+t-now):nx==null&&t===LKS()[0]?'next \u00b7 '+mss(nwAt-now):fired?(sx?'called':'no call'):'lock';
   tiles.push({t:lab(t),fired:fired,side:ld?null:sd,lead:ld,label:lb,pass:pass,rec:r?r.w+'-'+r.l:null,m15:s15||null,m1:s1m||null});
-  th+='<div class="v2T'+(first?' first':'')+(pass?' pass':' weak')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
+  th+='<div class="v2T'+(first?' first':'')+(t===hiT?' cur':'')+(fired&&!first?' done':'')+'" data-t="'+t+'"><div class="v2Tl"><span>'+lb+'</span>'+(nx==null&&t===LKS()[0]?'<em>next window</em>':'')+'</div>'
    +'<div class="v2Tm"><b>'+lab(t)+'</b>'+(ld?'<span class="sd lead" title="Leader now (Chainlink vs PTB); this lock has not fired yet">leads '+(ld==='UP'?'\u2191':'\u2193')+'</span>':'<span class="sd '+sideCls(sd)+'">'+(sd==='UP'?'\u2191 UP':sd==='DOWN'?'\u2193 DOWN':nc?'NO CALL':'\u2014')+'</span>')+'</div>'
    +'<div class="v2Tr"><span class="v2Dots"><i class="'+sideCls(s15)+'" title="MACD 15s '+(s15||'\u2014')+'"></i><i class="'+sideCls(s1m)+'" title="MACD 1m '+(s1m||'\u2014')+'"></i></span><span>'+(r&&r.n?Math.round(r.pc*100)+'% \u00b7 '+r.w+'\u2013'+r.l:'\u2014 \u00b7 0\u20130')+'</span></div></div>';});
  /* t637: Mid-window tile hidden until the feature is built (set window.__gbShowMid=1 to show) */if(W.__gbShowMid)th+='<div class="v2T mid" data-t="mid" title="Mid-window conclusion prediction: new feature, not wired yet"><div class="v2Tl"><span>Mid-window</span><em>new</em></div><div class="v2Tm"><b>\u2014</b><span class="sd">pending</span></div><div class="v2Tr"><span>new record</span><span>\u2014 \u00b7 0\u20130</span></div></div>';
@@ -6220,4 +6223,58 @@ html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color
  html body.v2 .v2PxH #v2PxTf{order:4;flex:1 1 auto}html body.v2 .v2PxH #v2PxSt{order:5;margin-left:auto}
 }
 </style>
+<style>/* t663: single highlighted lock tile */
+html body.v2 #v2Locks .v2T,html body.v2 #v2Locks .v2T.first{border-color:#1f1f23;box-shadow:none;opacity:1;transition:border-color .25s,box-shadow .25s}
+html body.v2 #v2Locks .v2T.cur{border-color:var(--v2u);box-shadow:inset 0 0 0 1px var(--v2u)}
+html body.v2 #v2Locks .v2T.done:not(.cur){opacity:.75}
+</style>
+<style>
+/* t664 (Claude, Dec 15): Level 2 order book, clean + minimal. CSS-only restyle of the existing card (nothing in its data code changes).
+   Layout: depth ladder (12 levels each side) on the left | heatmap top right | walls, spoof alerts, imbalance, taker flow below it.
+   Tape hidden here (Whale Tracker above already lists big trades). */
+html body.v2 #ml2L2{background:#0e0e10!important;border:1px solid #1f1f23!important;border-radius:16px!important;padding:14px 16px 16px!important;--mlbg:#0e0e10;--mlgrid:#1a1a1e;--mlmu:#8b8b94;--mlfg:#f4f4f5}
+html body.v2 #ml2L2>h3.cmpHd{font:700 13px/1.2 Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#f4f4f5!important;display:flex;align-items:center;gap:8px;margin:0 0 12px!important}
+html body.v2 #ml2L2>h3 .mu{color:#8b8b94!important;font-size:11px!important}
+html body.v2 #ml2L2>h3 .cmpPe,html body.v2 #ml2L2 .mlH,html body.v2 #ml2L2 .cpH,html body.v2 #ml2L2 .mlS,html body.v2 #ml2L2 [data-cp="lad"]>.mbL,html body.v2 #ml2L2 [data-cp="heat"]>.mbL{display:none!important}
+html body.v2 #ml2L2 .mlP{background:transparent!important;border:0!important;padding:0!important;overflow:visible}
+html body.v2 #ml2L2 .l3{display:grid!important;grid-template-columns:minmax(260px,330px) minmax(0,1fr)!important;grid-template-areas:"lad heat" "lad mid";gap:14px 18px!important;align-items:start!important}
+html body.v2 #ml2L2 .l3>[data-cp="lad"]{grid-area:lad}html body.v2 #ml2L2 .l3>[data-cp="heat"]{grid-area:heat}html body.v2 #ml2L2 .l3>[data-cp="mid"]{grid-area:mid}
+/* ladder */
+html body.v2 #ml2L2 .v2LadH{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 6px 6px;font:500 11px/1 Inter,sans-serif;color:#8b8b94;border-bottom:1px solid #1a1a1e;margin-bottom:4px}
+html body.v2 #ml2L2 .v2LadH span:not(:first-child){text-align:right}
+html body.v2 #ml2L2 .lad{font:500 12.5px/22px Inter,sans-serif!important;font-variant-numeric:tabular-nums}
+html body.v2 #ml2L2 #ml2Lad>.lr{height:22px!important;min-height:0!important;padding:0 6px;border-radius:4px;color:#d4d4d8}
+html body.v2 #ml2L2 #ml2Lad>.lr:nth-child(-n+8),html body.v2 #ml2L2 #ml2Lad>.lr:nth-child(n+34){display:none!important}
+html body.v2 #ml2L2 .lr .lbar{opacity:.16!important;border-radius:4px}
+html body.v2 #ml2L2 .lr.s .lbar{background:var(--v2dT,#ef4444)!important}html body.v2 #ml2L2 .lr.b .lbar{background:var(--v2uT,#22c55e)!important}
+html body.v2 #ml2L2 .lr.s .lp{color:var(--v2dT,#ef4444)!important}html body.v2 #ml2L2 .lr.b .lp{color:var(--v2uT,#22c55e)!important}
+html body.v2 #ml2L2 .lr .lc{color:#71717a}
+html body.v2 #ml2L2 .lr.wl{outline:0!important;font-weight:700;color:#f4f4f5}html body.v2 #ml2L2 .lr.wl .lbar{opacity:.38!important}
+html body.v2 #ml2L2 .lr.wl .lq::after{content:' \25C6';font-size:9px;color:#eab308}
+html body.v2 #ml2L2 #ml2Lad>.lr.mid{height:30px!important;line-height:30px;display:flex!important;align-items:center;justify-content:center;border:0!important;margin:4px 0!important;background:#16161a;border-radius:8px;font:600 12px/1 Inter,sans-serif!important;color:#f4f4f5}
+/* heatmap */
+html body.v2 #ml2L2 #ml2Heat{width:100%!important;height:230px!important;border-radius:10px;background:#0a0a0c}
+/* walls / alerts / bars */
+html body.v2 #ml2L2 [data-cp="mid"]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:2px;align-content:start}
+html body.v2 #ml2L2 [data-cp="mid"]>*{grid-column:1/-1}
+html body.v2 #ml2L2 [data-cp="mid"] .mbL{font:500 11px/1 Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#8b8b94!important;margin:8px 0 5px!important}
+html body.v2 #ml2L2 .wls{height:auto!important;max-height:none;color:#f4f4f5!important;font:600 12px/1.5 Inter,sans-serif!important;margin:0 0 4px!important}
+html body.v2 #ml2L2 #ml2Alr{border-top:1px solid #1a1a1e}html body.v2 #ml2L2 #ml2Alr .al{font:500 11.5px/26px Inter,sans-serif!important;height:26px!important;color:#a1a1aa!important;border-bottom:1px solid #1a1a1e}
+html body.v2 #ml2L2 #ml2Alr .al.on{color:#eab308!important}html body.v2 #ml2L2 #ml2Alr .al:nth-child(n+4){display:none!important}
+html body.v2 #ml2L2 .mb{height:8px!important;border-radius:4px!important;margin:0 0 4px!important;overflow:visible!important;background:#1a1a1e!important}
+html body.v2 #ml2L2 .mb i{border-radius:4px}html body.v2 #ml2L2 .mb::after{opacity:.35!important;top:-2px!important;bottom:-2px!important}
+html body.v2 #ml2L2 .mb span{position:static!important;display:block;text-align:right;margin-top:6px;font:600 11.5px/1 Inter,sans-serif!important;color:#f4f4f5!important;text-shadow:none!important}
+html body.v2 #ml2L2 .mbL:has(+#ml2I10),html body.v2 #ml2L2 #ml2I10{grid-column:1!important}
+html body.v2 #ml2L2 .mbL:has(+#ml2I10){grid-row:5}html body.v2 #ml2L2 #ml2I10{grid-row:6}html body.v2 #ml2L2 .mbL:has(+#ml2I50){grid-row:5}html body.v2 #ml2L2 #ml2I50{grid-row:6}
+html body.v2 #ml2L2 .mbL:has(+#ml2Net){grid-row:7}html body.v2 #ml2L2 #ml2Net{grid-row:8}
+html body.v2 #ml2L2 .mbL:has(+#ml2I50),html body.v2 #ml2L2 #ml2I50{grid-column:2!important}
+html body.v2 #ml2L2 .mbL:has(+#ml2I10),html body.v2 #ml2L2 .mbL:has(+#ml2I50){grid-row:auto}
+html body.v2 #ml2L2 .mbL:has(+.tape),html body.v2 #ml2L2 #ml2Tape,html body.v2 #ml2L2 #ml2Spk,html body.v2 #ml2L2 .mbL[data-x]{display:none!important}
+html body.v2 #v2LTr .v2BT>.px .xs{display:none}
+@media (max-width:1100px){html body.v2 #ml2L2 .l3{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"heat" "lad" "mid"}}
+</style>
+<script>/* t664: column headers for the depth ladder (inserted once, beside the ladder, never inside it) */
+(function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size BTC</span><span>Total</span>';l.parentNode.insertBefore(h,l);
+ var t=document.querySelector('#ml2L2>h3');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Order book ';var m=t&&t.querySelector('.mu');if(m)m.textContent='Binance BTC/USDT \u00b7 \u25C6 = wall';}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 </body></html>
