@@ -5477,6 +5477,7 @@ html body.v2 .v2BSm{grid-column:2;display:flex;justify-content:space-between;gap
 html body.v2 .v2BSm>b{font-weight:600;color:#a1a1aa}
 html body.v2 .v2WT{padding:2px 0 9px;margin-bottom:2px;border-bottom:1px solid #1a1a1e}
 html body.v2 .v2WT+.v2BT{border-top:0}
+html body.v2 #v2Trades.v2Fix{display:flex;flex-direction:column;overflow:hidden}html body.v2 #v2Trades.v2Fix>.v2LcB{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 html body.v2 .v2WTr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 html body.v2 .v2WTr>b{font:700 13px/1.2 Inter,sans-serif;color:#8b8b94}html body.v2 .v2WTr>b.up{color:var(--v2uT)}html body.v2 .v2WTr>b.dn{color:var(--v2dT)}
 html body.v2 .v2WTv,html body.v2 .v2WTz{font:700 10.5px/1 Inter,sans-serif;padding:4px 6px;border-radius:6px;white-space:nowrap}
@@ -5628,7 +5629,11 @@ function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab'
   if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
   else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
 function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
-function respan(){raf=0;var ph=phone.matches;CELLS.forEach(function(c){if(ph){if(c.style.gridRow)c.style.gridRow='';c._h=null;return;}
+function respan(){raf=0;var ph=phone.matches;
+ /* t649: on desktop, Whale Tracker matches the Buy vs sell window's height (its list scrolls inside) so the two sit side by side in one row */
+ try{var tf=cards.trades,ff=cards.flow,fon=CELL.flow&&!CELL.flow.classList.contains('v2Off')&&CELL.trades&&!CELL.trades.classList.contains('v2Off');
+  if(!ph&&fon){var fh=Math.round(ff.getBoundingClientRect().height);if(fh>120){var hs=fh+'px';if(tf.style.height!==hs)tf.style.height=hs;tf.classList.add('v2Fix');}}
+  else if(tf.classList.contains('v2Fix')){tf.style.height='';tf.classList.remove('v2Fix');}}catch(e){}CELLS.forEach(function(c){if(ph){if(c.style.gridRow)c.style.gridRow='';c._h=null;return;}
   if(c.classList.contains('v2Off'))return;var h=c.firstElementChild.getBoundingClientRect().height;if(!(h>0))return;
   if(c._h==null||Math.abs(h-c._h)>1){c._h=h;var sp=Math.max(1,Math.ceil((h+12)/4));c.style.gridRow='span '+sp;ST.spans[c.id]=sp;}});}
 /* ---------- Risk / L2 windows (read the live data already on the page) ---------- */
