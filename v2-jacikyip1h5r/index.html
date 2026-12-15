@@ -5174,8 +5174,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
- var lr=side?recOf(cT,side):null,lrT=side?mss(cT)+' '+(side==='UP'?'\u2191':'\u2193')+' '+(lr&&lr.n?Math.round(lr.pc*100)+'% \u00b7 '+lr.w+'\u2013'+lr.l:'\u2014 \u00b7 0\u20130'):'Lock \u226579%';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[lrT,!!(lr&&lr.pass)]];/* t640: the called direction's record this session */
+ var cf=null;try{cf=side&&W.__gbLean&&W.__gbLean.chance?W.__gbLean.chance(side):null;}catch(e){}var cfT=side?'Confidence '+(cf!=null?Math.round(cf*100)+'%':'\u2014'):'Confidence';
+ var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
  var ch=ck.map(function(c){return '<span class="'+(c[1]?'ok':'')+'">'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -5883,7 +5883,10 @@ var last='';function tick(){var el=D.getElementById('v2CLn');if(!el||!el.offsetP
  else{h='Leaning '+(r.side==='UP'?'Up':'Down')+' · '+r.str+' · '+r.pace;cls='v2CLn '+(r.side==='UP'?'up':'dn')+(r.pace==='Fading'?' fd':'');
   tip=Math.round(r.pw*100)+'% chance '+(r.side==='UP'?'Up':'Down')+' wins at settle (distance to PTB, time left, 1h volatility)'+(r.zm!=null?' · last 15s: '+(r.zm>=0?'+':'−')+Math.abs(r.zm).toFixed(1)+'× a normal move '+(r.zm>=0?'toward':'against')+' it':'');}
  var k=h+'|'+cls+'|'+tip;if(k===last)return;last=k;el.textContent=h;el.className=cls;el.title=tip;}
-W.__gbLean={calc:calc};setInterval(function(){if(!D.hidden)tick();},500);})();
+function chance(side){var S=W.__gbS,M=W.__gbV2Mx;if(!S||!M||!M.pUp||!M.invPhi||!(side==='UP'||side==='DOWN'))return null;var nowF=Date.now()/1000,ws=Math.floor(nowF/300)*300;
+ var cl=S.clV,ptb=ptbNow(S,ws);if(!(cl>0)||!(ptb>0))return null;if(!SG.v||Date.now()-SG.t>10000){try{var g=M.sig();if(g&&g.v>0){SG.v=g.v;SG.t=Date.now();}}catch(e){}}if(!(SG.v>0))return null;
+ var pu=M.pUp(nowF,ws,cl,ptb,SG.v,S);if(!isFinite(pu))return null;var ps=side==='UP'?pu:1-pu,z=M.invPhi(Math.min(Math.max(ps,1e-4),1-1e-4));return 1/(1+Math.exp(-(1.42*z+0.13)));}
+W.__gbLean={calc:calc,chance:chance};/* t641: chance(side) = calibrated chance that side wins at settle */setInterval(function(){if(!D.hidden)tick();},500);})();
 </script>
 <style>html body.v2 .v2CLn{font:600 12px/1.3 Inter,sans-serif;color:#a1a1aa;margin-top:3px;min-height:16px;text-align:center}
 html body.v2 .v2CLn.up{color:var(--v2uT,#60a5fa)}html body.v2 .v2CLn.dn{color:var(--v2dT,#a1a1aa)}html body.v2 .v2CLn.fd{color:#eab308}html body.v2 .v2CLn.tu{color:#8b8b94;font-weight:500}</style>
