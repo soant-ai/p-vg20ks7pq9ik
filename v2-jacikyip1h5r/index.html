@@ -5931,4 +5931,53 @@ W.__gbLean={calc:calc,chance:chance};/* t641: chance(side) = calibrated chance t
 </script>
 <style>html body.v2 .v2CLn{font:600 12px/1.3 Inter,sans-serif;color:#a1a1aa;margin-top:3px;min-height:16px;text-align:center}
 html body.v2 .v2CLn.up{color:var(--v2uT,#60a5fa)}html body.v2 .v2CLn.dn{color:var(--v2dT,#a1a1aa)}html body.v2 .v2CLn.fd{color:#eab308}html body.v2 .v2CLn.tu{color:#8b8b94;font-weight:500}</style>
+<script>
+/* t646 (Claude, Dec 15): header Guide button + Guide sheet (same look as the Dictionary). Display only. */
+(function(){var W=window,D=document,B=D.body;
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var G=[
+['Start here',[
+ ['Quick read','Check price vs the PTB line, then the Call card, then the MACD pill. Agree in the call direction = strongest.'],
+ ['Display only','The page never trades for you.']]],
+['Live tab',[
+ ['Price chart','Candles with the PTB line and VWAP bands. Pick 1s / 5s / 1m and Auto / PTB / Window zoom. Above PTB at the end = UP.'],
+ ['Live status','What price is doing right now, in plain words.'],
+ ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don\u2019t. Risk meter = chance it fails. Arrow collapses the charts.'],
+ ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
+ ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = chance it wins (\u2713 at 79%+). Shows live Polymarket prices.'],
+ ['Lock tiles','The call locked at each time and its record this session. Pick 75\u00a2 / 85\u00a2 / 99\u00a2 at top right.'],
+ ['Sell rules + streaks','This session\u2019s 75 / 85 / 95\u00a2 / full-win results and streaks.'],
+ ['Hit rate by lock time','Win rate per lock time this session, Up on top, Down below. Top 5 = best times.'],
+ ['Whale Tracker','Trades $100K+ and liquidations $66K+. Meter = big money buying, selling or quiet in the last 60s, and if it backs your lean. Squeeze / Flush = liquidation burst.'],
+ ['Buy vs sell','Market buys vs sells over 15s\u20132m. One-sided = who\u2019s in control.'],
+ ['Optional windows','Add more windows from Settings.']]],
+['L2 tab',[
+ ['Order book','Walls, pulled-wall alerts and imbalance (desktop). A wall pulled before price hits it is often fake.']]],
+['Records tab',[
+ ['Records','Every ended window and result (Today / 7 days / All). \u201cWon ~\u201d = not confirmed yet. Dimmed = no call.']]],
+['Test tab',[
+ ['Testing notes','Your notes and manual record tracker (desktop, this device).']]],
+['Header',[
+ ['Session','Current market session. Session records reset when it changes.'],
+ ['Dictionary','Look up any term.'],
+ ['Mobile','Phone layout on/off.'],
+ ['Settings','Show/hide windows, colors, hide calls after 3:30.']]]];
+var N=0;G.forEach(function(s){N+=s[1].length;});
+var BK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>';
+function go(){var db=D.getElementById('v2DictB');if(!db){setTimeout(go,300);return;}if(D.getElementById('v2GuideB'))return;
+ var b=D.createElement('button');b.type='button';b.className='v2ib';b.id='v2GuideB';b.title='Guide';b.setAttribute('aria-label','Guide');b.innerHTML=BK+'<span class="v2desk">Guide</span>';db.parentNode.insertBefore(b,db.nextSibling);
+ var ov=D.createElement('div');ov.id='v2Guide';ov.className='v2Ov';ov.setAttribute('hidden','');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Guide');
+ ov.innerHTML='<div class="v2Pn"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Guide</b><span class="mu" id="v2GuideN"></span><button type="button" class="v2Done" id="v2GuideX">Done</button></div><input type="search" id="v2GuideQ" placeholder="Search tabs and tools" autocomplete="off" spellcheck="false" aria-label="Search the guide"><div id="v2GuideL" class="v2PnB"></div></div>';
+ B.appendChild(ov);var Q=D.getElementById('v2GuideQ'),L=D.getElementById('v2GuideL');
+ var OP={};function draw(){var q=(Q.value||'').trim().toLowerCase(),n=0,h='';G.forEach(function(s){var r='';s[1].forEach(function(x){if(q&&x[0].toLowerCase().indexOf(q)<0&&x[1].toLowerCase().indexOf(q)<0&&s[0].toLowerCase().indexOf(q)<0)return;n++;var k=s[0]+'|'+x[0],o=!!OP[k]||(q&&x[0].toLowerCase().indexOf(q)<0&&s[0].toLowerCase().indexOf(q)<0);r+='<div class="v2Dt v2GdI'+(o?' op':'')+'" data-k="'+esc(k)+'"><div class="v2GdH"><b>'+esc(x[0])+'</b><button type="button" class="v2GdR" aria-expanded="'+o+'">'+(o?'Close':'Read')+'</button></div><div class="v2GdT">'+esc(x[1])+'</div></div>';});if(r)h+='<div class="v2GdS">'+esc(s[0])+'</div>'+r;});
+  L.innerHTML=h||'<div class="mu v2Empty">Nothing matches.</div>';D.getElementById('v2GuideN').textContent=q?n+' of '+N+' tools':N+' tools';}
+ function open(){ov.removeAttribute('hidden');B.classList.add('v2Modal');Q.value='';draw();L.scrollTop=0;try{if(!W.matchMedia('(max-width:700px)').matches)Q.focus();}catch(e){}}
+ function close(){ov.setAttribute('hidden','');var st=D.getElementById('v2Set'),dc=D.getElementById('v2Dict');if((!st||st.hasAttribute('hidden'))&&(!dc||dc.hasAttribute('hidden')))B.classList.remove('v2Modal');}
+ Q.addEventListener('input',draw);L.addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('.v2GdI');if(!bt)return;var k=bt.getAttribute('data-k'),o=!bt.classList.contains('op');OP[k]=o;bt.classList.toggle('op',o);var r=bt.querySelector('.v2GdR');r.textContent=o?'Close':'Read';r.setAttribute('aria-expanded',String(o));});D.getElementById('v2GuideX').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close();});
+ D.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hasAttribute('hidden'))close();});b.onclick=function(e){e.preventDefault();open();};W.__gbGuide=open;}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
+<style>html body.v2 #v2GuideQ{margin:0 16px 10px;background:#16161a;border:1px solid #1f1f23;border-radius:10px;color:#f4f4f5;padding:10px 12px;font:14px var(--f);outline:none}html body.v2 #v2GuideQ:focus{border-color:#2a2a30;box-shadow:0 0 0 2px #2a2a30}html.gb-gated body>#v2Guide,html.gb-gated body>#v2Guide *{visibility:visible!important;pointer-events:auto!important;touch-action:auto}
+html body.v2 .v2GdI{cursor:pointer}html body.v2 .v2GdH{display:flex;align-items:center;justify-content:space-between;gap:10px}html body.v2 .v2GdH>b{margin:0}html body.v2 .v2GdR{flex:none;font:600 12px/1 Inter,sans-serif;color:#d4d4d8;background:#16161a;border:1px solid #2a2a30;border-radius:8px;padding:6px 11px;cursor:pointer}html body.v2 .v2GdI.op .v2GdR{color:var(--v2uT,#60a5fa);border-color:#3f3f46}html body.v2 .v2GdT{display:none;margin-top:6px}html body.v2 .v2GdI.op .v2GdT{display:block}
+html body.v2 .v2GdS{font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b8b94;padding:14px 0 6px}html body.v2 #v2GuideL>.v2GdS:first-child{padding-top:4px}</style>
 </body></html>
