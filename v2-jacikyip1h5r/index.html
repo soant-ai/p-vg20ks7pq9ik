@@ -6373,15 +6373,99 @@ html body.v2 #v2TestR .v2Sec[data-sub="logger"] .v2PxlR{gap:12px}
 </style>
 <script>
 (function(){var D=document,NM={'Records detail':['records','Records'],'MACD follow/fade':['macd','MACD'],'Strategies':['strat','Strategies'],'Details':['system','System'],'About':['about','About'],'Price logger':['logger','Logger']},sig='';
-function cur(){try{return localStorage.getItem('gb2.testSub')||'records';}catch(e){return 'records';}}
+var HIDE={records:1,macd:1};/* t670: Records + MACD sub-tabs removed from the Test page (owner request); the elements stay in the page */
+function cur(){var v=null;try{v=localStorage.getItem('gb2.testSub');}catch(e){}return v&&!HIDE[v]?v:'strat';}
 function build(){var R=D.getElementById('v2TestR');if(!R)return;var ds=[].slice.call(R.querySelectorAll(':scope>details.v2Sec'));if(!ds.length)return;
  var k=ds.map(function(d){var s=d.querySelector(':scope>summary');return s?s.textContent.trim():'';}).join('|');var nav=R.querySelector(':scope>.v2TtN');if(k===sig&&nav)return apply();sig=k;
  if(!nav){nav=D.createElement('div');nav.className='v2TtN';nav.setAttribute('role','tablist');R.insertBefore(nav,ds[0]);nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('gb2.testSub',b.getAttribute('data-tsub'));}catch(x){}apply();});}
- nav.innerHTML='';ds.forEach(function(d){var t=(d.querySelector(':scope>summary')||{}).textContent||'',m=NM[t.trim()]||[t.trim().toLowerCase().replace(/\W+/g,''),t.trim()];d.setAttribute('data-sub',m[0]);var b=D.createElement('button');b.type='button';b.setAttribute('data-tsub',m[0]);b.setAttribute('role','tab');b.textContent=m[1];nav.appendChild(b);});
+ nav.innerHTML='';ds.forEach(function(d){var t=(d.querySelector(':scope>summary')||{}).textContent||'',m=NM[t.trim()]||[t.trim().toLowerCase().replace(/\W+/g,''),t.trim()];d.setAttribute('data-sub',m[0]);if(HIDE[m[0]])return;var b=D.createElement('button');b.type='button';b.setAttribute('data-tsub',m[0]);b.setAttribute('role','tab');b.textContent=m[1];nav.appendChild(b);});
  R.classList.add('v2TtOn');apply();}
 function apply(){var R=D.getElementById('v2TestR');if(!R)return;var ds=[].slice.call(R.querySelectorAll(':scope>details.v2Sec')),c=cur();if(!ds.some(function(d){return d.getAttribute('data-sub')===c;}))c=ds[0]&&ds[0].getAttribute('data-sub');
- ds.forEach(function(d){var on=d.getAttribute('data-sub')===c;d.classList.toggle('v2TtA',on);if(on&&!d.open)d.open=true;if(on&&c==='about'){var ab=D.getElementById('aboutCard'),bd=d.querySelector('.v2SecB');if(ab&&bd&&ab.parentNode!==bd){ab.setAttribute('data-tab','About (v2)');ab.dataset.tabHide='false';bd.appendChild(ab);}}/* the About card is kept in the legacy tab area; bring it in */if(on&&(c==='about'||c==='system'))[].forEach.call(d.querySelectorAll('details'),function(x){if(!x.open)x.open=true;});});
+ ds.forEach(function(d){var on=d.getAttribute('data-sub')===c&&!HIDE[c];d.classList.toggle('v2TtA',on);if(on&&!d.open)d.open=true;if(on&&c==='about'){var ab=D.getElementById('aboutCard'),bd=d.querySelector('.v2SecB');if(ab&&bd&&ab.parentNode!==bd){ab.setAttribute('data-tab','About (v2)');ab.dataset.tabHide='false';bd.appendChild(ab);}}/* the About card is kept in the legacy tab area; bring it in */if(on&&(c==='about'||c==='system'))[].forEach.call(d.querySelectorAll('details'),function(x){if(!x.open)x.open=true;});});
  [].forEach.call(R.querySelectorAll('.v2TtN button'),function(b){var on=b.getAttribute('data-tsub')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});}
 setInterval(function(){if(!D.hidden)try{build();}catch(e){}},1000);setTimeout(build,800);})();
 </script>
+<script>
+/* t669 (Claude, Dec 15): Test tab > Risk Management. Manual P&L tracker kept on THIS device only (localStorage gb2.pnl). Display only: nothing reads it.
+   Header = total P&L of the session (+ dimmed last trade). Buy in + Cashed out -> Save adds a trade (P&L = out - in). Undo reverts the last Save or Reset.
+   Reset needs two clicks within 3 seconds. */
+(function(){var D=document,K='gb2.pnl',H=[];
+function rd(){try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o&&Array.isArray(o.list))return o;}catch(e){}return{list:[]};}
+function wr(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+function lim(){try{var o=JSON.parse(localStorage.getItem('gb2.pnlLim')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function limW(o){try{localStorage.setItem('gb2.pnlLim',JSON.stringify(o));}catch(e){}}
+function m(v){var a=Math.abs(v);return (v>0?'+':v<0?'−':'')+'$'+a.toFixed(2);}
+function cls(v){return v>0?'up':v<0?'dn':'';}
+var fT=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
+function build(){var w=D.querySelector('body>.wrap'),tc=D.getElementById('testCard');if(!w||!tc){setTimeout(build,600);return;}if(D.getElementById('v2Risk'))return;
+ var c=D.createElement('div');c.id='v2Risk';c.className='v2Risk';c.setAttribute('data-v2','Test');c.setAttribute('data-tab','Risk (v2)');
+ c.innerHTML='<div class="v2RkH"><b>Risk Management</b><div class="v2RkT"><span class="tot" id="v2RkTot">$0.00</span><span class="last" id="v2RkLast">last —</span></div></div>'
+  +'<div class="v2RkI"><label><span>Buy in</span><div class="v2RkF"><i>$</i><input id="v2RkIn" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></label>'
+  +'<label><span>Cashed out</span><div class="v2RkF"><i>$</i><input id="v2RkOut" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></label>'
+  +'<button type="button" id="v2RkSave" class="sv">Save</button></div>'
+  +'<div class="v2RkLm"><label><span>Loss limit</span><div class="v2RkLr"><div class="v2RkF"><i>$</i><input id="v2RkLl" type="text" inputmode="decimal" placeholder="none" autocomplete="off"></div><button type="button" id="v2RkLlC">Change</button></div></label>'
+  +'<label><span>Max trades per session</span><div class="v2RkLr"><div class="v2RkF"><input id="v2RkMt" type="text" inputmode="numeric" placeholder="none" autocomplete="off"></div><button type="button" id="v2RkMtC">Change</button></div></label></div>'
+  +'<div class="v2RkW" id="v2RkW" hidden></div>'
+  +'<div class="v2RkB"><button type="button" id="v2RkUndo">↩ Undo</button><button type="button" id="v2RkRst">Reset</button><span id="v2RkSt" class="st"></span></div>'
+  +'<div class="v2RkL" id="v2RkL"></div><div class="v2RkN">Saved on this device only</div>';
+ w.insertBefore(c,w.querySelector(':scope>footer'));setInterval(function(){var ww=D.querySelector('body>.wrap');if(ww&&c.parentNode!==ww)ww.insertBefore(c,ww.querySelector(':scope>footer'));},1500);/* keep it a direct .wrap child */
+ var $=function(i){return D.getElementById(i);},msg=null;
+ function snap(){H.push(JSON.stringify(rd()));if(H.length>30)H.shift();}
+ function num(el){var v=String(el.value||'').replace(/[$,\s]/g,'');if(v==='')return null;var n=parseFloat(v);return isFinite(n)&&n>=0?n:NaN;}
+ function draw(){var o=rd(),L=o.list,tot=0,wn=0,ls=0;L.forEach(function(x){var p=x.o-x.i;tot+=p;if(p>0)wn++;else if(p<0)ls++;});
+  var t=$('v2RkTot');t.textContent=m(tot);t.className='tot '+cls(tot);var la=L.length?L[L.length-1].o-L[L.length-1].i:null;var l=$('v2RkLast');l.textContent=la==null?'last —':'last '+m(la);l.className='last '+(la==null?'':cls(la));
+  $('v2RkSt').textContent=msg||(L.length?L.length+' trade'+(L.length===1?'':'s')+' · '+wn+'W '+ls+'L':'no trades yet');$('v2RkUndo').disabled=!H.length;
+  var lm=lim(),wv=[],ww=$('v2RkW');if(lm.loss>0){var used=Math.max(0,-tot);wv.push(used>=lm.loss?'<b class="dn">Loss limit hit ('+m(-used)+' of \u2212$'+lm.loss.toFixed(2)+') \u00b7 stop for this session</b>':'Loss limit \u2212$'+lm.loss.toFixed(2)+' \u00b7 $'+(lm.loss-used).toFixed(2)+' left');}
+  if(lm.max>0)wv.push(L.length>=lm.max?'<b class="dn">Max trades reached ('+L.length+' / '+lm.max+')</b>':'Trades '+L.length+' / '+lm.max);
+  ww.hidden=!wv.length;ww.className='v2RkW'+((lm.loss>0&&-tot>=lm.loss)||(lm.max>0&&L.length>=lm.max)?' hit':'');ww.innerHTML=wv.join(' <span class="sep">\u00b7</span> ');
+  $('v2RkL').innerHTML=L.slice(-5).reverse().map(function(x){var p=x.o-x.i;return '<div class="r"><span class="tm">'+fT.format(new Date(x.t))+'</span><span>$'+x.i.toFixed(2)+' → $'+x.o.toFixed(2)+'</span><b class="'+cls(p)+'">'+m(p)+'</b></div>';}).join('');}
+ function save(){var a=num($('v2RkIn')),b=num($('v2RkOut'));msg=null;if(a==null||b==null){msg='enter both amounts';draw();return;}if(isNaN(a)||isNaN(b)){msg='numbers only';draw();return;}
+  snap();var o=rd();o.list.push({t:Date.now(),i:Math.round(a*100)/100,o:Math.round(b*100)/100});wr(o);$('v2RkIn').value='';$('v2RkOut').value='';$('v2RkIn').focus();draw();}
+ $('v2RkSave').onclick=save;
+ var lm0=lim();if(lm0.loss>0)$('v2RkLl').value=lm0.loss.toFixed(2);if(lm0.max>0)$('v2RkMt').value=String(lm0.max);
+ function chg(inp,btn,key,isInt){var v=String($(inp).value||'').replace(/[$,\s]/g,''),o=lim(),n=v===''?0:(isInt?parseInt(v,10):parseFloat(v));
+  if(!(n>=0)||!isFinite(n)){$(btn).textContent='Numbers only';setTimeout(function(){$(btn).textContent='Change';},1400);return;}
+  if(n>0)o[key]=isInt?Math.round(n):Math.round(n*100)/100;else delete o[key];limW(o);$(inp).value=n>0?(isInt?String(o[key]):o[key].toFixed(2)):'';$(btn).textContent=n>0?'Saved':'Cleared';setTimeout(function(){$(btn).textContent='Change';},1200);draw();}
+ $('v2RkLlC').onclick=function(){chg('v2RkLl','v2RkLlC','loss',false);};$('v2RkMtC').onclick=function(){chg('v2RkMt','v2RkMtC','max',true);};
+ [['v2RkLl','v2RkLlC'],['v2RkMt','v2RkMtC']].forEach(function(p){$(p[0]).addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();$(p[1]).click();}});});[$('v2RkIn'),$('v2RkOut')].forEach(function(e){e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();if(e.id==='v2RkIn'&&!$('v2RkOut').value)$('v2RkOut').focus();else save();}});});
+ $('v2RkUndo').onclick=function(){if(!H.length)return;try{wr(JSON.parse(H.pop()));}catch(e){}msg=null;draw();};
+ var armT=0,rb=$('v2RkRst');rb.onclick=function(){if(armT){clearTimeout(armT);armT=0;rb.classList.remove('arm');rb.textContent='Reset';snap();wr({list:[]});msg='session reset · Undo brings it back';draw();return;}
+  rb.classList.add('arm');rb.textContent='Click again to reset';armT=setTimeout(function(){armT=0;rb.classList.remove('arm');rb.textContent='Reset';},3000);};
+ draw();W.__gbPnl={read:rd,draw:draw};}
+var W=window;if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',build);else build();setTimeout(build,1500);})();
+</script>
+<style>
+html body.v2 .wrap>#v2Risk{display:none}
+html body.v2[data-v2tab="Test"] .wrap>#v2Risk{display:block!important;grid-column:1!important;grid-row:3!important;align-self:start}
+html body.v2 #v2Risk{background:#0e0e10;border:1px solid #1f1f23;border-radius:16px;padding:14px 16px 14px;position:relative}
+html body.v2 #v2Risk::after{display:none}html body.v2 #v2Risk .gbXp,html body.v2 #v2Risk .cmpP,html body.v2 #v2Risk .cmpPe,html body.v2 #v2Risk .cmpV{display:none!important}
+html body.v2 .v2RkH{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+html body.v2 .v2RkH>b{font:700 13px/1.4 Inter,sans-serif;color:#f4f4f5}
+html body.v2 .v2RkT{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+html body.v2 .v2RkT .tot{font:800 24px/1 Inter,sans-serif;color:#f4f4f5;font-variant-numeric:tabular-nums}
+html body.v2 .v2RkT .last{font:500 11.5px/1.2 Inter,sans-serif;color:#71717a;font-variant-numeric:tabular-nums}
+html body.v2 #v2Risk .up{color:var(--v2uT,#22c55e)!important}html body.v2 #v2Risk .dn{color:var(--v2dT,#ef4444)!important}
+html body.v2 .v2RkT .last.up,html body.v2 .v2RkT .last.dn{opacity:.6}
+html body.v2 .v2RkI{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+html body.v2 .v2RkI label>span{display:block;font:500 11px/1 Inter,sans-serif;color:#8b8b94;margin:0 0 5px 2px}
+html body.v2 .v2RkF{display:flex;align-items:center;background:#16161a;border:1px solid #2a2a30;border-radius:9px;padding:0 10px;height:36px}
+html body.v2 .v2RkF:focus-within{border-color:#52525b}
+html body.v2 .v2RkF i{font-style:normal;color:#71717a;font:600 13px Inter,sans-serif;margin-right:4px}
+html body.v2 .v2RkF input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:#f4f4f5;font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums;padding:0;height:34px}
+html body.v2 #v2Risk button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #2a2a30;background:#16161a;color:#d4d4d8;font:600 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+html body.v2 #v2Risk button.sv{background:var(--v2u,#3b82f6);border-color:transparent;color:#fff}
+html body.v2 #v2Risk button:disabled{opacity:.4;cursor:default}
+html body.v2 #v2Risk #v2RkRst.arm{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.55);color:#fca5a5}
+html body.v2 .v2RkLm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+html body.v2 .v2RkLm label>span{display:block;font:500 11px/1 Inter,sans-serif;color:#8b8b94;margin:0 0 5px 2px}
+html body.v2 .v2RkLr{display:flex;gap:6px}html body.v2 .v2RkLr .v2RkF{flex:1 1 auto;min-width:0}
+html body.v2 .v2RkW{margin-top:10px;padding:8px 10px;border-radius:9px;background:#16161a;border:1px solid #1f1f23;font:500 12px/1.4 Inter,sans-serif;color:#a1a1aa}
+html body.v2 .v2RkW.hit{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.45)}html body.v2 .v2RkW .sep{color:#52525b}
+html body.v2 .v2RkB{display:flex;align-items:center;gap:8px;margin-top:10px}
+html body.v2 .v2RkB .st{margin-left:auto;font:500 11.5px Inter,sans-serif;color:#8b8b94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 .v2RkL{margin-top:10px}
+html body.v2 .v2RkL .r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;padding:6px 2px;border-top:1px solid #1a1a1e;font-size:12px;color:#a1a1aa;font-variant-numeric:tabular-nums}
+html body.v2 .v2RkL .r b{font-weight:700;color:#f4f4f5}
+html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
+</style>
 </body></html>
