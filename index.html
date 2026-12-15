@@ -5479,7 +5479,7 @@ html body.v2 .v2BSm{grid-column:2;display:flex;justify-content:space-between;gap
 html body.v2 .v2BSm>b{font-weight:600;color:#a1a1aa}
 html body.v2 .v2WT{padding:2px 0 9px;margin-bottom:2px;border-bottom:1px solid #1a1a1e}
 html body.v2 .v2WT+.v2BT{border-top:0}
-html body.v2 .v2LcH .v2WP{font:700 11px/1 Inter,sans-serif;font-style:normal;padding:4px 7px;border-radius:999px;margin-left:8px;margin-right:auto;border:1px solid #27272a;color:#8b8b94}html body.v2 .v2LcH .v2WP.up{color:var(--v2uT);border-color:currentColor}html body.v2 .v2LcH .v2WP.dn{color:var(--v2dT);border-color:currentColor}
+html body.v2 .v2TcH .v2WP,html body.v2 .v2LcH .v2WP{font:700 11px/1 Inter,sans-serif;font-style:normal;padding:4px 7px;border-radius:999px;margin-left:8px;margin-right:auto;border:1px solid #27272a;color:#8b8b94}html body.v2 .v2TcH .v2WP.up,html body.v2 .v2LcH .v2WP.up{color:var(--v2uT);border-color:currentColor}html body.v2 .v2TcH .v2WP.dn,html body.v2 .v2LcH .v2WP.dn{color:var(--v2dT);border-color:currentColor}
 html body.v2 #v2Trades.v2Fix{display:flex;flex-direction:column;overflow:hidden}html body.v2 #v2Trades.v2Fix>.v2LcB{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 html body.v2 .v2WTr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 html body.v2 .v2WTr>b{font:700 13px/1.2 Inter,sans-serif;color:#8b8b94}html body.v2 .v2WTr>b.up{color:var(--v2uT)}html body.v2 .v2WTr>b.dn{color:var(--v2dT)}
@@ -5810,7 +5810,8 @@ function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/
    |net| < $250K or under 2 trades = Quiet. Compared with the call card lean (__gbLean): Backs / Against. Liq burst >= $500K one side in 30s = Squeeze / Flush. */
 /* t653 pill: 50% +/- 25 x tanh(net / $2M) -> 25..75%. ESTIMATE, not backtested yet (needs multi-exchange trade history). */
 function whalePct(net){return 0.5+0.25*Math.tanh(net/2e6);}
-function whalePill(net,n){var hd=cards.trades&&cards.trades.querySelector('.v2LcH');if(!hd)return;var pl=hd.querySelector('.v2WP');if(!pl){pl=D.createElement('em');pl.className='v2WP';hd.insertBefore(pl,hd.children[1]||null);}
+function whalePill(net,n){[cards.trades&&cards.trades.querySelector('.v2LcH'),$('v2LTr')&&$('v2LTr').querySelector('.v2TcH')].forEach(function(hd){if(hd)whalePill1(hd,net,n);});}
+function whalePill1(hd,net,n){var pl=hd.querySelector('.v2WP');if(!pl){pl=D.createElement('em');pl.className='v2WP';hd.insertBefore(pl,hd.children[1]||null);}
  var p=whalePct(net),up=p>=0.5,pc=Math.round((up?p:1-p)*100),q=n<2||pc<53,t=q?'50%':(up?'\u2191 ':'\u2193 ')+pc+'%',c='v2WP '+(q?'q':up?'up':'dn');
  if(pl.textContent!==t)pl.textContent=t;if(pl.className!==c)pl.className=c;pl.title=q?'Big money is quiet: no lean in the last 60s':'Estimated chance BTC moves '+(up?'up':'down')+' next, from big trades and liquidations across exchanges in the last 60s. Estimate only, not part of the call.';}
 function whale(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a=(now-e.t)/1000;if(!(a>=-2&&a<=60))return;var w=Math.exp(-Math.max(a,0)/30)*(e.liq?1.5:1),v=e.usd*w*(e.side==='BUY'?1:-1);net+=v;gross+=e.usd*w;n++;if(e.liq&&a<=30){if(e.side==='BUY')lb+=e.usd;else ls+=e.usd;}});
@@ -6184,4 +6185,39 @@ html body.v2 .v2Spk.set.dn{color:var(--v2dT,#ef4444);border-color:currentColor;b
 html body.v2 .v2Spk.tp{color:var(--v2uT,#22c55e);border-color:currentColor}
 html body.v2 .v2Spk.wt{color:#71717a}html body.v2 .v2Spk.wt i{font-weight:600}
 html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.45)}</style>
+<style>
+/* t662 (Claude, Dec 15): phone layout pass (checked in an iPhone 13 emulator). Lock tiles 3 across and compact, Live status no longer fixed at 210px,
+   Records tables fit the screen (percent only, records in the tooltip), no sideways scrolling. */
+@media (max-width:700px){
+ html body.v2 #v2Locks .v2LG{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ html body.v2 #v2Locks .v2T{min-height:0;padding:6px 8px 7px;border-radius:10px}
+ html body.v2 #v2Locks .v2Tl{display:none}
+ html body.v2 #v2Locks .v2T.first .v2Tl{display:flex;position:absolute;top:7px;right:8px;min-height:0;font-size:9.5px;color:#d4d4d8}
+ html body.v2 #v2Locks .v2T.first .v2Tm .sd{visibility:hidden}
+ html body.v2 #v2Locks .v2Tm{margin-top:0}
+ html body.v2 #v2Locks .v2Tm b{font-size:15px}
+ html body.v2 #v2Locks .v2Tm .sd{font-size:10.5px}
+ html body.v2 #v2Locks .v2Tr{margin-top:3px;font-size:10.5px;justify-content:flex-start}
+ html body.v2 #v2Locks .v2Tr .v2Dots{display:none}
+ html body.v2 #v2LiveR #v2Ls>.v2LcB{height:auto;max-height:170px;overflow-y:auto}
+ html body.v2 #v2RecT,html body.v2 #v2RecT .v2RecG,html body.v2 #v2RecT .v2Tc{min-width:0;max-width:100%}
+ html body.v2 #v2RecT .v2MT{table-layout:fixed}
+ html body.v2 #v2RecT .v2MT td small{display:none}
+ html body.v2 #v2RecT .v2MT td,html body.v2 #v2RecT .v2MT th{padding-left:2px;padding-right:2px;font-size:12px}
+ html body.v2 #v2RecT .v2MT td b{font-size:12.5px}
+ html body.v2 #v2RecT .v2MT th:first-child,html body.v2 #v2RecT .v2MT td:first-child{width:34%;white-space:normal;line-height:1.2}
+ html body.v2 #v2RecT .v2BT6 th:first-child,html body.v2 #v2RecT .v2BT6 td:first-child{width:30%}
+ html body.v2 #v2RecT .v2BT6 th:nth-child(2),html body.v2 #v2RecT .v2BT6 td:nth-child(2){width:24%}
+ html body.v2 #v2RecT .v2BT6 td.v2BTt>i{padding:3px 5px;font-size:10.5px}
+ html body.v2 #v2RecT .v2TcH{flex-wrap:wrap;row-gap:6px}
+ html body.v2 .v2RL7{grid-template-columns:minmax(0,1fr) 74px 74px}
+ html body.v2 .v2RL7.v2RF{grid-template-columns:40px minmax(0,1fr) 62px 50px}
+ html body.v2 .v2CLr{grid-template-columns:auto 14px 34px minmax(0,1fr) 38px;gap:6px;font-size:12px}
+ html body.v2 .v2PxH{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px}
+ html body.v2 .v2PxH .v2PxCtl,html body.v2 .v2PxH .v2PxSR{display:contents!important}
+ html body.v2 .v2PxH .v2PxA{flex:1 1 calc(100% - 40px);min-width:0}
+ html body.v2 .v2PxH #v2PxT{order:1}html body.v2 .v2PxH #v2PxB{order:2}html body.v2 .v2PxH #v2PxSc{order:3;margin-left:auto}
+ html body.v2 .v2PxH #v2PxTf{order:4;flex:1 1 auto}html body.v2 .v2PxH #v2PxSt{order:5;margin-left:auto}
+}
+</style>
 </body></html>
