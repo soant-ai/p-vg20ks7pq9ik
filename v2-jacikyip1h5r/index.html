@@ -6033,7 +6033,10 @@ function tick(){var hd=D.getElementById('v2MxHd'),M=W.__gbV2Mx,Q=W.__gbV2PMQ;if(
   if(SP.state==='set'){cls+=' set '+(SP.side==='UP'?'up':'dn');h='⚡ Spike '+ar+' '+SP.side+' <b>'+c(SP.e)+'</b> → '+c(SP.tp)+(g!=null?' <i>'+c(SP.bid)+' '+pc(g)+'</i>':'');}
   else if(SP.state==='tp'){cls+=' tp';h='✓ Spike '+ar+' target hit <b>'+c(SP.tp)+'</b> +50%';}
   else{cls+=' ex';h='Exit spike '+ar+' · '+SP.why+(g!=null?' <b>'+c(SP.bid)+' '+pc(g)+'</b>':'');}}
- if(!h){if(!ch.hidden)ch.hidden=true;return;}
+ /* t651: always visible; when no spike is live, a dim chip says what the setup is waiting for */
+ if(!h){cls='v2Spk wt';var need;if(!P||!P.st)need='MACD warming up';else if(t>=270)need='too late in window';else if(!agree)need='needs blue Agree';else if(!strong)need='needs '+(P.side>0?'rising strong':'dropping hard');
+  else{var q3=Q(sd),a3=q3&&q3.a;need=a3==null?'no price':(a3<0.40?'ask '+c(a3)+' < 40\u00a2':'ask '+c(a3)+' > 65\u00a2');}
+  h='\u26a1 Spike \u00b7 <i>'+need+'</i>';}
  if(ch.hidden)ch.hidden=false;if(ch.className!==cls)ch.className=cls;if(ch.innerHTML!==h)ch.innerHTML=h;if(ch.title!==tip)ch.title=tip;}
 W.__gbSpike={state:function(){return SP&&JSON.parse(JSON.stringify(SP));},tick:tick};
 setInterval(function(){if(!D.hidden)try{tick();}catch(e){}},250);})();
@@ -6043,5 +6046,6 @@ html body.v2 .v2Spk[hidden]{display:none}html body.v2 .v2Spk b{font-weight:800}h
 html body.v2 .v2Spk.set.up{color:var(--v2uT,#22c55e);border-color:currentColor;background:var(--v2uS,rgba(34,197,94,.12))}
 html body.v2 .v2Spk.set.dn{color:var(--v2dT,#ef4444);border-color:currentColor;background:var(--v2dS,rgba(239,68,68,.12))}
 html body.v2 .v2Spk.tp{color:var(--v2uT,#22c55e);border-color:currentColor}
+html body.v2 .v2Spk.wt{color:#71717a}html body.v2 .v2Spk.wt i{font-weight:600}
 html body.v2 .v2Spk.ex{color:#eab308;background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.45)}</style>
 </body></html>
