@@ -4656,7 +4656,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Loss limit','The most you allow yourself to lose in a session. Risk Management warns when you reach it.'],
  ['Max trades','The most trades you plan to take in a session. Risk Management warns when you reach it.'],
  ['Whale % pill','Which way big trades and liquidations lean in the last 60s, as a rough % (estimate).'],
- ['PTB line colour','The price-to-beat line on the chart: Up colour while price is above it, Down colour below it.'],
+ ['PTB line colour','The price-to-beat line on the chart: Up colour while price is above it, Down colour below it. Turn off Settings > Chart > Coloured PTB line for a white dashed line instead.'],
  ['Spoof','A big order pulled just before price reaches it, often placed to mislead.']];
 /* t648: old-design terms hidden from the v2 Dictionary (kept in the page, not deleted) */
 var OLD=/^(lock strip|action view\b)/i;
@@ -4801,8 +4801,8 @@ function tick(){if(!box||!ch)return;ui();var now=Date.now()/1000;
    dKey=k;if(first&&a.length){var n=phone.matches?60:100;ch.timeScale().setVisibleLogicalRange({from:a.length-n,to:a.length+3});}}
   else if(last){cS.update(barOf(last));if(B1){var i=B1.mid.length-1;sU1.update(B1.up[i]);sL1.update(B1.lo[i]);sV.update(B1.mid[i]);sU2.update(B2.up[i]);sL2.update(B2.lo[i]);}}}catch(e){dKey='';}
  try{if(ptbB!=null){/* t672: PTB line takes the Up colour while price is above it and the Down colour below it (yellow until there is a price) */
-   var pcs=getComputedStyle(D.body),pUp=(pcs.getPropertyValue('--v2uT')||'').trim()||'#60a5fa',pDn=(pcs.getPropertyValue('--v2dT')||'').trim()||'#a1a1aa',pCol=!last?'#eab308':(last.c>=ptbB?pUp:pDn);
-   if(!ptbLn)ptbLn=cS.createPriceLine({price:ptbB,color:pCol,lineWidth:2,lineStyle:ptbT?2:0,axisLabelVisible:false,title:''});else ptbLn.applyOptions({price:ptbB,lineStyle:ptbT?2:0,color:pCol,lineWidth:2});}else if(ptbLn){cS.removePriceLine(ptbLn);ptbLn=null;}}catch(e){}
+   var pcs=getComputedStyle(D.body),pUp=(pcs.getPropertyValue('--v2uT')||'').trim()||'#60a5fa',pDn=(pcs.getPropertyValue('--v2dT')||'').trim()||'#a1a1aa',pCol=!last?'#eab308':(last.c>=ptbB?pUp:pDn),pW=!!offs().ptbclr,pSt=pW||ptbT?2:0;if(pW)pCol='#f4f4f5';/* t683: Settings > Chart > Coloured PTB line off = white dashed */
+   if(!ptbLn)ptbLn=cS.createPriceLine({price:ptbB,color:pCol,lineWidth:2,lineStyle:pSt,axisLabelVisible:false,title:''});else ptbLn.applyOptions({price:ptbB,lineStyle:pSt,color:pCol,lineWidth:2});}else if(ptbLn){cS.removePriceLine(ptbLn);ptbLn=null;}}catch(e){}
  /* header */
  var pe=D.getElementById('v2PxP');pe.textContent=last?'$'+n2(last.c,2):'\u2014';
  var ge=D.getElementById('v2PxG');if(last&&ptbB!=null){var gp=last.c-ptbB;ge.textContent=(gp>=0?'+':'\u2212')+n2(Math.abs(gp),2)+(ptbT?' vs ~PTB':' vs PTB');ge.className='v2PxG '+(gp>=0?'up':'dn');}else{ge.textContent='\u2014 vs PTB';ge.className='v2PxG';}
@@ -4825,7 +4825,7 @@ function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.time
  /* right-axis tags: never overlap (sorted by y, pushed apart by tag height + 2px, kept inside the pane) */
  var T=[];if(!o.axis){var i3=B1?B1.mid.length-1:-1;
   if(last)T.push({k:'last '+(last.c>=last.o?'up':'dn'),v:last.c,h:'<b>'+fmtTag(last.c)+'</b>'+(o.cd?'':'<i>'+mss(tf-(Date.now()/1000%tf))+'</i>')});
-  if(ptbB!=null)T.push(ptbT?{k:'ptb tmp',v:ptbB,h:'<i>~PTB</i><b>'+fmtTag(ptbV)+'</b>',t:'Temporary price to beat until the official one arrives: '+(TMP.src==='tw'?'60s Chainlink average before the window start ('+TMP.n+' prints)':'first Chainlink price of this window (only '+TMP.n+' of 45 prints before the start)')+': '+n2(ptbV,2)}:{k:'ptb'+(last?(last.c>=ptbB?' pu':' pd'):''),v:ptbB,h:'<b>'+fmtTag(ptbV)+'</b>',t:'PTB '+n2(ptbV,2)});
+  if(ptbB!=null)T.push(ptbT?{k:'ptb tmp',v:ptbB,h:'<i>~PTB</i><b>'+fmtTag(ptbV)+'</b>',t:'Temporary price to beat until the official one arrives: '+(TMP.src==='tw'?'60s Chainlink average before the window start ('+TMP.n+' prints)':'first Chainlink price of this window (only '+TMP.n+' of 45 prints before the start)')+': '+n2(ptbV,2)}:{k:'ptb'+(offs().ptbclr?' pw':last?(last.c>=ptbB?' pu':' pd'):''),v:ptbB,h:'<b>'+fmtTag(ptbV)+'</b>',t:'PTB '+n2(ptbV,2)});
   if(i3>=0&&!o.bands){T.push({k:'band',v:B1.up[i3].value,h:fmtTag(B1.up[i3].value),t:'Upper band'});T.push({k:'band',v:B1.mid[i3].value,h:fmtTag(B1.mid[i3].value),t:'VWAP'});T.push({k:'band',v:B1.lo[i3].value,h:fmtTag(B1.lo[i3].value),t:'Lower band'});}}
  var hs='';T.forEach(function(q,i){hs+='<div class="v2Tag '+q.k+'" data-i="'+i+'" title="'+(q.t||'Last price')+'">'+q.h+'</div>';});tagsEl.innerHTML=hs;tagsEl.style.width=aw+'px';tagsEl.style.height=ph+'px';
  var els=[].slice.call(tagsEl.children),it=els.map(function(e,i){var hh=e.offsetHeight||16,y=Y(T[i].v);if(y==null)y=0;return{e:e,h:hh,top:Math.max(0,Math.min(ph-hh,y-hh/2))};});
@@ -6018,7 +6018,7 @@ function render(){try{rLiveStk();}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
 var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
- ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is']];
+ ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
 var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
@@ -6640,4 +6640,4 @@ html body.v2 td.v2SesN[data-hrs]::after{content:attr(data-hrs);position:absolute
 html body.v2 td.v2SesN[data-hrs].show::after,html body.v2 td.v2SesN[data-hrs]:focus-visible::after{opacity:1;visibility:visible;transform:none}
 html body.v2 .v2MT,html body.v2 .v2MT tbody,html body.v2 .v2MT tr{overflow:visible}
 html body.v2 #v2RMkt .v2TcB,html body.v2 #v2RBest .v2TcB{overflow:visible}
-@media (max-width:700px){html body.v2 .v2BT6 td.mu{white-space:normal;font-size:11px;line-height:1.25}}</style></body></html>
+@media (max-width:700px){html body.v2 .v2BT6 td.mu{white-space:normal;font-size:11px;line-height:1.25}}</style><style id="t683">html body.v2 .v2Tag.ptb.pw{background:#f4f4f5;border-color:#f4f4f5;color:#070707}</style></body></html>
