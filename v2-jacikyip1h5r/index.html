@@ -4646,7 +4646,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
- ['Streak Watch','Streaks of the 0:30 call: Scalp 75\u00a2 (reached 75\u00a2 after the call) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
+ ['Streak Watch','Streaks of the 0:30 call: Scalp 75\u00a2 (reached 75\u00a2 after the call), 85\u00a2 rule (reached 85\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
  ['Scalp streak','Calls in a row whose side reached 75\u00a2 after the call.'],
  ['Flip','A later call in the same window switched to the other side.'],
  ['Flip record','For each lock time, the share of calls that flipped later in the window.'],
@@ -5917,12 +5917,12 @@ var HR6=[[0,2],[2,4],[4,6],[6,8],[8,10],[10,12],[12,14],[14,16],[16,18],[18,20],
 function pc6(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
 function rNew6(rows,AW,set){
  /* Streak counter: Scalp = the 0:30 call reached 75c after the call; 99c rule = won at settlement. Same range as the page filter. */
- var sc=stk6(rows.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),fw=stk6(rows.map(function(r){return !!r.full;}));
+ var sc=stk6(rows.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),s85=stk6(rows.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.85;})),fw=stk6(rows.map(function(r){return !!r.full;}));/* t681: + 85c rule */
  var row0=function(lab,k){var c=k.cur,cv=c?(c.w?'W ':'L ')+c.n:'\u2014';return '<div class="v2SKr"><span class="v2SKl">'+lab+'</span><div class="v2SR4 st"><div><span>Current</span><b class="'+(c?(c.w?'up':'dn'):'')+'">'+cv+'</b><small>'+(c?(c.w?'wins':'losses')+' in a row':'\u00a0')+'</small></div><div><span>Average</span><b>'+(k.aw?k.aw.toFixed(1):'\u2014')+' / '+(k.al?k.al.toFixed(1):'\u2014')+'</b><small>win / loss</small></div><div><span>Longest win</span><b class="up">'+k.bw+'</b><small>in a row</small></div><div><span>Longest loss</span><b class="dn">'+k.bl+'</b><small>in a row</small></div></div></div>';};
  /* t660: Call-log style list: one row per measure, Scalp 75c and 99c rule side by side */
  var cur=function(k){var c=k.cur;return c?'<i class="'+(c.w?'w':'l')+'">'+(c.w?'W ':'L ')+c.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
- var RW=[['Current streak',cur(sc),cur(fw)],['Average win streak',f1(sc.aw),f1(fw.aw)],['Average loss streak',f1(sc.al),f1(fw.al)],['Longest win streak','<b class="up">'+sc.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss streak','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
- set('v2RStkB','<div class="v2RL7 h"><span></span><span>Scalp 75\u00a2</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span></div>';}).join('')+'<div class="v2RN6">Scalp = the 0:30 call reached 75\u00a2 after the call \u00b7 99\u00a2 rule = won at settlement</div>');
+ var RW=[['Current streak',cur(sc),cur(s85),cur(fw)],['Average win streak',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Average loss streak',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win streak','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss streak','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
+ set('v2RStkB','<div class="v2RL7 c4 h"><span></span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('')+'<div class="v2RN6">Scalp = the 0:30 call reached 75\u00a2 after the call \u00b7 85\u00a2 rule = reached 85\u00a2 \u00b7 99\u00a2 rule = won at settlement</div>');
  /* Best time per market: over ALL saved windows, the 1- or 2-hour block (your time zone) inside each session with the best and steadiest 0:30 result
     at 85c (score = lower 90% bound of the hit rate, needs 20+ calls on 3+ days), then that block's 0:30 / 1:30 / 3:00 hit rates at the Hit rate goal. */
  var G=+(g('gb2.hitGoal')||85);if([75,85,99].indexOf(G)<0)G=85;var fH=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),fh=function(h){h=(h+24)%24;return (h%12||12)+(h<12?'a':'p');};
@@ -5995,14 +5995,14 @@ var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:r
    (same rules as Records: Scalp 75c = 0:30 call reached 75c after the call, 99c rule = won at settlement). The old card body is hidden, not removed. */
 function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb)hb.textContent='Streak Watch';}
  var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600,A=allWin6().filter(function(x){return +x.w>=t0;}),R30=[];A.forEach(function(x){var r=st6(x,'30');if(r)R30.push(r);});
- var sc=stk6(R30.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),fw=stk6(R30.map(function(r){return !!r.full;}));
+ var sc=stk6(R30.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.75;})),s85=stk6(R30.filter(function(r){return r.mx!=null;}).map(function(r){return r.mx+1e-9>=0.85;})),fw=stk6(R30.map(function(r){return !!r.full;}));
  var cur=function(k){var q=k.cur;return q?'<i class="'+(q.w?'w':'l')+'">'+(q.w?'W ':'L ')+q.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
- var RW=[['Current',cur(sc),cur(fw)],['Avg win',f1(sc.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
- var h='<div class="v2RL7 h"><span>'+R30.length+' call'+(R30.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span></div>';}).join('');
+ var RW=[['Current',cur(sc),cur(s85),cur(fw)],['Avg win',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
+ var h='<div class="v2RL7 c4 h"><span>'+R30.length+' call'+(R30.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('');
  /* t679: market run-over. The streaks above run from when the first market opened; these keep the first market, the overlap and the market it ran into apart */
  var ch=(ss&&ss.chain)||[];if(ch.length){var AW=allWin6(),nowS=Date.now()/1000;h+='<div class="v2MC"><div class="v2MCh">Market run-over</div>'+ch.map(function(c){var e=c.e||nowS+1,R=[];AW.forEach(function(x){var w=+x.w;if(w>=c.s&&w<e){var r=st6(x,'30');if(r)R.push(r);}});
-  var sw=0,sn=0,fw2=0;R.forEach(function(r){if(r.mx!=null){sn++;if(r.mx+1e-9>=0.75)sw++;}if(r.full)fw2++;});var live=!c.e||c.e>nowS;
-  return '<div class="v2RL7 v2MCr'+(c.k==='ov'?' ov':'')+'"><span><b>'+esc(c.name)+'</b><small>'+c.role+(live?' \u00b7 now':' \u00b7 closed')+'</small></span><span title="Scalp 75\u00a2 wins\u2013losses">'+(sn?sw+'\u2013'+(sn-sw):'\u2014')+'</span><span title="99\u00a2 rule wins\u2013losses">'+(R.length?fw2+'\u2013'+(R.length-fw2):'\u2014')+'</span></div>';}).join('')+'</div>';}
+  var sw=0,sn=0,fw2=0,s8=0;R.forEach(function(r){if(r.mx!=null){sn++;if(r.mx+1e-9>=0.75)sw++;if(r.mx+1e-9>=0.85)s8++;}if(r.full)fw2++;});var live=!c.e||c.e>nowS;
+  return '<div class="v2RL7 c4 v2MCr'+(c.k==='ov'?' ov':'')+'"><span><b>'+esc(c.name)+'</b><small>'+c.role+(live?' \u00b7 now':' \u00b7 closed')+'</small></span><span title="Scalp 75\u00a2 wins\u2013losses">'+(sn?sw+'\u2013'+(sn-sw):'\u2014')+'</span><span title="85\u00a2 rule wins\u2013losses">'+(sn?s8+'\u2013'+(sn-s8):'\u2014')+'</span><span title="99\u00a2 rule wins\u2013losses">'+(R.length?fw2+'\u2013'+(R.length-fw2):'\u2014')+'</span></div>';}).join('')+'</div>';}
  if(bd.innerHTML!==h)bd.innerHTML=h;}
 function render(){try{rLiveStk();}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{RND[k]();}catch(e){}}try{rRec();}catch(e){}}
 /* ---------- Settings panel ---------- */
@@ -6180,7 +6180,7 @@ var G=[
  ['Range','Current Market (this session) / 7 days / All.'],
  ['Market table','Win rate per session at 75 / 85 / 95¢ and full win, with the two overlaps and Weekend as their own rows.'],
  ['Best time per market','The steadiest 1–2 hours for each session, with 0:30 / 1:30 / 3:00 hit rates. Filter 3 days / 1 month / All.'],
- ['Streak Watch','Scalp 75¢ and 99¢ rule streaks for the range picked.'],
+ ['Streak Watch','Scalp 75¢, 85¢ rule and 99¢ rule streaks for the range picked.'],
  ['Flip record','How often each lock time’s call switched side later in the window.'],
  ['Call log','Every window: entry, 75¢ / 85¢ scalp, Flip, result. “Won ~” = not confirmed yet.']]],
 ['Test tab',[
@@ -6612,7 +6612,13 @@ html body.v2 .v2HRh2{flex-wrap:nowrap;min-width:0;overflow:hidden}
 @container v2hr (max-width:419px){html body.v2 .v2HRg:not(.top5){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style><style id="t679">.v2MC{margin-top:8px;padding-top:8px;border-top:1px solid var(--v2ln,#1f1f23)}
 .v2MCh{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a1a1aa;margin:0 0 2px}
-.v2MCr>span:first-child{display:flex;flex-direction:column;gap:1px;min-width:0}.v2MCr>span:first-child b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2MCr>span:first-child{display:flex;flex-direction:column;gap:1px;min-width:0}.v2MCr>span:first-child b{font-weight:600;white-space:normal;line-height:1.25}
 .v2MCr>span:first-child small{font-size:10.5px;color:#a1a1aa}.v2MCr.ov>span:first-child b{color:var(--v2uT,#60a5fa)}
 .v2MCr>span:not(:first-child){font-variant-numeric:tabular-nums}
-html body.v2 #v2LiveR #v2Rec>.v2LcB.v2RecSK{max-height:none;overflow:visible}</style></body></html>
+html body.v2 #v2LiveR #v2Rec>.v2LcB.v2RecSK{max-height:none;overflow:visible}</style><style id="t681">html body.v2 .v2RL7.c4{grid-template-columns:minmax(0,1fr) 76px 76px 76px}
+@media (max-width:700px){html body.v2 .v2RL7.c4{grid-template-columns:minmax(0,1fr) 62px 62px 62px;gap:6px}}
+@media (max-width:360px){html body.v2 .v2RL7.c4{grid-template-columns:minmax(0,1fr) 54px 54px 54px;gap:4px;font-size:11.5px}html body.v2 .v2RL7.c4 i{padding:3px 5px}}
+html body.v2 .v2RL7.c4.h>span{white-space:nowrap}
+html body.v2 #v2Rec .v2RecSK .v2RL7.c4{grid-template-columns:minmax(0,1fr) 66px 66px 66px;gap:6px}
+@media (max-width:360px){html body.v2 #v2Rec .v2RecSK .v2RL7.c4{grid-template-columns:minmax(0,1fr) 56px 56px 56px;gap:4px;font-size:11.5px}}
+@media (max-width:700px){html body.v2 #v2Rec .v2RecSK .v2RL7.c4.h>span:first-child{overflow:hidden;text-overflow:ellipsis}}</style></body></html>
