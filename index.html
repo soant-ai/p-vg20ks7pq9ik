@@ -5947,17 +5947,17 @@ var SPN={wk:-1,m:{}};function sesSpans(){var now=Date.now()/1000,wk=Math.floor(n
 var SHOWK=null;function sesCell(key,lab,extra,tb){var h=sesSpans()[key]||'',id=(tb||'m')+':'+key;return '<td class="v2SesN'+(SHOWK===id?' show':'')+'" data-k="'+id+'"'+(h?' data-hrs="'+esc(h)+'" title="'+esc(lab+': '+h)+'" tabindex="0"':'')+'>'+lab+(extra||'')+'</td>';}
 
 /* A window just closed is added as soon as Polymarket has published the result (resolved outcome, or its open and close). Chainlink is only a ~ stand-in after 90s, and it never replaces a Polymarket row. */
-function provRows(S,by){var out=[],now=Date.now()/1000;try{(S.pend||[]).forEach(function(pw){var w=+pw.w;if(!(w>0)||by.has(w)||now<w+302)return;
+function provRows(S,by){var out=[],now=Date.now()/1000;try{(S.pend||[]).forEach(function(pw){var w=+pw.w,ex0=by.get(w);if(!(w>0)||(ex0&&ex0.st&&ex0.st['30'])||now<w+302)return;/* t707: a row with a result but no call stamps yet (Polymarket result saved first) still gets this window's live stamps */
   var ev=S.pmEv&&S.pmEv[w],ev2=S.pmEv&&S.pmEv[w+300],ptb=(ev&&ev.ptb!=null)?ev.ptb:pw.ptb,fin=null,poly=false;
   if(ev&&ev.fin!=null){fin=ev.fin;poly=true;}else if(ev2&&ev2.ptb!=null){fin=ev2.ptb;poly=true;}
-  var res=ev&&ev.res!=null?ev.res:null,known=res!=null||(ptb>0&&fin>0);
+  var res=ev&&ev.res!=null?ev.res:(ex0&&ex0.up!=null?+ex0.up:null),known=res!=null||(ptb>0&&fin>0);
   if(!known){if(now<w+300+90||!(ptb>0))return;if(typeof W.clTw==='function')fin=W.clTw(w+300);if(!(fin>0))return;if(Math.abs(fin-ptb)/ptb<0.0003)return;/* t702 (Claude, Dec 16): too close to call on the stand-in price; wait for Polymarket so a win never shows as a loss and flips back */}
   var up=res!=null?+res:(fin>=ptb?1:0),st={};for(var k in (pw.stamps||{})){var x=pw.stamps[k];if(!x||!x.side)continue;var hit=(x.side==='UP')===(up===1)?1:0;
    st[k]=[x.side,x.p!=null?+(x.p*100).toFixed(1):null,x.dash?1:0,'me',x.dash?null:hit,null,hit,0,null,null,null,x.mu!=null?+(x.mu*100).toFixed(1):null,null,x.mf&&x.mf.h!=null?[x.mf.a,x.mf.h,x.mf.l,x.mf.h2==null?null:x.mf.h2]:null,{lx:x.lx||null,a:x.mf?x.mf.a:null}];}
   out.push({w:w,up:up,upSrc:known?'pm':'calc',upHow:res!=null?'res':(poly?'px':null),ptb:ptb,ptbSrc:(ev&&ev.ptb!=null)?'poly':(pw.ptbSrc||null),fin:fin,finSrc:poly?'poly':null,st:st,prov:known?0:1});});}catch(e){}return out;}
 var RM6={k:'',t:0,by:null};
 function rowMap6(){var S=W.__gbS||{},k=(S.pmRev||0)+'|'+(S.pvRec&&S.pvRec.updatedMs||0)+'|'+(S.log?S.log.length:0)+'|'+(HIST?HIST.length:0);if(RM6.by&&RM6.k===k&&Date.now()-RM6.t<400)return RM6.by;
- var by=typeof mergeRecMap==='function'?mergeRecMap():new Map();provRows(S,by).forEach(function(r){if(!by.has(+r.w))by.set(+r.w,r);});RM6={k:k,t:Date.now(),by:by};return by;}
+ var by=typeof mergeRecMap==='function'?mergeRecMap():new Map();provRows(S,by).forEach(function(r){var ex=by.get(+r.w);if(!ex){by.set(+r.w,r);return;}/* t707 (Claude, Dec 16): the result row exists but has no call stamps yet: add the live stamps, keep its official result */ex.st=Object.assign({},r.st||{},ex.st||{});if(ex.up==null&&r.up!=null){ex.up=r.up;ex.prov=r.prov;}});RM6={k:k,t:Date.now(),by:by};return by;}
 function recRows6(){var by=rowMap6(),skip=[],out=[];by.forEach(function(x,w){if(!x||x.up==null)return;var a=x.st&&x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:+w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=!!(typeof wonCall==='function'&&wonCall(a,x.up)),mx=typeof histReach==='function'?histReach(x,'30',sd).mx:null;
   if(frz6(x))mx=null;var en=Array.isArray(a[13])&&a[13][0]!=null?+a[13][0]:(a[14]&&a[14].a!=null?+a[14].a:null);
   out.push({w:+w,sd:sd,full:full,mx:mx,en:en>0&&en<=1?en:null,prov:x.prov?1:0});});
