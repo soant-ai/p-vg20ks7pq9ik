@@ -5639,7 +5639,7 @@ var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-dig
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
- ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
+ ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5670,7 +5670,9 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
- cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','old Records card');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
+ cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
+ /* t685: Risk Management (Test tab) can be added to Live as a small window; the real card is moved in, never copied */
+ cards.risk=card5('v2LiveRisk','Risk Management','this device');CELL.risk=cell(cards.risk,2,'risk');
  /* t655: Testing notes half-width button (4 <-> 2 columns, per device). Both sizes sit on the same 8-column grid, so they line up with the other windows. */
  (function(){var hd=cards.notes.querySelector('.v2LcH'),bt=D.createElement('button');bt.type='button';bt.className='v2NtW';
   function lab(){var h=CELL.notes.classList.contains('v2C2');bt.textContent=h?'\u2194':'\u2192\u2190';bt.title=h?'Full width':'Half width';bt.setAttribute('aria-label',bt.title);}
@@ -5678,7 +5680,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
   lab();hd.appendChild(bt);})();
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
- ['chart','status','call','locks','record','lead','prices','last10','hits','notes','recdet','flow','trades'].forEach(function(id){var c=CELL[id];c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
+ ['chart','status','call','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
  var ia=ix('agree'),i15=ix('m15'),i1=ix('m1');cMx.style.order=Math.min(ia,i15,i1);agreeC.style.order=ia;P15.style.order=i15;P1m.style.order=i1;
  agreeC.classList.toggle('v2Off',!L.on.agree);P15.classList.toggle('v2Off',!L.on.m15);P1m.classList.toggle('v2Off',!L.on.m1);
  var n=(L.on.m15?1:0)+(L.on.m1?1:0);G2.classList.toggle('one',n===1);G2.classList.toggle('v2Off',n===0);cMx.classList.toggle('v2Off',!L.on.agree&&n===0);
@@ -5686,9 +5688,9 @@ function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order
  setTimeout(function(){try{W.dispatchEvent(new Event('resize'));}catch(e){}tickAll();sched();},40);}
 /* t629: reparent the real Testing card / Records detail section into their Live window while that window is on, and back home (a placeholder comment keeps the spot) on the desktop Test tab or when switched off. One copy at a time = no duplicate ids. */
 var HM={};
-function hostFind(id){var h=HM[id]||(HM[id]={});if(h.el)return h.el;var e=null;if(id==='notes')e=$('testCard');else{var tr=$('v2TestR');if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')e=sm.parentNode;});}if(e)h.el=e;return e;}
+function hostFind(id){var h=HM[id]||(HM[id]={});if(h.el)return h.el;var e=null;if(id==='notes')e=$('testCard');else if(id==='risk')e=$('v2Risk');else{var tr=$('v2TestR');if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')e=sm.parentNode;});}if(e)h.el=e;return e;}
 function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab')==='Test'&&!phone.matches;
- ['notes','recdet'].forEach(function(id){var el=hostFind(id),h=HM[id];if(!el||!cards[id])return;var want=!!L.on[id]&&!testVis,bd2=cards[id].querySelector('.v2LcB');
+ ['notes','risk','recdet'].forEach(function(id){var el=hostFind(id),h=HM[id];if(!el||!cards[id])return;var want=!!L.on[id]&&!testVis,bd2=cards[id].querySelector('.v2LcB');
   if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
   else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
 function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
@@ -6456,7 +6458,8 @@ function build(){var w=D.querySelector('body>.wrap'),tc=D.getElementById('testCa
   +'<div class="v2RkW" id="v2RkW" hidden></div>'
   +'<div class="v2RkB"><button type="button" id="v2RkUndo">↩ Undo</button><button type="button" id="v2RkRst">Reset</button><span id="v2RkSt" class="st"></span></div>'
   +'<div class="v2RkL" id="v2RkL"></div><div class="v2RkN">Saved on this device only</div>';
- w.insertBefore(c,w.querySelector(':scope>footer'));setInterval(function(){var ww=D.querySelector('body>.wrap');if(ww&&c.parentNode!==ww)ww.insertBefore(c,ww.querySelector(':scope>footer'));},1500);/* keep it a direct .wrap child */
+ w.insertBefore(c,w.querySelector(':scope>footer'));setInterval(function(){var ww=D.querySelector('body>.wrap');if(ww&&c.parentNode!==ww&&!c.closest('#v2LiveRisk'))ww.insertBefore(c,ww.querySelector(':scope>footer'));},1500);
+ (function fx(){if(c.closest('#v2LiveRisk')&&c.classList.contains('cmpOn'))c.classList.remove('cmpOn');setTimeout(fx,400);})();/* t685: the old phone compact mode must not collapse it inside the Live window *//* t685: unless it is shown in the Live window *//* keep it a direct .wrap child */
  var $=function(i){return D.getElementById(i);},msg=null;
  function snap(){H.push(JSON.stringify(rd()));if(H.length>30)H.shift();}
  function num(el){var v=String(el.value||'').replace(/[$,\s]/g,'');if(v==='')return null;var n=parseFloat(v);return isFinite(n)&&n>=0?n:NaN;}
@@ -6522,7 +6525,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
    top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
-var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes'];
+var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
 function want(){return MQ.matches&&!(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}
 function mk(R,id,cls){var e=D.getElementById(id);if(!e){e=D.createElement('div');e.id=id;e.className=cls;}return e;}
@@ -6535,12 +6538,14 @@ function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var
   /* anything new that is not placed yet goes to the small grid */[].forEach.call(R.querySelectorAll(':scope>.v2Cell'),function(e){G.appendChild(e);});
   /* pack the small grid: notes is 2 wide (1 when half), and the last window of a row that is not full stretches to fill it, so no holes */
   var V=[].filter.call(G.children,function(e){return !e.classList.contains('v2Off');}).sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0);});G.classList.toggle('v2Empty',!V.length);
-  var col=0,prev=null,SP=new Map();V.forEach(function(e){var sp=e.id==='v2Cell_notes'&&!e.classList.contains('v2C2')?2:1;if(col+sp>3){if(prev)SP.set(prev,SP.get(prev)+(3-col));col=0;}SP.set(e,sp);col+=sp;prev=e;if(col===3)col=0;});
-  if(prev&&col>0)SP.set(prev,SP.get(prev)+(3-col));
+  /* t685: Risk Management keeps the half-width notes size (1 slot): a row's leftover space goes to another window in that row instead */
+  var col=0,row=[],SP=new Map(),fillRow=function(){if(!row.length||col===0||col>=3)return;var r=row.filter(function(x){return x.id!=='v2Cell_risk';}),t=r.length?r[r.length-1]:null;if(t)SP.set(t,SP.get(t)+(3-col));};
+  V.forEach(function(e){var sp=e.id==='v2Cell_notes'&&!e.classList.contains('v2C2')?2:1;if(col+sp>3){fillRow();col=0;row=[];}SP.set(e,sp);col+=sp;row.push(e);if(col===3){col=0;row=[];}});
+  fillRow();
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
  else if(ON){ON=false;R.classList.remove('v2Fx');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
-  ['chart','mx','status','call','locks','record','lead','prices','last10','hits','notes','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
+  ['chart','mx','status','call','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
 setInterval(function(){if(!D.hidden)try{apply();}catch(e){}},700);try{MQ.addEventListener('change',apply);}catch(e){}})();
@@ -6640,4 +6645,46 @@ html body.v2 td.v2SesN[data-hrs]::after{content:attr(data-hrs);position:absolute
 html body.v2 td.v2SesN[data-hrs].show::after,html body.v2 td.v2SesN[data-hrs]:focus-visible::after{opacity:1;visibility:visible;transform:none}
 html body.v2 .v2MT,html body.v2 .v2MT tbody,html body.v2 .v2MT tr{overflow:visible}
 html body.v2 #v2RMkt .v2TcB,html body.v2 #v2RBest .v2TcB{overflow:visible}
-@media (max-width:700px){html body.v2 .v2BT6 td.mu{white-space:normal;font-size:11px;line-height:1.25}}</style><style id="t683">html body.v2 .v2Tag.ptb.pw{background:#f4f4f5;border-color:#f4f4f5;color:#070707}</style></body></html>
+@media (max-width:700px){html body.v2 .v2BT6 td.mu{white-space:normal;font-size:11px;line-height:1.25}}</style><style id="t683">html body.v2 .v2Tag.ptb.pw{background:#f4f4f5;border-color:#f4f4f5;color:#070707}</style><style id="t685">/* Risk Management inside its Live window: the Live card supplies the frame and title, the real card keeps its P&L header line */
+html body.v2 #v2LiveRisk>.v2LcH{display:none}
+html body.v2 #v2LiveRisk>.v2LcB{padding:0}
+html body.v2 #v2LiveRisk #v2Risk{display:block!important;background:transparent;border:0;border-radius:0;padding:0;margin:0}
+html body.v2 #v2LiveRisk .v2RkH b{font-size:14px}
+html body.v2 #v2LiveRisk .v2RkI,html body.v2 #v2LiveRisk .v2RkLm{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.v2 #v2LiveRisk .v2RkI>button{grid-column:1/-1}
+html body.v2 #v2LiveRisk input{min-width:0;width:100%}
+html body.v2 #v2LiveRisk .v2RkLr{min-width:0}</style><style id="t686">/* t686 (Claude, Dec 15): Records detail window restyled to the v2 look; the SCALP paper call is hidden there (hidden, not removed: its code keeps running).
+   Applies to the Live window and the Test > Records detail section. Display only. */
+html body.v2 .v2SecB #scCall,html body.v2 #v2LiveRecD #scCall{display:none!important}
+html body.v2 #v2LiveRecD .v2note2{display:none}
+html body.v2 #v2LiveRecD #recCard{display:block!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html body.v2 #v2LiveRecD #recCard::after,html body.v2 .v2SecB #recCard::after{display:none!important}
+html body.v2 #v2LiveRecD #recCard>h3{display:none!important}
+html body.v2 #v2LiveRecD #ptBody{display:block!important}
+html body.v2 #v2LiveRecD details.v2Sec>summary{display:none}
+html body.v2 #v2LiveRecD details.v2Sec{border:0;background:transparent;padding:0;margin:0}
+html body.v2 #v2LiveRecD .v2SecB{padding:0;border:0;background:transparent}
+/* sub-tabs as one segmented pill row */
+html body.v2 #v2LiveRecD .rtabs{display:flex;flex-wrap:wrap;gap:4px;background:#16161a;border:1px solid #1f1f23;border-radius:12px;padding:4px;margin:0 0 12px}
+html body.v2 #v2LiveRecD .rtabs button{border:0!important;background:transparent!important;color:#a1a1aa!important;font:600 12.5px Inter,sans-serif!important;padding:7px 12px!important;border-radius:9px!important;min-height:32px;cursor:pointer}
+html body.v2 #v2LiveRecD .rtabs button.on{background:#2a2a30!important;color:#f4f4f5!important}
+html body.v2 #v2LiveRecD .rtabs button[data-p="scalp"]{display:inline-block}
+/* boxes, rows, tables */
+html body.v2 #v2LiveRecD .rbx{background:#121215;border:1px solid #1f1f23;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+html body.v2 #v2LiveRecD .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:500 13px/1.4 Inter,sans-serif;color:#e4e4e7}
+html body.v2 #v2LiveRecD .kv b{font-weight:700;color:#f4f4f5;font-variant-numeric:tabular-nums}
+html body.v2 #v2LiveRecD .mu,html body.v2 #v2LiveRecD [data-x]{color:#8b8b94!important}
+html body.v2 #v2LiveRecD .tsc{overflow-x:auto;margin-top:8px}
+html body.v2 #v2LiveRecD table{width:100%;border-collapse:separate;border-spacing:0;font:500 12.5px/1.35 Inter,sans-serif;font-variant-numeric:tabular-nums}
+html body.v2 #v2LiveRecD table th{font:600 10.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8b8b94;text-align:center;padding:6px 6px;border-bottom:1px solid #1f1f23;background:transparent}
+html body.v2 #v2LiveRecD table td{text-align:center;padding:7px 6px;border-bottom:1px solid #1a1a1e;color:#f4f4f5;background:transparent}
+html body.v2 #v2LiveRecD table tr:last-child td{border-bottom:0}
+/* source pills + buttons */
+html body.v2 #v2LiveRecD button.b,html body.v2 #v2LiveRecD [data-r]{height:32px;padding:0 12px;border-radius:9px;border:1px solid #2a2a30!important;background:#16161a!important;color:#d4d4d8!important;font:600 12px Inter,sans-serif!important;cursor:pointer}
+html body.v2 #v2LiveRecD [data-r].on{background:#2a2a30!important;color:#f4f4f5!important;border-color:#3f3f46!important}
+html body.v2 #v2LiveRecD #botB{margin:8px 0;color:#a1a1aa}
+html body.v2 #v2LiveRecD .rp{font:500 13px/1.45 Inter,sans-serif}
+@media (max-width:700px){html body.v2 #v2LiveRecD .rtabs button{padding:6px 9px!important;font-size:12px!important}html body.v2 #v2LiveRecD .rbx{padding:10px}}
+</style>
+<script>/* t686: inside the Live window the old phone compact mode must not collapse the Records card */
+(function(){function fx(){var r=document.getElementById('recCard');if(r&&r.closest('#v2LiveRecD')&&r.classList.contains('cmpOn'))r.classList.remove('cmpOn');setTimeout(fx,500);}fx();})();</script></body></html>
