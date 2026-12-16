@@ -6797,7 +6797,8 @@ html body.v2 #v2Wx .hd b.t{font:700 12px/1.2 Inter,sans-serif;color:#f4f4f5;min-
 html body.v2 #v2Wx .hd .set{margin-left:auto;font:700 11px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #52525b;border-radius:7px;padding:5px 8px;cursor:pointer}
 html body.v2 #v2Wx .hd .set:hover,html body.v2 #v2Wx .hd .x:hover{background:#3f3f46}
 html body.v2 #v2Wx .hd .x{font:700 14px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #3f3f46;border-radius:7px;width:26px;height:24px;cursor:pointer}
-html body.v2 #v2Wx .sum{padding:0 8px 6px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* flex:none: overflow:hidden would otherwise make min-height:auto resolve to 0, so a long order list shrinks this line below its text */
+html body.v2 #v2Wx .sum{flex:none;padding:0 8px 6px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.v2 #v2Wx .sum .up{color:var(--v2uT)}html body.v2 #v2Wx .sum .dn{color:var(--v2dT)}
 html body.v2 #v2Wx .ls{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
 html body.v2 #v2Wx .r{display:grid;grid-template-columns:34px 28px minmax(0,1fr) 26px;gap:3px;align-items:center;height:18px;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
