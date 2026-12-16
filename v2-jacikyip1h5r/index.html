@@ -4791,7 +4791,7 @@ function setYs(v,live){ys=v;if(!live)s('gb2.ystretch',String(v));if(ch)ch.priceS
 function ui(){if(!box)return;[].forEach.call(box.querySelectorAll('#v2PxTf button'),function(b){b.classList.toggle('on',+b.getAttribute('data-tf')===tf);});
  [].forEach.call(box.querySelectorAll('#v2PxSc button'),function(b){b.classList.toggle('on',b.getAttribute('data-sc')===scale);});var y=D.getElementById('v2PxYs');if(y)y.textContent=ysTxt(ys);
  var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);
- box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);
+ box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);box.classList.toggle('offWhales',!!o.whales);
  if(sU1){var bOn=!o.bands,b2On=bOn&&!o.band2;sU1.applyOptions({visible:bOn});sL1.applyOptions({visible:bOn});sV.applyOptions({visible:bOn});sU2.applyOptions({visible:b2On});sL2.applyOptions({visible:b2On});}}
 function barOf(c){return{time:c.t,open:c.o,high:c.h,low:c.l,close:c.c};}
 function tick(){if(!box||!ch)return;ui();var now=Date.now()/1000;
@@ -4835,7 +4835,8 @@ function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.time
  /* volume strip: one bar per candle, direction colour at 55% */
  if(!o.vol){var vw=D.getElementById('v2PxC').clientWidth,vh=phone.matches?30:36,vx=dpr(vol,vw,vh),bs=(ts.options().barSpacing||6),bw=Math.max(1,bs*0.7),mx=0,vis=[];var p2=pal();
   for(var k2=0;k2<DATA.length;k2++){var c=DATA[k2],cx=X(c.t);if(cx==null||cx<-bs||cx>pw+bs)continue;vis.push([cx,c]);if(c.v>mx)mx=c.v;}
-  vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}}
+  vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}
+ try{if(W.__gbWhaleDraw)W.__gbWhaleDraw(X,Y,pw,ph);}catch(e){}}
 function start(){if(started)return;if(!mk()&&!D.getElementById('v2Px'))return;started=1;syncMl2();setTf(tf,false);ui();setInterval(function(){if(!D.hidden)tick();},250);setInterval(function(){if(!D.hidden)drawOv();},250);
  W.__gbV2Px={tick:tick,state:function(){return{tf:tf,scale:scale,ys:ys,n:DATA.length,last:last&&last.c,ptb:ptbV,ptbB:ptbB,ptbTmp:ptbT,ptbSrc:ptbT?TMP.src:'official',ptbN:TMP.n,ptbDash:ptbLn?ptbLn.options().lineStyle:null,bands:!!B1};}};}
 if(W.__gbS)start();else W.addEventListener('gb2:unlocked',function(){setTimeout(start,50);});
@@ -5596,7 +5597,7 @@ html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar,html body.v2 #v2LTr>.v2TcB
 html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar-thumb,html body.v2 #v2LTr>.v2TcB::-webkit-scrollbar-thumb,html body.v2 #v2RLog>.v2TcB::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:6px}
 html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar-track,html body.v2 #v2LTr>.v2TcB::-webkit-scrollbar-track,html body.v2 #v2RLog>.v2TcB::-webkit-scrollbar-track{background:transparent}
 html body.v2 #v2LiveR #v2Ls>.v2LcB{max-height:210px;height:210px}/* fixed: growing status lines scroll inside, the card never changes size */
-html body.v2 #v2LiveR #v2Call>.v2LcB{max-height:400px}
+html body.v2 #v2LiveR #v2Call>.v2LcB{height:312px;max-height:312px}/* t664: fixed — checks, prices and extra lines scroll inside, the card never changes size */
 html body.v2 #v2LiveR #v2Locks>.v2LcB{max-height:520px}
 html body.v2 #v2LiveR #v2Rec>.v2LcB{max-height:260px}
 html body.v2 #v2LiveR #v2Lead>.v2LcB{max-height:220px}
@@ -5821,10 +5822,11 @@ function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>
    (size summed, price = size-weighted average), flushed 50ms after it starts. Orders >= $100K are listed; liquidations grouped the same way, >= $66K.
    Markets: Binance spot (page feed), Binance USDT perp, Bybit USDT perp, OKX perp + spot, Coinbase spot. Display only. */
 var AGM={};function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();t=t>0&&Math.abs(t-now)<10000?t:now;
+ try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
  if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
 function aggOut(a){if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
 setInterval(function(){var now=Date.now();for(var k in AGM){var a=AGM[k];if(a&&now>a.exp){aggOut(a);delete AGM[k];}}},50);
-var XS={};/* exchange status: 1 = connected */
+var XS={};/* exchange status: 1 = connected */W.__gbV2XS=XS;/* t665: chart bubbles read which sockets are open. Display only. */
 function btHook(){var F=W.__gbFLOW;if(!F||F.__v2h)return !!F;F.__v2h=1;var now=Date.now();F.forEach(function(x){if(x&&x.p>0&&now-x.t<3600e3)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t);});
  var op=F.push;F.push=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];try{if(x&&x.p>0)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t||Date.now());}catch(e){}}return op.apply(this,arguments);};XS.Binance=1;return true;}
 function wsKeep(name,url,onopen,onmsg,ping){var F=0;function go(){var ws,got=0,pi=null;try{ws=new WebSocket(url);}catch(e){F++;setTimeout(go,F>4?300000:15000);return;}
@@ -6020,7 +6022,8 @@ function render(){try{rLiveStk();}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
 var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
- ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is']];
+ ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
+ ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
 var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
@@ -6174,7 +6177,7 @@ var G=[
  ['Quick read','Check price vs the PTB line, then the Call card, then the MACD pill. Agree in the call direction = strongest.'],
  ['Display only','The page never trades for you.']]],
 ['Live tab',[
- ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Pick 1s–5m and Auto / PTB / Window zoom.'],
+ ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Pick 1s–5m and Auto / PTB / Window zoom. Whale bubbles (Settings, Chart) mark 500ms buy and sell buckets of $100k, $1M and $10M or more. The corner shows this window’s net whale flow. Display only.'],
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don’t. Risk meter = chance it fails. Arrow collapses the charts.'],
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
@@ -6687,4 +6690,77 @@ html body.v2 #v2LiveRecD .rp{font:500 13px/1.45 Inter,sans-serif}
 @media (max-width:700px){html body.v2 #v2LiveRecD .rtabs button{padding:6px 9px!important;font-size:12px!important}html body.v2 #v2LiveRecD .rbx{padding:10px}}
 </style>
 <script>/* t686: inside the Live window the old phone compact mode must not collapse the Records card */
-(function(){function fx(){var r=document.getElementById('recCard');if(r&&r.closest('#v2LiveRecD')&&r.classList.contains('cmpOn'))r.classList.remove('cmpOn');setTimeout(fx,500);}fx();})();</script></body></html>
+(function(){function fx(){var r=document.getElementById('recCard');if(r&&r.closest('#v2LiveRecD')&&r.classList.contains('cmpOn'))r.classList.remove('cmpOn');setTimeout(fx,500);}fx();})();</script>
+<style>
+/* t665: aggr-style whale bubbles. Display only. Sits on the price pane and does not change the chart's size or its drag. */
+html body.v2 .v2WhCv{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+html body.v2 .v2WhNet{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:calc(100% - 78px);padding:5px 8px;border-radius:8px;background:rgba(15,15,17,.88);border:1px solid #1f1f23;color:#d4d4d8;font:600 11px/1.2 Inter,sans-serif;pointer-events:auto}
+html body.v2 .v2WhNet[hidden]{display:none!important}
+html body.v2 .v2WhNet>b{font-weight:700;color:#f4f4f5;font-variant-numeric:tabular-nums}
+html body.v2 .v2WhNet>b.up{color:var(--v2uT,#4ade80)}
+html body.v2 .v2WhNet>b.dn{color:var(--v2dT,#f87171)}
+html body.v2 .v2WhNet .fds{display:flex;flex-wrap:wrap;gap:5px 6px;font:600 10px/1 Inter,sans-serif}
+html body.v2 .v2WhNet .fds i{font-style:normal}
+html body.v2 .v2WhNet .fds i.on{color:#d4d4d8}
+html body.v2 .v2WhNet .fds i.fd{color:#52525b}
+html body.v2 #v2Px.offWhales .v2WhNet,html body.v2 #v2Px.offWhales .v2WhCv{display:none!important}
+</style>
+<script>
+/* t665 (v2 test page): aggr-style whale bubbles. DISPLAY ONLY.
+   Trades already arriving for the Whale Tracker list (Binance spot via the page aggTrade feed, Binance USDT perp, Bybit, OKX, Coinbase)
+   are summed into 500ms buckets per side. A bucket of $100k / $1M / $10M+ is a bubble on the price chart. The corner shows net whale flow
+   for the current 5-minute window. Nothing here is written into a call, lock, sim, record, the engine, or the existing price series.
+   Turn off in Settings > Chart > Whale bubbles. A blocked exchange just stays dim; this code opens no sockets of its own. */
+(function(){
+var W=window,D=document,OPEN={},BUB=[],LAST={},T0=Date.now();
+var FEEDS=[['Binance','BN'],['Binance F','BNf'],['Bybit','BY'],['OKX','OKX'],['Coinbase','CB']];
+function off(){try{var o=JSON.parse(localStorage.getItem('gb2.settings')||'{}');return !!(o&&o.off&&o.off.whales);}catch(e){return false;}}
+function exOf(ex){return ex==='OKX spot'?'OKX':ex;}
+W.__gbAgTrade=function(ex,side,p,q,t){
+ if(!(p>0)||!(q>0)||!(t>0)||(side!=='BUY'&&side!=='SELL'))return;
+ LAST[exOf(ex)]=Date.now();
+ var slot=Math.floor(t/500)*500,k=side+'|'+slot,b=OPEN[k],usd=p*q;
+ if(!b)b=OPEN[k]={side:side,t:slot,usd:0,pq:0,q:0};
+ b.usd+=usd;b.pq+=p*q;b.q+=q;
+};
+function flush(now){now=now||Date.now();
+ for(var k in OPEN){var b=OPEN[k];if(b.t+580>now)continue;delete OPEN[k];if(b.usd>=1e5&&b.q>0)BUB.push({side:b.side,t:b.t,usd:b.usd,p:b.pq/b.q});}
+ var old=now-20*60*1000;while(BUB.length&&BUB[0].t<old)BUB.shift();if(BUB.length>600)BUB.splice(0,BUB.length-600);}
+function live(){var a=BUB.slice();for(var k in OPEN){var b=OPEN[k];if(b.usd>=1e5&&b.q>0)a.push({side:b.side,t:b.t,usd:b.usd,p:b.pq/b.q});}return a;}
+function net(){var ws=Math.floor(Date.now()/300000)*300*1000,n=0,v=0,buy=0,sell=0;
+ live().forEach(function(b){if(b.t<ws||b.t>=ws+300000)return;n++;if(b.side==='BUY'){v+=b.usd;buy+=b.usd;}else{v-=b.usd;sell+=b.usd;}});
+ return {net:v,n:n,buy:buy,sell:sell};}
+function feedOn(name){var last=LAST[name]||0;if(last&&Date.now()-last<30000)return true;if(name==='Binance')return false;
+ var xs=W.__gbV2XS;if(!xs||xs[name]!==1)return false;return !last&&Date.now()-T0<20000;}
+function money(v){var a=Math.abs(v),s=v>0?'+':v<0?'\u2212':'';
+ if(a>=1e6)return s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M';if(a>=1e3)return s+'$'+Math.round(a/1e3)+'K';return (v<0?'\u2212':'')+'$'+Math.round(a);}
+function rad(usd){return Math.max(8,Math.min(22,8+6*Math.log10(usd/1e5)));}
+function lab(usd){if(usd>=1e7)return Math.round(usd/1e6)+'M';if(usd>=1e6)return (usd/1e6).toFixed(1)+'M';return '';}
+function cols(){var cs=getComputedStyle(D.body);return {up:(cs.getPropertyValue('--v2u')||'#22c55e').trim()||'#22c55e',dn:(cs.getPropertyValue('--v2d')||'#ef4444').trim()||'#ef4444'};}
+function dpr(c,w,h){var r=Math.min(2,W.devicePixelRatio||1);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.width=w+'px';c.style.height=h+'px';
+ var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return x;}
+function ensure(){var box=D.getElementById('v2PxBox');if(!box)return false;if(D.getElementById('v2WhCv'))return true;
+ var cv=D.createElement('canvas');cv.id='v2WhCv';cv.className='v2WhCv';var pill=D.createElement('div');pill.id='v2WhNet';pill.className='v2WhNet';pill.hidden=true;
+ box.appendChild(cv);box.appendChild(pill);return true;}
+function paint(){var el=D.getElementById('v2WhNet');if(!el)return;if(off()){el.hidden=true;return;}el.hidden=false;
+ var n=net(),cls=n.net>=1e5?'up':n.net<=-1e5?'dn':'',fds=FEEDS.map(function(f){return '<i class="'+(feedOn(f[0])?'on':'fd')+'">'+f[1]+'</i>';}).join('');
+ var h='<b class="'+cls+'">5m net '+money(n.net)+'</b><span class="fds">'+fds+'</span>';
+ if(el._h!==h){el._h=h;el.innerHTML=h;}
+ var title='Net whale flow this 5-minute window (buys minus sells, 500ms buckets of $100k or more, '+n.n+' so far). '+FEEDS.map(function(f){return f[0]+(feedOn(f[0])?' on':' off');}).join(' · ')+'. Display only. Not used in calls.';
+ if(el.title!==title)el.title=title;}
+W.__gbWhaleDraw=function(X,Y,pw,ph){if(!ensure()||!(pw>0)||!(ph>0))return;var cv=D.getElementById('v2WhCv'),x=dpr(cv,pw,ph);flush();paint();if(off()||typeof X!=='function'||typeof Y!=='function')return;
+ var c=cols(),list=live();list.sort(function(a,b){return a.usd-b.usd;});
+ list.forEach(function(b){var xx=X(Math.floor(b.t/1000));if(xx==null||xx<-40||xx>pw+40)return;var yy=Y(b.p);if(yy==null||!isFinite(yy))return;
+  xx+=b.side==='BUY'?-5:5;var r=rad(b.usd),col=b.side==='BUY'?c.up:c.dn;
+  x.beginPath();x.globalAlpha=0.45;x.fillStyle=col;x.arc(xx,yy,r,0,6.2832);x.fill();
+  x.globalAlpha=0.95;x.lineWidth=1.5;x.strokeStyle=col;x.stroke();
+  if(b.usd>=1e7){x.beginPath();x.globalAlpha=0.85;x.lineWidth=1.5;x.arc(xx,yy,r+3.5,0,6.2832);x.stroke();}
+  var t=lab(b.usd);if(t){x.globalAlpha=1;x.fillStyle='#f4f4f5';x.font='700 9px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,xx,yy);}
+  x.globalAlpha=1;});};
+function boot(){if(!ensure())return;paint();}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){setTimeout(boot,400);});else setTimeout(boot,400);
+setInterval(function(){if(D.hidden)return;try{flush();if(D.getElementById('v2WhNet'))paint();}catch(e){}},500);
+W.__gbWhales={state:function(){flush();var n=net();return {off:off(),bubbles:BUB.length,net:n.net,n:n.n,buy:n.buy,sell:n.sell,feeds:FEEDS.map(function(f){return [f[0],feedOn(f[0])];})};},
+ buckets:function(){flush();return BUB.map(function(b){return {side:b.side,t:b.t,usd:Math.round(b.usd),p:+b.p.toFixed(2)};});}};
+})();
+</script></body></html>
