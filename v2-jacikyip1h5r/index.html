@@ -6769,81 +6769,104 @@ W.__gbWhales={state:function(){flush();var n=net();return {off:off(),bubbles:BUB
  buckets:function(){flush();return BUB.map(function(b){return {side:b.side,t:b.t,usd:Math.round(b.usd),p:+b.p.toFixed(2)};});}};
 })();
 </script><style>
-/* t691 (Claude, Dec 15): expanded Whale Tracker. Display only. */
-html body.v2 .v2WxB{margin-left:auto;font:600 11px/1 Inter,sans-serif;color:#d4d4d8;background:#18181b;border:1px solid #2a2a30;border-radius:6px;padding:4px 7px;cursor:pointer}
-html body.v2 .v2WxB:hover{border-color:#3f3f46;color:#fff}
-html body.v2 #v2Wx{position:fixed;inset:0;z-index:2147483050;background:rgba(9,9,11,.96);display:flex;flex-direction:column;color:#d4d4d8;font:12px/1.3 Inter,sans-serif}
+/* t693: Whale tape is a narrow see-through column, not a full-screen sheet. Display only. */
+html body.v2 .v2WxB{margin-left:auto;font:600 11px/1 Inter,sans-serif;color:#f4f4f5;background:#18181b;border:1px solid #3f3f46;border-radius:6px;padding:4px 7px;cursor:pointer}
+html body.v2 .v2WxB:hover{border-color:#52525b;color:#fff}
+html body.v2 #v2Wx{position:fixed;top:0;bottom:0;width:232px;z-index:40;display:flex;flex-direction:column;color:#e4e4e7;font:11px/1.15 Inter,sans-serif;background:rgba(12,12,14,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+html body.v2 #v2Wx.L{left:0;right:auto}html body.v2 #v2Wx.R{right:0;left:auto}
 html body.v2 #v2Wx[hidden]{display:none!important}
-html body.v2 #v2Wx .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid #1f1f23}
-html body.v2 #v2Wx .hd b.t{font-size:15px;color:#f4f4f5;margin-right:6px}
-html body.v2 #v2Wx .sg{display:flex;gap:2px;background:#111113;border:1px solid #1f1f23;border-radius:8px;padding:2px}
-html body.v2 #v2Wx .sg button{font:600 11px/1 Inter,sans-serif;color:#a1a1aa;background:none;border:0;border-radius:6px;padding:6px 8px;cursor:pointer}
-html body.v2 #v2Wx .sg button.on{background:#27272a;color:#fff}
-html body.v2 #v2Wx .x{margin-left:auto;font:700 13px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
-html body.v2 #v2Wx .st{display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px;border-bottom:1px solid #1f1f23;font-variant-numeric:tabular-nums}
-html body.v2 #v2Wx .st span b{color:#f4f4f5}
-html body.v2 #v2Wx .st .up{color:var(--v2uT,#4ade80)}html body.v2 #v2Wx .st .dn{color:var(--v2dT,#f87171)}
-html body.v2 #v2Wx .ls{flex:1 1 auto;overflow-y:auto;padding:0 16px 16px;font-variant-numeric:tabular-nums}
-html body.v2 #v2Wx .r{display:grid;grid-template-columns:62px 44px 92px minmax(0,1fr) 84px 40px;gap:8px;align-items:center;padding:3px 6px;border-radius:4px;white-space:nowrap}
-html body.v2 #v2Wx .r.h{position:sticky;top:0;background:#09090b;color:#71717a;font-size:10.5px;padding-top:8px}
-html body.v2 #v2Wx .r .u{text-align:right;font-weight:700;color:#f4f4f5}html body.v2 #v2Wx .r .a{text-align:right;color:#71717a}
-html body.v2 #v2Wx .r .sd{font-weight:700}html body.v2 #v2Wx .r.buy .sd{color:var(--v2uT,#4ade80)}html body.v2 #v2Wx .r.sell .sd{color:var(--v2dT,#f87171)}
-html body.v2 #v2Wx .r em{font-style:normal;font-size:9.5px;border:1px solid #3f3f46;border-radius:4px;padding:1px 3px;margin-left:4px;color:#f4f4f5}
-@media (max-width:700px){html body.v2 #v2Wx .r{grid-template-columns:52px 36px 70px 0 70px 30px;gap:5px;font-size:11px}html body.v2 #v2Wx .r .ex{display:none}}
+html body.v2 #v2Wx .hd{display:flex;align-items:center;gap:6px;padding:8px 8px 6px;flex:none}
+html body.v2 #v2Wx .hd b.t{font:700 12px/1.2 Inter,sans-serif;color:#f4f4f5;min-width:0}
+html body.v2 #v2Wx .hd .set{margin-left:auto;font:700 11px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #52525b;border-radius:7px;padding:5px 8px;cursor:pointer}
+html body.v2 #v2Wx .hd .set:hover,html body.v2 #v2Wx .hd .x:hover{background:#3f3f46}
+html body.v2 #v2Wx .hd .x{font:700 14px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #3f3f46;border-radius:7px;width:26px;height:24px;cursor:pointer}
+html body.v2 #v2Wx .sum{padding:0 8px 6px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Wx .sum .up{color:var(--v2uT)}html body.v2 #v2Wx .sum .dn{color:var(--v2dT)}
+html body.v2 #v2Wx .ls{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+html body.v2 #v2Wx .r{display:grid;grid-template-columns:34px 28px minmax(0,1fr) 26px;gap:3px;align-items:center;height:18px;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.v2 #v2Wx .r.buy{background:color-mix(in srgb,var(--v2u) 46%,transparent);box-shadow:inset 3px 0 0 var(--v2uT)}
+html body.v2 #v2Wx .r.sell{background:color-mix(in srgb,var(--v2d) 40%,transparent);box-shadow:inset 3px 0 0 var(--v2dT)}
+html body.v2 #v2Wx .r .sd{font:800 9px/1 Inter,sans-serif;letter-spacing:.02em}
+html body.v2 #v2Wx .r.buy .sd{color:var(--v2uT)}html body.v2 #v2Wx .r.sell .sd{color:var(--v2dT)}
+html body.v2 #v2Wx .r .ex{color:#d4d4d8;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Wx .r .u{text-align:right;font-weight:800;color:#f4f4f5}
+html body.v2 #v2Wx .r .a{text-align:right;color:#a1a1aa;font-size:10px}
+html body.v2 #v2Wx .emp{padding:10px 8px;color:#a1a1aa}
+html body.v2 #v2Wx .cfg{position:absolute;inset:0;z-index:2;overflow:auto;background:rgba(12,12,14,.92);padding:10px 8px 14px;display:flex;flex-direction:column;gap:8px}
+html body.v2 #v2Wx .cfg[hidden]{display:none!important}
+html body.v2 #v2Wx .cfg h4{margin:6px 0 0;font:700 10px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+html body.v2 #v2Wx .cfg .row{display:flex;flex-wrap:wrap;gap:4px}
+html body.v2 #v2Wx .cfg button{font:600 11px/1 Inter,sans-serif;color:#d4d4d8;background:#18181b;border:1px solid #3f3f46;border-radius:7px;padding:5px 7px;cursor:pointer}
+html body.v2 #v2Wx .cfg button.on{background:#27272a;color:#f4f4f5;border-color:#71717a}
+html body.v2 #v2Wx .cfg .done{align-self:flex-start;color:#f4f4f5;background:#27272a}
+@media (max-width:700px){
+ html body.v2 #v2Wx{width:min(176px,48vw);top:46px;bottom:62px;height:auto;border-radius:12px}
+ html body.v2 #v2Wx.L{left:6px}html body.v2 #v2Wx.R{right:6px}
+ html body.v2 #v2Wx .r{height:17px;font-size:10.5px;grid-template-columns:32px 26px minmax(0,1fr) 24px}
+}
 </style>
 <script>
-/* t691 (Claude, Dec 15): Whale Tracker "Expand". DISPLAY ONLY.
-   Keeps every grouped order (same aggr-style grouping as the tracker: one market, one taker side, 50ms) of $10K+ for the last hour,
-   up to 20,000 orders, straight from the raw exchange trade feeds. Expanded view: full screen, filter by min size and type, up to 1,000 rows,
-   refreshed 10x a second, Pause to read. Row shading grows with size ($100K faint -> $10M full), like aggr.
+/* t693 (v2 test page): Whale Tracker column. DISPLAY ONLY.
+   Same raw stream as before: every grouped order of $10K+ (one market, one taker side, 50ms), kept for an hour, up to 20,000.
+   Every order the feeds send is stored. The column repaints once a second and stays narrow and see-through.
    Nothing here is written into a call, lock, sim, record or the engine. */
 (function(){
-var W=window,D=document,RAW=[],MAX=20000,KEEP=3600e3,MIN=+(localStorage.getItem('gb2.wxMin')||1e5),TYP=localStorage.getItem('gb2.wxTyp')||'all',paused=false,dirty=true,open=false;
-var SH={'Binance':'BN','Binance F':'BN perp','Bybit':'Bybit','OKX':'OKX perp','OKX spot':'OKX','Coinbase':'CB'};
+var W=window,D=document,RAW=[],MAX=20000,KEEP=3600e3,EXS=['Binance','Binance F','Bybit','OKX','OKX spot','Coinbase'];
+var MIN=+(localStorage.getItem('gb2.wxMin')||1e4),TYP=localStorage.getItem('gb2.wxTyp')||'all',SD=localStorage.getItem('gb2.wxSd')||'all';
+var DOCK=localStorage.getItem('gb2.wxDock')==='left'?'left':'right',paused=false,cfg=false,open=false;
+var EX={};EXS.forEach(function(x){EX[x]=true;});
+try{var sx=JSON.parse(localStorage.getItem('gb2.wxEx')||'null');if(sx)EXS.forEach(function(x){if(typeof sx[x]==='boolean')EX[x]=sx[x];});}catch(e){}
+if(['all','trades','liq'].indexOf(TYP)<0)TYP='all';if(['all','buy','sell'].indexOf(SD)<0)SD='all';
+var SH={'Binance':'BN','Binance F':'BNf','Bybit':'BY','OKX':'OKX','OKX spot':'OKXs','Coinbase':'CB'};
 W.__gbRawOrder=function(a){if(!a||!(a.v>=1e4)||!(a.q>0))return;RAW.push({t:a.t0,side:a.side,p:a.v/a.q,usd:a.v,ex:a.ex,n:a.n,liq:a.liq?1:0});
- if(RAW.length>MAX)RAW.splice(0,RAW.length-MAX);dirty=true;};
-function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
-function tm(t){var d=new Date(t);return d.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+ if(RAW.length>MAX)RAW.splice(0,RAW.length-MAX);};
+function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
 function ag(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':Math.floor(s/60)+'m';}
-function shade(usd,side){var f=Math.max(0,Math.min(1,Math.log10(usd/1e5)/2));if(usd<1e5)return '';return 'background:color-mix(in srgb,'+(side==='BUY'?'var(--v2u,#22c55e)':'var(--v2d,#ef4444)')+' '+Math.round(6+34*f)+'%,transparent)';}
+function pass(e){if(e.usd<MIN)return false;if(TYP==='trades'&&e.liq)return false;if(TYP==='liq'&&!e.liq)return false;
+ if(SD==='buy'&&e.side!=='BUY')return false;if(SD==='sell'&&e.side!=='SELL')return false;if(EX[e.ex]===false)return false;return true;}
+function saveEx(){try{localStorage.setItem('gb2.wxEx',JSON.stringify(EX));}catch(e){}}
+function applyDock(){var o=D.getElementById('v2Wx');if(!o)return;o.classList.toggle('L',DOCK==='left');o.classList.toggle('R',DOCK!=='left');}
 function build(){if(D.getElementById('v2Wx'))return;var o=D.createElement('div');o.id='v2Wx';o.hidden=true;
- o.innerHTML='<div class="hd"><b class="t">Whale Tracker · all orders</b>'+
- '<span class="sg" data-g="min">'+[[1e4,'$10K'],[5e4,'$50K'],[1e5,'$100K'],[2.5e5,'$250K'],[1e6,'$1M']].map(function(x){return '<button type="button" data-v="'+x[0]+'">'+x[1]+'+</button>';}).join('')+'</span>'+
- '<span class="sg" data-g="typ"><button type="button" data-v="all">All</button><button type="button" data-v="trades">Trades</button><button type="button" data-v="liq">Liquidations</button></span>'+
- '<span class="sg" data-g="pz"><button type="button" data-v="p">Pause</button></span>'+
- '<button type="button" class="x" aria-label="Close">Close ✕</button></div><div class="st"></div><div class="ls"></div>';
- D.body.appendChild(o);
- o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.classList.contains('x')){show(false);return;}
-  var g=b.parentNode.getAttribute('data-g');if(g==='min'){MIN=+b.getAttribute('data-v');localStorage.setItem('gb2.wxMin',MIN);}
-  else if(g==='typ'){TYP=b.getAttribute('data-v');localStorage.setItem('gb2.wxTyp',TYP);}else if(g==='pz'){paused=!paused;}dirty=true;seg();paint(true);});
- D.addEventListener('keydown',function(e){if(open&&e.key==='Escape')show(false);});}
-function seg(){var o=D.getElementById('v2Wx');if(!o)return;[].forEach.call(o.querySelectorAll('.sg[data-g="min"] button'),function(b){b.classList.toggle('on',+b.getAttribute('data-v')===MIN);});
- [].forEach.call(o.querySelectorAll('.sg[data-g="typ"] button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===TYP);});
- var pz=o.querySelector('.sg[data-g="pz"] button');pz.classList.toggle('on',paused);pz.textContent=paused?'Paused — tap to resume':'Pause';}
-function show(v){build();open=v;var o=D.getElementById('v2Wx');o.hidden=!v;D.documentElement.style.overflow=v?'hidden':'';if(v){paused=false;seg();paint(true);}}
+ o.innerHTML='<div class="hd"><b class="t">Orders</b><button type="button" class="set">Settings</button><button type="button" class="x" aria-label="Close">\u00d7</button></div><div class="sum"></div><div class="ls"></div><div class="cfg" hidden></div>';
+ D.body.appendChild(o);applyDock();
+ o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!o.contains(b))return;
+  if(b.classList.contains('x')){show(false);return;}
+  if(b.classList.contains('set')){cfg=true;drawCfg();return;}
+  if(b.classList.contains('done')){cfg=false;o.querySelector('.cfg').hidden=true;paint();return;}
+  var g=b.getAttribute('data-g');if(g==='min'){MIN=+b.getAttribute('data-v');localStorage.setItem('gb2.wxMin',String(MIN));}
+  else if(g==='typ'){TYP=b.getAttribute('data-v');localStorage.setItem('gb2.wxTyp',TYP);}
+  else if(g==='sd'){SD=b.getAttribute('data-v');localStorage.setItem('gb2.wxSd',SD);}
+  else if(g==='dock'){DOCK=b.getAttribute('data-v')==='left'?'left':'right';localStorage.setItem('gb2.wxDock',DOCK);applyDock();}
+  else if(g==='ex'){var id=b.getAttribute('data-v');EX[id]=!EX[id];saveEx();}
+  else if(g==='pz')paused=!paused;
+  else return;drawCfg();paint(true);});
+ D.addEventListener('keydown',function(ev){if(!open||ev.key!=='Escape')return;if(cfg){cfg=false;var c=D.querySelector('#v2Wx .cfg');if(c)c.hidden=true;paint();}else show(false);});}
+function drawCfg(){var c=D.querySelector('#v2Wx .cfg');if(!c)return;c.hidden=!cfg;if(!cfg)return;
+ function btns(g,list){return '<div class="row">'+list.map(function(x){var on=g==='min'?+x[0]===MIN:g==='typ'?x[0]===TYP:g==='sd'?x[0]===SD:x[0]===DOCK;return '<button type="button" data-g="'+g+'" data-v="'+x[0]+'"'+(on?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';}
+ c.innerHTML='<button type="button" class="done">Done</button><h4>Side of screen</h4>'+btns('dock',[['left','Left'],['right','Right']])+
+  '<h4>Minimum size</h4>'+btns('min',[[1e4,'$10K+'],[5e4,'$50K+'],[1e5,'$100K+'],[2.5e5,'$250K+'],[1e6,'$1M+']])+
+  '<h4>Kind</h4>'+btns('typ',[['all','All'],['trades','Trades'],['liq','Liquidations']])+
+  '<h4>Buy or sell</h4>'+btns('sd',[['all','Both'],['buy','Buy'],['sell','Sell']])+
+  '<h4>Exchanges</h4><div class="row">'+EXS.map(function(x){return '<button type="button" data-g="ex" data-v="'+x+'"'+(EX[x]?' class="on"':'')+'>'+(SH[x]||x)+'</button>';}).join('')+'</div>'+
+  '<h4>List</h4><div class="row"><button type="button" data-g="pz"'+(paused?' class="on"':'')+'>'+(paused?'Paused':'Pause')+'</button></div>';}
+function show(v){build();open=!!v;var o=D.getElementById('v2Wx');o.hidden=!open;if(open){cfg=false;var c=o.querySelector('.cfg');if(c)c.hidden=true;paint(true);}}
 function liveEx(now){return ['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){var t=W.__gbV2XT&&W.__gbV2XT[x];return t&&now-t<30000;}).length;}
-function paint(force){if(!open)return;var o=D.getElementById('v2Wx');if(!o)return;var now=Date.now();
- var xl=o.querySelector('.xl');if(xl){var tx=liveEx(now)+'/5 exchanges live';if(xl.textContent!==tx)xl.textContent=tx;}
- if((paused&&!force)||(!dirty&&!force))return;dirty=false;var cut=now-KEEP;
+function paint(force){if(!open||(paused&&!force))return;var o=D.getElementById('v2Wx');if(!o)return;var now=Date.now(),cut=now-KEEP;
  while(RAW.length&&RAW[0].t<cut)RAW.shift();
- var st={b1:0,s1:0,b5:0,s5:0,n:0},rows=[];
- for(var i=RAW.length-1;i>=0;i--){var e=RAW[i];if(e.usd<MIN)continue;if(TYP==='trades'&&e.liq)continue;if(TYP==='liq'&&!e.liq)continue;
-  st.n++;var a=now-e.t;if(a<=60e3){if(e.side==='BUY')st.b1+=e.usd;else st.s1+=e.usd;}if(a<=300e3){if(e.side==='BUY')st.b5+=e.usd;else st.s5+=e.usd;}
-  rows.push(e);}
- rows.sort(function(x,y){return y.t-x.t;});if(rows.length>1000)rows.length=1000;
- var n1=st.b1-st.s1,n5=st.b5-st.s5;
- o.querySelector('.st').innerHTML='<span>'+st.n.toLocaleString('en-US')+' orders ≥ '+k(MIN)+' in the last hour (showing '+rows.length+')</span>'+
-  '<span>1m: buy <b>'+k(st.b1)+'</b> / sell <b>'+k(st.s1)+'</b> · net <b class="'+(n1>=0?'up':'dn')+'">'+(n1>=0?'+':'−')+k(n1)+'</b></span>'+
-  '<span>5m: buy <b>'+k(st.b5)+'</b> / sell <b>'+k(st.s5)+'</b> · net <b class="'+(n5>=0?'up':'dn')+'">'+(n5>=0?'+':'−')+k(n5)+'</b></span>'+
-  '<span class="xl" title="An exchange counts only after it delivers a trade in the last 30 seconds. An open socket with no trade does not count.">'+liveEx(now)+'/5 exchanges live</span><span style="color:#71717a">since page load · display only</span>';
- o.querySelector('.ls').innerHTML='<div class="r h"><span>Time</span><span>Side</span><span>Price</span><span class="ex">Exchange</span><span class="u">Size</span><span class="a">Age</span></div>'+
-  (rows.length?rows.map(function(e){return '<div class="r '+(e.side==='BUY'?'buy':'sell')+'" style="'+shade(e.usd,e.side)+'" title="'+(e.n>1?e.n+' fills grouped':'1 fill')+'"><span>'+tm(e.t)+'</span><span class="sd">'+e.side+(e.liq?'<em>LIQ</em>':'')+'</span><span>$'+e.p.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="ex">'+(SH[e.ex]||e.ex)+'</span><span class="u">'+k(e.usd)+'</span><span class="a">'+ag(now-e.t)+'</span></div>';}).join('')
-  :'<div style="padding:16px;color:#71717a">No orders at this size yet. Lower the minimum or wait for the feeds.</div>');}
-function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElement('button');b.type='button';b.className='v2WxB';b.textContent='⤢ Expand';b.title='Open the full Whale Tracker: every order from $10K, last hour, filter by size';
+ var b1=0,s1=0,n=0,rows=[],i;
+ for(i=RAW.length-1;i>=0;i--){var e=RAW[i];if(!pass(e))continue;n++;if(now-e.t<=60e3){if(e.side==='BUY')b1+=e.usd;else s1+=e.usd;}if(rows.length<1200)rows.push(e);}
+ var net=b1-s1;
+ o.querySelector('.sum').innerHTML=n.toLocaleString('en-US')+' \u00b7 1m <b class="'+(net>=0?'up':'dn')+'">'+(net>=0?'+':'\u2212')+k(net)+'</b> \u00b7 <span class="xl" title="An exchange counts only after it delivers a trade in the last 30 seconds.">'+liveEx(now)+'/5 live</span>';
+ var ls=o.querySelector('.ls');if(ls.scrollTop>24&&!force)return;
+ ls.innerHTML=rows.length?rows.map(function(e){var buy=e.side==='BUY';
+  return '<div class="r '+(buy?'buy':'sell')+'" title="'+(SH[e.ex]||e.ex)+' '+(buy?'buy':'sell')+' $'+Math.round(e.p).toLocaleString('en-US')+(e.liq?' \u00b7 liquidation':'')+(e.n>1?' \u00b7 '+e.n+' fills':'')+'"><span class="sd">'+(buy?'BUY':'SELL')+'</span><span class="ex">'+(SH[e.ex]||e.ex)+(e.liq?'*':'')+'</span><span class="u">'+k(e.usd)+'</span><span class="a">'+ag(now-e.t)+'</span></div>';}).join('')
+  :'<div class="emp">No orders at these filters yet.</div>';ls.scrollTop=0;}
+function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElement('button');b.type='button';b.className='v2WxB';b.textContent='Column';b.title='Open the order tape in a side column';
  b.addEventListener('click',function(e){e.stopPropagation();show(true);});hd.appendChild(b);}
 function hook(){[].forEach.call(D.querySelectorAll('#v2LTr>.v2TcH, #v2Trades .v2LcH'),addBtn);}
-setInterval(hook,1000);setInterval(function(){if(open)paint(false);},100);
-W.__gbWx={open:function(){show(true);},close:function(){show(false);},state:function(){return {raw:RAW.length,min:MIN,typ:TYP,open:open,paused:paused};}};
+hook();setInterval(hook,1000);setInterval(function(){if(open&&!paused&&!cfg)paint();},250);
+W.__gbWx={open:function(){show(true);},close:function(){show(false);},dock:function(s){DOCK=s==='left'?'left':'right';try{localStorage.setItem('gb2.wxDock',DOCK);}catch(e){}applyDock();},
+ state:function(){return {raw:RAW.length,min:MIN,typ:TYP,side:SD,dock:DOCK,open:open,paused:paused,ex:JSON.parse(JSON.stringify(EX))};}};
 })();
 </script>
 <style>
