@@ -5822,7 +5822,10 @@ function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>
 /* t653 (Claude, Dec 15): aggr.trade-style feed. Every exchange's trades are grouped per market: same taker side within 50ms of the first fill = one order
    (size summed, price = size-weighted average), flushed 50ms after it starts. Orders >= $100K are listed; liquidations grouped the same way, >= $66K.
    Markets: Binance spot (page feed), Binance USDT perp, Bybit USDT perp, OKX perp + spot, Coinbase spot. Display only. */
-var AGM={};function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();t=t>0&&Math.abs(t-now)<10000?t:now;
+var AGM={},XL={};W.__gbV2XT=XL;/* last time each exchange delivered a trade. Display only. An open socket with no trade does not count. */
+function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();
+ if(!liq&&(!(t>0)||Math.abs(t-now)<30000))XL[ex==='OKX spot'?'OKX':ex]=now;/* t694: a trade in the last 30s, not a socket-open flag */
+ t=t>0&&Math.abs(t-now)<10000?t:now;
  try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
  if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
 function aggOut(a){try{if(W.__gbRawOrder)W.__gbRawOrder(a);}catch(e){}/* t691: expanded Whale Tracker sees every grouped order */if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
@@ -6818,18 +6821,21 @@ function seg(){var o=D.getElementById('v2Wx');if(!o)return;[].forEach.call(o.que
  [].forEach.call(o.querySelectorAll('.sg[data-g="typ"] button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===TYP);});
  var pz=o.querySelector('.sg[data-g="pz"] button');pz.classList.toggle('on',paused);pz.textContent=paused?'Paused — tap to resume':'Pause';}
 function show(v){build();open=v;var o=D.getElementById('v2Wx');o.hidden=!v;D.documentElement.style.overflow=v?'hidden':'';if(v){paused=false;seg();paint(true);}}
-function paint(force){if(!open||(paused&&!force)||(!dirty&&!force))return;dirty=false;var o=D.getElementById('v2Wx'),now=Date.now(),cut=now-KEEP;
+function liveEx(now){return ['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){var t=W.__gbV2XT&&W.__gbV2XT[x];return t&&now-t<30000;}).length;}
+function paint(force){if(!open)return;var o=D.getElementById('v2Wx');if(!o)return;var now=Date.now();
+ var xl=o.querySelector('.xl');if(xl){var tx=liveEx(now)+'/5 exchanges live';if(xl.textContent!==tx)xl.textContent=tx;}
+ if((paused&&!force)||(!dirty&&!force))return;dirty=false;var cut=now-KEEP;
  while(RAW.length&&RAW[0].t<cut)RAW.shift();
  var st={b1:0,s1:0,b5:0,s5:0,n:0},rows=[];
  for(var i=RAW.length-1;i>=0;i--){var e=RAW[i];if(e.usd<MIN)continue;if(TYP==='trades'&&e.liq)continue;if(TYP==='liq'&&!e.liq)continue;
   st.n++;var a=now-e.t;if(a<=60e3){if(e.side==='BUY')st.b1+=e.usd;else st.s1+=e.usd;}if(a<=300e3){if(e.side==='BUY')st.b5+=e.usd;else st.s5+=e.usd;}
   rows.push(e);}
  rows.sort(function(x,y){return y.t-x.t;});if(rows.length>1000)rows.length=1000;
- var n1=st.b1-st.s1,n5=st.b5-st.s5,exs=['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){return W.__gbV2XS&&W.__gbV2XS[x];}).length;
+ var n1=st.b1-st.s1,n5=st.b5-st.s5;
  o.querySelector('.st').innerHTML='<span>'+st.n.toLocaleString('en-US')+' orders ≥ '+k(MIN)+' in the last hour (showing '+rows.length+')</span>'+
   '<span>1m: buy <b>'+k(st.b1)+'</b> / sell <b>'+k(st.s1)+'</b> · net <b class="'+(n1>=0?'up':'dn')+'">'+(n1>=0?'+':'−')+k(n1)+'</b></span>'+
   '<span>5m: buy <b>'+k(st.b5)+'</b> / sell <b>'+k(st.s5)+'</b> · net <b class="'+(n5>=0?'up':'dn')+'">'+(n5>=0?'+':'−')+k(n5)+'</b></span>'+
-  '<span>'+exs+'/5 exchanges live</span><span style="color:#71717a">since page load · display only</span>';
+  '<span class="xl" title="An exchange counts only after it delivers a trade in the last 30 seconds. An open socket with no trade does not count.">'+liveEx(now)+'/5 exchanges live</span><span style="color:#71717a">since page load · display only</span>';
  o.querySelector('.ls').innerHTML='<div class="r h"><span>Time</span><span>Side</span><span>Price</span><span class="ex">Exchange</span><span class="u">Size</span><span class="a">Age</span></div>'+
   (rows.length?rows.map(function(e){return '<div class="r '+(e.side==='BUY'?'buy':'sell')+'" style="'+shade(e.usd,e.side)+'" title="'+(e.n>1?e.n+' fills grouped':'1 fill')+'"><span>'+tm(e.t)+'</span><span class="sd">'+e.side+(e.liq?'<em>LIQ</em>':'')+'</span><span>$'+e.p.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="ex">'+(SH[e.ex]||e.ex)+'</span><span class="u">'+k(e.usd)+'</span><span class="a">'+ag(now-e.t)+'</span></div>';}).join('')
   :'<div style="padding:16px;color:#71717a">No orders at this size yet. Lower the minimum or wait for the feeds.</div>');}
