@@ -7011,11 +7011,11 @@ html body.v2 .v2SkCd.now{color:var(--v2uT)}
    Until the numbers change once after the page opens it shows only the "next" part. Display only. */
 (function(){var D=document,LAST={},OBS={};
 function ago(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s ago':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s ago';}
-function nxt(){var n=Date.now()/1000,s=Math.floor(n/300)*300;if(n-s<20)return 'result coming in';var left=Math.ceil(s+300-n);return 'in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
+/* t709: results now land ~10-30s after each close (t708), so count to close+12s; right after a close say 'result coming in' until the numbers change (max 45s) */function nxt(key){var n=Date.now()/1000,s=Math.floor(n/300)*300,since=n-s,upd=LAST[key]&&LAST[key]/1000>=s;if(since<45&&!upd&&since>=0)return 'result coming in';var t=s+12;if(n>=t)t+=300;var left=Math.ceil(t-n);return 'in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
 function watch(key,body){if(!body||OBS[key]===body)return;OBS[key]=body;try{new MutationObserver(function(){LAST[key]=Date.now();}).observe(body,{childList:true,subtree:true,characterData:true});}catch(e){}}
 function put(key,card,body){if(!card||!card.offsetParent||!body)return;watch(key,body);var c=card.querySelector(':scope>.v2SkCd');
  if(!c){c=D.createElement('div');c.className='v2SkCd';c.title='Streak Watch updates when each 5-minute window closes and its result comes in';card.appendChild(c);}
- var t=(LAST[key]?'Updated '+ago(Date.now()-LAST[key])+' · ':'')+'next '+nxt();if(c.textContent!==t)c.textContent=t;c.classList.toggle('now',/coming/.test(t));}
+ var t=(LAST[key]?'Updated '+ago(Date.now()-LAST[key])+' · ':'')+'next '+nxt(key);if(c.textContent!==t)c.textContent=t;c.classList.toggle('now',/coming/.test(t));}
 function tick(){try{var lv=D.getElementById('v2Rec');put('live',lv,lv&&lv.querySelector('.v2RecSK'));var rc=D.getElementById('v2RStk');put('rec',rc,D.getElementById('v2RStkB'));}catch(e){}}
 setInterval(tick,1000);tick();})();
 </script>
