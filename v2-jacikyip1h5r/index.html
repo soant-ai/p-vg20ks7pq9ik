@@ -786,7 +786,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
 </div></div>
 <div class="card wm" id="ml2L2" data-tab="Level 2" style="padding:10px 12px 22px"><h3 style="margin:0">Level 2 <span class="mu" data-x="1" style="font-size:11px;font-weight:400">· Binance order book · display only</span></h3><div class="mlG">
 <div class="mlP full"><div class="mlH">Level 2 · order book<span class="mu" id="ml2BkSrc" style="font-weight:400;letter-spacing:0;text-transform:none;margin-left:auto">book: –</span></div><div class="l3">
-<div data-cp="lad"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Depth ladder</div><div class="mbL">Depth ladder · price · size BTC · cumulative</div><div class="lad" id="ml2Lad"></div></div>
+<div data-cp="lad"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Depth ladder</div><div class="mbL">Depth ladder · price · size $ · cumulative $</div><div class="lad" id="ml2Lad"></div></div>
 <div data-cp="mid"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Walls · alerts · imbalance · tape</div><div class="mbL">Walls</div><div class="wls" id="ml2Walls">–</div><div class="mbL">Pulled-wall alerts (last 10)</div><div id="ml2Alr"></div>
 <div class="mbL" style="margin-top:8px">Imbalance · top 10 levels</div><div class="mb" id="ml2I10"><i></i><span>–</span></div><div class="mbL">Imbalance · within $50 of mid</div><div class="mb" id="ml2I50"><i></i><span>–</span></div>
 <div class="mbL" data-x="1">Top-10 imbalance · last 60s</div><canvas id="ml2Spk" data-x="1"></canvas>
@@ -3769,7 +3769,7 @@ try{packInit();}catch(e){console.error(e);}
  const sbT=q$('#ml2Sb tbody');const SBR={};for(const k of['FO','FA']){const tr=el('tr');tr.appendChild(el('th',null,k==='FO'?'FOLLOW':'FADE'));const cells=[];for(let i=0;i<7;i++){const td=el('td');tr.appendChild(td);cells.push(td);}sbT.appendChild(tr);SBR[k]=cells;}
  const logT=q$('#ml2Log tbody'),LG=[];for(let i=0;i<8;i++){const tr=el('tr');const cs=[];for(let j=0;j<8;j++){const td=el('td');tr.appendChild(td);cs.push(td);}logT.appendChild(tr);LG.push(cs);}
  const setT=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t;},setC=(e,c)=>{if(e&&e.className!==c)e.className=c;};
- const fp=v=>v==null||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fq=v=>v==null||!isFinite(v)?'–':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3),fc=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'¢',pc=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'%';
+ const fp=v=>v==null||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fq=v=>v==null||!isFinite(v)?'–':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3),fu=v=>v==null||!isFinite(v)?'–':(v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v)),fc=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'¢',pc=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'%';
  const hm=ms=>{try{return new Date(ms).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}catch(e){return '';}};
  // controls
  const seg=(id,key,vals)=>{const box=q$(id);if(!box)return;const ap=()=>{for(const b of box.querySelectorAll('button'))b.classList.toggle('on',String(pref[key])===b.dataset.v);};box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pref[key]=key==='tf'?+b.dataset.v:b.dataset.v;savePref();ap();SBc=null;});ap();};
@@ -3886,16 +3886,16 @@ try{packInit();}catch(e){console.error(e);}
   try{const b=board();for(const k of['FO','FA']){const o=b[k],c=SBR[k];setT(c[0],o.w75+'-'+o.l75);setT(c[1],o.w85+'-'+o.l85);setT(c[2],o.w95+'-'+o.l95);setT(c[3],o.wf+'-'+o.lf);setT(c[4],o.np?(o.pr>=0?'+':'−')+Math.abs(o.pr*100).toFixed(1)+'¢ · '+pc(o.pct/o.np)+'/tr':'–');setC(c[4],o.np?(o.pr>=0?'up':'dn'):'');setT(c[5],o.cur+' / '+o.best);setT(c[6],String(o.worst));}
    setT(q$('#ml2SbN'),(b.sb==='d'?'15s calls only (fresh bucket from Dec 9; 1m history is under All) · ':b.n15||b.n1?'15s calls '+b.n15+' · 1m calls '+b.n1+' (untagged = 1m) · ':'')+b.n+' windows scored'+(b.gp?' · '+b.gp+' left out (tab closed or asleep during 0:30–4:55)':'')+(b.pend?' · '+b.pend+' still in progress':'')+(b.unset?' · '+b.unset+' awaiting settlement (75/85/95¢ use the best bid, Full waits for the result)':'')+' · real Polymarket bid/ask seen by this browser');}catch(e){}}
   if(aL){try{const ok=bookOk(),mx=Math.max(1e-9,...BK.b.map(r=>r[1]),...BK.a.map(r=>r[1])),wk=new Set(WALLS.map(w=>w.sd+w.p.toFixed(2)));
-   const asks=BK.a.slice(0,20),bids=BK.b.slice(0,20);let cum=0;const ca=asks.map(r=>cum+=r[1]);cum=0;const cb=bids.map(r=>cum+=r[1]);
-   for(let i=0;i<20;i++){const j=19-i,r=asks[j],row=LR[i];const wl=r&&wk.has('S'+r[0].toFixed(2));setC(row,'lr s'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fq(r[1]):'');setT(row.children[3],r?fq(ca[j]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
-   for(let i=0;i<20;i++){const r=bids[i],row=LR[21+i];const wl=r&&wk.has('B'+r[0].toFixed(2));setC(row,'lr b'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fq(r[1]):'');setT(row.children[3],r?fq(cb[i]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
+   const asks=BK.a.slice(0,20),bids=BK.b.slice(0,20);let cum=0;const ca=asks.map(r=>cum+=r[0]*r[1]);cum=0;const cb=bids.map(r=>cum+=r[0]*r[1]);/* t690: Level 2 shows dollars, not BTC */
+   for(let i=0;i<20;i++){const j=19-i,r=asks[j],row=LR[i];const wl=r&&wk.has('S'+r[0].toFixed(2));setC(row,'lr s'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fu(r[0]*r[1]):'');setT(row.children[3],r?fu(ca[j]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
+   for(let i=0;i<20;i++){const r=bids[i],row=LR[21+i];const wl=r&&wk.has('B'+r[0].toFixed(2));setC(row,'lr b'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fu(r[0]*r[1]):'');setT(row.children[3],r?fu(cb[i]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
    setT(LR[20].children[0],ok?'spread $'+BK.spr.toFixed(2)+' · mid $'+fp(BK.mid):(dWs?'connecting to order book…':'order book offline · retrying'));
-   const wl=q$('#ml2Walls');const tx=WALLS.slice().sort((a,b)=>b.q-a.q).slice(0,4).map(w=>(w.sd==='B'?'BUY WALL $':'SELL WALL $')+fp(w.p)+' ('+fq(w.q)+' BTC)');setT(wl,ok?(tx.length?'largest: '+tx.join(' · ')+(WALLS.length>4?' · +'+(WALLS.length-4)+' more highlighted':''):'no walls (no level ≥ 3× the median within 0.3% of mid)'):'–');
-   for(let i=0;i<10;i++){const a=ALERTS[i],r=AR[i];setT(r,a?hm(a.t)+'  '+(a.sd==='B'?'BUY':'SELL')+' WALL PULLED at $'+fp(a.p)+' ('+fq(a.q)+' BTC) · possible spoof':(i===0?'no pulled walls yet':''));setC(r,'al'+(a?' on':''));}
+   const wl=q$('#ml2Walls');const tx=WALLS.slice().sort((a,b)=>b.q-a.q).slice(0,4).map(w=>(w.sd==='B'?'BUY WALL $':'SELL WALL $')+fp(w.p)+' ('+fu(w.q*w.p)+')');setT(wl,ok?(tx.length?'largest: '+tx.join(' · ')+(WALLS.length>4?' · +'+(WALLS.length-4)+' more highlighted':''):'no walls (no level ≥ 3× the median within 0.3% of mid)'):'–');
+   for(let i=0;i<10;i++){const a=ALERTS[i],r=AR[i];setT(r,a?hm(a.t)+'  '+(a.sd==='B'?'BUY':'SELL')+' WALL PULLED at $'+fp(a.p)+' ('+fu(a.q*a.p)+') · possible spoof':(i===0?'no pulled walls yet':''));setC(r,'al'+(a?' on':''));}
    const im=imb();const mb=(id,v)=>{const e=q$(id);if(!e)return;const f=e.querySelector('i'),t=e.querySelector('span');setT(t,pc(v));if(v==null){f.style.width='0';return;}f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;};mb('#ml2I10',im.i10);mb('#ml2I50',im.i50);
    drawSpk();
-   const big=[];for(let i=FLOW.length-1;i>=0&&big.length<30;i--){const f=FLOW[i];if(f.q>=0.5)big.push(f);}for(let i=0;i<30;i++){const f=big[i],r=TR[i];setC(r,'tr'+(f?(f.buy?' up':' dn'):''));setT(r.children[0],f?hm(f.t):'');setT(r.children[1],f&&f.p?'$'+fp(f.p):'');setT(r.children[2],f?(f.buy?'BUY ':'SELL ')+fq(f.q):(i===0?'no trades ≥ 0.5 BTC yet':''));}
-   const nf=net60(),tot=nf.b+nf.s,nb=q$('#ml2Net');if(nb){const f=nb.querySelector('i'),t=nb.querySelector('span'),v=tot>0?nf.n/tot:0;f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;setT(t,'60s net '+(nf.n>=0?'+':'−')+Math.abs(nf.n).toFixed(2)+' BTC (buy '+nf.b.toFixed(1)+' / sell '+nf.s.toFixed(1)+')');}
+   const big=[];for(let i=FLOW.length-1;i>=0&&big.length<30;i--){const f=FLOW[i];if(f.q>=0.5)big.push(f);}for(let i=0;i<30;i++){const f=big[i],r=TR[i];setC(r,'tr'+(f?(f.buy?' up':' dn'):''));setT(r.children[0],f?hm(f.t):'');setT(r.children[1],f&&f.p?'$'+fp(f.p):'');setT(r.children[2],f?(f.buy?'BUY ':'SELL ')+(f.p?fu(f.q*f.p):fq(f.q)+' BTC'):(i===0?'no trades ≥ 0.5 BTC yet':''));}
+   const nf=net60(),tot=nf.b+nf.s,nb=q$('#ml2Net');if(nb){const f=nb.querySelector('i'),t=nb.querySelector('span'),v=tot>0?nf.n/tot:0;f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;{const mp=BK.mid||(FLOW.length?FLOW[FLOW.length-1].p:0);setT(t,mp?'60s net '+(nf.n>=0?'+':'−')+fu(Math.abs(nf.n)*mp)+' (buy '+fu(nf.b*mp)+' / sell '+fu(nf.s*mp)+')':'60s net '+(nf.n>=0?'+':'−')+Math.abs(nf.n).toFixed(2)+' BTC');}}
    if(heatDirty){heatDirty=0;drawHeat();}
    setT(q$('#ml2BkSrc'),ok?'book: '+dSrc+' · depth20@100ms':'book: offline');}catch(e){}}
   const wallTxt=w=>{if(!w)return '—';const q=w[1],d=w[0];const qs=q>0?fq(q)+' BTC':'—';const ds=d>=0.005?'$'+d.toFixed(2)+' from mid':'<$0.01 from mid';return qs+' · '+ds;};
@@ -4643,6 +4643,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
  ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
+ ['Spike prediction','Separate pill next to the MACD spike chip. Quiet until a $5M+ Binance spot plus futures burst in 500ms, then it shows Big spike, Soon, and a confidence: the share of 60s windows in the last hour that moved 10 bps, times 2.5, capped at 60%. Display only. Not a call.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
@@ -5824,7 +5825,7 @@ function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>
 var AGM={};function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();t=t>0&&Math.abs(t-now)<10000?t:now;
  try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
  if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
-function aggOut(a){if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
+function aggOut(a){try{if(W.__gbRawOrder)W.__gbRawOrder(a);}catch(e){}/* t691: expanded Whale Tracker sees every grouped order */if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
 setInterval(function(){var now=Date.now();for(var k in AGM){var a=AGM[k];if(a&&now>a.exp){aggOut(a);delete AGM[k];}}},50);
 var XS={};/* exchange status: 1 = connected */W.__gbV2XS=XS;/* t665: chart bubbles read which sockets are open. Display only. */
 function btHook(){var F=W.__gbFLOW;if(!F||F.__v2h)return !!F;F.__v2h=1;var now=Date.now();F.forEach(function(x){if(x&&x.p>0&&now-x.t<3600e3)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t);});
@@ -6181,6 +6182,7 @@ var G=[
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don’t. Risk meter = chance it fails. Arrow collapses the charts.'],
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
+ ['Spike prediction','Quiet until a $5M+ Binance spot and futures burst in 500ms. Then: Big spike, Soon, and a confidence (last hour’s 10 bps-in-60s rate × 2.5, cap 60%). Not a call.'],
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = model + Polymarket price (✓ at 79%+).'],
  ['Window Calls','Each lock time and its record this session. Only the current call is highlighted. A \u2605 marks calls winning over 80%. Pick 75¢ / 85¢ / 99¢ at top right.'],
@@ -6350,7 +6352,7 @@ html body.v2 #v2LTr .v2BT>.px .xs{display:none}
 @media (max-width:1100px){html body.v2 #ml2L2 .l3{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"heat" "lad" "mid"}}
 </style>
 <script>/* t664: column headers for the depth ladder (inserted once, beside the ladder, never inside it) */
-(function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size BTC</span><span>Total</span>';l.parentNode.insertBefore(h,l);
+(function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size $</span><span>Total $</span>';l.parentNode.insertBefore(h,l);
  var t=document.querySelector('#ml2L2>h3');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Order book ';var m=t&&t.querySelector('.mu');if(m)m.textContent='Binance BTC/USDT \u00b7 \u25C6 = wall';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 <style>/* t665 */html body.v2 #v2Rec.v2SKon>.v2LcB:not(.v2RecSK){display:none!important}html body.v2 #v2Rec .v2RecSK .v2RL7{grid-template-columns:minmax(0,1fr) 72px 72px}html body.v2 #v2Rec .v2RecSK .v2RL7.h>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
@@ -6763,4 +6765,137 @@ setInterval(function(){if(D.hidden)return;try{flush();if(D.getElementById('v2WhN
 W.__gbWhales={state:function(){flush();var n=net();return {off:off(),bubbles:BUB.length,net:n.net,n:n.n,buy:n.buy,sell:n.sell,feeds:FEEDS.map(function(f){return [f[0],feedOn(f[0])];})};},
  buckets:function(){flush();return BUB.map(function(b){return {side:b.side,t:b.t,usd:Math.round(b.usd),p:+b.p.toFixed(2)};});}};
 })();
-</script></body></html>
+</script><style>
+/* t691 (Claude, Dec 15): expanded Whale Tracker. Display only. */
+html body.v2 .v2WxB{margin-left:auto;font:600 11px/1 Inter,sans-serif;color:#d4d4d8;background:#18181b;border:1px solid #2a2a30;border-radius:6px;padding:4px 7px;cursor:pointer}
+html body.v2 .v2WxB:hover{border-color:#3f3f46;color:#fff}
+html body.v2 #v2Wx{position:fixed;inset:0;z-index:2147483050;background:rgba(9,9,11,.96);display:flex;flex-direction:column;color:#d4d4d8;font:12px/1.3 Inter,sans-serif}
+html body.v2 #v2Wx[hidden]{display:none!important}
+html body.v2 #v2Wx .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid #1f1f23}
+html body.v2 #v2Wx .hd b.t{font-size:15px;color:#f4f4f5;margin-right:6px}
+html body.v2 #v2Wx .sg{display:flex;gap:2px;background:#111113;border:1px solid #1f1f23;border-radius:8px;padding:2px}
+html body.v2 #v2Wx .sg button{font:600 11px/1 Inter,sans-serif;color:#a1a1aa;background:none;border:0;border-radius:6px;padding:6px 8px;cursor:pointer}
+html body.v2 #v2Wx .sg button.on{background:#27272a;color:#fff}
+html body.v2 #v2Wx .x{margin-left:auto;font:700 13px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+html body.v2 #v2Wx .st{display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px;border-bottom:1px solid #1f1f23;font-variant-numeric:tabular-nums}
+html body.v2 #v2Wx .st span b{color:#f4f4f5}
+html body.v2 #v2Wx .st .up{color:var(--v2uT,#4ade80)}html body.v2 #v2Wx .st .dn{color:var(--v2dT,#f87171)}
+html body.v2 #v2Wx .ls{flex:1 1 auto;overflow-y:auto;padding:0 16px 16px;font-variant-numeric:tabular-nums}
+html body.v2 #v2Wx .r{display:grid;grid-template-columns:62px 44px 92px minmax(0,1fr) 84px 40px;gap:8px;align-items:center;padding:3px 6px;border-radius:4px;white-space:nowrap}
+html body.v2 #v2Wx .r.h{position:sticky;top:0;background:#09090b;color:#71717a;font-size:10.5px;padding-top:8px}
+html body.v2 #v2Wx .r .u{text-align:right;font-weight:700;color:#f4f4f5}html body.v2 #v2Wx .r .a{text-align:right;color:#71717a}
+html body.v2 #v2Wx .r .sd{font-weight:700}html body.v2 #v2Wx .r.buy .sd{color:var(--v2uT,#4ade80)}html body.v2 #v2Wx .r.sell .sd{color:var(--v2dT,#f87171)}
+html body.v2 #v2Wx .r em{font-style:normal;font-size:9.5px;border:1px solid #3f3f46;border-radius:4px;padding:1px 3px;margin-left:4px;color:#f4f4f5}
+@media (max-width:700px){html body.v2 #v2Wx .r{grid-template-columns:52px 36px 70px 0 70px 30px;gap:5px;font-size:11px}html body.v2 #v2Wx .r .ex{display:none}}
+</style>
+<script>
+/* t691 (Claude, Dec 15): Whale Tracker "Expand". DISPLAY ONLY.
+   Keeps every grouped order (same aggr-style grouping as the tracker: one market, one taker side, 50ms) of $10K+ for the last hour,
+   up to 20,000 orders, straight from the raw exchange trade feeds. Expanded view: full screen, filter by min size and type, up to 1,000 rows,
+   refreshed 10x a second, Pause to read. Row shading grows with size ($100K faint -> $10M full), like aggr.
+   Nothing here is written into a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,RAW=[],MAX=20000,KEEP=3600e3,MIN=+(localStorage.getItem('gb2.wxMin')||1e5),TYP=localStorage.getItem('gb2.wxTyp')||'all',paused=false,dirty=true,open=false;
+var SH={'Binance':'BN','Binance F':'BN perp','Bybit':'Bybit','OKX':'OKX perp','OKX spot':'OKX','Coinbase':'CB'};
+W.__gbRawOrder=function(a){if(!a||!(a.v>=1e4)||!(a.q>0))return;RAW.push({t:a.t0,side:a.side,p:a.v/a.q,usd:a.v,ex:a.ex,n:a.n,liq:a.liq?1:0});
+ if(RAW.length>MAX)RAW.splice(0,RAW.length-MAX);dirty=true;};
+function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
+function tm(t){var d=new Date(t);return d.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function ag(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':Math.floor(s/60)+'m';}
+function shade(usd,side){var f=Math.max(0,Math.min(1,Math.log10(usd/1e5)/2));if(usd<1e5)return '';return 'background:color-mix(in srgb,'+(side==='BUY'?'var(--v2u,#22c55e)':'var(--v2d,#ef4444)')+' '+Math.round(6+34*f)+'%,transparent)';}
+function build(){if(D.getElementById('v2Wx'))return;var o=D.createElement('div');o.id='v2Wx';o.hidden=true;
+ o.innerHTML='<div class="hd"><b class="t">Whale Tracker · all orders</b>'+
+ '<span class="sg" data-g="min">'+[[1e4,'$10K'],[5e4,'$50K'],[1e5,'$100K'],[2.5e5,'$250K'],[1e6,'$1M']].map(function(x){return '<button type="button" data-v="'+x[0]+'">'+x[1]+'+</button>';}).join('')+'</span>'+
+ '<span class="sg" data-g="typ"><button type="button" data-v="all">All</button><button type="button" data-v="trades">Trades</button><button type="button" data-v="liq">Liquidations</button></span>'+
+ '<span class="sg" data-g="pz"><button type="button" data-v="p">Pause</button></span>'+
+ '<button type="button" class="x" aria-label="Close">Close ✕</button></div><div class="st"></div><div class="ls"></div>';
+ D.body.appendChild(o);
+ o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.classList.contains('x')){show(false);return;}
+  var g=b.parentNode.getAttribute('data-g');if(g==='min'){MIN=+b.getAttribute('data-v');localStorage.setItem('gb2.wxMin',MIN);}
+  else if(g==='typ'){TYP=b.getAttribute('data-v');localStorage.setItem('gb2.wxTyp',TYP);}else if(g==='pz'){paused=!paused;}dirty=true;seg();paint(true);});
+ D.addEventListener('keydown',function(e){if(open&&e.key==='Escape')show(false);});}
+function seg(){var o=D.getElementById('v2Wx');if(!o)return;[].forEach.call(o.querySelectorAll('.sg[data-g="min"] button'),function(b){b.classList.toggle('on',+b.getAttribute('data-v')===MIN);});
+ [].forEach.call(o.querySelectorAll('.sg[data-g="typ"] button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===TYP);});
+ var pz=o.querySelector('.sg[data-g="pz"] button');pz.classList.toggle('on',paused);pz.textContent=paused?'Paused — tap to resume':'Pause';}
+function show(v){build();open=v;var o=D.getElementById('v2Wx');o.hidden=!v;D.documentElement.style.overflow=v?'hidden':'';if(v){paused=false;seg();paint(true);}}
+function paint(force){if(!open||(paused&&!force)||(!dirty&&!force))return;dirty=false;var o=D.getElementById('v2Wx'),now=Date.now(),cut=now-KEEP;
+ while(RAW.length&&RAW[0].t<cut)RAW.shift();
+ var st={b1:0,s1:0,b5:0,s5:0,n:0},rows=[];
+ for(var i=RAW.length-1;i>=0;i--){var e=RAW[i];if(e.usd<MIN)continue;if(TYP==='trades'&&e.liq)continue;if(TYP==='liq'&&!e.liq)continue;
+  st.n++;var a=now-e.t;if(a<=60e3){if(e.side==='BUY')st.b1+=e.usd;else st.s1+=e.usd;}if(a<=300e3){if(e.side==='BUY')st.b5+=e.usd;else st.s5+=e.usd;}
+  rows.push(e);}
+ rows.sort(function(x,y){return y.t-x.t;});if(rows.length>1000)rows.length=1000;
+ var n1=st.b1-st.s1,n5=st.b5-st.s5,exs=['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){return W.__gbV2XS&&W.__gbV2XS[x];}).length;
+ o.querySelector('.st').innerHTML='<span>'+st.n.toLocaleString('en-US')+' orders ≥ '+k(MIN)+' in the last hour (showing '+rows.length+')</span>'+
+  '<span>1m: buy <b>'+k(st.b1)+'</b> / sell <b>'+k(st.s1)+'</b> · net <b class="'+(n1>=0?'up':'dn')+'">'+(n1>=0?'+':'−')+k(n1)+'</b></span>'+
+  '<span>5m: buy <b>'+k(st.b5)+'</b> / sell <b>'+k(st.s5)+'</b> · net <b class="'+(n5>=0?'up':'dn')+'">'+(n5>=0?'+':'−')+k(n5)+'</b></span>'+
+  '<span>'+exs+'/5 exchanges live</span><span style="color:#71717a">since page load · display only</span>';
+ o.querySelector('.ls').innerHTML='<div class="r h"><span>Time</span><span>Side</span><span>Price</span><span class="ex">Exchange</span><span class="u">Size</span><span class="a">Age</span></div>'+
+  (rows.length?rows.map(function(e){return '<div class="r '+(e.side==='BUY'?'buy':'sell')+'" style="'+shade(e.usd,e.side)+'" title="'+(e.n>1?e.n+' fills grouped':'1 fill')+'"><span>'+tm(e.t)+'</span><span class="sd">'+e.side+(e.liq?'<em>LIQ</em>':'')+'</span><span>$'+e.p.toLocaleString('en-US',{maximumFractionDigits:1})+'</span><span class="ex">'+(SH[e.ex]||e.ex)+'</span><span class="u">'+k(e.usd)+'</span><span class="a">'+ag(now-e.t)+'</span></div>';}).join('')
+  :'<div style="padding:16px;color:#71717a">No orders at this size yet. Lower the minimum or wait for the feeds.</div>');}
+function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElement('button');b.type='button';b.className='v2WxB';b.textContent='⤢ Expand';b.title='Open the full Whale Tracker: every order from $10K, last hour, filter by size';
+ b.addEventListener('click',function(e){e.stopPropagation();show(true);});hd.appendChild(b);}
+function hook(){[].forEach.call(D.querySelectorAll('#v2LTr>.v2TcH, #v2Trades .v2LcH'),addBtn);}
+setInterval(hook,1000);setInterval(function(){if(open)paint(false);},100);
+W.__gbWx={open:function(){show(true);},close:function(){show(false);},state:function(){return {raw:RAW.length,min:MIN,typ:TYP,open:open,paused:paused};}};
+})();
+</script>
+<style>
+/* t692: Spike prediction pill. Display only. Up/down follow the theme (blue/grey in Detach). */
+html body.v2 .v2SpPred{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font:700 11.5px/1 Inter,sans-serif;white-space:nowrap;border:1px solid #27272a;background:#16161a;color:#71717a;cursor:help;max-width:100%}
+html body.v2 .v2SpPred b{font-weight:800}
+html body.v2 .v2SpPred .tag{font:700 10px/1 Inter,sans-serif;padding:2px 5px;border-radius:999px;border:1px solid #3f3f46;color:#d4d4d8}
+html body.v2 .v2SpPred.on.up{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn{color:var(--v2dT);border-color:currentColor}
+html body.v2 .v2SpPred.on.up .tag{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn .tag{color:var(--v2dT);border-color:currentColor}
+</style>
+<script>
+/* t692 (v2 test page): whale input for the Spike prediction pill. DISPLAY ONLY.
+   The MACD ⚡ Spike chip is unchanged. This pill stays quiet until a Binance-only burst:
+   Binance spot + USD-M futures, summed into one 500ms bucket per side (Bybit, OKX and Coinbase do not count).
+   At $5M+ it shows Big spike, the word Soon, and a confidence:
+   share of 60-second windows in the last hour whose price moved at least 10 bps, times 2.5, capped at 60%.
+   Nothing here is written into a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,BN={},ACT=null,HOLD=60000,rateC={t:0,v:null,n:0};
+function pxAt(s){try{if(typeof v3At==='function'){var v=v3At(s);if(v>0)return v;}}catch(e){}
+ var K=W.__gbK1;if(K&&K.get){var r=K.get(s);if(r&&r[3]>0)return r[3];}return 0;}
+function rateOf(get,end){var hit=0,n=0;for(var s=end-3540;s<=end;s++){var a=get(s),b=get(s-60);if(!(a>0)||!(b>0))continue;n++;if(Math.abs(a-b)/b>=0.001)hit++;}
+ return {n:n,v:n>=1800?hit/n:null};}
+function baseRate(){var now=Date.now();if(now-rateC.t<5000&&rateC.t)return rateC;var r=rateOf(pxAt,Math.floor(now/1000));rateC.t=now;rateC.n=r.n;rateC.v=r.v;return rateC;}
+function conf(){var r=baseRate();if(r.v==null)return null;return Math.min(0.60,r.v*2.5);}
+function arm(b){ACT={t:Date.now(),slot:b.t,side:b.side,usd:b.usd};}
+function note(ex,side,p,q,t){
+ if(ex!=='Binance'&&ex!=='Binance F')return;
+ if(!(p>0)||!(q>0)||!(t>0)||(side!=='BUY'&&side!=='SELL'))return;
+ var slot=Math.floor(t/500)*500,k=side+'|'+slot,b=BN[k];
+ if(!b)b=BN[k]={side:side,t:slot,usd:0,hit:0};
+ b.usd+=p*q;
+ if(b.usd>=5e6){if(!b.hit){b.hit=1;arm(b);}else if(ACT&&ACT.slot===b.t&&ACT.side===b.side)ACT.usd=b.usd;try{paint();}catch(e){}}
+ var cut=Date.now()-120000;for(var i in BN)if(BN[i].t<cut)delete BN[i];}
+var prev=W.__gbAgTrade;
+W.__gbAgTrade=function(ex,side,p,q,t){try{if(prev)prev(ex,side,p,q,t);}catch(e){}try{note(ex,side,p,q,t);}catch(e){}};
+function live(){return ACT&&Date.now()-ACT.t<HOLD?ACT:null;}
+function el(){var hd=D.getElementById('v2MxHd');if(!hd)return null;var n=D.getElementById('v2SpPred');
+ if(!n){n=D.createElement('span');n.id='v2SpPred';n.className='v2SpPred';
+  var sp=D.getElementById('v2Spk'),rk=D.getElementById('v2MxRk');
+  if(sp&&sp.parentNode===hd)hd.insertBefore(n,sp.nextSibling);else if(rk&&rk.parentNode===hd)hd.insertBefore(n,rk);else hd.appendChild(n);}
+ return n;}
+function money(v){return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v/1e3)+'K';}
+function paint(){var n=el();if(!n)return;var a=live(),c=a?conf():null,pct=c==null?'\u2014':Math.round(c*100)+'%';
+ var h,cls,tip;
+ if(!a){cls='v2SpPred';h='Spike prediction <i>no $5M burst</i>';
+  tip='Waiting for a $5M+ burst: Binance spot and USD-M futures, one 500ms bucket, one side. Other exchanges are not counted. Display only. Not a call.';}
+ else{cls='v2SpPred on '+(a.side==='BUY'?'up':'dn');
+  h='Spike prediction <b class="tag">Big spike</b> '+(a.side==='BUY'?'\u2191':'\u2193')+' Soon <b>'+pct+'</b>';
+  var r=baseRate();
+  tip='Binance spot + futures '+money(a.usd)+' '+(a.side==='BUY'?'buy':'sell')+' in 500ms. Big spike tag: these $5M+ bursts (about 20 bps in 30s, 7\u201313\u00d7 a normal move). Timing: Soon. Confidence'+(c==null?' needs the last hour of prices':': '+pct+' = '+Math.round(r.v*1000)/10+'% of 60s windows in the last hour moved 10 bps, \u00d7 2.5, cap 60%')+'. Display only. Not a call.';}
+ if(n.className!==cls)n.className=cls;if(n.innerHTML!==h)n.innerHTML=h;if(n.title!==tip)n.title=tip;}
+setInterval(function(){if(!D.hidden)try{paint();}catch(e){}},500);
+W.__gbSpPred={state:function(){var a=live(),r=baseRate(),c=conf();return {on:!!a,side:a?a.side:null,usd:a?Math.round(a.usd):0,conf:c,pct:c==null?null:Math.round(c*100),rate:r.v,samples:r.n,word:a?'Soon':null,tag:a?'Big spike':null};},
+ rateOf:function(get,end){var r=rateOf(get,end);return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};},
+ rate:function(){var r=baseRate();return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};}};
+})();
+</script>
+</body></html>
