@@ -930,7 +930,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
         + '<ul class="v2tabs"><li><b>Live</b><span>THE CALL, the Window Calls, the MACD chart with its FOLLOW/FADE calls, and Live status, plus optional windows you can turn on in Settings \u203a Layout: Binance vs Chainlink prices and the gap, the lead-adjusted line, the last 10 windows and hit rate by lock time.</span></li>'
         + '<li><b>L2</b><span>The Binance order book: depth, walls and buy/sell imbalance.</span></li>'
         + '<li><b>Records</b><span>The paper record of every call: hit rates, streaks and the call log. Losses stay on it.</span></li>'
-        + '<li><b>Settings</b><span>Colour scheme (Detach or Standard), layout, and sign out.</span></li></ul></section>'
+        + '<li><b>Settings</b><span>Colour scheme (Detach, Colorblind or Standard), layout, and sign out.</span></li></ul></section>'
         + '<button type="button" class="v2row" id="v2WelDict">' + BOOK + '<span>Open dictionary</span><i>\u203a</i></button>'
         + '<section class="v2sec"><h2>Risk disclaimer</h2><ul class="v2risk">'
         + '<li>GreedBot is an informational tool. Nothing on it is financial, investment or trading advice.</li>'
@@ -2726,7 +2726,7 @@ function wickLive(){if(CH.tf==='5m'||!S.curC||!S.chW)return;const st=S.subSt||1,
 // owner t316: faded volume bars from the Binance BTCUSDT trade stream (Chainlink has no volume), summed per candle of the selected timeframe;
 // current window backfilled from Binance REST 1s klines, 5m history from 5m klines. Own hidden scale in the bottom ~18% of the plot.
 const BV={s:new Map(),k5:new Map(),b:new Map(),c:new Map(),pv:new Map(),h:new Map(),l:new Map(),m1:new Map()};
-const vcol=c=>document.body.classList.contains('detach')?(c.close>=c.open?gbU('u'):'#a3a9b8'):(c.close>=c.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)');   // t551: Detach volume up mid gray / down black
+const vcol=c=>{const b=document.body;if(b.classList.contains('detach'))return c.close>=c.open?gbU('u'):'#a3a9b8';if(b.classList.contains('colorblind'))return c.close>=c.open?'rgba(59,130,246,.32)':'rgba(234,179,8,.32)';return c.close>=c.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)';};   // t551: Detach volume up mid gray / down black; Colorblind up blue / down yellow
 function bvSum(a,b){let v=0;for(let k=a;k<b;k++)v+=BV.s.get(k)||0;return +v.toFixed(5);}
 function volLive(){if(!CH.vol)return;const c=S.curC;if(!c)return;try{if(CH.tf==='5m'){const W=c.time;volS.update({time:W,value:Math.max(BV.k5.get(W)||0,bvSum(W,W+300)),color:vcol(c)});}else{const st=S.subSt||1;volS.update({time:c.time,value:bvSum(c.time,c.time+st),color:vcol(c)});}}catch(e){}}
 const BN_REST=['https://data-api.binance.vision','https://api.binance.com'];
@@ -2806,7 +2806,7 @@ function ptbTint(x){if(x==null)return;const d=document.body.classList.contains('
  if(d){const c=up?gbU('u'):'#a1a1aa';try{if(!clTrk){cS.applyOptions({lastValueVisible:false});clTrk=cS.createPriceLine({price:x,color:c,lineWidth:1,lineStyle:1,axisLabelVisible:true,axisLabelColor:c,axisLabelTextColor:'#08090b',title:''});clTrk._up=up;}
   else{const o={price:x};if(clTrk._up!==up){o.color=c;o.axisLabelColor=c;clTrk._up=up;}clTrk.applyOptions(o);}cS.applyOptions({priceLineVisible:false});}catch(e){}}
  else{try{cS.applyOptions({priceLineVisible:true});}catch(e){}}
- if(!ptbLine)return;const k=(d?'d':'n')+up;if(ptbLine._up===k)return;ptbLine._up=k;try{ptbLine.applyOptions({color:d?(up?gbU('u'):'#a1a1aa'):(up?'#22c55e':'#ef4444')});}catch(e){}}
+ if(!ptbLine)return;const cb=document.body.classList.contains('colorblind');const k=(d?'d':cb?'c':'n')+up;if(ptbLine._up===k)return;ptbLine._up=k;try{ptbLine.applyOptions({color:d?(up?gbU('u'):'#a1a1aa'):cb?(up?'#3b82f6':'#eab308'):(up?'#22c55e':'#ef4444')});}catch(e){}}
 
 // owner t462u: horizontal scaling: drag on the time axis stretches / squeezes bars (anchored at the right edge, keeps live follow); double-click / double-tap resets
 ;(()=>{const xa=$('chXax'),ts=ch.timeScale();if(!xa)return;const BS0=6;
@@ -3788,7 +3788,7 @@ try{packInit();}catch(e){console.error(e);}
  // ---------- drawing ----------
  const cv=q$('#ml2Cv'),hc=q$('#ml2Heat'),sp=q$('#ml2Spk');
  const cvar=n=>getComputedStyle(card).getPropertyValue(n).trim()||'#888';
- let G,Gl,Rd,Rl;const mlCol=()=>{const d=document.body.classList.contains('detach');G=d?gbU('u'):'#22c55e';Gl=d?'rgba('+gbU('r')+',.45)':'rgba(34,197,94,.45)';Rd=d?'#a1a1aa':'#ef4444';Rl=d?'rgba(161,161,170,.45)':'rgba(239,68,68,.45)';};mlCol();   // t551: Detach colours read at draw time
+ let G,Gl,Rd,Rl;const mlCol=()=>{const b=document.body,d=b.classList.contains('detach'),cb=!d&&b.classList.contains('colorblind');G=d?gbU('u'):cb?'#3b82f6':'#22c55e';Gl=d?'rgba('+gbU('r')+',.45)':cb?'rgba(59,130,246,.45)':'rgba(34,197,94,.45)';Rd=d?'#a1a1aa':cb?'#eab308':'#ef4444';Rl=d?'rgba(161,161,170,.45)':cb?'rgba(234,179,8,.45)':'rgba(239,68,68,.45)';};mlCol();   // t551: Detach colours read at draw time; Colorblind up #3b82f6 / down #eab308
  function fit(c,h){h=Math.floor(c.clientHeight)||h;const w=Math.max(200,Math.floor(c.clientWidth||c.parentElement.clientWidth||300)),dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return{x,w,h};}
  // owner t602 (Dec 9): MACD chart upgrade (Floor). Display only. Zoom/pan view state, volume-weighted VWAP bands on the price pane, 15s/30s candles built from Binance 1s klines.
  const AX=58,VW={n:0,off:0,hov:null,q:0,vw:(()=>{try{return localStorage.getItem('gb.macdVwap')!=='0';}catch(e){return true;}})()},vwC={k:'',r:null};
@@ -3856,7 +3856,8 @@ try{packInit();}catch(e){console.error(e);}
  function drawHeat(){const{x,w,h}=fit(hc,140);x.clearRect(0,0,w,h);if(HEAT.length<2){x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText('collecting order book…',8,18);return;}
   let lo=Infinity,hi=-Infinity,qm=0;for(const s of HEAT){for(const r of s.b){lo=Math.min(lo,r[0]);qm=Math.max(qm,r[1]);}for(const r of s.a){hi=Math.max(hi,r[0]);qm=Math.max(qm,r[1]);}}if(!(hi>lo))hi=lo+1;
   const n=HEAT.length,cw=w/300,y=p=>(hi-p)/(hi-lo)*(h-4)+2,rh=Math.max(1.5,(h-4)/Math.max(40,(hi-lo)/0.5));
-  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle=(document.body.classList.contains('detach')?'rgba('+gbU('r')+',':'rgba(34,197,94,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle=(document.body.classList.contains('detach')?'rgba(255,255,255,':'rgba(239,68,68,')+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
+  const hm=document.body.classList.contains('detach')?'d':document.body.classList.contains('colorblind')?'c':'n',bid=hm==='d'?'rgba('+gbU('r')+',':hm==='c'?'rgba(59,130,246,':'rgba(34,197,94,',ask=hm==='d'?'rgba(255,255,255,':hm==='c'?'rgba(234,179,8,':'rgba(239,68,68,';
+  for(let i=0;i<n;i++){const s=HEAT[i],X=(300-n+i)*cw;for(const r of s.b){x.fillStyle=bid+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}for(const r of s.a){x.fillStyle=ask+(0.08+0.92*Math.sqrt(r[1]/qm)).toFixed(3)+')';x.fillRect(X,y(r[0])-rh/2,Math.ceil(cw),rh);}}
   x.strokeStyle=cvar('--mlfg');x.lineWidth=1.5;x.beginPath();for(let i=0;i<n;i++){const X=(300-n+i+0.5)*cw,Y=y(HEAT[i].mid);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.lineWidth=1;
   x.fillStyle=cvar('--mlmu');x.font='12px sans-serif';x.fillText(fp(hi),w-74,11);x.fillText(fp(lo),w-74,h-4);}
  function drawSpk(){const{x,w,h}=fit(sp,28);x.clearRect(0,0,w,h);x.strokeStyle=cvar('--mlgrid');x.beginPath();x.moveTo(0,h/2+0.5);x.lineTo(w,h/2+0.5);x.stroke();const v=SPK.filter(z=>z!=null);if(v.length<2)return;x.strokeStyle=document.body.classList.contains('detach')?'#a3a9b8':'#22d3ee';x.lineWidth=1.5;x.beginPath();
@@ -3940,7 +3941,7 @@ try{packInit();}catch(e){console.error(e);}
 // emoji grayscale, and the main chart's own options.
 ;(()=>{const B=document.body,K='gb2.scheme',on=()=>B.classList.contains('detach');
  const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:gbU('u'),dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94',line1:'#f4f4f5',line2:'#a1a1aa',fill:'#0f0f11'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#22c55e',dn:'#ef4444',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
- window.tc=r=>(on()?PAL:NRM)[r]||(on()?PAL.info:NRM.info);
+ window.tc=r=>{if(on())return PAL[r]||PAL.info;if(B.classList.contains('colorblind')&&(r==='up'||r==='dn'))return r==='up'?'#3b82f6':'#eab308';return NRM[r]||NRM.info;};
  const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
  const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
  const parse=s=>{s=String(s).trim();if(PC.has(s))return PC.get(s);let o=null;try{if(s&&!/^(transparent|none|inherit|initial|currentcolor|unset)$/i.test(s)&&!/var\(/.test(s)){dF.set.call(pc,'#010203');dF.set.call(pc,s);const v=dF.get.call(pc);
@@ -3962,9 +3963,11 @@ try{packInit();}catch(e){console.error(e);}
  const TOK=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|green|lime|yellow|orange|gold|cyan|aqua|magenta|fuchsia|blue|purple|pink|violet|teal|coral|tomato|crimson|orangered|limegreen|deepskyblue|dodgerblue|navy|maroon|olive)\b/g;
  const mapS=(v,k)=>{if(!v||v==='none')return null;let ch=0;const r=v.replace(TOK,t=>{const m=mapC(t,k);if(m!=null&&m!==t){ch=1;return m;}return t;});return ch?r:null;};
  // ---- canvases: map at draw time (covers the main chart, MACD, heatmap, sparklines and any other canvas) ----
- const wrapP=(d,k)=>({configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){if(typeof v==='string'&&on()){const m=mapC(v,k);if(m!=null)v=m;}d.set.call(this,v);}});
- try{Object.defineProperty(CP,'fillStyle',wrapP(dF,'line'));Object.defineProperty(CP,'strokeStyle',wrapP(dS,'line'));Object.defineProperty(CP,'shadowColor',wrapP(dSh,'line'));
-  const aC=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){if(typeof c==='string'&&on()){const m=mapC(c,'line');if(m!=null)c=m;}return aC.call(this,o,c);};}catch(e){}
+ const mapCb=s=>{const p=parse(s);if(!p||PASS.has(hx6(p)))return null;const ro=role(p);if(ro==='up')return out('#3b82f6',p[3]);if(ro==='dn')return out('#eab308',p[3]);return null;}; /* Colorblind: green up → #3b82f6, red down → #eab308. Caution, info and neutrals stay. */
+ const paint=v=>{if(typeof v!=='string')return v;if(on()){const m=mapC(v,'line');return m!=null?m:v;}if(B.classList.contains('colorblind')){const m=mapCb(v);return m!=null?m:v;}return v;};
+ const wrapP=d=>({configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){d.set.call(this,paint(v));}});
+ try{Object.defineProperty(CP,'fillStyle',wrapP(dF));Object.defineProperty(CP,'strokeStyle',wrapP(dS));Object.defineProperty(CP,'shadowColor',wrapP(dSh));
+  const aC=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){return aC.call(this,o,paint(c));};}catch(e){}
  // ---- stylesheets: compile every rule with a saturated colour into body.detach overrides ----
  const LH={color:'text','background-color':'bg','background-image':'bg','border-top-color':'line','border-right-color':'line','border-bottom-color':'line','border-left-color':'line','outline-color':'line',fill:'line',stroke:'line','box-shadow':'line','text-shadow':'line','text-decoration-color':'line','caret-color':'text','column-rule-color':'line','stop-color':'line'};
  const split=s=>{const o=[];let d=0,c='';for(const ch of s){if(ch==='('||ch==='[')d++;else if(ch===')'||ch===']')d--;if(ch===','&&!d){o.push(c);c='';}else c+=ch;}o.push(c);return o.map(x=>x.trim()).filter(Boolean);};
@@ -3992,8 +3995,9 @@ try{packInit();}catch(e){console.error(e);}
  const chart=d=>{try{if(typeof ch==='undefined')return;
    ch.applyOptions(d?{layout:{background:{color:'#0f0f11'},textColor:'#a1a1aa'},grid:{vertLines:{color:'#1a1a1e'},horzLines:{color:'#1a1a1e'}},crosshair:{vertLine:{color:'#a1a1aa',labelBackgroundColor:'#16161a'},horzLine:{color:'#a1a1aa',labelBackgroundColor:'#16161a'}},rightPriceScale:{borderColor:'#1f1f23'},timeScale:{borderColor:'#1f1f23'}}
     :{layout:CHN.lay,grid:CHN.grid,crosshair:CHN.xh,rightPriceScale:CHN.sc,timeScale:CHN.sc});
+   const cb=!d&&B.classList.contains('colorblind'),uC=cb?'#3b82f6':'#22c55e',dC=cb?'#eab308':'#ef4444';
    cS.applyOptions(d?{upColor:gbU('u'),borderVisible:true,borderUpColor:gbU('u'),wickUpColor:gbU('u'),downColor:'rgba(0,0,0,0)',borderDownColor:'#a1a1aa',wickDownColor:'#a1a1aa',priceLineColor:'#a1a1aa',priceLineStyle:1,priceLineWidth:1}
-    :{upColor:'#22c55e',downColor:'#ef4444',borderVisible:false,wickUpColor:'#22c55e',wickDownColor:'#ef4444',priceLineColor:'#8a8f98',priceLineStyle:2,priceLineWidth:1});
+    :{upColor:uC,downColor:dC,borderVisible:false,wickUpColor:uC,wickDownColor:dC,priceLineColor:'#8a8f98',priceLineStyle:2,priceLineWidth:1});
    ldS.applyOptions(d?{color:'#e6e8ee',lineStyle:0,lineWidth:2}:{color:'#00e5ff',lineStyle:0,lineWidth:2});
    twS.applyOptions(d?{color:'#a3a9b8',lineStyle:2,lineWidth:2}:{color:'rgba(255,255,255,.85)',lineStyle:0,lineWidth:2});
    e9s.applyOptions(d?{color:'#e6e8ee',lineStyle:1}:{color:'#cfd2d6',lineStyle:0});e21s.applyOptions(d?{color:'#a3a9b8',lineStyle:2}:{color:'#8a8f98',lineStyle:0});
@@ -4001,7 +4005,7 @@ try{packInit();}catch(e){console.error(e);}
    try{const cd=new Map(cS.data().map(c=>[c.time,c]));volS.setData(volS.data().map(v=>{const c=cd.get(v.time);return c&&c.open!=null?{time:v.time,value:v.value,color:vcol(c)}:v;}));}catch(e){}
   }catch(e){}};
  const redraw=()=>{try{chart(on());}catch(e){}try{if(window.VWB)VWB.recolor();}catch(e){}setTimeout(()=>{try{dispatchEvent(new Event('resize'));}catch(e){}},30);};
- const apply=d=>{B.classList.toggle('detach',d);if(d){build();scan(document.body);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','fill','stroke','stop-color']});}
+ const apply=v=>{const md=v==='colorblind'?'colorblind':(v===true||v==='detach')?'detach':'standard',d=md==='detach';B.classList.toggle('detach',d);B.classList.toggle('colorblind',md==='colorblind');if(d){build();scan(document.body);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','fill','stroke','stop-color']});}
   else{mo.disconnect();unfix();for(const e of document.querySelectorAll('.dtEmo'))e.classList.remove('dtEmo');}redraw();const b=document.getElementById('detB');if(b){b.classList.toggle('on',d);b.setAttribute('aria-pressed',String(d));}};
  window.__gbDetach=apply;
  // button right after the Yen preset (#yenB); the tab bar is rebuilt when tabs change, so it is re-attached by an observer
@@ -4010,7 +4014,7 @@ try{packInit();}catch(e){console.error(e);}
    b.classList.toggle('on',on());b.setAttribute('aria-pressed',String(on()));
    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=!on();try{localStorage.setItem(K,d?'detach':'standard');}catch(x){}apply(d);});}catch(e){}};
  window.__gbDetachInit=mk;
- let d0=true;try{d0=localStorage.getItem(K)!=='standard';}catch(e){}if(d0)apply(true);mk();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
+ let m0='detach';try{const v=localStorage.getItem(K);if(v==='standard')m0='standard';else if(v==='colorblind')m0='colorblind';}catch(e){}if(m0!=='standard')apply(m0==='colorblind'?'colorblind':true);mk();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
 })();
 // ===== owner t551 (Dec 9): LIVE STATUS card, from greedbot-live-status.js (adapter wired, house rules applied). DISPLAY ONLY: reads live data,
 // never changes THE CALL, lock, stamps, sim, records or the gate. Changes vs the module: ↑/↓ arrows; no amber (warn dot = neutral white, Detach = mid gray);
@@ -4302,6 +4306,7 @@ html body.v2{--up:#22c55e;--upT:#4ade80;--upF:#16a34a;--dn:#ef4444;--dnT:#f87171
  --g:#22c55e;--r:#ef4444;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5;--f:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
  background:#070707!important;color:#f4f4f5;font-family:var(--f);font-variant-numeric:tabular-nums}
 html body.v2.detach{--up:var(--gbU,#3b82f6);--upT:var(--gbT,#60a5fa);--upF:var(--gbF,#2563eb);--dn:#a1a1aa;--dnT:#a1a1aa;--dnF:#52525b;--upSoft:rgba(var(--gbR,59,130,246),.14);--g:var(--gbT,#60a5fa);--r:#a1a1aa;--m:#a1a1aa;--d:#1f1f23;--l:#1f1f23;--t:#f4f4f5;background:#070707!important}
+html body.v2.colorblind{--up:#3b82f6;--upT:#3b82f6;--upF:#3b82f6;--dn:#eab308;--dnT:#eab308;--dnF:#eab308;--upSoft:rgba(59,130,246,.14);--g:#3b82f6;--r:#eab308}
 html:has(body.v2){background:#070707}
 html body.v2 *{font-variant-numeric:tabular-nums}
 html body.v2 .gbHidden{display:none!important}
@@ -4483,6 +4488,8 @@ html body.v2 .v2Tag b{font-weight:700}
 html body.v2 .v2Tag.ptb{background:#eab308;border-color:#eab308;color:#070707} html body.v2 .v2Tag.ptb.pu{background:var(--v2uT);border-color:var(--v2uT);color:#070707} html body.v2 .v2Tag.ptb.pd{background:var(--v2dT);border-color:var(--v2dT);color:#070707}
 html body.v2 .v2Tag.last{color:#fff;border:0;padding:2px 3px}
 html body.v2 .v2Tag.last.up{background:var(--upF)}html body.v2 .v2Tag.last.dn{background:var(--dnF)}
+html body.v2.colorblind .v2Tag.last.up{color:#fff}html body.v2.colorblind .v2Tag.last.dn{color:#070707}
+html body.v2.colorblind #callTxt.bu{color:#fff}html body.v2.colorblind #callTxt.bd{color:#070707}
 html body.v2 .v2Tag.last i{display:block;font-style:normal;font-size:9.5px;line-height:11px;opacity:.9}
 html body.v2 .v2PxVol{display:block;height:36px;margin-top:2px}
 html body.v2 #v2Px.offVol .v2PxVol,html body.v2 #v2Px.offProg .v2PxProg,html body.v2 #v2Px.offCd .v2PxT,html body.v2 #v2Px.offBands .v2Chip,
@@ -4511,6 +4518,8 @@ html body.v2 .v2MxPill.agree.up>span{color:#4ade80;background:rgba(34,197,94,.14
 html body.v2 .v2MxPill.agree.dn>span{color:#f87171;background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4)}
 html body.v2.detach .v2MxPill.agree.up>span{color:var(--gbT,#60a5fa);background:rgba(var(--gbR,59,130,246),.14);border-color:rgba(var(--gbR,59,130,246),.4)}
 html body.v2.detach .v2MxPill.agree.dn>span{color:#a1a1aa;background:rgba(161,161,170,.12);border-color:rgba(161,161,170,.35)}
+html body.v2.colorblind .v2MxPill.agree.up>span{color:#3b82f6;background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.45)}
+html body.v2.colorblind .v2MxPill.agree.dn>span{color:#eab308;background:rgba(234,179,8,.14);border-color:rgba(234,179,8,.45)}
 html body.v2 .v2MxPill.split>span{color:#a1a1aa;background:#16161a;border-color:#27272a}
 /* t628: MACD call header = [pill] [Risk meter] [chevron] */
 html body.v2 .v2MxHd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-width:0;margin:0 0 8px}
@@ -4564,10 +4573,10 @@ function g(k){try{return ls?ls.getItem(k):null;}catch(e){return null;}}function 
 function $(id){return D.getElementById(id);}function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var A='v2-jacikyip1h5r/assets/';
 B.classList.add('v2');
-/* scheme: gb2.scheme = detach | standard (default detach); migrates once from the old btc5m2_detach flag */
-var sch=g('gb2.scheme');if(sch!=='detach'&&sch!=='standard'){sch=g('btc5m2_detach')==='0'?'standard':'detach';s('gb2.scheme',sch);}
-B.classList.toggle('detach',sch==='detach');
-W.__gbV2Scheme=function(x){x=x==='standard'?'standard':'detach';s('gb2.scheme',x);if(W.__gbDetach)W.__gbDetach(x==='detach');else B.classList.toggle('detach',x==='detach');syncSet();};
+/* scheme: gb2.scheme = detach | colorblind | standard (default detach); migrates once from the old btc5m2_detach flag */
+var sch=g('gb2.scheme');if(sch!=='detach'&&sch!=='standard'&&sch!=='colorblind'){sch=g('btc5m2_detach')==='0'?'standard':'detach';s('gb2.scheme',sch);}
+B.classList.toggle('detach',sch==='detach');B.classList.toggle('colorblind',sch==='colorblind');
+W.__gbV2Scheme=function(x){x=x==='standard'?'standard':x==='colorblind'?'colorblind':'detach';s('gb2.scheme',x);if(W.__gbDetach)W.__gbDetach(x==='detach'?true:x);else{B.classList.toggle('detach',x==='detach');B.classList.toggle('colorblind',x==='colorblind');}syncSet();};
 var BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 var SLID='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
 var TABS=['Live','L2','Records','Test'];/* t627: Risk tab removed; a saved gb2.tab 'Risk' is not in TABS, so setTab falls back to Live */
@@ -4641,7 +4650,8 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Whale pressure','Big buys minus big sells in the last 60s, newest weighted most: Buyers pushing, Sellers pushing or Quiet.'],
  ['Backs / Against','Whether whale pressure points the same way as the current lean (Backs) or the other way (Against).'],
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
- ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
+ ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings > Display > Colour scheme.'],
+ ['Colorblind mode','Colour scheme that shows Up in blue and Down in yellow. Switch in Settings > Display > Colour scheme. Detach and Standard stay as they are when this is off.'],
  ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
  ['Spike prediction','Separate pill next to the MACD spike chip. Quiet until a $5M+ Binance spot plus futures burst in 500ms, then it shows Big spike, Soon, and a confidence: the share of 60s windows in the last hour that moved 10 bps, times 2.5, capped at 60%. Display only. Not a call.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
@@ -4676,12 +4686,12 @@ $('v2DictB').onclick=function(e){e.preventDefault();W.__gbV2Dict();};
 var st=D.createElement('div');st.id='v2Set';st.className='v2Ov';st.setAttribute('hidden','');st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');st.setAttribute('aria-label','Settings');
 var tzs=(W.__GB_TZS||[]).map(function(z){return '<option value="'+z[0]+'">'+esc(z[1])+'</option>';}).join('');
 st.innerHTML='<div class="v2Pn v2PnS"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Settings</b><span class="mu">test build · full panel in Phase 5</span><button type="button" class="v2Done" id="v2SetX">Done</button></div><div class="v2PnB">'
- +'<div class="v2SRow"><div><b>Colour scheme</b><div class="mu">Detach: blue ↑, grey ↓. Standard: green ↑, red ↓.</div></div><div class="v2Seg" id="v2Sch"><button type="button" data-s="detach">Detach</button><button type="button" data-s="standard">Standard</button></div></div>'
+ +'<div class="v2SRow"><div><b>Colour scheme</b><div class="mu">Detach: blue ↑, grey ↓. Colorblind: blue ↑, yellow ↓. Standard: green ↑, red ↓.</div></div><div class="v2Seg" id="v2Sch"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="standard">Standard</button></div></div>'
  +'<div class="v2SRow"><div><b>Timezone</b><div class="mu">Every time on the site. Changing it reloads the page.</div></div><select id="v2SetTz">'+tzs+'</select></div>'
  +'<div class="v2SRow"><div><b>Signed in as <span id="v2Me"></span></b><div class="mu">Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</div></div><button type="button" class="v2Out" id="v2Out">Sign out on this device</button></div>'
  +'</div></div>';
 B.appendChild(st);
-function syncSet(){var c=g('gb2.scheme')==='standard'?'standard':'detach';[].forEach.call(D.querySelectorAll('#v2Sch button'),function(b){var on=b.getAttribute('data-s')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+function syncSet(){var raw=g('gb2.scheme');var c=raw==='colorblind'?'colorblind':raw==='standard'?'standard':'detach';[].forEach.call(D.querySelectorAll('#v2Sch button'),function(b){var on=b.getAttribute('data-s')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  var sel=$('v2SetTz'),z=g('btc5m2_tz')||'';if(sel){if(z&&!sel.querySelector('option[value="'+z.replace(/"/g,'')+'"]')){var o=D.createElement('option');o.value=z;o.textContent=z.replace(/_/g,' ');sel.insertBefore(o,sel.firstChild);}sel.value=z;}
  var me=$('v2Me');if(me)me.textContent=g('discordName')||'—';}
 $('v2SetB').onclick=function(e){e.preventDefault();syncSet();st.removeAttribute('hidden');B.classList.add('v2Modal');};
@@ -4707,7 +4717,9 @@ var ys=+g('gb2.ystretch');if(!(ys>=1&&ys<=4))ys=1;
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
 var phone=W.matchMedia('(max-width:700px)');
 function det(){return D.body.classList.contains('detach');}
+function cbScheme(){return !det()&&D.body.classList.contains('colorblind');}
 function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',dnB:'rgba(0,0,0,0)',upV:'rgba('+gbU('r')+',.55)',dnV:'rgba(161,161,170,.55)',b1:'#a1a1aa',b2:'rgba(161,161,170,.55)',vw:'#a1a1aa'}
+ :cbScheme()?{up:'#3b82f6',dn:'#eab308',dnB:'#eab308',upV:'rgba(59,130,246,.55)',dnV:'rgba(234,179,8,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'}
  :{up:'#22c55e',dn:'#ef4444',dnB:'#ef4444',upV:'rgba(34,197,94,.55)',dnV:'rgba(239,68,68,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'};}
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),fM=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
@@ -4853,7 +4865,7 @@ function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
 var PS={std:[12,26,9],fast:[6,13,5]};function ps(){try{var p=JSON.parse(g('gb.ml2.pref')||'{}')||{};return p.ps==='std'?'std':'fast';}catch(e){return 'fast';}}/* t632: panels default to Fast 6/13/5 (same as the pill); Standard still selectable */
 var phone=W.matchMedia('(max-width:700px)');function det(){return D.body.classList.contains('detach');}
-function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'}:{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
+function pal(){if(det())return{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'};if(D.body.classList.contains('colorblind'))return{up:'#3b82f6',dn:'#eab308',ln:'#60a5fa',sg:'#e879f9',upT:'#3b82f6',dnT:'#eab308'};return{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
 function mss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function ago(s){s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h';}
 function f2(v){return v==null||!isFinite(v)?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);}
@@ -4998,6 +5010,7 @@ if(W.__gbS)setTimeout(go,120);else W.addEventListener('gb2:unlocked',function(){
 /* t613 (v2 test build, Phase 4): Live tab right column - Call card, Window Calls, Live status, Record card. Display only. */
 html body.v2{--v2u:#22c55e;--v2uT:#4ade80;--v2uF:#16a34a;--v2d:#ef4444;--v2dT:#f87171;--v2dF:#dc2626;--v2uS:rgba(34,197,94,.12)}
 html body.v2.detach{--v2u:var(--gbU,#3b82f6);--v2uT:var(--gbT,#60a5fa);--v2uF:var(--gbF,#2563eb);--v2d:#a1a1aa;--v2dT:#a1a1aa;--v2dF:#52525b;--v2uS:rgba(var(--gbR,59,130,246),.14)}
+html body.v2.colorblind{--v2u:#3b82f6;--v2uT:#3b82f6;--v2uF:#3b82f6;--v2d:#eab308;--v2dT:#eab308;--v2dF:#eab308;--v2uS:rgba(59,130,246,.14)}
 html body.v2 .wrap>header>.hr{display:none!important}
 html body.v2 #ml2Card>h3{display:none!important}
 html body.v2 #v2LiveR{display:none;flex-direction:column;gap:12px;min-width:0;order:4}
@@ -5315,6 +5328,9 @@ html body.v2 .v2S5B{flex:1 1 auto;min-width:0;overflow:auto;padding:6px 18px 18p
 html body.v2 .v2S5Cat[hidden]{display:none!important}
 html body.v2 .v2S5Cat>h4{margin:8px 0 2px;font:600 11px/1.2 Inter,sans-serif;color:#8b8b94;text-transform:uppercase;letter-spacing:.06em}
 html body.v2 .v2S5R{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #1a1a1e;min-height:26px}
+html body.v2 .v2S5R.sch{flex-wrap:wrap;align-items:flex-start}
+html body.v2 .v2S5R.sch .v2Seg{max-width:100%}
+html body.v2 .v2S5R.sch .v2Seg button{padding:7px 9px}
 html body.v2 .v2S5Cat>h4+.v2S5R{border-top:0}
 html body.v2 .v2S5R .nm{flex:1 1 auto;min-width:0}
 html body.v2 .v2S5R .nm b{display:block;font:500 13px/1.3 Inter,sans-serif;color:#f4f4f5}
@@ -5457,7 +5473,7 @@ html body.v2 .v2HRb.ph{opacity:.55}
 </style>
 <style id="gbV2P6Css">
 /* t626 (v2 test build, Phase 6): Risk / Records / L2 tabs + shared Live windows + max window heights. Display only. */
-html body.v2{--v2dS:rgba(239,68,68,.12)}html body.v2.detach{--v2dS:rgba(161,161,170,.14)}
+html body.v2{--v2dS:rgba(239,68,68,.12)}html body.v2.detach{--v2dS:rgba(161,161,170,.14)}html body.v2.colorblind{--v2dS:rgba(234,179,8,.16)}
 html body.v2[data-v2tab] .wrap>.v2risk.gbHidden,html body.v2[data-v2tab] .wrap>#recCard.gbHidden{display:none!important}
 html body.v2 .v2TabG{min-width:0}
 html body.v2 .v2Tc{background:#0f0f11;border:1px solid #1f1f23;border-radius:14px;padding:12px 14px;min-width:0;color:#f4f4f5;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box}
@@ -5504,6 +5520,7 @@ html body.v2 .v2BS>.lb{font:600 12px/1 Inter,sans-serif;color:#f4f4f5}
 html body.v2 .v2BSb{display:flex;height:22px;border-radius:7px;overflow:hidden;background:#16161a;min-width:0}
 html body.v2 .v2BSb>i{display:flex;align-items:center;min-width:0;overflow:hidden;font-style:normal}
 html body.v2 .v2BSb>i.b{background:var(--v2uF);justify-content:flex-start}html body.v2 .v2BSb>i.s{background:var(--v2dF);justify-content:flex-end}
+html body.v2.colorblind .v2BSb>i.s em{color:#070707}html body.v2.colorblind .v2MxTag.h.dn{color:#070707}
 html body.v2 .v2BSb em{font:600 11px/1 Inter,sans-serif;font-style:normal;color:#fff;padding:0 7px;white-space:nowrap}
 html body.v2 .v2BSm{grid-column:2;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#a1a1aa;white-space:nowrap;min-width:0}
 html body.v2 .v2BSm>b{font-weight:600;color:#a1a1aa}
@@ -5620,7 +5637,7 @@ html body.v2 #v2RLog>.v2TcB{max-height:540px}
 <script>
 (function(){
 /* t617 (v2 test build, Phase 5): full Settings (desktop 680px dialog with 5 categories on the left, phone bottom sheet) + per-device Live layout.
-   gb2.settings = {off:{key:true}} (only switched-off keys), gb2.layout = {order:[ids], on:{id:bool}}, gb2.scheme = detach|standard.
+   gb2.settings = {off:{key:true}} (only switched-off keys), gb2.layout = {order:[ids], on:{id:bool}}, gb2.scheme = detach|colorblind|standard.
    Desktop Live = 8-column dense grid; each window sits in a .v2Cell measuring wrapper whose row span follows the card's real height (ResizeObserver).
    DISPLAY ONLY: moves the Phase 2-4 cards into the grid and adds 6 optional windows that read the live Risk / L2 data already on the page
    (#leadRd, #pxLd, #pxPmL, #resRow, window.__gbS, window.__gbFLOW, the Phase 4 per-lock records). Never feeds calls, the lock, the sim, records,
@@ -6043,8 +6060,8 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
   +'<section class="v2S5Cat" data-cat="Display"><h4>Display</h4>'
   +'<div class="v2S5R v2DeskOnly"><div class="nm"><b>Test tab</b><small>Show the Test tab in the header (desktop only)</small></div>'+sw('test','Test tab')+'</div>'
   +row(['session','Session label','Market session dot and name in the header'])
-  +'<div class="v2S5R"><div class="nm"><b>Detach mode</b><small>On: '+(gbLav()?'lavender':'blue')+' \u2191, grey \u2193. Off (Standard): green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><button type="button" class="v2Sw" role="switch" id="v2S5Det" aria-label="Detach mode"></button></div>'
-  +'<div class="v2S5R"><div class="nm"><b>Detach colour</b><small>The \u2191 colour while Detach mode is on. Changing it reloads the page.</small></div><div class="v2Seg" id="v2S5Dc"><button type="button" data-dc="blue"'+(gbLav()?'':' class="on"')+'><i class="v2DcDot" style="background:#3b82f6"></i>Blue</button><button type="button" data-dc="lavender"'+(gbLav()?' class="on"':'')+'><i class="v2DcDot" style="background:#a78bfa"></i>Lavender</button></div></div>'
+  +'<div class="v2S5R sch"><div class="nm"><b>Colour scheme</b><small>Detach: blue \u2191, grey \u2193. Colorblind: blue \u2191, yellow \u2193. Standard: green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><div class="v2Seg" id="v2S5Sch" role="group" aria-label="Colour scheme"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="standard">Standard</button></div></div>'
+  +'<div class="v2S5R"><div class="nm"><b>Detach colour</b><small>The \u2191 colour while Detach is selected. Colorblind stays blue. Changing it reloads the page.</small></div><div class="v2Seg" id="v2S5Dc"><button type="button" data-dc="blue"'+(gbLav()?'':' class="on"')+'><i class="v2DcDot" style="background:#3b82f6"></i>Blue</button><button type="button" data-dc="lavender"'+(gbLav()?' class="on"':'')+'><i class="v2DcDot" style="background:#a78bfa"></i>Lavender</button></div></div>'
   +'<div class="v2S5R"><div class="nm"><b>Timezone</b><small>Every time on the site. Changing it reloads the page.</small></div><span id="v2S5Tz"></span></div>'
   +'<div class="v2S5R"><div class="nm"><b>Signed in as <span id="v2S5Me"></span></b><small>Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</small></div><span id="v2S5Out"></span></div>'
   +'</section></div>';
@@ -6054,7 +6071,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  if(old)old.classList.add('gbHidden');
  nav.addEventListener('click',function(e){var b=e.target.closest('button[data-cat]');if(b)show(b.getAttribute('data-cat'));});
  w.addEventListener('click',function(e){var b=e.target.closest('.v2Sw[data-k]');if(b){setOff(b.getAttribute('data-k'),b.getAttribute('aria-checked')==='true');return;}
-  if(e.target.closest('#v2S5Det')){var on=B.classList.contains('detach');if(W.__gbV2Scheme)W.__gbV2Scheme(on?'standard':'detach');syncSet();setTimeout(tickAll,30);return;}
+  var schB=e.target.closest('#v2S5Sch button');if(schB){if(W.__gbV2Scheme)W.__gbV2Scheme(schB.getAttribute('data-s'));syncSet();setTimeout(tickAll,30);return;}
   var mv=e.target.closest('.v2Mv button');if(mv){var L=readL(),id=mv.getAttribute('data-id'),i=L.order.indexOf(id),j=i+(mv.getAttribute('data-d')==='up'?-1:1);
    if(i>=0&&j>=0&&j<L.order.length){L.order[i]=L.order[j];L.order[j]=id;saveL(L);applyLayout();drawLay();var nb=$('v2S5Lay').querySelector('.v2Mv button[data-id="'+id+'"][data-d="'+mv.getAttribute('data-d')+'"]');if(nb&&!nb.disabled)try{nb.focus();}catch(e2){}}return;}
   var lt=e.target.closest('.v2Sw[data-lid]');if(lt){var L2=readL(),k=lt.getAttribute('data-lid');L2.on[k]=!L2.on[k];saveL(L2);applyLayout();drawLay();}});
@@ -6066,7 +6083,7 @@ function drawLay(){var el=$('v2S5Lay');if(!el)return;var L=readL(),n=L.order.len
 function show(c){if(CATS.indexOf(c)<0)c='Layout';cur=c;if(!nav)return;[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-cat')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
  [].forEach.call(bd.querySelectorAll('.v2S5Cat'),function(s2){if(s2.getAttribute('data-cat')===c)s2.removeAttribute('hidden');else s2.setAttribute('hidden','');});try{bd.scrollTop=0;}catch(e){}}
 function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
- var det=B.classList.contains('detach'),d=$('v2S5Det');if(d)d.setAttribute('aria-checked',String(det));var pv=$('v2S5Pv');if(pv){var i=pv.children;i[0].style.background=det?gbU('u'):'#22c55e';i[1].style.background=det?'#a1a1aa':'#ef4444';pv.title=det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
+ var cb=B.classList.contains('colorblind'),det=B.classList.contains('detach')&&!cb,mode=cb?'colorblind':det?'detach':'standard';[].forEach.call(D.querySelectorAll('#v2S5Sch button'),function(b){var on=b.getAttribute('data-s')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var pv=$('v2S5Pv');if(pv){var i=pv.children,u=cb?'#3b82f6':det?gbU('u'):'#22c55e',dn=cb?'#eab308':det?'#a1a1aa':'#ef4444';i[0].style.background=u;i[1].style.background=dn;pv.title=cb?'blue \u2191 \u00b7 yellow \u2193':det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
 function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
@@ -6074,7 +6091,7 @@ function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}
  new MutationObserver(function(){syncSet();try{hostSync();}catch(e){}setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
  W.addEventListener('resize',sched);setInterval(function(){if(!D.hidden){try{render();}catch(e){}sched();}},500);render();
  W.__gbV2P6={okxMsg:okxMsg,bnfMsg:bnfMsg,rec:function(){rRec(true);return RR.st;},liq:function(){return{okx:LQ.okx,bnf:LQ.bnf,n:LQ.n};},trades:function(){return BT.slice();},render:render};
- W.__gbV2P5={state:function(){var L=readL();return{layout:L,off:offs(),scheme:B.classList.contains('detach')?'detach':'standard',cat:cur,spans:JSON.parse(JSON.stringify(ST.spans))};},apply:applyLayout,show:show};
+ W.__gbV2P5={state:function(){var L=readL();return{layout:L,off:offs(),scheme:B.classList.contains('colorblind')?'colorblind':B.classList.contains('detach')?'detach':'standard',cat:cur,spans:JSON.parse(JSON.stringify(ST.spans))};},apply:applyLayout,show:show};
  return true;}
 function go(){if($('v2LiveR')&&$('v2Px')&&$('v2Mx')&&$('v2MxPill')&&$('v2SetMx')&&W.__gbV2Live){if(!start())setTimeout(go,300);}else setTimeout(go,300);}
 setTimeout(go,250);
