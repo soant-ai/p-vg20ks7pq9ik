@@ -4651,7 +4651,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Flip','A later call in the same window switched to the other side.'],
  ['Flip record','For each lock time, the share of calls that flipped later in the window.'],
  ['Best time per market','The 1\u20132 hour block in each market session with the steadiest 0:30 result at 85\u00a2.'],
- ['Current Market','The market session running now (Asia, Asia + London, London, London + NY, NY, Stocks closed or Weekend). When one market runs into the next, the record keeps going through the overlap.'],
+ ['Current Market','The market session running now (Asia, Asia + London/EU, London/EU, London/EU + NY, NY, Stocks closed or Weekend; London/EU = London and Frankfurt, which open and close together). When one market runs into the next, the record keeps going through the overlap.'],
  ['P&L','Profit and loss: cashed out minus buy-in, added up over the session in Risk Management.'],
  ['Loss limit','The most you allow yourself to lose in a session. Risk Management warns when you reach it.'],
  ['Max trades','The most trades you plan to take in a session. Risk Management warns when you reach it.'],
@@ -5117,7 +5117,7 @@ function lab(t){return mss(t);}
 var R,cCall,cLocks,cLs,cRec,ST={};
 /* ---------- records (display only, read from __gbS.log) ---------- */
 var RC={t:0,day:{},rec:null};
-/* t639 (Claude, Dec 15): Sell rules + streaks = the 0:30 calls of the CURRENT market session only (Asia / Asia + London / London / London + NY / NY / Stocks closed / Weekend,
+/* t639 (Claude, Dec 15): Sell rules + streaks = the 0:30 calls of the CURRENT market session only (Asia / Asia + London/EU / London/EU / London/EU + NY / NY / Stocks closed / Weekend,
    same hours as the Records tab), counted from the window that session opened. Rows = engine record + this device's log (deduped). Display only. */
 var SFm={};function hmz2(tz,d){var f=SFm[tz]||(SFm[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));var o={};f.formatToParts(d).forEach(function(p){o[p.type]=p.value;});return{wd:o.weekday,m:((+o.hour)%24)*60+(+o.minute)};}
 /* t679 (Claude, Dec 15): markets now include the two overlaps (Asia + London, London + NY) and Weekend (NY Fri 5pm - Sun 5pm) as their own rows.
@@ -5126,7 +5126,7 @@ var SFm={};function hmz2(tz,d){var f=SFm[tz]||(SFm[tz]=new Intl.DateTimeFormat('
 var MOC=new Map();function mo2(w){var c=MOC.get(w);if(c)return c;var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=hmz2('Europe/London',d),tk=hmz2('Asia/Tokyo',d),we=function(x){return x.wd==='Sat'||x.wd==='Sun';};
  var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020);c={wk:wk,T:!wk&&tk.m>=540&&tk.m<1080&&!we(tk),L:!wk&&lo.m>=480&&lo.m<990&&!we(lo),N:!wk&&ny.m>=480&&ny.m<1020&&!we(ny)};if(MOC.size>4000)MOC.clear();MOC.set(w,c);return c;}
 function sess2(w){var o=mo2(w);return o.wk?'wknd':o.T&&o.L?'aslon':o.L&&o.N?'lnny':o.L?'lon':o.N?'ny':o.T?'asia':'closed';}
-var SNM={asia:'Asia',aslon:'Asia + London',lon:'London',lnny:'London + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London',N:'NY'},SES={k:null,start:0,w:0};
+var SNM={asia:'Asia',aslon:'Asia + London/EU',lon:'London/EU',lnny:'London/EU + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London/EU',N:'NY'},SES={k:null,start:0,w:0};/* t680: London = London + Frankfurt/EU (same open and close) */
 function xOpen(X,w){var st=w;for(var i=0;i<200;i++){if(!mo2(st-300)[X])break;st-=300;}return st;}
 function xClose(X,w){var e=w;for(var i=0;i<200;i++){if(!mo2(e)[X])break;e+=300;}return e;}
 function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),o=mo2(w0),op=['T','L','N'].filter(function(X){return o[X];}),st=w0,ch=[];
@@ -5880,7 +5880,7 @@ function sessOf(w){var c=SSC.get(w);if(c)return c;var d=new Date((w+150)*1000),n
  var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020),inT=tk.m>=540&&tk.m<1080&&!we(tk),inL=lo.m>=480&&lo.m<990&&!we(lo),inN=ny.m>=480&&ny.m<1020&&!we(ny);
  c=wk?'wknd':inT&&inL?'aslon':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';SSC.set(w,c);return c;}/* t679: + Asia + London overlap, + Weekend */
 function dayOf(w){var c=DYC.get(w);if(!c){c=fDay.format(new Date(w*1000));DYC.set(w,c);}return c;}
-var SESS6=[['asia','Asia'],['aslon','Asia + London'],['lon','London'],['lnny','London + NY'],['ny','NY'],['closed','Stocks closed'],['wknd','Weekend']];
+var SESS6=[['asia','Asia'],['aslon','Asia + London/EU'],['lon','London/EU'],['lnny','London/EU + NY'],['ny','NY'],['closed','Stocks closed'],['wknd','Weekend']];
 
 /* t633 (Claude, Dec 15): a window shows in Records the moment it ends. Until the official result is saved, its row is provisional (~), scored with
    the same rule from this page's Chainlink feed (60s average at close vs PTB), and it is replaced by the saved result when that arrives. Display only. */
