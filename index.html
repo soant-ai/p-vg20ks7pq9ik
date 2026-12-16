@@ -786,7 +786,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
 </div></div>
 <div class="card wm" id="ml2L2" data-tab="Level 2" style="padding:10px 12px 22px"><h3 style="margin:0">Level 2 <span class="mu" data-x="1" style="font-size:11px;font-weight:400">· Binance order book · display only</span></h3><div class="mlG">
 <div class="mlP full"><div class="mlH">Level 2 · order book<span class="mu" id="ml2BkSrc" style="font-weight:400;letter-spacing:0;text-transform:none;margin-left:auto">book: –</span></div><div class="l3">
-<div data-cp="lad"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Depth ladder</div><div class="mbL">Depth ladder · price · size BTC · cumulative</div><div class="lad" id="ml2Lad"></div></div>
+<div data-cp="lad"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Depth ladder</div><div class="mbL">Depth ladder · price · size $ · cumulative $</div><div class="lad" id="ml2Lad"></div></div>
 <div data-cp="mid"><div class="cpH"><button type="button" class="b cpT" title="collapse" aria-expanded="true">▾</button>Walls · alerts · imbalance · tape</div><div class="mbL">Walls</div><div class="wls" id="ml2Walls">–</div><div class="mbL">Pulled-wall alerts (last 10)</div><div id="ml2Alr"></div>
 <div class="mbL" style="margin-top:8px">Imbalance · top 10 levels</div><div class="mb" id="ml2I10"><i></i><span>–</span></div><div class="mbL">Imbalance · within $50 of mid</div><div class="mb" id="ml2I50"><i></i><span>–</span></div>
 <div class="mbL" data-x="1">Top-10 imbalance · last 60s</div><canvas id="ml2Spk" data-x="1"></canvas>
@@ -1761,7 +1761,7 @@ const pj=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.ti
 function twapFromRules(m,e){const c=m&&m.cryptoMarketConfig;if(c&&+c.twapLookbackSeconds>=0&&c.twapEnabled!==false)return +c.twapLookbackSeconds;
  const t=[m&&m.resolutionSource,e&&e.resolutionSource,m&&m.description].filter(Boolean).join(' ');const x=/twap-(\d+)s/i.exec(t)||/(\d+)[- ]?(?:s|sec|second)s?\b[^.]{0,40}TWAP/i.exec(t)||/TWAP[^.]{0,40}?(\d+)[- ]?(?:s|sec|second)/i.exec(t);
  return x?+x[1]:null;}
-async function pmEvent(w,force){const o=PM.ev[w]||(PM.ev[w]={w,t:0});if(!force&&o.mk&&o.ptb!=null&&(w>=S.W||o.res!=null))return o;if(Date.now()-o.t<(o.mk?8000:3000))return o;o.t=Date.now();
+async function pmEvent(w,force){const o=PM.ev[w]||(PM.ev[w]={w,t:0});if(!force&&o.mk&&o.ptb!=null&&(w>=S.W||o.res!=null))return o;const need=o.res==null&&!(o.ptb!=null&&o.fin!=null),closed=w+300<=Date.now()/1000,wait=o.mk?(need&&closed?4000:8000):3000;if(Date.now()-o.t<wait)return o;o.t=Date.now();
  try{const e=(await pj(`https://gamma-api.polymarket.com/events?slug=btc-updown-5m-${w}`))[0];if(!e||!e.markets||!e.markets[0]){o.err=1;return o;}
   const m=e.markets[0],ids=JSON.parse(m.clobTokenIds),oc=JSON.parse(m.outcomes);o.cid=m.conditionId;o.mk={up:ids[oc.findIndex(x=>/^up$/i.test(x))],dn:ids[oc.findIndex(x=>/^down$/i.test(x))],slug:m.slug};
   o.rules=String(m.description||'').split('\n')[0];o.L=twapFromRules(m,e);if(o.L!=null&&o.L!==S.L){S.L=o.L;jset(LS_L,o.L);}
@@ -1992,9 +1992,10 @@ function finalize(win,force){const T=win.w+300,ev=PM.ev[win.w],ev2=PM.ev[T];
  for(const k in win.stamps)fzStamp(win,k); /* t572 */
  const st={};for(const[k]of STAMPS){const x=win.stamps[k];if(x)st[k]=[x.side,+(x.p*100).toFixed(1),x.dash?1:0,x.src||'me',x.dash?null:hit(x),x.pr!=null?+(x.pr*100).toFixed(1):null,hit(x),x.est?1:0,x.tier||null,x.sc?(x.sc.side?[x.sc.side,x.sc.ask,x.sc.sell,x.sc.hit??null,x.sc.mx??null,x.sc.b280??null,x.sc.h90??null,x.sc.l90??null,x.sc.h165??null]:0):null,x.pu0!=null?+(x.pu0*100).toFixed(1):null,x.mu!=null?+(x.mu*100).toFixed(1):null,x.es||null,x.mf&&x.mf.h!=null?[x.mf.a,x.mf.h,x.mf.l,x.mf.h2??null]:null,x.edgeM!==undefined?(r4=>({sm:x.sm?{side:x.sm.side,p:r4(x.sm.p),stable:x.sm.stable?1:0}:null,edgeM:r4(x.edgeM),cf:x.cf?1:0,pl:r4(x.pl),p3:r4(x.p3),p3side:x.p3side||null,held30:x.held30==null?null:x.held30?1:0,f:x.f?{z:r4(x.f.z),imb:r4(x.f.imb),flow:r4(x.f.flow),ema:r4(x.f.ema),rt:r4(x.f.rt),lg:r4(x.f.lg),sig:r4(x.f.sig)}:null,bid:x.bid??null,e:r4(x.edge),a:x.mf?x.mf.a:null,lx:x.lx||null}))(v=>v==null||!isFinite(v)?null:+(+v).toFixed(4)):null];}
  const lk=pk(win.lock),sg=pk(win.sig),r3=win.r315&&win.r315.pass?pk(win.r315):null;if(lk){lk.tier=win.lock.tier;lk.risk=win.lock.risk!=null?+(win.lock.risk*100).toFixed(1):null;lk.est=win.lock.est||0;lk.top3=win.lock.top3??null;lk.unl=win.unl?win.unl.length:0;lk.why=win.lock.why||null;}
- const rec={lead:win.leadC?[win.leadC.t,win.leadC.side,win.leadC.p,win.leadC.ask,win.leadC.z,up==null?null:((win.leadC.side==='UP')===(up===1)?1:0),win.leadN||0]:null,w:win.w,ptb,ptbSrc:win.ptbSrc,fin:fin==null?null:fin,finSrc:fin==null?null:src,up,upSrc:ev&&ev.res!=null?'pm':'calc',L:win.L,lock:lk,sig:sg,r315:r3,no:win.lockNo&&!win.lockNo.missed?win.lockNo.why:null,st,ps:win.ps,miss:win.miss||null};
+ const pmRes=!!(ev&&ev.res!=null),pmPx=src==='poly'&&ptbP!=null;
+ const rec={lead:win.leadC?[win.leadC.t,win.leadC.side,win.leadC.p,win.leadC.ask,win.leadC.z,up==null?null:((win.leadC.side==='UP')===(up===1)?1:0),win.leadN||0]:null,w:win.w,ptb,ptbSrc:win.ptbSrc,fin:fin==null?null:fin,finSrc:fin==null?null:src,up,upSrc:pmRes||pmPx?'pm':'calc',upHow:pmRes?'res':pmPx?'px':null,L:win.L,lock:lk,sig:sg,r315:r3,no:win.lockNo&&!win.lockNo.missed?win.lockNo.why:null,st,ps:win.ps,miss:win.miss||null};
  fzRow(rec); /* t572 */
- S.log.push(rec);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);if(lk&&lk.res===0){try{CAL=calib();}catch(e){}} /* owner t351: re-learn calibration right after every losing call (loss features are kept on the row: p, checks, edge, ask, risk, Top 3, unlocks) */jset(LS_LOG,S.log);S.lastRes=rec;S.recDirty=1;try{if(typeof onFinal==='function')onFinal(rec,win);}catch(e){console.error(e);}return true;}
+ logUpsert(rec);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);if(lk&&lk.res===0){try{CAL=calib();}catch(e){}} /* owner t351: re-learn calibration right after every losing call (loss features are kept on the row: p, checks, edge, ask, risk, Top 3, unlocks) */jset(LS_LOG,S.log);S.lastRes=rec;S.recDirty=1;S.pmRev=(S.pmRev||0)+1;try{if(typeof onFinal==='function')onFinal(rec,win);}catch(e){console.error(e);}return true;}
 // ---------- calibration (this browser's locks, 5% buckets) ----------
 function localCal(){const o={};for(const r of S.log)for(const[k,t]of STAMPS){if(k==='PRE'||!OLD_K.has(k))continue;const a=r.st&&r.st[k];if(!a||a[5]==null||a[6]==null)continue;let x=a[5],h=a[6];if(x<50){x=100-x;h=1-h;}const ph=phaseOf(t),bk=Math.min(9,Math.floor(x/5)-10);
  (o[ph]||(o[ph]=[]));const c=o[ph][bk]||(o[ph][bk]=[0,0]);c[0]++;c[1]+=h;}LCAL=o;let n=0;for(const p in o)for(const c of o[p])if(c)n+=c[0];CALSRC=n?'sim prior + '+n+' local samples':'sim prior';}
@@ -2013,7 +2014,7 @@ function leadSigma(nowSec,px){const a=[];for(let k=nowSec-900;k<nowSec;k++){cons
  const s=a.length>=60?ewmaSigma(a,0.994):S.seedSig;return s?s*px:null;}
 function compute(){const now=Date.now()/1000,nowSec=Math.floor(now),W=Math.floor(now/300)*300;fillSecs(nowSec);v3Sample(nowSec);
  if(S.W!==W)newWin(W);
- const tPend=Date.now();S.pend=S.pend.filter(w=>{if(nowSec<w.w+301)return true;if(Date.now()-tPend>40)return true;const done=finalize(w,nowSec>w.w+900);if(!done&&nowSec%10===0){pmEvent(w.w,1);pmEvent(w.w+300);}return !done;});
+ const tPend=Date.now();S.pend=S.pend.filter(w=>{if(nowSec<w.w+301)return true;if(Date.now()-tPend>40)return true;const done=finalize(w,nowSec>w.w+900);if(!done&&(nowSec<w.w+480?nowSec%3===0:nowSec%10===0)){pmEvent(w.w,1);pmEvent(w.w+300);}return !done;});
  const win=S.win,el=now-W,T=W+300,h=Math.max(0,T-now),L=S.L,ev=PM.ev[W]||{};
  // Price to Beat: Polymarket's published value, else the Chainlink print at window start (both official); else an estimate (no locks)
  if(ev.ptb!=null&&win.ptbSrc!=='poly'){win.ptb=ev.ptb;win.ptbSrc='poly';}if(el<20)cbAvgKeep(W);if(ev.ptb!=null)clbLearn(W,ev.ptb);
@@ -2899,13 +2900,21 @@ function renderBotSet(){const on=BSET.on;$('botSet').innerHTML=`<div class="set"
  document.querySelectorAll('#botSet input').forEach(i=>i.onchange=sv);}
 renderBotSet();
 // ---------- 24/7 preview engine: shared model + bot record + candles ----------
-// the 24/7 engine is the source of truth for call history: any checkpoint this browser missed (tab hidden/throttled, opened late, closed) is filled from the engine's window rows
+// Checkpoints this browser missed are filled from the engine row. The outcome and the open/close prices follow Polymarket when that result is known; a chainlink calc does not replace it, even when the calc row has more checkpoints.
+// Resolved Polymarket (upHow res, or an engine upSrc pm that was not price-only) outranks a price-derived Polymarket result, which outranks anything else, which outranks a chainlink calc.
+function outRank(r){if(!r||r.up==null)return 0;if(r.upHow==='res'||(r.upSrc==='pm'&&r.upHow!=='px'))return 4;if(r.upHow==='px'||r.upSrc==='pm')return 3;if(r.upSrc==='calc')return 1;return 2;}
+function betterOut(src,dst){if(!src||src.up==null)return false;if(!dst||dst.up==null)return true;const ks=outRank(src),kd=outRank(dst);if(ks!==kd)return ks>kd;if(+src.up!==+dst.up)return false;if(src.finSrc==='poly'&&dst.finSrc!=='poly'&&src.fin>0)return true;if(src.ptb>0&&!(dst.ptb>0))return true;if(src.fin>0&&!(dst.fin>0))return true;return false;}
+function logUpsert(rec){const w=+rec.w;let ix=-1;for(let i=0;i<S.log.length;i++)if(S.log[i]&&+S.log[i].w===w){ix=i;break;}if(ix<0){S.log.push(rec);return;}
+ const old=S.log[ix];if(betterOut(rec,old)){const st=Object.assign({},old.st||{});for(const k in (rec.st||{}))if(rec.st[k])st[k]=rec.st[k];rec.st=st;if(!(rec.ptb>0)&&old.ptb>0){rec.ptb=old.ptb;rec.ptbSrc=old.ptbSrc;}if(!(rec.fin>0)&&old.fin>0){rec.fin=old.fin;rec.finSrc=old.finSrc;}S.log[ix]=rec;}
+ else{old.st=old.st||{};for(const k in (rec.st||{}))if(rec.st[k]&&!old.st[k])old.st[k]=rec.st[k];if(!(old.ptb>0)&&rec.ptb>0){old.ptb=rec.ptb;old.ptbSrc=rec.ptbSrc;}if(!(old.fin>0)&&rec.fin>0){old.fin=rec.fin;old.finSrc=rec.finSrc;}if(old.up==null&&rec.up!=null){old.up=rec.up;old.upSrc=rec.upSrc;old.upHow=rec.upHow||null;fzRow(old);}}}
 function engBackfill(rows){let ch=0;const by=new Map();
  const wid=x=>{const w=+(x&&x.w);return Number.isFinite(w)&&w>0?w:0;};
- for(const x of S.log){const w=wid(x);if(!w)continue;if(x.w!==w){x.w=w;ch++;}const p=by.get(w);if(!p){by.set(w,x);}else if(p!==x){const pn=Object.keys(p.st||{}).length,nn=Object.keys(x.st||{}).length;if(nn>pn){for(const k in p.st||{})if(!x.st[k])x.st[k]=p.st[k];by.set(w,x);}else{x.st=x.st||{};p.st=p.st||{};for(const k in x.st)if(!p.st[k])p.st[k]=x.st[k];}ch++;} /* t572: union, never drop a checkpoint */}
+ for(const x of S.log){const w=wid(x);if(!w)continue;if(x.w!==w){x.w=w;ch++;}const p=by.get(w);if(!p){by.set(w,x);}else if(p!==x){const win=betterOut(x,p)?x:p,lose=win===x?p:x;win.st=win.st||{};lose.st=lose.st||{};for(const k in lose.st)if(lose.st[k]&&!win.st[k])win.st[k]=lose.st[k];if(!(win.ptb>0)&&lose.ptb>0){win.ptb=lose.ptb;win.ptbSrc=lose.ptbSrc;}if(!(win.fin>0)&&lose.fin>0){win.fin=lose.fin;win.finSrc=lose.finSrc;}if(win.up==null&&lose.up!=null){win.up=lose.up;win.upSrc=lose.upSrc;win.upHow=lose.upHow||null;}if(win!==p)by.set(w,win);ch++;}}
  if(by.size!==S.log.length){S.log=[...by.values()];ch++;}
- for(const e of rows){const w=wid(e);if(!e||!e.st||e.up==null||w<SWAP_T)continue;let l=by.get(w);
-  if(!l){l={w:w,ptb:e.ptb,ptbSrc:e.ptbSrc,fin:e.fin,up:e.up,lock:e.call?{side:e.call.side,p:e.call.p,tier:e.call.tier,res:e.call.res,t:e.call.t}:null,sig:e.sig||null,r315:e.r315||null,st:{},src:'engine'};S.log.push(l);by.set(w,l);ch++;}
+ for(const e of rows||[]){const w=wid(e);if(!e||!e.st||w<SWAP_T||(e.up==null&&!Object.keys(e.st).length))continue;let l=by.get(w);
+  if(!l){if(e.up==null)continue;l={w:w,ptb:e.ptb,ptbSrc:e.ptbSrc,fin:e.fin,finSrc:e.finSrc||null,up:e.up,upSrc:e.upSrc||null,upHow:e.upHow||null,lock:e.call?{side:e.call.side,p:e.call.p,tier:e.call.tier,res:e.call.res,t:e.call.t}:null,sig:e.sig||null,r315:e.r315||null,st:{},src:'engine'};S.log.push(l);by.set(w,l);ch++;}
+  else if(betterOut(e,l)){l.up=e.up;l.upSrc=e.upSrc||l.upSrc;l.upHow=e.upHow||l.upHow||null;if(e.ptb!=null){l.ptb=e.ptb;l.ptbSrc=e.ptbSrc||l.ptbSrc;}if(e.fin!=null){l.fin=e.fin;l.finSrc=e.finSrc||l.finSrc;}fzRow(l);ch++;}
+  else{if(!(l.ptb>0)&&e.ptb!=null){l.ptb=e.ptb;l.ptbSrc=e.ptbSrc;ch++;}if(!(l.fin>0)&&e.fin!=null){l.fin=e.fin;l.finSrc=e.finSrc;ch++;}if(l.up==null&&e.up!=null){l.up=e.up;l.upSrc=e.upSrc||l.upSrc;l.upHow=e.upHow||null;fzRow(l);ch++;}}
   l.st=l.st||{};for(const k in e.st){if(!l.st[k]){const a=e.st[k].slice();a[3]='engine';l.st[k]=a;ch++;}}}
  fzRows(rows,1);fzRows(S.log); /* t572: engine record first */
  if(ch){S.log.sort((a,b)=>a.w-b.w);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);jset(LS_LOG,S.log);S.recDirty=1;S.engFill=(S.engFill||0)+ch;}}
@@ -2974,9 +2983,9 @@ function renderHealth(R){const a=x=>x==null?'–':x<1?'<1s':Math.round(x)+'s',m=
  const t='SYSTEM HEALTH: Chainlink '+(R.cf==='ok'?'●':'○')+' '+a(R.ca)+' · Polymarket book '+(R.af==='ok'?'●':'○')+' '+a(R.aAge)+' · Binance '+(S.bnT&&Date.now()-S.bnT<5000?'●':'○ offline')+' · Coinbase '+(cbLive()?'●':'○')+' · engine '+(eg==null?'not reachable':eg<12?'● '+Math.round(eg)+'m ago':'○ '+Math.round(eg)+'m old')+(m?' · model v'+m.ver:'')+' · news '+(R.news||'none');setTxt('health',t);}
 // ---------- start ----------
 rtds();cbConnect();krConnect();bnConnect();seed();srvLoad();liveLoad();pvLoad();
-setInterval(render,250);setInterval(pmPoll,2000);setInterval(()=>srvLoad().catch(()=>{}),45000);setInterval(liveLoad,20000);setInterval(()=>{const el=Date.now()/1000%300;if(el<150||Date.now()-(S.pvT||0)>60000){S.pvT=Date.now();pvLoad();}},15000);setInterval(pmTape,3000);
+setInterval(render,250);setInterval(pmPoll,2000);setInterval(()=>srvLoad().catch(()=>{}),45000);setInterval(liveLoad,20000);setInterval(()=>{S.pvT=Date.now();pvLoad();},15000);setInterval(()=>{try{pmSweep();}catch(e){}},4000);setTimeout(()=>{try{pmSweep();}catch(e){}},1200);setInterval(pmTape,3000);
 setInterval(()=>{try{if($('det').open&&S.lastR)renderHealth(S.lastR);}catch(e){}},2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pmPoll();liveLoad();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pmPoll();liveLoad();try{pmSweep();}catch(e){}}});
 
 ;(()=>{const k='btc5m2_ptcol',b=$('ptTog'),body=$('ptBody'),ap=()=>{const c=localStorage.getItem(k)==='1';body.style.display=c?'none':'';b.textContent=c?'▸':'▾';};b.onclick=()=>{localStorage.setItem(k,localStorage.getItem(k)==='1'?'0':'1');ap();};ap();})();
 ;(()=>{const K='btc5m2_tabs',box=$('tabF');if(!box)return;
@@ -3369,33 +3378,62 @@ try{const ht=localStorage.getItem('btc5m2_histTab');if(ht==='calls')HIST.sub='ca
 // migrate saved per-device layout names "Patterns" -> "History" (hidden-tab list, saved desktop columns)
 ;(()=>{try{const T=localStorage.getItem('btc5m2_tabs');if(T&&T.indexOf('"Patterns"')>=0){const a=JSON.parse(T);if(Array.isArray(a))localStorage.setItem('btc5m2_tabs',JSON.stringify(a.map(x=>x==='Patterns'?'History':x)));}
  const L=localStorage.getItem('gb.layoutCols2');if(L&&L.indexOf('Patterns')>=0){const o=JSON.parse(L),out={};for(const k in o){const v=o[k];if(v&&Array.isArray(v.o))v.o=v.o.map(x=>x==='Patterns'?'History':x);if(v&&v.f&&v.f.Patterns&&!v.f.History){v.f.History=v.f.Patterns;delete v.f.Patterns;}out[k.replace(/(^|,)Patterns(?=:)/g,'$1History')]=v;}localStorage.setItem('gb.layoutCols2',JSON.stringify(out));}}catch(e){}})();
-function histRows(n){const by=new Map(),put=r=>{if(r&&r.w&&r.up!=null&&r.st&&!by.has(r.w))by.set(r.w,r);};for(const src of [(S.pvRec&&S.pvRec.windows)||[],S.log||[]])for(const r of src){put(r);const o=r&&by.get(r.w);if(o&&o!==r&&r.up!=null&&r.st&&Object.keys(r.st).length>Object.keys(o.st||{}).length)by.set(r.w,r);}
- const o=[...by.values()].sort((a,b)=>b.w-a.w).slice(0,n||20);{const pw=new Set((S.pvRec&&S.pvRec.windows)||[]);for(const r of o)fzRow(r,pw.has(r)?1:0);}return o;}
-// owner t550d: held-to filter. "Reached" = the called side's sellable bid hit the level after the call and before settle, from saved data only:
-// the 0:30 L2 best call-side bid after the call (lx.mx), the stamp's own bid highs (next 90s, through 2:45), its scalp best bid, later stamps (same side: bid; other side: 1 − its ask),
-// and, for PRE/0:30 calls on this device, the MACD log's best bid 0:30–4:55. No print after the call -> n/a (left out of the count). Display only.
+function wonCall(a,up){if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return null;if(up==null)return a[4]!=null?!!a[4]:(a[6]!=null?!!a[6]:null);return(a[0]==='UP')===(+up===1);}
+function shadeRec(r){return{w:+r.w,up:r.up??null,upSrc:r.upSrc||null,upHow:r.upHow||null,ptb:r.ptb??null,ptbSrc:r.ptbSrc||null,fin:r.fin??null,finSrc:r.finSrc||null,st:Object.assign({},r.st||{}),prov:r.prov?1:0,_pm:r._pm?1:0};}
+function mergeRecMap(){if(!S.pmFix){try{S.pmFix=jget('btc5m2_pmfix',{})||{};}catch(e){S.pmFix={};}}
+ const by=new Map(),lists=[(S.pvRec&&S.pvRec.windows)||[],S.log||[],(typeof window!=='undefined'&&window.__gbHist&&window.__gbHist.windows)||[]];
+ const put=r=>{if(!r||!(+r.w>0))return;const w=+r.w,cur=by.get(w),b=shadeRec(r);if(!cur){by.set(w,b);return;}
+  if(betterOut(b,cur)){const st=Object.assign({},b.st);for(const k in cur.st)if(cur.st[k]&&!st[k])st[k]=cur.st[k];b.st=st;if(!(b.ptb>0)&&cur.ptb>0){b.ptb=cur.ptb;b.ptbSrc=cur.ptbSrc;}if(!(b.fin>0)&&cur.fin>0){b.fin=cur.fin;b.finSrc=cur.finSrc;}by.set(w,b);}
+  else{cur.st=cur.st||{};for(const k in b.st)if(b.st[k]&&!cur.st[k])cur.st[k]=b.st[k];if(!(cur.ptb>0)&&b.ptb>0){cur.ptb=b.ptb;cur.ptbSrc=b.ptbSrc;}if(!(cur.fin>0)&&b.fin>0){cur.fin=b.fin;cur.finSrc=b.finSrc;}if(cur.up==null&&b.up!=null){cur.up=b.up;cur.upSrc=b.upSrc;cur.upHow=b.upHow;}}};
+ for(const list of lists)if(Array.isArray(list))for(const r of list)put(r);
+ for(const[w,o]of by){const n=by.get(w+300);if(!n||!(+n.ptb>0))continue;const nextPoly=n.ptbSrc==='poly'||n.upSrc==='pm'||n._pm;if(!nextPoly)continue;if(!(+o.fin>0)||Math.abs(+o.fin-+n.ptb)>0.02){if(o.finSrc!=='poly'){o.fin=+n.ptb;o.finSrc='poly';}}
+  if(o.upSrc!=='pm'&&o.upHow!=='res'&&+o.ptb>0&&o.ptbSrc==='poly'&&o.finSrc==='poly'){o.up=+o.fin>=+o.ptb?1:0;o.upSrc='pm';o.upHow='px';}}
+ for(const k in S.pmFix){const p=S.pmFix[k];if(!p||p.up==null)continue;const w=+k;if(!(w>0))continue;let o=by.get(w);if(!o){o={w,st:{},prov:0};by.set(w,o);}o.up=p.up;o.upSrc='pm';o.upHow=p.upHow||'px';o._pm=1;o.prov=0;if(p.ptb>0){o.ptb=p.ptb;o.ptbSrc='poly';}if(p.fin>0){o.fin=p.fin;o.finSrc='poly';}}
+ return by;}
+function histRows(n){const by=mergeRecMap(),o=[...by.values()].filter(r=>r&&r.up!=null&&r.st).sort((a,b)=>b.w-a.w).slice(0,n||20);for(const r of o)fzRow(r,r.upSrc==='pm'||r._pm?1:0);return o;}
+// Held-to = the called side's sellable bid after the call, same prints in History and Records. Bid highs (this stamp and later stamps on that side), the 0:30 running best bid, the scalp best bid, a later stamp's own bid, and the other side's ask flipped into this side's bid. A mid quote is not a bid and is not a sell-target hit. No bid after the call -> n/a.
+function pmLoadFix(){if(!S.pmFix){try{S.pmFix=jget('btc5m2_pmfix',{})||{};}catch(e){S.pmFix={};}}return S.pmFix;}
+function pmApply(w,p){if(!p||p.up==null)return;pmLoadFix();p.t=p.t||Date.now();S.pmFix[w]=p;const cut=Date.now()-3*864e5;for(const k in S.pmFix)if(!(S.pmFix[k]&&S.pmFix[k].t>cut))delete S.pmFix[k];try{jset('btc5m2_pmfix',S.pmFix);}catch(e){}
+ let ix=-1;for(let i=0;i<S.log.length;i++)if(S.log[i]&&+S.log[i].w===+w){ix=i;break;}
+ if(ix<0)S.log.push({w:+w,up:p.up,upSrc:'pm',upHow:p.upHow||'px',ptb:p.ptb??null,ptbSrc:p.ptb>0?'poly':null,fin:p.fin??null,finSrc:p.fin>0?'poly':null,st:{},src:'pm',_pm:1});
+ else{const old=S.log[ix],same=old.upSrc==='pm'&&+old.up===+p.up&&old.upHow===(p.upHow||old.upHow)&&(!(p.ptb>0)||(old.ptb>0&&Math.abs(old.ptb-p.ptb)<=0.02))&&(!(p.fin>0)||(old.fin>0&&Math.abs(old.fin-p.fin)<=0.02));if(same)return;
+  if(p.ptb>0){old.ptb=p.ptb;old.ptbSrc='poly';}if(p.fin>0){old.fin=p.fin;old.finSrc='poly';}old.up=p.up;old.upSrc='pm';old.upHow=p.upHow||'px';fzRow(old);}
+ S.log.sort((a,b)=>a.w-b.w);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);jset(LS_LOG,S.log);S.recDirty=1;S.pmRev=(S.pmRev||0)+1;}
+async function pmCapture(w){const ev=await pmEvent(w,1),ev2=await pmEvent(+w+300,1);if(!ev||ev.err)return false;const fin=ev.fin!=null?ev.fin:(ev2&&ev2.ptb!=null?ev2.ptb:null),ptb=ev.ptb!=null?ev.ptb:null,res=ev.res!=null?ev.res:null;if(res==null&&!(ptb>0&&fin>0))return false;const up=res!=null?res:(fin>=ptb?1:0);pmApply(w,{up,ptb,fin,upHow:res!=null?'res':'px'});return true;}
+function pmWant(){pmLoadFix();const now=Date.now()/1000,cur=Math.floor(now/300)*300,ids=[],have=new Map();
+ const take=r=>{if(!r||!(+r.w>0))return;const w=+r.w,o=have.get(w);if(!o||outRank(r)>outRank(o))have.set(w,r);};
+ for(const r of (S.pvRec&&S.pvRec.windows)||[])take(r);for(const r of S.log||[])take(r);
+ const fresh=[];for(const w of[cur-300,cur-600]){if(w<SWAP_T)continue;const f=S.pmFix[w];if(f&&f.up!=null&&f.upHow==='res'&&now-w>30)continue;fresh.push(w);}
+ const ks=[...have.keys()].filter(w=>w>=cur-18*3600&&w<cur);const lo=ks.length?Math.min(...ks):cur-300,back=[];
+ for(let t=cur-300;t>=lo;t-=300){const r=have.get(t),f=S.pmFix[t],next=have.get(t+300);if(f&&f.up!=null&&(f.upHow==='res'||(r&&r.upSrc==='pm'&&r.upHow!=='px'))&&now-t>180)continue;if(f&&f.up!=null&&now-t>900)continue;const finOk=r&&r.fin>0&&(r.finSrc==='poly'||(next&&next.ptbSrc==='poly'&&next.ptb>0&&Math.abs(+r.fin-+next.ptb)<=0.02));if(!r||r.up==null||r.upSrc==='calc'||!(r.ptb>0)||!finOk)back.push(t);}
+ const seen=new Set(),out=[];for(const w of fresh.concat(back)){if(seen.has(w)||!(w>=SWAP_T)||w>=cur)continue;seen.add(w);out.push(w);}if(fresh.length){const b=out.filter(w=>fresh.indexOf(w)<0);return fresh.slice(0,1).concat(b);}return out;}
+let pmBusy=0;async function pmSweep(){if(pmBusy)return;if(typeof document!=='undefined'&&document.hidden&&Date.now()-(S.pmHid||0)<20000)return;if(typeof document!=='undefined'&&document.hidden)S.pmHid=Date.now();pmBusy=1;try{const due=pmWant().filter(w=>!(S.pmTry&&S.pmTry[w]&&Date.now()-S.pmTry[w]<(Date.now()/1000-w<120?4000:30000))).slice(0,3);S.pmTry=S.pmTry||{};for(const w of due){S.pmTry[w]=Date.now();try{await pmCapture(w);}catch(e){}}}finally{pmBusy=0;}}
+window.__gbMergeRec=mergeRecMap;window.__gbWon=wonCall;
 HIST.dir='';try{const c=localStorage.getItem('btc5m2_histDir');if(c==='UP'||c==='DOWN')HIST.dir=c;localStorage.removeItem('btc5m2_histCp');}catch(e){}   // t570: direction toggle All / ↑ UP / ↓ DOWN replaces the t552 per-checkpoint toggle (old key dropped)
 HIST.lv=0;try{const v=+localStorage.getItem('btc5m2_histLv');if(v===75||v===85||v===99)HIST.lv=v;}catch(e){}
 let HREC={t:0,m:new Map()};function histRec(){if(Date.now()-HREC.t<5000)return HREC.m;const m=new Map();try{const a=JSON.parse(localStorage.getItem('btc5m2_ml2')||'[]');if(Array.isArray(a))for(const r of a)if(r&&r.w)m.set(r.w,r);}catch(e){}HREC={t:Date.now(),m};return m;}
-function histReach(r,k,side){let mx=null,n=0;const add=v=>{v=+v;if(v==null||!isFinite(v)||v<=0||v>1)return;n++;mx=mx==null?v:Math.max(mx,v);};const st=r.st||{},a=st[k],t0=k==='PRE'?-1:+k;
- try{if(a){const x=a[14];if(k==='30'&&x&&x.lx&&x.lx.mx)add(x.lx.mx);if(a[0]===side&&Array.isArray(a[13])){if(a[13][1]!=null)add(a[13][1]);if(a[13][3]!=null)add(a[13][3]);}if(Array.isArray(a[9])&&a[9][0]===side&&a[9][4]!=null)add(a[9][4]);}
-  for(const q in st){const b=st[q],t=q==='PRE'?-1:+q;if(!(t>t0)||!Array.isArray(b)||!b[0]||!b[14])continue;if(b[0]===side){if(b[14].bid!=null)add(b[14].bid);}else if(b[14].a!=null)add(1-b[14].a);}
-  if(t0<=30){const m=histRec().get(r.w);if(m){const v=side==='UP'?m.mxU:m.mxD;if(v)add(v);}}}catch(e){}
+function histReach(r,k,side){let mx=null,n=0;const add=v=>{v=+v;if(v==null||!isFinite(v)||v<=0||v>1)return;n++;mx=mx==null?v:Math.max(mx,v);};const st=r&&r.st||{},a=st[k],t0=k==='PRE'?-1:+k;
+ try{if(a){const x=a[14];if((k==='30'||t0===30)&&x&&x.lx&&x.lx.mx)add(x.lx.mx);if(a[0]===side&&Array.isArray(a[13])){if(a[13][1]!=null)add(a[13][1]);if(a[13][3]!=null)add(a[13][3]);}if(Array.isArray(a[9])&&a[9][0]===side&&a[9][4]!=null)add(a[9][4]);}
+  for(const q in st){const b=st[q],t=q==='PRE'?-1:+q;if(!(t>t0)||!Array.isArray(b)||!b[0])continue;
+   if(b[0]===side){if(Array.isArray(b[13])){if(b[13][1]!=null)add(b[13][1]);if(b[13][3]!=null)add(b[13][3]);}if(b[14]&&b[14].bid!=null)add(b[14].bid);if(Array.isArray(b[9])&&b[9][0]===side&&b[9][4]!=null)add(b[9][4]);}
+   else if(b[14]&&b[14].a!=null)add(1-b[14].a);}
+  if(t0<=30&&r&&r.w){const m=histRec().get(r.w);if(m){const v=side==='UP'?m.mxU:m.mxD;if(v)add(v);}}}catch(e){}
  return{mx,n};}
+window.__gbBidReach=histReach;
 function histCallsHtml(compact){let h='';try{const LV=HIST.lv,DR=HIST.dir,KS=STRIP,rows=histRows(LV||DR?100:20);let dw=0,dl=0;   // t570: DR = '' All / 'UP' / 'DOWN'; dw/dl = the direction's wins/losses over all checkpoints
  let nc=0,nh=0,na=0,shown=0;const WR={},HR={};   // t565/t566: HR[k]=[held,priced] per checkpoint; with a level on, held = win, not held = loss
  // owner t570: DR = direction. UP: only UP calls count (DOWN calls shown grey/dimmed "not counted"); DOWN the other way; counts, win rates, records and n use only that direction; combines with the held-to filter (level on: held = win; All level: settlement).
  for(const r of rows){const st=r.st||{};let b='',hr=0;
   for(const[k,,lab]of KS){const a=st[k];let cls='n',sd='–',tip=lab+' · no call';
    const skip=!!(DR&&Array.isArray(a)&&a[0]&&a[0]!==DR);   // t570: other direction = not counted
-   if(Array.isArray(a)&&a[0]){sd=a[0]==='UP'?'UP':'DN';tip=a[0]+' '+(a[1]!=null?Math.round(a[1])+'%':'–');
-    if(!a[2]&&a[6]!=null)cls=a[6]?'g':'r';
+   let won=null;if(Array.isArray(a)&&a[0]){sd=a[0]==='UP'?'UP':'DN';tip=a[0]+' '+(a[1]!=null?Math.round(a[1])+'%':'–');
+    won=!a[2]?wonCall(a,r.up):null;if(won!=null)cls=won?'g':'r';
     if(skip){cls='n dm';tip+=' · not counted ('+DR+' calls only)';}
     else{
     if(LV&&!a[2]){const re=histReach(r,k,a[0]);if(re.mx==null){na++;cls='n';tip+=' · best bid n/a';}else{nc++;const o=HR[k]||(HR[k]=[0,0]);o[1]++;const hit=re.mx+1e-9>=LV/100;if(hit){nh++;hr=1;o[0]++;dw++;cls='g';}else{dl++;cls='r';}tip+=' · best bid '+Math.round(re.mx*100)+'¢ · '+(hit?'held to '+LV+'¢ = win':'did not reach '+LV+'¢ = loss');}}
     else if(LV)cls='n';}}
    else if(LV)cls='n';
-   if(!skip&&!LV&&Array.isArray(a)&&a[0]&&!a[2]&&a[6]!=null){const o=WR[k]||(WR[k]=[0,0]);o[0]+=a[6]?1:0;o[1]++;if(a[6])dw++;else dl++;}   // t550g: per-box win rate over the calls in view (filter applied)
+   if(!skip&&!LV&&won!=null){const o=WR[k]||(WR[k]=[0,0]);o[0]+=won?1:0;o[1]++;if(won)dw++;else dl++;}   // settlement vs the Polymarket result, same side the box recorded
    b+='<div class="hcX '+cls+'" title="'+cEsc(tip)+'"><i>'+lab+'</i><b>'+sd+'</b></div>';}
   if(compact){if(!LV||hr)shown++;continue;}
   if(shown>=40&&(LV||DR))continue;shown++;   // t566: with a level on every row shows (held green / not red / no price grey)
@@ -3769,7 +3807,7 @@ try{packInit();}catch(e){console.error(e);}
  const sbT=q$('#ml2Sb tbody');const SBR={};for(const k of['FO','FA']){const tr=el('tr');tr.appendChild(el('th',null,k==='FO'?'FOLLOW':'FADE'));const cells=[];for(let i=0;i<7;i++){const td=el('td');tr.appendChild(td);cells.push(td);}sbT.appendChild(tr);SBR[k]=cells;}
  const logT=q$('#ml2Log tbody'),LG=[];for(let i=0;i<8;i++){const tr=el('tr');const cs=[];for(let j=0;j<8;j++){const td=el('td');tr.appendChild(td);cs.push(td);}logT.appendChild(tr);LG.push(cs);}
  const setT=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t;},setC=(e,c)=>{if(e&&e.className!==c)e.className=c;};
- const fp=v=>v==null||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fq=v=>v==null||!isFinite(v)?'–':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3),fc=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'¢',pc=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'%';
+ const fp=v=>v==null||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fq=v=>v==null||!isFinite(v)?'–':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(3),fu=v=>v==null||!isFinite(v)?'–':(v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v)),fc=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'¢',pc=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'%';
  const hm=ms=>{try{return new Date(ms).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}catch(e){return '';}};
  // controls
  const seg=(id,key,vals)=>{const box=q$(id);if(!box)return;const ap=()=>{for(const b of box.querySelectorAll('button'))b.classList.toggle('on',String(pref[key])===b.dataset.v);};box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pref[key]=key==='tf'?+b.dataset.v:b.dataset.v;savePref();ap();SBc=null;});ap();};
@@ -3887,16 +3925,16 @@ try{packInit();}catch(e){console.error(e);}
   try{const b=board();for(const k of['FO','FA']){const o=b[k],c=SBR[k];setT(c[0],o.w75+'-'+o.l75);setT(c[1],o.w85+'-'+o.l85);setT(c[2],o.w95+'-'+o.l95);setT(c[3],o.wf+'-'+o.lf);setT(c[4],o.np?(o.pr>=0?'+':'−')+Math.abs(o.pr*100).toFixed(1)+'¢ · '+pc(o.pct/o.np)+'/tr':'–');setC(c[4],o.np?(o.pr>=0?'up':'dn'):'');setT(c[5],o.cur+' / '+o.best);setT(c[6],String(o.worst));}
    setT(q$('#ml2SbN'),(b.sb==='d'?'15s calls only (fresh bucket from Dec 9; 1m history is under All) · ':b.n15||b.n1?'15s calls '+b.n15+' · 1m calls '+b.n1+' (untagged = 1m) · ':'')+b.n+' windows scored'+(b.gp?' · '+b.gp+' left out (tab closed or asleep during 0:30–4:55)':'')+(b.pend?' · '+b.pend+' still in progress':'')+(b.unset?' · '+b.unset+' awaiting settlement (75/85/95¢ use the best bid, Full waits for the result)':'')+' · real Polymarket bid/ask seen by this browser');}catch(e){}}
   if(aL){try{const ok=bookOk(),mx=Math.max(1e-9,...BK.b.map(r=>r[1]),...BK.a.map(r=>r[1])),wk=new Set(WALLS.map(w=>w.sd+w.p.toFixed(2)));
-   const asks=BK.a.slice(0,20),bids=BK.b.slice(0,20);let cum=0;const ca=asks.map(r=>cum+=r[1]);cum=0;const cb=bids.map(r=>cum+=r[1]);
-   for(let i=0;i<20;i++){const j=19-i,r=asks[j],row=LR[i];const wl=r&&wk.has('S'+r[0].toFixed(2));setC(row,'lr s'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fq(r[1]):'');setT(row.children[3],r?fq(ca[j]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
-   for(let i=0;i<20;i++){const r=bids[i],row=LR[21+i];const wl=r&&wk.has('B'+r[0].toFixed(2));setC(row,'lr b'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fq(r[1]):'');setT(row.children[3],r?fq(cb[i]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
+   const asks=BK.a.slice(0,20),bids=BK.b.slice(0,20);let cum=0;const ca=asks.map(r=>cum+=r[0]*r[1]);cum=0;const cb=bids.map(r=>cum+=r[0]*r[1]);/* t690: Level 2 shows dollars, not BTC */
+   for(let i=0;i<20;i++){const j=19-i,r=asks[j],row=LR[i];const wl=r&&wk.has('S'+r[0].toFixed(2));setC(row,'lr s'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fu(r[0]*r[1]):'');setT(row.children[3],r?fu(ca[j]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
+   for(let i=0;i<20;i++){const r=bids[i],row=LR[21+i];const wl=r&&wk.has('B'+r[0].toFixed(2));setC(row,'lr b'+(wl?' wl':''));setT(row.children[1],r?fp(r[0]):'');setT(row.children[2],r?fu(r[0]*r[1]):'');setT(row.children[3],r?fu(cb[i]):'');row.children[0].style.width=r?Math.round(r[1]/mx*100)+'%':'0';}
    setT(LR[20].children[0],ok?'spread $'+BK.spr.toFixed(2)+' · mid $'+fp(BK.mid):(dWs?'connecting to order book…':'order book offline · retrying'));
-   const wl=q$('#ml2Walls');const tx=WALLS.slice().sort((a,b)=>b.q-a.q).slice(0,4).map(w=>(w.sd==='B'?'BUY WALL $':'SELL WALL $')+fp(w.p)+' ('+fq(w.q)+' BTC)');setT(wl,ok?(tx.length?'largest: '+tx.join(' · ')+(WALLS.length>4?' · +'+(WALLS.length-4)+' more highlighted':''):'no walls (no level ≥ 3× the median within 0.3% of mid)'):'–');
-   for(let i=0;i<10;i++){const a=ALERTS[i],r=AR[i];setT(r,a?hm(a.t)+'  '+(a.sd==='B'?'BUY':'SELL')+' WALL PULLED at $'+fp(a.p)+' ('+fq(a.q)+' BTC) · possible spoof':(i===0?'no pulled walls yet':''));setC(r,'al'+(a?' on':''));}
+   const wl=q$('#ml2Walls');const tx=WALLS.slice().sort((a,b)=>b.q-a.q).slice(0,4).map(w=>(w.sd==='B'?'BUY WALL $':'SELL WALL $')+fp(w.p)+' ('+fu(w.q*w.p)+')');setT(wl,ok?(tx.length?'largest: '+tx.join(' · ')+(WALLS.length>4?' · +'+(WALLS.length-4)+' more highlighted':''):'no walls (no level ≥ 3× the median within 0.3% of mid)'):'–');
+   for(let i=0;i<10;i++){const a=ALERTS[i],r=AR[i];setT(r,a?hm(a.t)+'  '+(a.sd==='B'?'BUY':'SELL')+' WALL PULLED at $'+fp(a.p)+' ('+fu(a.q*a.p)+') · possible spoof':(i===0?'no pulled walls yet':''));setC(r,'al'+(a?' on':''));}
    const im=imb();const mb=(id,v)=>{const e=q$(id);if(!e)return;const f=e.querySelector('i'),t=e.querySelector('span');setT(t,pc(v));if(v==null){f.style.width='0';return;}f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;};mb('#ml2I10',im.i10);mb('#ml2I50',im.i50);
    drawSpk();
-   const big=[];for(let i=FLOW.length-1;i>=0&&big.length<30;i--){const f=FLOW[i];if(f.q>=0.5)big.push(f);}for(let i=0;i<30;i++){const f=big[i],r=TR[i];setC(r,'tr'+(f?(f.buy?' up':' dn'):''));setT(r.children[0],f?hm(f.t):'');setT(r.children[1],f&&f.p?'$'+fp(f.p):'');setT(r.children[2],f?(f.buy?'BUY ':'SELL ')+fq(f.q):(i===0?'no trades ≥ 0.5 BTC yet':''));}
-   const nf=net60(),tot=nf.b+nf.s,nb=q$('#ml2Net');if(nb){const f=nb.querySelector('i'),t=nb.querySelector('span'),v=tot>0?nf.n/tot:0;f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;setT(t,'60s net '+(nf.n>=0?'+':'−')+Math.abs(nf.n).toFixed(2)+' BTC (buy '+nf.b.toFixed(1)+' / sell '+nf.s.toFixed(1)+')');}
+   const big=[];for(let i=FLOW.length-1;i>=0&&big.length<30;i--){const f=FLOW[i];if(f.q>=0.5)big.push(f);}for(let i=0;i<30;i++){const f=big[i],r=TR[i];setC(r,'tr'+(f?(f.buy?' up':' dn'):''));setT(r.children[0],f?hm(f.t):'');setT(r.children[1],f&&f.p?'$'+fp(f.p):'');setT(r.children[2],f?(f.buy?'BUY ':'SELL ')+(f.p?fu(f.q*f.p):fq(f.q)+' BTC'):(i===0?'no trades ≥ 0.5 BTC yet':''));}
+   const nf=net60(),tot=nf.b+nf.s,nb=q$('#ml2Net');if(nb){const f=nb.querySelector('i'),t=nb.querySelector('span'),v=tot>0?nf.n/tot:0;f.style.left=v>=0?'50%':(50+v*50)+'%';f.style.width=Math.abs(v*50)+'%';f.style.background=v>=0?G:Rd;{const mp=BK.mid||(FLOW.length?FLOW[FLOW.length-1].p:0);setT(t,mp?'60s net '+(nf.n>=0?'+':'−')+fu(Math.abs(nf.n)*mp)+' (buy '+fu(nf.b*mp)+' / sell '+fu(nf.s*mp)+')':'60s net '+(nf.n>=0?'+':'−')+Math.abs(nf.n).toFixed(2)+' BTC');}}
    if(heatDirty){heatDirty=0;drawHeat();}
    setT(q$('#ml2BkSrc'),ok?'book: '+dSrc+' · depth20@100ms':'book: offline');}catch(e){}}
   const wallTxt=w=>{if(!w)return '—';const q=w[1],d=w[0];const qs=q>0?fq(q)+' BTC':'—';const ds=d>=0.005?'$'+d.toFixed(2)+' from mid':'<$0.01 from mid';return qs+' · '+ds;};
@@ -4653,6 +4691,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings > Display > Colour scheme.'],
  ['Colorblind mode','Colour scheme that shows Up in blue and Down in yellow. Switch in Settings > Display > Colour scheme. Detach and Standard stay as they are when this is off.'],
  ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
+ ['Spike prediction','Separate pill next to the MACD spike chip. Quiet until a $5M+ Binance spot plus futures burst in 500ms, then it shows Big spike, Soon, and a confidence: the share of 60s windows in the last hour that moved 10 bps, times 2.5, capped at 60%. Display only. Not a call.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
@@ -4803,7 +4842,7 @@ function setYs(v,live){ys=v;if(!live)s('gb2.ystretch',String(v));if(ch)ch.priceS
 function ui(){if(!box)return;[].forEach.call(box.querySelectorAll('#v2PxTf button'),function(b){b.classList.toggle('on',+b.getAttribute('data-tf')===tf);});
  [].forEach.call(box.querySelectorAll('#v2PxSc button'),function(b){b.classList.toggle('on',b.getAttribute('data-sc')===scale);});var y=D.getElementById('v2PxYs');if(y)y.textContent=ysTxt(ys);
  var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);
- box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);
+ box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);box.classList.toggle('offWhales',!!o.whales);
  if(sU1){var bOn=!o.bands,b2On=bOn&&!o.band2;sU1.applyOptions({visible:bOn});sL1.applyOptions({visible:bOn});sV.applyOptions({visible:bOn});sU2.applyOptions({visible:b2On});sL2.applyOptions({visible:b2On});}}
 function barOf(c){return{time:c.t,open:c.o,high:c.h,low:c.l,close:c.c};}
 function tick(){if(!box||!ch)return;ui();var now=Date.now()/1000;
@@ -4847,7 +4886,8 @@ function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.time
  /* volume strip: one bar per candle, direction colour at 55% */
  if(!o.vol){var vw=D.getElementById('v2PxC').clientWidth,vh=phone.matches?30:36,vx=dpr(vol,vw,vh),bs=(ts.options().barSpacing||6),bw=Math.max(1,bs*0.7),mx=0,vis=[];var p2=pal();
   for(var k2=0;k2<DATA.length;k2++){var c=DATA[k2],cx=X(c.t);if(cx==null||cx<-bs||cx>pw+bs)continue;vis.push([cx,c]);if(c.v>mx)mx=c.v;}
-  vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}}
+  vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}
+ try{if(W.__gbWhaleDraw)W.__gbWhaleDraw(X,Y,pw,ph);}catch(e){}}
 function start(){if(started)return;if(!mk()&&!D.getElementById('v2Px'))return;started=1;syncMl2();setTf(tf,false);ui();setInterval(function(){if(!D.hidden)tick();},250);setInterval(function(){if(!D.hidden)drawOv();},250);
  W.__gbV2Px={tick:tick,state:function(){return{tf:tf,scale:scale,ys:ys,n:DATA.length,last:last&&last.c,ptb:ptbV,ptbB:ptbB,ptbTmp:ptbT,ptbSrc:ptbT?TMP.src:'official',ptbN:TMP.n,ptbDash:ptbLn?ptbLn.options().lineStyle:null,bands:!!B1};}};}
 if(W.__gbS)start();else W.addEventListener('gb2:unlocked',function(){setTimeout(start,50);});
@@ -5150,18 +5190,13 @@ function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return
    if(Y){var yo=xOpen(Y,xo),yc=xClose(Y,xo);ch=[{k:Y,name:XNM[Y],s:yo,e:yc,role:'First market'},{k:'ov',name:XNM[Y]+' + '+XNM[X],s:xo,e:yc,role:'Overlap'},{k:X,name:XNM[X],s:xo,e:null,role:'Ran into'}];}}}
  SES={k:k,start:st,w:w0,chain:ch};return SES;}
 W.__gbSess=function(){var c=curSess();return{k:c.k,name:SNM[c.k]||c.k,start:c.start,chain:c.chain||[]};};/* t642, t679 */
-function recalc(){var S=W.__gbS;if(!S||!S.log)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0,UP:{w:0,l:0},DOWN:{w:0,l:0}};});
- var rows=[],cs=curSess(),by=new Map();
- [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||!(+x.w>0))return;var o=by.get(+x.w);if(!o||Object.keys(x.st).length>Object.keys(o.st||{}).length)by.set(+x.w,x);});});
- /* t640: per-lock win records = this market session, split by the direction each lock called (settle result, same as before) */
- by.forEach(function(x){var w=+x.w;if(!(w>0)||w<cs.start)return;LOCKS.forEach(function(t){var a=x.st[String(t)];if(!a||a[2]||a[4]==null||!(a[0]==='UP'||a[0]==='DOWN'))return;var d=day[t];if(a[4]){d.w++;d[a[0]].w++;}else{d.l++;d[a[0]].l++;}});});
- by.forEach(function(x){var w=+x.w;if(w<cs.start)return;
-  var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')||x.up==null)return;var sd=a[0];
-  var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));var mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
-  for(var k in x.st){var t=+k;if(!(t>=30))continue;var b=x.st[k];if(!b)continue;
-   if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}
-   if(t>30&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
-  if(a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);
+function recalc(){var S=W.__gbS;if(!S)return;var today=fD.format(new Date()),day={};LOCKS.forEach(function(t){day[t]={w:0,l:0,UP:{w:0,l:0},DOWN:{w:0,l:0}};});
+ var rows=[],cs=curSess(),by=typeof mergeRecMap==='function'?mergeRecMap():new Map();
+ /* per-lock settle record uses the Polymarket result, not a hit bit scored against a chainlink close */
+ by.forEach(function(x){var w=+x.w;if(!(w>0)||w<cs.start||x.up==null||!x.st)return;LOCKS.forEach(function(t){var a=x.st[String(t)],won=typeof wonCall==='function'?wonCall(a,x.up):null;if(won==null)return;var d=day[t];if(won){d.w++;d[a[0]].w++;}else{d.l++;d[a[0]].l++;}});});
+ by.forEach(function(x){var w=+x.w;if(w<cs.start||x.up==null||!x.st)return;
+  var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0];
+  var full=!!(typeof wonCall==='function'&&wonCall(a,x.up));var mx=typeof histReach==='function'?histReach(x,'30',sd).mx:null;if(typeof W.__gbFrz==='function'&&W.__gbFrz(x))mx=null;
   rows.push({w:w,full:full,mx:mx});});
  rows.sort(function(a,b){return a.w-b.w;});
  var lv=function(L){var w=0,n=0;rows.forEach(function(r){if(r.mx==null)return;n++;if(r.mx+1e-9>=L)w++;});return{w:w,l:n-w,n:n};};
@@ -5613,7 +5648,7 @@ html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar,html body.v2 #v2LTr>.v2TcB
 html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar-thumb,html body.v2 #v2LTr>.v2TcB::-webkit-scrollbar-thumb,html body.v2 #v2RLog>.v2TcB::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:6px}
 html body.v2 #v2LiveR .v2Lc>.v2LcB::-webkit-scrollbar-track,html body.v2 #v2LTr>.v2TcB::-webkit-scrollbar-track,html body.v2 #v2RLog>.v2TcB::-webkit-scrollbar-track{background:transparent}
 html body.v2 #v2LiveR #v2Ls>.v2LcB{max-height:210px;height:210px}/* fixed: growing status lines scroll inside, the card never changes size */
-html body.v2 #v2LiveR #v2Call>.v2LcB{max-height:400px}
+html body.v2 #v2LiveR #v2Call>.v2LcB{height:312px;max-height:312px}/* t664: fixed — checks, prices and extra lines scroll inside, the card never changes size */
 html body.v2 #v2LiveR #v2Locks>.v2LcB{max-height:520px}
 html body.v2 #v2LiveR #v2Rec>.v2LcB{max-height:260px}
 html body.v2 #v2LiveR #v2Lead>.v2LcB{max-height:220px}
@@ -5767,17 +5802,16 @@ var HRC={t:0,o:null};
    'never reached 75c' and made a fake 24-loss streak. Such a window keeps its settle result (Full / 99c rule) but its scalp price is unknown (no 75/85/95). */
 function frz6(x){try{var a=x&&x.st&&x.st['30'];if(!a||!Array.isArray(a[13])||a[13][1]==null||a[13][2]==null||Math.abs(a[13][1]-a[13][2])>1e-9)return false;
  var lo=1e9,hi=-1e9,n=0;for(var k in x.st){var b=x.st[k];if(!(+k>=0)||!b||b[11]==null)continue;n++;lo=Math.min(lo,b[11]);hi=Math.max(hi,b[11]);}return n>=3&&hi-lo<=2;}catch(e){return false;}}
-function hrCalc(){if(HRC.o&&Date.now()-HRC.t<1000)return HRC.o;var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S||!S.log)return o;
- var ss=W.__gbSess?W.__gbSess():null,st0=ss?ss.start:0,by=new Map();
- [(S.pvRec&&S.pvRec.windows)||[],S.log].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(x){if(!x||!x.st||x.up==null||!(+x.w>0))return;var q=by.get(+x.w);if(!q||Object.keys(x.st).length>Object.keys(q.st||{}).length)by.set(+x.w,x);});});
- by.forEach(function(x){var w=+x.w;if(w<st0)return;
-  HRK.forEach(function(k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0],t=k==='mid'?null:+k,mx=null,add=function(v){if(v!=null&&isFinite(v))mx=mx==null?v:Math.max(mx,v);};
-   var full=a[4]!=null?!!a[4]:((sd==='UP')===(x.up===1));
-   if(t==null){if(Array.isArray(a[13])){add(a[13][1]);add(a[13][3]);}}
-   if(k==='30'&&a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);/* t642: continuous 0:30 bid, same as Records */
-   else for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
+W.__gbFrz=frz6;
+function hrCalc(){var rev=W.__gbS&&W.__gbS.pmRev||0;if(HRC.o&&Date.now()-HRC.t<1000&&HRC.rev===rev)return HRC.o;var S=W.__gbS,o={};HRK.forEach(function(k){o[k]={h75:{w:0,n:0},h85:{w:0,n:0},h99:{w:0,n:0},UP:mk3(),DOWN:mk3()};});if(!S)return o;
+ var ss=W.__gbSess?W.__gbSess():null,st0=ss?ss.start:0,by=typeof mergeRecMap==='function'?mergeRecMap():new Map();
+ by.forEach(function(x){var w=+x.w;if(w<st0||x.up==null||!x.st)return;
+  HRK.forEach(function(k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var sd=a[0],mx=null;
+   var full=!!(typeof wonCall==='function'&&wonCall(a,x.up));
+   if(k==='mid'){if(Array.isArray(a[13])){var h1=+a[13][1],h2=+a[13][3];if(h1>0&&h1<=1)mx=h1;if(h2>0&&h2<=1)mx=mx==null?h2:Math.max(mx,h2);}}
+   else if(typeof histReach==='function')mx=histReach(x,k,sd).mx;
    if(frz6(x))mx=null;var r=o[k],rd=r[sd];[r,rd].forEach(function(q){q.h99.n++;if(full)q.h99.w++;});if(mx!=null){[['h75',0.75],['h85',0.85]].forEach(function(z){[r,rd].forEach(function(q){q[z[0]].n++;if(mx+1e-9>=z[1])q[z[0]].w++;});});}});});
- HRC.o=o;HRC.t=Date.now();return o;}
+ HRC.o=o;HRC.t=Date.now();HRC.rev=rev;return o;}
 function hrKeys(){var hl=W.gbHideLate&&W.gbHideLate();return HRK.filter(function(k){return !(k==='mid'&&!W.__gbShowMid)&&!(hl&&(k==='240'||k==='270'));});}/* t637: Mid-window hidden until built */
 function hrHtml(c,goal,view){var dk=view==='up'?'UP':view==='down'?'DOWN':null;return hrKeys().map(function(k){var r=dk?c[k][dk]['h'+goal]:c[k]['h'+goal],n=r.n,pc=n?r.w/n:null,l=n-r.w,pass=n>0&&pc>=0.79&&l<3,lab=k==='mid'?'Mid-window':mss(+k);
   return '<div class="v2HRb'+(n?'':' nd')+(pass?' pass':'')+(k==='240'||k==='270'?' late':'')+'" data-t="'+k+'" title="'+esc((k==='240'||k==='270'?'After 3:30 \u2014 market is usually resolved by then \u00b7 ':'')+lab+' \u00b7 '+(n?r.w+' of '+n+' calls':'no calls yet this session'))+'"><span>'+lab+'</span><b>'+(n?Math.round(pc*100)+'%':'\u2014')+'</b><small>'+(n?r.w+'\u2013'+l:'\u00a0')+'</small></div>';}).join('');}
@@ -5837,11 +5871,15 @@ function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>
 /* t653 (Claude, Dec 15): aggr.trade-style feed. Every exchange's trades are grouped per market: same taker side within 50ms of the first fill = one order
    (size summed, price = size-weighted average), flushed 50ms after it starts. Orders >= $100K are listed; liquidations grouped the same way, >= $66K.
    Markets: Binance spot (page feed), Binance USDT perp, Bybit USDT perp, OKX perp + spot, Coinbase spot. Display only. */
-var AGM={};function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();t=t>0&&Math.abs(t-now)<10000?t:now;
+var AGM={},XL={};W.__gbV2XT=XL;/* last time each exchange delivered a trade. Display only. An open socket with no trade does not count. */
+function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();
+ if(!liq&&(!(t>0)||Math.abs(t-now)<30000))XL[ex==='OKX spot'?'OKX':ex]=now;/* t694: a trade in the last 30s, not a socket-open flag */
+ t=t>0&&Math.abs(t-now)<10000?t:now;
+ try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
  if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
-function aggOut(a){if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
+function aggOut(a){try{if(W.__gbRawOrder)W.__gbRawOrder(a);}catch(e){}/* t691: expanded Whale Tracker sees every grouped order */if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
 setInterval(function(){var now=Date.now();for(var k in AGM){var a=AGM[k];if(a&&now>a.exp){aggOut(a);delete AGM[k];}}},50);
-var XS={};/* exchange status: 1 = connected */
+var XS={};/* exchange status: 1 = connected */W.__gbV2XS=XS;/* t665: chart bubbles read which sockets are open. Display only. */
 function btHook(){var F=W.__gbFLOW;if(!F||F.__v2h)return !!F;F.__v2h=1;var now=Date.now();F.forEach(function(x){if(x&&x.p>0&&now-x.t<3600e3)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t);});
  var op=F.push;F.push=function(){for(var i=0;i<arguments.length;i++){var x=arguments[i];try{if(x&&x.p>0)aggF('Binance',x.buy?'BUY':'SELL',x.p,x.q,x.t||Date.now());}catch(e){}}return op.apply(this,arguments);};XS.Binance=1;return true;}
 function wsKeep(name,url,onopen,onmsg,ping){var F=0;function go(){var ws,got=0,pi=null;try{ws=new WebSocket(url);}catch(e){F++;setTimeout(go,F>4?300000:15000);return;}
@@ -5863,7 +5901,7 @@ function okxConn(){var ws,pi=null,got=0;try{ws=new WebSocket('wss://ws.okx.com:8
  ws.onopen=function(){try{ws.send(JSON.stringify({op:'subscribe',args:[{channel:'liquidation-orders',instType:'SWAP'},{channel:'trades',instId:'BTC-USDT-SWAP'},{channel:'trades',instId:'BTC-USDT'}]}));XS.OKX=1;}catch(e){}pi=setInterval(function(){try{ws.send('ping');}catch(e){}},20000);};
  ws.onmessage=function(e){if(e.data==='pong')return;var m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.event==='subscribe'){got=1;LQ.okx=1;LQ.okF=0;return;}try{okxMsg(m);}catch(x){}};
  ws.onclose=function(){clearInterval(pi);LQ.okx=0;XS.OKX=0;if(!got)LQ.okF++;setTimeout(okxConn,got?3000:LQ.okF>4?300000:Math.min(60000,5000*LQ.okF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
-function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/stream?streams=btcusdt@aggTrade/btcusdt@forceOrder');}catch(e){LQ.bnF++;setTimeout(bnfConn,LQ.bnF>4?300000:15000);return;}
+function bnfConn(){var ws,got=0;try{ws=new WebSocket('wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade/btcusdt@forceOrder');}catch(e){LQ.bnF++;setTimeout(bnfConn,LQ.bnF>4?300000:15000);return;}/* t695: aggTrade and forceOrder are both /market streams. Same socket. */
  ws.onopen=function(){got=1;LQ.bnf=1;LQ.bnF=0;XS['Binance F']=1;};ws.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}try{var d=m&&m.data;if(d&&d.e==='aggTrade')aggF('Binance F',d.m?'SELL':'BUY',+d.p,+d.q,+d.T);else bnfMsg(d||m);}catch(x){}};
  ws.onclose=function(){LQ.bnf=0;XS['Binance F']=0;if(!got)LQ.bnF++;setTimeout(bnfConn,got?3000:LQ.bnF>4?300000:Math.min(60000,5000*LQ.bnF));};ws.onerror=function(){try{ws.close();}catch(x){}};}
 /* t645 (Claude, Dec 15): Whale pressure meter on top of Whale Tracker. DISPLAY ONLY, untested signal (no backtest yet: needs Binance aggTrades files).
@@ -5910,31 +5948,30 @@ var SPN={wk:-1,m:{}};function sesSpans(){var now=Date.now()/1000,wk=Math.floor(n
  SPN={wk:wk,m:m};return m;}
 var SHOWK=null;function sesCell(key,lab,extra,tb){var h=sesSpans()[key]||'',id=(tb||'m')+':'+key;return '<td class="v2SesN'+(SHOWK===id?' show':'')+'" data-k="'+id+'"'+(h?' data-hrs="'+esc(h)+'" title="'+esc(lab+': '+h)+'" tabindex="0"':'')+'>'+lab+(extra||'')+'</td>';}
 
-/* t633 (Claude, Dec 15): a window shows in Records the moment it ends. Until the official result is saved, its row is provisional (~), scored with
-   the same rule from this page's Chainlink feed (60s average at close vs PTB), and it is replaced by the saved result when that arrives. Display only. */
+/* A window just closed is added as soon as Polymarket has published the result (resolved outcome, or its open and close). Chainlink is only a ~ stand-in after 90s, and it never replaces a Polymarket row. */
 function provRows(S,by){var out=[],now=Date.now()/1000;try{(S.pend||[]).forEach(function(pw){var w=+pw.w;if(!(w>0)||by.has(w)||now<w+302)return;
-  var ev=S.pmEv&&S.pmEv[w],ptb=(ev&&ev.ptb!=null)?ev.ptb:pw.ptb,fin=null;if(ev&&ev.fin!=null)fin=ev.fin;else if(typeof W.clTw==='function')fin=W.clTw(w+300);
-  if(!(ptb>0)||!(fin>0))return;var up=fin>=ptb?1:0,st={};for(var k in (pw.stamps||{})){var x=pw.stamps[k];if(!x||!x.side)continue;var hit=(x.side==='UP')===(up===1)?1:0;
+  var ev=S.pmEv&&S.pmEv[w],ev2=S.pmEv&&S.pmEv[w+300],ptb=(ev&&ev.ptb!=null)?ev.ptb:pw.ptb,fin=null,poly=false;
+  if(ev&&ev.fin!=null){fin=ev.fin;poly=true;}else if(ev2&&ev2.ptb!=null){fin=ev2.ptb;poly=true;}
+  var res=ev&&ev.res!=null?ev.res:null,known=res!=null||(ptb>0&&fin>0);
+  if(!known){if(now<w+300+90||!(ptb>0))return;if(typeof W.clTw==='function')fin=W.clTw(w+300);if(!(fin>0))return;}
+  var up=res!=null?+res:(fin>=ptb?1:0),st={};for(var k in (pw.stamps||{})){var x=pw.stamps[k];if(!x||!x.side)continue;var hit=(x.side==='UP')===(up===1)?1:0;
    st[k]=[x.side,x.p!=null?+(x.p*100).toFixed(1):null,x.dash?1:0,'me',x.dash?null:hit,null,hit,0,null,null,null,x.mu!=null?+(x.mu*100).toFixed(1):null,null,x.mf&&x.mf.h!=null?[x.mf.a,x.mf.h,x.mf.l,x.mf.h2==null?null:x.mf.h2]:null,{lx:x.lx||null,a:x.mf?x.mf.a:null}];}
-  out.push({w:w,up:up,st:st,prov:1});});}catch(e){}return out;}
-function recRows6(){var S=W.__gbS||{},by=new Map();[(S.pvRec&&S.pvRec.windows)||[],S.log||[],HIST||[]].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(r){if(!r||!(+r.w>0)||r.up==null||!r.st)return;var w=+r.w,o=by.get(w);if(!o||Object.keys(r.st).length>Object.keys(o.st||{}).length)by.set(w,r);});});
- provRows(S,by).forEach(function(r){by.set(r.w,r);});var skip=[];
- var out=[];by.forEach(function(x,w){var a=x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=a[4]!=null?!!a[4]:((sd==='UP')===(+x.up===1)),mx=null,add=function(v){if(v==null)return;v=+v;if(v>0&&v<=1)mx=mx==null?v:Math.max(mx,v);};
-  if(a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);/* t633: continuous 0:30 call-side bid to 4:58 */
-  for(var k in x.st){var t=+k;if(!(t>=30))continue;var b=x.st[k];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(t>30&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
+  out.push({w:w,up:up,upSrc:known?'pm':'calc',upHow:res!=null?'res':(poly?'px':null),ptb:ptb,ptbSrc:(ev&&ev.ptb!=null)?'poly':(pw.ptbSrc||null),fin:fin,finSrc:poly?'poly':null,st:st,prov:known?0:1});});}catch(e){}return out;}
+var RM6={k:'',t:0,by:null};
+function rowMap6(){var S=W.__gbS||{},k=(S.pmRev||0)+'|'+(S.pvRec&&S.pvRec.updatedMs||0)+'|'+(S.log?S.log.length:0)+'|'+(HIST?HIST.length:0);if(RM6.by&&RM6.k===k&&Date.now()-RM6.t<400)return RM6.by;
+ var by=typeof mergeRecMap==='function'?mergeRecMap():new Map();provRows(S,by).forEach(function(r){if(!by.has(+r.w))by.set(+r.w,r);});RM6={k:k,t:Date.now(),by:by};return by;}
+function recRows6(){var by=rowMap6(),skip=[],out=[];by.forEach(function(x,w){if(!x||x.up==null)return;var a=x.st&&x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:+w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=!!(typeof wonCall==='function'&&wonCall(a,x.up)),mx=typeof histReach==='function'?histReach(x,'30',sd).mx:null;
   if(frz6(x))mx=null;var en=Array.isArray(a[13])&&a[13][0]!=null?+a[13][0]:(a[14]&&a[14].a!=null?+a[14].a:null);
-  out.push({w:w,sd:sd,full:full,mx:mx,en:en>0&&en<=1?en:null,prov:x.prov?1:0});});
+  out.push({w:+w,sd:sd,full:full,mx:mx,en:en>0&&en<=1?en:null,prov:x.prov?1:0});});
  out.sort(function(a,b){return a.w-b.w;});skip.sort(function(a,b){return a.w-b.w;});out.skip=skip;return out;}
 var RR={t:0,k:'',st:null};
 D.addEventListener('click',function(e){var c=e.target&&e.target.closest?e.target.closest('td.v2SesN[data-hrs]'):null,k=c?c.getAttribute('data-k'):null,on=c&&!c.classList.contains('show');[].forEach.call(D.querySelectorAll('td.v2SesN.show'),function(x){x.classList.remove('show');});SHOWK=on?k:null;if(on)c.classList.add('show');});
 /* t656 helpers: every window (engine record + this device, deduped), and per-call stats with the same rules as Hit rate by lock time */
 /* t679: past engine logs (Nov 29 on) baked into assets/hist.json, loaded once when Records opens; live data wins on the same window */
 var HIST=null,HLD=0;function histLoad(){if(HLD)return;HLD=1;fetch('v2-jacikyip1h5r/assets/hist.json?v=679').then(function(r){return r.json();}).then(function(j){if(j&&Array.isArray(j.windows)){HIST=j.windows;W.__gbHist=j;RR.t=0;try{rRec(true);}catch(e){}}}).catch(function(){HLD=0;});}
-function allWin6(){var S=W.__gbS||{},by=new Map();[(S.pvRec&&S.pvRec.windows)||[],S.log||[],HIST||[]].forEach(function(src){if(!Array.isArray(src))return;src.forEach(function(r){if(!r||!(+r.w>0)||r.up==null||!r.st)return;var w=+r.w,o=by.get(w);if(!o||Object.keys(r.st).length>Object.keys(o.st||{}).length)by.set(w,r);});});
- provRows(S,by).forEach(function(r){by.set(r.w,r);});var a=[];by.forEach(function(x){a.push(x);});a.sort(function(p,q){return p.w-q.w;});return a;}
-function st6(x,k){var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return null;var sd=a[0],t=+k,mx=null,add=function(v){if(v!=null&&isFinite(v)){v=+v;if(v>0&&v<=1)mx=mx==null?v:Math.max(mx,v);}};
- var full=a[4]!=null?!!a[4]:((sd==='UP')===(+x.up===1));if(k==='30'&&a[14]&&a[14].lx&&a[14].lx.mx)add(a[14].lx.mx);
- for(var kk in x.st){var tk=+kk;if(!(tk>=t))continue;var b=x.st[kk];if(!b)continue;if(b[0]===sd&&Array.isArray(b[13])){add(b[13][1]);add(b[13][3]);}if(tk>t&&b[11]!=null)add(sd==='UP'?b[11]/100:1-b[11]/100);}
+function allWin6(){var by=rowMap6(),a=[];by.forEach(function(x){if(x&&x.up!=null&&x.st)a.push(x);});a.sort(function(p,q){return p.w-q.w;});return a;}
+function st6(x,k){var a=x.st&&x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return null;var sd=a[0],t=+k,mx=typeof histReach==='function'?histReach(x,k,sd).mx:null;
+ var full=!!(typeof wonCall==='function'&&wonCall(a,x.up));
  var flip=false;for(var k2 in x.st){var t2=+k2,b2=x.st[k2];if(t2>t&&b2&&!b2[2]&&(b2[0]==='UP'||b2[0]==='DOWN')&&b2[0]!==sd){flip=true;break;}}
  if(frz6(x))mx=null;return{sd:sd,full:full,mx:mx,flip:flip};}
 function gw6(r,G){return G>=99?!!r.full:(r.mx!=null&&r.mx+1e-9>=G/100);}
@@ -5974,7 +6011,7 @@ function rNew6(rows,AW,set){
  var fh6='<div class="v2RL7 v2RF h"><span>Call</span><span></span><span>Flipped</span><span>Rate</span></div>'+FK.map(function(k){var n=0,f=0;FA.forEach(function(x){var r=st6(x,k);if(!r)return;n++;if(r.flip)f++;});var pc=n?f/n:null,hi=pc!=null&&pc>=0.3;
   return '<div class="v2RL7 v2RF" title="'+mss(+k)+' call \u00b7 '+(n?f+' of '+n+' flipped later':'no calls')+'"><span class="tm">'+mss(+k)+'</span><span class="bar"><i class="'+(hi?'hi':'')+'" style="width:'+(pc==null?0:Math.round(pc*100))+'%"></i></span><span class="mu">'+(n?f+' of '+n:'\u2014')+'</span><span><i class="'+(hi?'fl':'ok')+'">'+(pc==null?'\u2014':Math.round(pc*100)+'%')+'</i></span></div>';}).join('')+'<div class="v2RN6">'+(fr==='sess'?(ss?ss.name+' session':'this session'):fr==='3d'?'last 3 days':'all saved windows')+' \u00b7 flip = a later call in the same window switched to the other side \u00b7 30%+ marked</div>';
  set('v2RFlipB',fh6);}
-function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=recRange();if(!force&&rg===RR.k&&Date.now()-RR.t<3000)return;RR.k=rg;RR.t=Date.now();
+function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=recRange(),sig=(W.__gbS&&W.__gbS.pmRev||0)+'|'+((W.__gbS&&W.__gbS.pvRec&&W.__gbS.pvRec.updatedMs)||0);if(!force&&rg===RR.k&&RR.sig===sig&&Date.now()-RR.t<3000)return;RR.k=rg;RR.sig=sig;RR.t=Date.now();
  [].forEach.call(el.querySelectorAll('#v2RecR button'),function(b){var on=b.getAttribute('data-r')===rg;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  var now=Date.now()/1000,today=fDay.format(new Date()),ss0=W.__gbSess?W.__gbSess():null,cm0=ss0?ss0.start:now-6*3600,rows=recRows6().filter(function(r){return rg==='all'||(rg==='7d'?r.w>=now-7*86400:r.w>=cm0);});/* t659: 'today' = Current Market (session) */
  var lv=function(L,arr){var w=0,n=0;arr.forEach(function(r){if(r.mx==null)return;n++;if(r.mx+1e-9>=L)w++;});return{w:w,n:n};},fl=function(arr){var w=0;arr.forEach(function(r){if(r.full)w++;});return{w:w,n:arr.length};};
@@ -6037,7 +6074,8 @@ function render(){try{rLiveStk();}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
 var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
- ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is']];
+ ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
+ ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
 var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
@@ -6191,10 +6229,11 @@ var G=[
  ['Quick read','Check price vs the PTB line, then the Call card, then the MACD pill. Agree in the call direction = strongest.'],
  ['Display only','The page never trades for you.']]],
 ['Live tab',[
- ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Pick 1s–5m and Auto / PTB / Window zoom.'],
+ ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Pick 1s–5m and Auto / PTB / Window zoom. Whale bubbles (Settings, Chart) mark 500ms buy and sell buckets of $100k, $1M and $10M or more. The corner shows this window’s net whale flow. Display only.'],
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don’t. Risk meter = chance it fails. Arrow collapses the charts.'],
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
+ ['Spike prediction','Quiet until a $5M+ Binance spot and futures burst in 500ms. Then: Big spike, Soon, and a confidence (last hour’s 10 bps-in-60s rate × 2.5, cap 60%). Not a call.'],
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = model + Polymarket price (✓ at 79%+).'],
  ['Window Calls','Each lock time and its record this session. Only the current call is highlighted. A \u2605 marks calls winning over 80%. Pick 75¢ / 85¢ / 99¢ at top right.'],
@@ -6364,7 +6403,7 @@ html body.v2 #v2LTr .v2BT>.px .xs{display:none}
 @media (max-width:1100px){html body.v2 #ml2L2 .l3{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"heat" "lad" "mid"}}
 </style>
 <script>/* t664: column headers for the depth ladder (inserted once, beside the ladder, never inside it) */
-(function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size BTC</span><span>Total</span>';l.parentNode.insertBefore(h,l);
+(function(){function go(){var l=document.getElementById('ml2Lad');if(!l){setTimeout(go,500);return;}if(document.querySelector('#ml2L2 .v2LadH'))return;var h=document.createElement('div');h.className='v2LadH';h.innerHTML='<span>Price</span><span>Size $</span><span>Total $</span>';l.parentNode.insertBefore(h,l);
  var t=document.querySelector('#ml2L2>h3');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Order book ';var m=t&&t.querySelector('.mu');if(m)m.textContent='Binance BTC/USDT \u00b7 \u25C6 = wall';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 <style>/* t665 */html body.v2 #v2Rec.v2SKon>.v2LcB:not(.v2RecSK){display:none!important}html body.v2 #v2Rec .v2RecSK .v2RL7{grid-template-columns:minmax(0,1fr) 72px 72px}html body.v2 #v2Rec .v2RecSK .v2RL7.h>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
@@ -6704,4 +6743,237 @@ html body.v2 #v2LiveRecD .rp{font:500 13px/1.45 Inter,sans-serif}
 @media (max-width:700px){html body.v2 #v2LiveRecD .rtabs button{padding:6px 9px!important;font-size:12px!important}html body.v2 #v2LiveRecD .rbx{padding:10px}}
 </style>
 <script>/* t686: inside the Live window the old phone compact mode must not collapse the Records card */
-(function(){function fx(){var r=document.getElementById('recCard');if(r&&r.closest('#v2LiveRecD')&&r.classList.contains('cmpOn'))r.classList.remove('cmpOn');setTimeout(fx,500);}fx();})();</script></body></html>
+(function(){function fx(){var r=document.getElementById('recCard');if(r&&r.closest('#v2LiveRecD')&&r.classList.contains('cmpOn'))r.classList.remove('cmpOn');setTimeout(fx,500);}fx();})();</script>
+<style>
+/* t665: aggr-style whale bubbles. Display only. Sits on the price pane and does not change the chart's size or its drag. */
+html body.v2 .v2WhCv{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+html body.v2 .v2WhNet{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:calc(100% - 78px);padding:5px 8px;border-radius:8px;background:rgba(15,15,17,.88);border:1px solid #1f1f23;color:#d4d4d8;font:600 11px/1.2 Inter,sans-serif;pointer-events:auto}
+html body.v2 .v2WhNet[hidden]{display:none!important}
+html body.v2 .v2WhNet>b{font-weight:700;color:#f4f4f5;font-variant-numeric:tabular-nums}
+html body.v2 .v2WhNet>b.up{color:var(--v2uT,#4ade80)}
+html body.v2 .v2WhNet>b.dn{color:var(--v2dT,#f87171)}
+html body.v2 .v2WhNet .fds{display:flex;flex-wrap:wrap;gap:5px 6px;font:600 10px/1 Inter,sans-serif}
+html body.v2 .v2WhNet .fds i{font-style:normal}
+html body.v2 .v2WhNet .fds i.on{color:#d4d4d8}
+html body.v2 .v2WhNet .fds i.fd{color:#52525b}
+html body.v2 #v2Px.offWhales .v2WhNet,html body.v2 #v2Px.offWhales .v2WhCv{display:none!important}
+</style>
+<script>
+/* t665 (v2 test page): aggr-style whale bubbles. DISPLAY ONLY.
+   Trades already arriving for the Whale Tracker list (Binance spot via the page aggTrade feed, Binance USDT perp, Bybit, OKX, Coinbase)
+   are summed into 500ms buckets per side. A bucket of $100k / $1M / $10M+ is a bubble on the price chart. The corner shows net whale flow
+   for the current 5-minute window. Nothing here is written into a call, lock, sim, record, the engine, or the existing price series.
+   Turn off in Settings > Chart > Whale bubbles. A blocked exchange just stays dim; this code opens no sockets of its own. */
+(function(){
+var W=window,D=document,OPEN={},BUB=[],LAST={},T0=Date.now();
+var FEEDS=[['Binance','BN'],['Binance F','BNf'],['Bybit','BY'],['OKX','OKX'],['Coinbase','CB']];
+function off(){try{var o=JSON.parse(localStorage.getItem('gb2.settings')||'{}');return !!(o&&o.off&&o.off.whales);}catch(e){return false;}}
+function exOf(ex){return ex==='OKX spot'?'OKX':ex;}
+W.__gbAgTrade=function(ex,side,p,q,t){
+ if(!(p>0)||!(q>0)||!(t>0)||(side!=='BUY'&&side!=='SELL'))return;
+ LAST[exOf(ex)]=Date.now();
+ var slot=Math.floor(t/500)*500,k=side+'|'+slot,b=OPEN[k],usd=p*q;
+ if(!b)b=OPEN[k]={side:side,t:slot,usd:0,pq:0,q:0};
+ b.usd+=usd;b.pq+=p*q;b.q+=q;
+};
+function flush(now){now=now||Date.now();
+ for(var k in OPEN){var b=OPEN[k];if(b.t+580>now)continue;delete OPEN[k];if(b.usd>=1e5&&b.q>0)BUB.push({side:b.side,t:b.t,usd:b.usd,p:b.pq/b.q});}
+ var old=now-20*60*1000;while(BUB.length&&BUB[0].t<old)BUB.shift();if(BUB.length>600)BUB.splice(0,BUB.length-600);}
+function live(){var a=BUB.slice();for(var k in OPEN){var b=OPEN[k];if(b.usd>=1e5&&b.q>0)a.push({side:b.side,t:b.t,usd:b.usd,p:b.pq/b.q});}return a;}
+function net(){var ws=Math.floor(Date.now()/300000)*300*1000,n=0,v=0,buy=0,sell=0;
+ live().forEach(function(b){if(b.t<ws||b.t>=ws+300000)return;n++;if(b.side==='BUY'){v+=b.usd;buy+=b.usd;}else{v-=b.usd;sell+=b.usd;}});
+ return {net:v,n:n,buy:buy,sell:sell};}
+function feedOn(name){var last=LAST[name]||0;if(last&&Date.now()-last<30000)return true;if(name==='Binance')return false;
+ var xs=W.__gbV2XS;if(!xs||xs[name]!==1)return false;return !last&&Date.now()-T0<20000;}
+function money(v){var a=Math.abs(v),s=v>0?'+':v<0?'\u2212':'';
+ if(a>=1e6)return s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M';if(a>=1e3)return s+'$'+Math.round(a/1e3)+'K';return (v<0?'\u2212':'')+'$'+Math.round(a);}
+function rad(usd){return Math.max(8,Math.min(22,8+6*Math.log10(usd/1e5)));}
+function lab(usd){if(usd>=1e7)return Math.round(usd/1e6)+'M';if(usd>=1e6)return (usd/1e6).toFixed(1)+'M';return '';}
+function cols(){var cs=getComputedStyle(D.body);return {up:(cs.getPropertyValue('--v2u')||'#22c55e').trim()||'#22c55e',dn:(cs.getPropertyValue('--v2d')||'#ef4444').trim()||'#ef4444'};}
+function dpr(c,w,h){var r=Math.min(2,W.devicePixelRatio||1);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.width=w+'px';c.style.height=h+'px';
+ var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return x;}
+function ensure(){var box=D.getElementById('v2PxBox');if(!box)return false;if(D.getElementById('v2WhCv'))return true;
+ var cv=D.createElement('canvas');cv.id='v2WhCv';cv.className='v2WhCv';var pill=D.createElement('div');pill.id='v2WhNet';pill.className='v2WhNet';pill.hidden=true;
+ box.appendChild(cv);box.appendChild(pill);return true;}
+function paint(){var el=D.getElementById('v2WhNet');if(!el)return;if(off()){el.hidden=true;return;}el.hidden=false;
+ var n=net(),cls=n.net>=1e5?'up':n.net<=-1e5?'dn':'',fds=FEEDS.map(function(f){return '<i class="'+(feedOn(f[0])?'on':'fd')+'">'+f[1]+'</i>';}).join('');
+ var h='<b class="'+cls+'">5m net '+money(n.net)+'</b><span class="fds">'+fds+'</span>';
+ if(el._h!==h){el._h=h;el.innerHTML=h;}
+ var title='Net whale flow this 5-minute window (buys minus sells, 500ms buckets of $100k or more, '+n.n+' so far). '+FEEDS.map(function(f){return f[0]+(feedOn(f[0])?' on':' off');}).join(' · ')+'. Display only. Not used in calls.';
+ if(el.title!==title)el.title=title;}
+W.__gbWhaleDraw=function(X,Y,pw,ph){if(!ensure()||!(pw>0)||!(ph>0))return;var cv=D.getElementById('v2WhCv'),x=dpr(cv,pw,ph);flush();paint();if(off()||typeof X!=='function'||typeof Y!=='function')return;
+ var c=cols(),list=live();list.sort(function(a,b){return a.usd-b.usd;});
+ list.forEach(function(b){var xx=X(Math.floor(b.t/1000));if(xx==null||xx<-40||xx>pw+40)return;var yy=Y(b.p);if(yy==null||!isFinite(yy))return;
+  xx+=b.side==='BUY'?-5:5;var r=rad(b.usd),col=b.side==='BUY'?c.up:c.dn;
+  x.beginPath();x.globalAlpha=0.45;x.fillStyle=col;x.arc(xx,yy,r,0,6.2832);x.fill();
+  x.globalAlpha=0.95;x.lineWidth=1.5;x.strokeStyle=col;x.stroke();
+  if(b.usd>=1e7){x.beginPath();x.globalAlpha=0.85;x.lineWidth=1.5;x.arc(xx,yy,r+3.5,0,6.2832);x.stroke();}
+  var t=lab(b.usd);if(t){x.globalAlpha=1;x.fillStyle='#f4f4f5';x.font='700 9px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,xx,yy);}
+  x.globalAlpha=1;});};
+function boot(){if(!ensure())return;paint();}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){setTimeout(boot,400);});else setTimeout(boot,400);
+setInterval(function(){if(D.hidden)return;try{flush();if(D.getElementById('v2WhNet'))paint();}catch(e){}},500);
+W.__gbWhales={state:function(){flush();var n=net();return {off:off(),bubbles:BUB.length,net:n.net,n:n.n,buy:n.buy,sell:n.sell,feeds:FEEDS.map(function(f){return [f[0],feedOn(f[0])];})};},
+ buckets:function(){flush();return BUB.map(function(b){return {side:b.side,t:b.t,usd:Math.round(b.usd),p:+b.p.toFixed(2)};});}};
+})();
+</script><style>
+/* t693: Whale tape is a narrow see-through column, not a full-screen sheet. Display only. */
+html body.v2 .v2WxB{margin-left:auto;font:600 11px/1 Inter,sans-serif;color:#f4f4f5;background:#18181b;border:1px solid #3f3f46;border-radius:6px;padding:4px 7px;cursor:pointer}
+html body.v2 .v2WxB:hover{border-color:#52525b;color:#fff}
+html body.v2 #v2Wx{position:fixed;top:0;bottom:0;width:232px;z-index:40;display:flex;flex-direction:column;color:#e4e4e7;font:11px/1.15 Inter,sans-serif;background:rgba(12,12,14,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+html body.v2 #v2Wx.L{left:0;right:auto}html body.v2 #v2Wx.R{right:0;left:auto}
+html body.v2 #v2Wx[hidden]{display:none!important}
+html body.v2 #v2Wx .hd{display:flex;align-items:center;gap:6px;padding:8px 8px 6px;flex:none}
+html body.v2 #v2Wx .hd b.t{font:700 12px/1.2 Inter,sans-serif;color:#f4f4f5;min-width:0}
+html body.v2 #v2Wx .hd .set{margin-left:auto;font:700 11px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #52525b;border-radius:7px;padding:5px 8px;cursor:pointer}
+html body.v2 #v2Wx .hd .set:hover,html body.v2 #v2Wx .hd .x:hover{background:#3f3f46}
+html body.v2 #v2Wx .hd .x{font:700 14px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #3f3f46;border-radius:7px;width:26px;height:24px;cursor:pointer}
+/* flex:none: overflow:hidden would otherwise make min-height:auto resolve to 0, so a long order list shrinks this line below its text */
+html body.v2 #v2Wx .sum{flex:none;padding:0 8px 6px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Wx .sum .up{color:var(--v2uT)}html body.v2 #v2Wx .sum .dn{color:var(--v2dT)}
+html body.v2 #v2Wx .ls{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+html body.v2 #v2Wx .r{display:grid;grid-template-columns:34px 28px minmax(0,1fr) 26px;gap:3px;align-items:center;height:18px;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.v2 #v2Wx .r.buy{background:color-mix(in srgb,var(--v2u) 46%,transparent);box-shadow:inset 3px 0 0 var(--v2uT)}
+html body.v2 #v2Wx .r.sell{background:color-mix(in srgb,var(--v2d) 40%,transparent);box-shadow:inset 3px 0 0 var(--v2dT)}
+html body.v2 #v2Wx .r .sd{font:800 9px/1 Inter,sans-serif;letter-spacing:.02em}
+html body.v2 #v2Wx .r.buy .sd{color:var(--v2uT)}html body.v2 #v2Wx .r.sell .sd{color:var(--v2dT)}
+html body.v2 #v2Wx .r .ex{color:#d4d4d8;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Wx .r .u{text-align:right;font-weight:800;color:#f4f4f5}
+html body.v2 #v2Wx .r .a{text-align:right;color:#a1a1aa;font-size:10px}
+html body.v2 #v2Wx .emp{padding:10px 8px;color:#a1a1aa}
+html body.v2 #v2Wx .cfg{position:absolute;inset:0;z-index:2;overflow:auto;background:rgba(12,12,14,.92);padding:10px 8px 14px;display:flex;flex-direction:column;gap:8px}
+html body.v2 #v2Wx .cfg[hidden]{display:none!important}
+html body.v2 #v2Wx .cfg h4{margin:6px 0 0;font:700 10px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+html body.v2 #v2Wx .cfg .row{display:flex;flex-wrap:wrap;gap:4px}
+html body.v2 #v2Wx .cfg button{font:600 11px/1 Inter,sans-serif;color:#d4d4d8;background:#18181b;border:1px solid #3f3f46;border-radius:7px;padding:5px 7px;cursor:pointer}
+html body.v2 #v2Wx .cfg button.on{background:#27272a;color:#f4f4f5;border-color:#71717a}
+html body.v2 #v2Wx .cfg .done{align-self:flex-start;color:#f4f4f5;background:#27272a}
+@media (max-width:700px){
+ html body.v2 #v2Wx{width:min(176px,48vw);top:46px;bottom:62px;height:auto;border-radius:12px}
+ html body.v2 #v2Wx.L{left:6px}html body.v2 #v2Wx.R{right:6px}
+ html body.v2 #v2Wx .r{height:17px;font-size:10.5px;grid-template-columns:32px 26px minmax(0,1fr) 24px}
+}
+</style>
+<script>
+/* t693 (v2 test page): Whale Tracker column. DISPLAY ONLY.
+   Same raw stream as before: every grouped order of $10K+ (one market, one taker side, 50ms), kept for an hour, up to 20,000.
+   Every order the feeds send is stored. The column repaints once a second and stays narrow and see-through.
+   Nothing here is written into a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,RAW=[],MAX=20000,KEEP=3600e3,EXS=['Binance','Binance F','Bybit','OKX','OKX spot','Coinbase'];
+var MIN=+(localStorage.getItem('gb2.wxMin')||1e4),TYP=localStorage.getItem('gb2.wxTyp')||'all',SD=localStorage.getItem('gb2.wxSd')||'all';
+var DOCK=localStorage.getItem('gb2.wxDock')==='left'?'left':'right',paused=false,cfg=false,open=false;
+var EX={};EXS.forEach(function(x){EX[x]=true;});
+try{var sx=JSON.parse(localStorage.getItem('gb2.wxEx')||'null');if(sx)EXS.forEach(function(x){if(typeof sx[x]==='boolean')EX[x]=sx[x];});}catch(e){}
+if(['all','trades','liq'].indexOf(TYP)<0)TYP='all';if(['all','buy','sell'].indexOf(SD)<0)SD='all';
+var SH={'Binance':'BN','Binance F':'BNf','Bybit':'BY','OKX':'OKX','OKX spot':'OKXs','Coinbase':'CB'};
+W.__gbRawOrder=function(a){if(!a||!(a.v>=1e4)||!(a.q>0))return;RAW.push({t:a.t0,side:a.side,p:a.v/a.q,usd:a.v,ex:a.ex,n:a.n,liq:a.liq?1:0});
+ if(RAW.length>MAX)RAW.splice(0,RAW.length-MAX);};
+function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
+function ag(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':Math.floor(s/60)+'m';}
+function pass(e){if(e.usd<MIN)return false;if(TYP==='trades'&&e.liq)return false;if(TYP==='liq'&&!e.liq)return false;
+ if(SD==='buy'&&e.side!=='BUY')return false;if(SD==='sell'&&e.side!=='SELL')return false;if(EX[e.ex]===false)return false;return true;}
+function saveEx(){try{localStorage.setItem('gb2.wxEx',JSON.stringify(EX));}catch(e){}}
+function applyDock(){var o=D.getElementById('v2Wx');if(!o)return;o.classList.toggle('L',DOCK==='left');o.classList.toggle('R',DOCK!=='left');}
+function build(){if(D.getElementById('v2Wx'))return;var o=D.createElement('div');o.id='v2Wx';o.hidden=true;
+ o.innerHTML='<div class="hd"><b class="t">Orders</b><button type="button" class="set">Settings</button><button type="button" class="x" aria-label="Close">\u00d7</button></div><div class="sum"></div><div class="ls"></div><div class="cfg" hidden></div>';
+ D.body.appendChild(o);applyDock();
+ o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!o.contains(b))return;
+  if(b.classList.contains('x')){show(false);return;}
+  if(b.classList.contains('set')){cfg=true;drawCfg();return;}
+  if(b.classList.contains('done')){cfg=false;o.querySelector('.cfg').hidden=true;paint();return;}
+  var g=b.getAttribute('data-g');if(g==='min'){MIN=+b.getAttribute('data-v');localStorage.setItem('gb2.wxMin',String(MIN));}
+  else if(g==='typ'){TYP=b.getAttribute('data-v');localStorage.setItem('gb2.wxTyp',TYP);}
+  else if(g==='sd'){SD=b.getAttribute('data-v');localStorage.setItem('gb2.wxSd',SD);}
+  else if(g==='dock'){DOCK=b.getAttribute('data-v')==='left'?'left':'right';localStorage.setItem('gb2.wxDock',DOCK);applyDock();}
+  else if(g==='ex'){var id=b.getAttribute('data-v');EX[id]=!EX[id];saveEx();}
+  else if(g==='pz')paused=!paused;
+  else return;drawCfg();paint(true);});
+ D.addEventListener('keydown',function(ev){if(!open||ev.key!=='Escape')return;if(cfg){cfg=false;var c=D.querySelector('#v2Wx .cfg');if(c)c.hidden=true;paint();}else show(false);});}
+function drawCfg(){var c=D.querySelector('#v2Wx .cfg');if(!c)return;c.hidden=!cfg;if(!cfg)return;
+ function btns(g,list){return '<div class="row">'+list.map(function(x){var on=g==='min'?+x[0]===MIN:g==='typ'?x[0]===TYP:g==='sd'?x[0]===SD:x[0]===DOCK;return '<button type="button" data-g="'+g+'" data-v="'+x[0]+'"'+(on?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';}
+ c.innerHTML='<button type="button" class="done">Done</button><h4>Side of screen</h4>'+btns('dock',[['left','Left'],['right','Right']])+
+  '<h4>Minimum size</h4>'+btns('min',[[1e4,'$10K+'],[5e4,'$50K+'],[1e5,'$100K+'],[2.5e5,'$250K+'],[1e6,'$1M+']])+
+  '<h4>Kind</h4>'+btns('typ',[['all','All'],['trades','Trades'],['liq','Liquidations']])+
+  '<h4>Buy or sell</h4>'+btns('sd',[['all','Both'],['buy','Buy'],['sell','Sell']])+
+  '<h4>Exchanges</h4><div class="row">'+EXS.map(function(x){return '<button type="button" data-g="ex" data-v="'+x+'"'+(EX[x]?' class="on"':'')+'>'+(SH[x]||x)+'</button>';}).join('')+'</div>'+
+  '<h4>List</h4><div class="row"><button type="button" data-g="pz"'+(paused?' class="on"':'')+'>'+(paused?'Paused':'Pause')+'</button></div>';}
+function show(v){build();open=!!v;var o=D.getElementById('v2Wx');o.hidden=!open;if(open){cfg=false;var c=o.querySelector('.cfg');if(c)c.hidden=true;paint(true);}}
+function liveEx(now){return ['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){var t=W.__gbV2XT&&W.__gbV2XT[x];return t&&now-t<30000;}).length;}
+function paint(force){if(!open||(paused&&!force))return;var o=D.getElementById('v2Wx');if(!o)return;var now=Date.now(),cut=now-KEEP;
+ while(RAW.length&&RAW[0].t<cut)RAW.shift();
+ var b1=0,s1=0,n=0,rows=[],i;
+ for(i=RAW.length-1;i>=0;i--){var e=RAW[i];if(!pass(e))continue;n++;if(now-e.t<=60e3){if(e.side==='BUY')b1+=e.usd;else s1+=e.usd;}if(rows.length<1200)rows.push(e);}
+ var net=b1-s1;
+ o.querySelector('.sum').innerHTML=n.toLocaleString('en-US')+' \u00b7 1m <b class="'+(net>=0?'up':'dn')+'">'+(net>=0?'+':'\u2212')+k(net)+'</b> \u00b7 <span class="xl" title="An exchange counts only after it delivers a trade in the last 30 seconds.">'+liveEx(now)+'/5 live</span>';
+ var ls=o.querySelector('.ls');if(ls.scrollTop>24&&!force)return;
+ ls.innerHTML=rows.length?rows.map(function(e){var buy=e.side==='BUY';
+  return '<div class="r '+(buy?'buy':'sell')+'" title="'+(SH[e.ex]||e.ex)+' '+(buy?'buy':'sell')+' $'+Math.round(e.p).toLocaleString('en-US')+(e.liq?' \u00b7 liquidation':'')+(e.n>1?' \u00b7 '+e.n+' fills':'')+'"><span class="sd">'+(buy?'BUY':'SELL')+'</span><span class="ex">'+(SH[e.ex]||e.ex)+(e.liq?'*':'')+'</span><span class="u">'+k(e.usd)+'</span><span class="a">'+ag(now-e.t)+'</span></div>';}).join('')
+  :'<div class="emp">No orders at these filters yet.</div>';ls.scrollTop=0;}
+function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElement('button');b.type='button';b.className='v2WxB';b.textContent='Column';b.title='Open the order tape in a side column';
+ b.addEventListener('click',function(e){e.stopPropagation();show(true);});hd.appendChild(b);}
+function hook(){[].forEach.call(D.querySelectorAll('#v2LTr>.v2TcH, #v2Trades .v2LcH'),addBtn);}
+hook();setInterval(hook,1000);setInterval(function(){if(open&&!paused&&!cfg)paint();},250);
+W.__gbWx={open:function(){show(true);},close:function(){show(false);},dock:function(s){DOCK=s==='left'?'left':'right';try{localStorage.setItem('gb2.wxDock',DOCK);}catch(e){}applyDock();},
+ state:function(){return {raw:RAW.length,min:MIN,typ:TYP,side:SD,dock:DOCK,open:open,paused:paused,ex:JSON.parse(JSON.stringify(EX))};}};
+})();
+</script>
+<style>
+/* t692: Spike prediction pill. Display only. Up/down follow the theme (blue/grey in Detach). */
+html body.v2 .v2SpPred{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font:700 11.5px/1 Inter,sans-serif;white-space:nowrap;border:1px solid #27272a;background:#16161a;color:#71717a;cursor:help;max-width:100%}
+html body.v2 .v2SpPred b{font-weight:800}
+html body.v2 .v2SpPred .tag{font:700 10px/1 Inter,sans-serif;padding:2px 5px;border-radius:999px;border:1px solid #3f3f46;color:#d4d4d8}
+html body.v2 .v2SpPred.on.up{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn{color:var(--v2dT);border-color:currentColor}
+html body.v2 .v2SpPred.on.up .tag{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn .tag{color:var(--v2dT);border-color:currentColor}
+</style>
+<script>
+/* t692 (v2 test page): whale input for the Spike prediction pill. DISPLAY ONLY.
+   The MACD ⚡ Spike chip is unchanged. This pill stays quiet until a Binance-only burst:
+   Binance spot + USD-M futures, summed into one 500ms bucket per side (Bybit, OKX and Coinbase do not count).
+   At $5M+ it shows Big spike, the word Soon, and a confidence:
+   share of 60-second windows in the last hour whose price moved at least 10 bps, times 2.5, capped at 60%.
+   Nothing here is written into a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,BN={},ACT=null,HOLD=60000,rateC={t:0,v:null,n:0};
+function pxAt(s){try{if(typeof v3At==='function'){var v=v3At(s);if(v>0)return v;}}catch(e){}
+ var K=W.__gbK1;if(K&&K.get){var r=K.get(s);if(r&&r[3]>0)return r[3];}return 0;}
+function rateOf(get,end){var hit=0,n=0;for(var s=end-3540;s<=end;s++){var a=get(s),b=get(s-60);if(!(a>0)||!(b>0))continue;n++;if(Math.abs(a-b)/b>=0.001)hit++;}
+ return {n:n,v:n>=1800?hit/n:null};}
+function baseRate(){var now=Date.now();if(now-rateC.t<5000&&rateC.t)return rateC;var r=rateOf(pxAt,Math.floor(now/1000));rateC.t=now;rateC.n=r.n;rateC.v=r.v;return rateC;}
+function conf(){var r=baseRate();if(r.v==null)return null;return Math.min(0.60,r.v*2.5);}
+function arm(b){ACT={t:Date.now(),slot:b.t,side:b.side,usd:b.usd};}
+function note(ex,side,p,q,t){
+ if(ex!=='Binance'&&ex!=='Binance F')return;
+ if(!(p>0)||!(q>0)||!(t>0)||(side!=='BUY'&&side!=='SELL'))return;
+ var slot=Math.floor(t/500)*500,k=side+'|'+slot,b=BN[k];
+ if(!b)b=BN[k]={side:side,t:slot,usd:0,hit:0};
+ b.usd+=p*q;
+ if(b.usd>=5e6){if(!b.hit){b.hit=1;arm(b);}else if(ACT&&ACT.slot===b.t&&ACT.side===b.side)ACT.usd=b.usd;try{paint();}catch(e){}}
+ var cut=Date.now()-120000;for(var i in BN)if(BN[i].t<cut)delete BN[i];}
+var prev=W.__gbAgTrade;
+W.__gbAgTrade=function(ex,side,p,q,t){try{if(prev)prev(ex,side,p,q,t);}catch(e){}try{note(ex,side,p,q,t);}catch(e){}};
+function live(){return ACT&&Date.now()-ACT.t<HOLD?ACT:null;}
+function el(){var hd=D.getElementById('v2MxHd');if(!hd)return null;var n=D.getElementById('v2SpPred');
+ if(!n){n=D.createElement('span');n.id='v2SpPred';n.className='v2SpPred';
+  var sp=D.getElementById('v2Spk'),rk=D.getElementById('v2MxRk');
+  if(sp&&sp.parentNode===hd)hd.insertBefore(n,sp.nextSibling);else if(rk&&rk.parentNode===hd)hd.insertBefore(n,rk);else hd.appendChild(n);}
+ return n;}
+function money(v){return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v/1e3)+'K';}
+function paint(){var n=el();if(!n)return;var a=live(),c=a?conf():null,pct=c==null?'\u2014':Math.round(c*100)+'%';
+ var h,cls,tip;
+ if(!a){cls='v2SpPred';h='Spike prediction <i>no $5M burst</i>';
+  tip='Waiting for a $5M+ burst: Binance spot and USD-M futures, one 500ms bucket, one side. Other exchanges are not counted. Display only. Not a call.';}
+ else{cls='v2SpPred on '+(a.side==='BUY'?'up':'dn');
+  h='Spike prediction <b class="tag">Big spike</b> '+(a.side==='BUY'?'\u2191':'\u2193')+' Soon <b>'+pct+'</b>';
+  var r=baseRate();
+  tip='Binance spot + futures '+money(a.usd)+' '+(a.side==='BUY'?'buy':'sell')+' in 500ms. Big spike tag: these $5M+ bursts (about 20 bps in 30s, 7\u201313\u00d7 a normal move). Timing: Soon. Confidence'+(c==null?' needs the last hour of prices':': '+pct+' = '+Math.round(r.v*1000)/10+'% of 60s windows in the last hour moved 10 bps, \u00d7 2.5, cap 60%')+'. Display only. Not a call.';}
+ if(n.className!==cls)n.className=cls;if(n.innerHTML!==h)n.innerHTML=h;if(n.title!==tip)n.title=tip;}
+setInterval(function(){if(!D.hidden)try{paint();}catch(e){}},500);
+W.__gbSpPred={state:function(){var a=live(),r=baseRate(),c=conf();return {on:!!a,side:a?a.side:null,usd:a?Math.round(a.usd):0,conf:c,pct:c==null?null:Math.round(c*100),rate:r.v,samples:r.n,word:a?'Soon':null,tag:a?'Big spike':null};},
+ rateOf:function(get,end){var r=rateOf(get,end);return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};},
+ rate:function(){var r=baseRate();return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};}};
+})();
+</script>
+</body></html>
