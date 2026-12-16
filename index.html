@@ -6973,4 +6973,30 @@ W.__gbSpPred={state:function(){var a=live(),r=baseRate(),c=conf();return {on:!!a
  rate:function(){var r=baseRate();return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};}};
 })();
 </script>
+<style>
+/* t705 (Claude, Dec 16): Heavy buying / Heavy selling label at the top of the Orders column. Display only. */
+html body.v2 #v2Wx .v2WxFl{display:flex;align-items:center;gap:6px;margin:0 8px 6px;padding:6px 9px;border-radius:8px;border:1px solid #232327;background:#121215;font:700 11.5px/1.2 Inter,sans-serif;color:#71717a;cursor:help;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Wx .v2WxFl small{font-weight:600;font-size:10.5px;color:#71717a;margin-left:auto}
+html body.v2 #v2Wx .v2WxFl.up{color:var(--v2uT);border-color:currentColor;background:color-mix(in srgb,var(--v2u,#22c55e) 12%,#121215)}
+html body.v2 #v2Wx .v2WxFl.dn{color:var(--v2dT);border-color:currentColor;background:color-mix(in srgb,var(--v2d,#ef4444) 12%,#121215)}
+</style>
+<script>
+/* t705 (Claude, Dec 16): Heavy buying / Heavy selling label at the top of the Orders column. DISPLAY ONLY.
+   Same signal as the Spike prediction pill (window.__gbSpPred): a $5M+ burst on Binance spot + USD-M futures in one 500ms bucket, shown for 60s.
+   Backtest (12,700+ windows): after such a burst BTC moved 0.1%+ that way ~42% of the time vs ~14% normally, ~13s head start.
+   Net flow alone did not beat price momentum, so only bursts light it up. Never feeds a call, lock, sim, record or the engine. */
+(function(){var W=window,D=document,T0={};
+function money(v){return v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1e3)+'K';}
+function paint(){var o=D.getElementById('v2Wx');if(!o||o.hidden)return;var hd=o.querySelector('.hd');if(!hd)return;
+ var el=o.querySelector('.v2WxFl');if(!el){el=D.createElement('div');el.className='v2WxFl';hd.parentNode.insertBefore(el,hd.nextSibling);}
+ var st=null;try{st=W.__gbSpPred&&W.__gbSpPred.state();}catch(e){}
+ var cls,h,tip;
+ if(st&&st.on&&(st.side==='BUY'||st.side==='SELL')){var k=st.side+'|'+st.usd;if(!T0[k])T0={},T0[k]=Date.now();var ag=Math.round((Date.now()-T0[k])/1000);
+  cls='v2WxFl '+(st.side==='BUY'?'up':'dn');h=(st.side==='BUY'?'↑ Heavy buying':'↓ Heavy selling')+' ⚡ <small>'+money(st.usd)+' · '+ag+'s ago</small>';
+  tip=money(st.usd)+' '+(st.side==='BUY'?'buy':'sell')+' burst on Binance spot + futures in 0.5s. After bursts like this BTC moved 0.1%+ that way about 42% of the time (vs 14% normally), about 13s ahead on average. Short-term flow, not a call.';}
+ else{cls='v2WxFl';h='No heavy flow <small>waiting for a $5M+ burst</small>';tip='Lights up for 60s after a $5M+ buy or sell burst on Binance spot + futures in 0.5s. Short-term flow, not a call.';}
+ el.classList.toggle('up',/ up/.test(cls));el.classList.toggle('dn',/ dn/.test(cls));if(el.innerHTML!==h)el.innerHTML=h;if(el.title!==tip)el.title=tip;}
+setInterval(function(){try{paint();}catch(e){}},500);
+W.__gbWxFlow={paint:paint};})();
+</script>
 </body></html>
