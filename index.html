@@ -6999,4 +6999,24 @@ function paint(){var o=D.getElementById('v2Wx');if(!o||o.hidden)return;var hd=o.
 setInterval(function(){try{paint();}catch(e){}},500);
 W.__gbWxFlow={paint:paint};})();
 </script>
+<style>
+/* t706 (Claude, Dec 16): Streak Watch countdown caption. Display only. */
+html body.v2 .v2SkCd{display:block;text-align:center;font:600 10.5px/1 Inter,sans-serif;color:#71717a;padding:6px 0 8px;font-variant-numeric:tabular-nums}
+html body.v2 .v2SkCd.now{color:var(--v2uT)}
+</style>
+<script>
+/* t706 (Claude, Dec 16): small caption at the bottom middle of Streak Watch (Live card #v2Rec and Records tab #v2RStk):
+   "Updated 42s ago · next in 3:18". "Updated" = when the Streak Watch numbers last actually changed on this page (watched, not guessed);
+   "next" = the next 5-minute window close, when the next result lands. Right after a close it says "next: result coming in".
+   Until the numbers change once after the page opens it shows only the "next" part. Display only. */
+(function(){var D=document,LAST={},OBS={};
+function ago(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s ago':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s ago';}
+function nxt(){var n=Date.now()/1000,s=Math.floor(n/300)*300;if(n-s<20)return 'result coming in';var left=Math.ceil(s+300-n);return 'in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
+function watch(key,body){if(!body||OBS[key]===body)return;OBS[key]=body;try{new MutationObserver(function(){LAST[key]=Date.now();}).observe(body,{childList:true,subtree:true,characterData:true});}catch(e){}}
+function put(key,card,body){if(!card||!card.offsetParent||!body)return;watch(key,body);var c=card.querySelector(':scope>.v2SkCd');
+ if(!c){c=D.createElement('div');c.className='v2SkCd';c.title='Streak Watch updates when each 5-minute window closes and its result comes in';card.appendChild(c);}
+ var t=(LAST[key]?'Updated '+ago(Date.now()-LAST[key])+' · ':'')+'next '+nxt();if(c.textContent!==t)c.textContent=t;c.classList.toggle('now',/coming/.test(t));}
+function tick(){try{var lv=D.getElementById('v2Rec');put('live',lv,lv&&lv.querySelector('.v2RecSK'));var rc=D.getElementById('v2RStk');put('rec',rc,D.getElementById('v2RStkB'));}catch(e){}}
+setInterval(tick,1000);tick();})();
+</script>
 </body></html>
