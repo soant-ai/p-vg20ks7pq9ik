@@ -4643,6 +4643,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings.'],
  ['MACD Spike','Scalp setup chip in the MACD header: blue Agree + rising strong / dropping hard + ask 40\u201365\u00a2. Target +50%; exit if Agree drops or it turns fading.'],
+ ['Spike prediction','Separate pill next to the MACD spike chip. Quiet until a $5M+ Binance spot plus futures burst in 500ms, then it shows Big spike, Soon, and a confidence: the share of 60s windows in the last hour that moved 10 bps, times 2.5, capped at 60%. Display only. Not a call.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
@@ -6181,6 +6182,7 @@ var G=[
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don’t. Risk meter = chance it fails. Arrow collapses the charts.'],
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
+ ['Spike prediction','Quiet until a $5M+ Binance spot and futures burst in 500ms. Then: Big spike, Soon, and a confidence (last hour’s 10 bps-in-60s rate × 2.5, cap 60%). Not a call.'],
  ['MACD 15s / 1m','Momentum. Growing bars = building, shrinking = fading. Use for scalp timing.'],
  ['Call card','The UP/DOWN call. Leaning = side, strength and pace. Confidence = model + Polymarket price (✓ at 79%+).'],
  ['Window Calls','Each lock time and its record this session. Only the current call is highlighted. A \u2605 marks calls winning over 80%. Pick 75¢ / 85¢ / 99¢ at top right.'],
@@ -6836,6 +6838,64 @@ function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElem
 function hook(){[].forEach.call(D.querySelectorAll('#v2LTr>.v2TcH, #v2Trades .v2LcH'),addBtn);}
 setInterval(hook,1000);setInterval(function(){if(open)paint(false);},100);
 W.__gbWx={open:function(){show(true);},close:function(){show(false);},state:function(){return {raw:RAW.length,min:MIN,typ:TYP,open:open,paused:paused};}};
+})();
+</script>
+<style>
+/* t692: Spike prediction pill. Display only. Up/down follow the theme (blue/grey in Detach). */
+html body.v2 .v2SpPred{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font:700 11.5px/1 Inter,sans-serif;white-space:nowrap;border:1px solid #27272a;background:#16161a;color:#71717a;cursor:help;max-width:100%}
+html body.v2 .v2SpPred b{font-weight:800}
+html body.v2 .v2SpPred .tag{font:700 10px/1 Inter,sans-serif;padding:2px 5px;border-radius:999px;border:1px solid #3f3f46;color:#d4d4d8}
+html body.v2 .v2SpPred.on.up{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn{color:var(--v2dT);border-color:currentColor}
+html body.v2 .v2SpPred.on.up .tag{color:var(--v2uT);border-color:currentColor}
+html body.v2 .v2SpPred.on.dn .tag{color:var(--v2dT);border-color:currentColor}
+</style>
+<script>
+/* t692 (v2 test page): whale input for the Spike prediction pill. DISPLAY ONLY.
+   The MACD ⚡ Spike chip is unchanged. This pill stays quiet until a Binance-only burst:
+   Binance spot + USD-M futures, summed into one 500ms bucket per side (Bybit, OKX and Coinbase do not count).
+   At $5M+ it shows Big spike, the word Soon, and a confidence:
+   share of 60-second windows in the last hour whose price moved at least 10 bps, times 2.5, capped at 60%.
+   Nothing here is written into a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,BN={},ACT=null,HOLD=60000,rateC={t:0,v:null,n:0};
+function pxAt(s){try{if(typeof v3At==='function'){var v=v3At(s);if(v>0)return v;}}catch(e){}
+ var K=W.__gbK1;if(K&&K.get){var r=K.get(s);if(r&&r[3]>0)return r[3];}return 0;}
+function rateOf(get,end){var hit=0,n=0;for(var s=end-3540;s<=end;s++){var a=get(s),b=get(s-60);if(!(a>0)||!(b>0))continue;n++;if(Math.abs(a-b)/b>=0.001)hit++;}
+ return {n:n,v:n>=1800?hit/n:null};}
+function baseRate(){var now=Date.now();if(now-rateC.t<5000&&rateC.t)return rateC;var r=rateOf(pxAt,Math.floor(now/1000));rateC.t=now;rateC.n=r.n;rateC.v=r.v;return rateC;}
+function conf(){var r=baseRate();if(r.v==null)return null;return Math.min(0.60,r.v*2.5);}
+function arm(b){ACT={t:Date.now(),slot:b.t,side:b.side,usd:b.usd};}
+function note(ex,side,p,q,t){
+ if(ex!=='Binance'&&ex!=='Binance F')return;
+ if(!(p>0)||!(q>0)||!(t>0)||(side!=='BUY'&&side!=='SELL'))return;
+ var slot=Math.floor(t/500)*500,k=side+'|'+slot,b=BN[k];
+ if(!b)b=BN[k]={side:side,t:slot,usd:0,hit:0};
+ b.usd+=p*q;
+ if(b.usd>=5e6){if(!b.hit){b.hit=1;arm(b);}else if(ACT&&ACT.slot===b.t&&ACT.side===b.side)ACT.usd=b.usd;try{paint();}catch(e){}}
+ var cut=Date.now()-120000;for(var i in BN)if(BN[i].t<cut)delete BN[i];}
+var prev=W.__gbAgTrade;
+W.__gbAgTrade=function(ex,side,p,q,t){try{if(prev)prev(ex,side,p,q,t);}catch(e){}try{note(ex,side,p,q,t);}catch(e){}};
+function live(){return ACT&&Date.now()-ACT.t<HOLD?ACT:null;}
+function el(){var hd=D.getElementById('v2MxHd');if(!hd)return null;var n=D.getElementById('v2SpPred');
+ if(!n){n=D.createElement('span');n.id='v2SpPred';n.className='v2SpPred';
+  var sp=D.getElementById('v2Spk'),rk=D.getElementById('v2MxRk');
+  if(sp&&sp.parentNode===hd)hd.insertBefore(n,sp.nextSibling);else if(rk&&rk.parentNode===hd)hd.insertBefore(n,rk);else hd.appendChild(n);}
+ return n;}
+function money(v){return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v/1e3)+'K';}
+function paint(){var n=el();if(!n)return;var a=live(),c=a?conf():null,pct=c==null?'\u2014':Math.round(c*100)+'%';
+ var h,cls,tip;
+ if(!a){cls='v2SpPred';h='Spike prediction <i>no $5M burst</i>';
+  tip='Waiting for a $5M+ burst: Binance spot and USD-M futures, one 500ms bucket, one side. Other exchanges are not counted. Display only. Not a call.';}
+ else{cls='v2SpPred on '+(a.side==='BUY'?'up':'dn');
+  h='Spike prediction <b class="tag">Big spike</b> '+(a.side==='BUY'?'\u2191':'\u2193')+' Soon <b>'+pct+'</b>';
+  var r=baseRate();
+  tip='Binance spot + futures '+money(a.usd)+' '+(a.side==='BUY'?'buy':'sell')+' in 500ms. Big spike tag: these $5M+ bursts (about 20 bps in 30s, 7\u201313\u00d7 a normal move). Timing: Soon. Confidence'+(c==null?' needs the last hour of prices':': '+pct+' = '+Math.round(r.v*1000)/10+'% of 60s windows in the last hour moved 10 bps, \u00d7 2.5, cap 60%')+'. Display only. Not a call.';}
+ if(n.className!==cls)n.className=cls;if(n.innerHTML!==h)n.innerHTML=h;if(n.title!==tip)n.title=tip;}
+setInterval(function(){if(!D.hidden)try{paint();}catch(e){}},500);
+W.__gbSpPred={state:function(){var a=live(),r=baseRate(),c=conf();return {on:!!a,side:a?a.side:null,usd:a?Math.round(a.usd):0,conf:c,pct:c==null?null:Math.round(c*100),rate:r.v,samples:r.n,word:a?'Soon':null,tag:a?'Big spike':null};},
+ rateOf:function(get,end){var r=rateOf(get,end);return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};},
+ rate:function(){var r=baseRate();return {rate:r.v,samples:r.n,conf:r.v==null?null:Math.min(0.60,r.v*2.5)};}};
 })();
 </script>
 </body></html>
