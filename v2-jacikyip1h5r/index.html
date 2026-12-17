@@ -1,5 +1,23 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>
+/* t712 (Claude, Dec 16): opt-in profiler, ONLY when the address has ?prof=1. Times every timer, animation frame and live-feed message by where it was
+   registered (line:col in this file). Does nothing otherwise. Read with __prof() in the console. Display/diagnostics only. */
+(function(){if(!/[?&]prof=1/.test(location.search))return;var W=window,P={},T0=performance.now(),busy=0;
+function site(){var s=(new Error().stack||'').split('\n');for(var i=2;i<s.length;i++){var m=s[i].match(/index\.html[^:]*:(\d+):(\d+)/);if(m)return 'L'+m[1]+':'+m[2];}return '?';}
+function wrap(kind,key,fn){if(typeof fn!=='function')return fn;return function(){var t=performance.now();try{return fn.apply(this,arguments);}finally{var d=performance.now()-t;busy+=d;var p=P[kind+' '+key]||(P[kind+' '+key]={n:0,ms:0,max:0});p.n++;p.ms+=d;if(d>p.max)p.max=d;}};}
+var si=W.setInterval,st=W.setTimeout,raf=W.requestAnimationFrame;
+W.setInterval=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('int'+(ms|0),site(),fn);return si.apply(W,a);};
+W.setTimeout=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('to',site(),fn);return st.apply(W,a);};
+W.requestAnimationFrame=function(fn){return raf.call(W,wrap('raf',site(),fn));};
+var WS=W.WebSocket;function PW(u,p){var ws=p!==undefined?new WS(u,p):new WS(u),key=String(u).replace(/^wss?:\/\//,'').slice(0,46),ae=ws.addEventListener.bind(ws);
+ ws.addEventListener=function(t,fn,o){return ae(t,t==='message'?wrap('ws',key,fn):fn,o);};
+ var h=null;Object.defineProperty(ws,'onmessage',{get:function(){return h;},set:function(fn){h=fn;ae('message',wrap('ws',key,function(e){if(h===fn)fn.call(ws,e);}));},configurable:true});return ws;}
+PW.prototype=WS.prototype;['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){PW[k]=WS[k];});W.WebSocket=PW;
+W.__prof=function(top){var el=(performance.now()-T0)/1000,rows=Object.keys(P).map(function(k){var p=P[k];return {k:k,n:p.n,ms:Math.round(p.ms),perSec:+(p.ms/el).toFixed(2),max:Math.round(p.max)};}).sort(function(a,b){return b.ms-a.ms;});
+ return {seconds:Math.round(el),busyPct:+(busy/(el*1000)*100).toFixed(1),busyMsPerSec:Math.round(busy/el),top:rows.slice(0,top||30)};};
+W.__profReset=function(){P={};busy=0;T0=performance.now();};})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
 /* t630 (Claude, Dec 13): Detach colour. gb2.detachColor = 'blue' (default) | 'lavender'. Every Detach "up" colour reads from here:
