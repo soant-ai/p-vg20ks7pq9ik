@@ -5088,7 +5088,7 @@ html body.v2 #v2Call .v2Ck>span{font:600 11px/1 Inter,sans-serif;padding:6px 9px
 html body.v2 #v2Call .v2Ck>span.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}
 html body.v2 #v2Call.offChecks .v2Ck{display:none}
 html body.v2 #v2Call .v2Ck>span.warn{background:color-mix(in srgb,#eab308 14%,#16161a);color:#eab308;border-color:#eab30855}
-html body.v2 #v2Call .v2CP small.v2Rch{font-size:10.5px;color:#a1a1aa;cursor:help}
+html body.v2 #v2Call .v2C30{margin:10px 0 0;padding:9px 10px;border:1px solid #1f1f23;border-radius:10px;background:#121215}html body.v2 #v2Call .v2C30 .hd{font:600 11px/1.2 Inter,sans-serif;color:#8b8b94;margin-bottom:7px}html body.v2 #v2Call .v2C30 .hd b{font-weight:800}html body.v2 #v2Call .v2C30 .hd b.up,html body.v2 #v2Call .v2C30 .hd b.u{color:var(--v2uT)}html body.v2 #v2Call .v2C30 .hd b.dn,html body.v2 #v2Call .v2C30 .hd b.d{color:var(--v2dT)}html body.v2 #v2Call .v2C30 .rw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}html body.v2 #v2Call .v2C30 .rw>span{font:600 11px/1 Inter,sans-serif;padding:6px 9px;border-radius:999px;background:#16161a;color:#a1a1aa;border:1px solid #1f1f23;cursor:help}html body.v2 #v2Call .v2C30 .rw>span.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}html body.v2 #v2Call .v2C30 .rw>span.warn{background:color-mix(in srgb,#eab308 14%,#16161a);color:#eab308;border-color:#eab30855}
 /* Window Calls */
 html body.v2 #v2Locks .v2LcH{align-items:center}html body.v2 #v2Locks .v2LkGl{margin-left:auto}
 html body.v2 #v2Locks .v2LG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -5237,7 +5237,7 @@ function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
-  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div>';
+  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div><div class="v2C30" id="v2C30" hidden></div>';
  cLocks.querySelector('.v2LcB').innerHTML='<div class="v2LG" id="v2LG"></div>';
  (cLocks.querySelector('.v2LcH>span')||cLocks.querySelector('.v2LkGl')||{}).title=/* t643b: subtitle replaced by goal pills */'Win % and W\u2013L = each lock\u2019s own record today. Outlined = passes the buy rule (\u226579% and under 3 losses).';
  [cLs,cCall,cLocks,cRec].forEach(function(c){R.appendChild(c);});
@@ -5292,12 +5292,12 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var SPLIT_TIP='Do the bot\u2019s 3 models (main, lead-price, v3) all point the same way as this call? Real Polymarket results Dec 2026: all agree = 67% won, reached 75/85/95\u00a2 78/73/68%; split = 49% won, 61/55/48% (also worse at the same ask, in both halves). Provisional: about 200-330 split calls so far.';
  var RCH=[[0.55,59,53,48,52],[0.60,70,62,57,54],[0.65,82,74,66,65],[0.70,86,79,73,71],[0.75,90,80,72,69],[0.80,null,84,78,76],[0.85,null,91,82,80],[1.01,null,null,91,91]];/* t718: full-window best bid (engine lx.mx, to 4:58), 2,099 real 0:30 calls */
  function reach30(a){if(a==null||!(a>0))return '';var r=null;for(var i=0;i<RCH.length;i++)if(a<RCH[i][0]){r=RCH[i];break;}if(!r)return '';var p=[];if(r[1]!=null&&a<0.75)p.push('75\u00a2 '+r[1]+'%');if(r[2]!=null&&a<0.85)p.push('85\u00a2 '+r[2]+'%');if(r[3]!=null&&a<0.95)p.push('95\u00a2 '+r[3]+'%');p.push('win '+r[4]+'%');
-  return '<small class="v2Rch" title="Real 0:30 calls bought at this ask (5\u00a2 band, 2,099 engine windows Dec 2026): how often the call side\u2019s best bid later reached each sell price before the close, and how often the side won at settle.">'+(p.length>1?'reaches ':'')+p.join(' \u00b7 ')+'</small>';}
+  return '<span class="v2Rch" title="Real 0:30 calls bought at this ask (5\u00a2 band, 2,099 engine windows Dec 2026): how often the call side\u2019s best bid later reached each sell price before the close, and how often the side won at settle.">'+(p.length>1?'reaches ':'')+p.join(' \u00b7 ')+'</span>';}
  /* --- Call card (0:30 call) --- */
  if(!R.offsetParent){ST.hidden=true;return;}ST.hidden=false;
  /* t617: follow every fired 30s lock (0:30-4:30): the latest lock with a recorded call this window */var cT=30;for(var ci=LKS().length-1;ci>=0;ci--){if(LKS()[ci]<=el&&stamps[String(LKS()[ci])]){cT=LKS()[ci];break;}}var x=stamps[String(cT)],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
  var csE=$('v2CS'),cpE=$('v2CP'),fr=cCall.querySelector('.v2LcH>span');var cH=cCall.querySelector('.v2LcH>b'),cHt=(x||el>=30?mss(cT):'0:30')+' call';if(cH.textContent!==cHt)cH.textContent=cHt;
- if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);var rch=cT===30?reach30(ask):'';cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>'+rch:'';fr.textContent=agoT(el-cT);}
+ if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>':'';fr.textContent=agoT(el-cT);}
  else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-cT);}
  else if(el<30){csE.textContent='WAIT';csE.className='v2CS';cpE.innerHTML='<small>0:30 call in '+mss(30-el)+'</small>';fr.textContent='in '+mss(30-el);}
  else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no lock call<br>recorded this window</small>';fr.textContent='no lock call';}
@@ -5306,8 +5306,16 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
  var cf=null;try{cf=side&&W.__gbLean&&W.__gbLean.chance?W.__gbLean.chance(side):null;}catch(e){}var cfT=side?'Confidence '+(cf!=null?Math.round(cf*100)+'%':'\u2014'):'Confidence';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];var spl=cT===30&&side?split30(x,side):null;if(spl!=null)ck.push(spl?['\u26a0 Models split','warn']:['Models agree',true]);/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
+ var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
  var ch=ck.map(function(c){if(c[1]==='warn')return '<span class="warn" title="'+SPLIT_TIP+'">'+c[0]+'</span>';return '<span class="'+(c[1]?'ok':'')+'"'+(c[0]==='Models agree'?' title="'+SPLIT_TIP+'"':'')+'>'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
+ /* t719: the 0:30 call's own row, shown from 0:30 to the end of the window (the card above moves on to later calls every 30s) */
+ var c3E=$('v2C30');if(c3E){var x3=stamps['30'],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='';
+  if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
+   h3='<div class="hd">0:30 call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+'</div><div class="rw">'
+    +(sp3==null?'':sp3?'<span class="warn" title="'+SPLIT_TIP+'">\u26a0 Models split</span>':'<span class="ok" title="'+SPLIT_TIP+'">\u2713 Models agree</span>')
+    +reach30(a3)+'</div>';}
+  else if(el<30)h3='<div class="hd">0:30 call in '+mss(30-el)+'</div>';
+  if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.hidden=!h3;}
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
  /* --- Window Calls: next 4 lock times not yet fired, rolling into the next window --- */
