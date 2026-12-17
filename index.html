@@ -5237,7 +5237,7 @@ function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
-  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div><div class="v2C30" id="v2C30" hidden></div>';
+  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div><div class="v2C30 emp" id="v2C30"></div>';
  cLocks.querySelector('.v2LcB').innerHTML='<div class="v2LG" id="v2LG"></div>';
  (cLocks.querySelector('.v2LcH>span')||cLocks.querySelector('.v2LkGl')||{}).title=/* t643b: subtitle replaced by goal pills */'Win % and W\u2013L = each lock\u2019s own record today. Outlined = passes the buy rule (\u226579% and under 3 losses).';
  [cLs,cCall,cLocks,cRec].forEach(function(c){R.appendChild(c);});
@@ -5301,7 +5301,10 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-cT);}
  else if(el<30){csE.textContent='WAIT';csE.className='v2CS';cpE.innerHTML='<small>0:30 call in '+mss(30-el)+'</small>';fr.textContent='in '+mss(30-el);}
  else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no lock call<br>recorded this window</small>';fr.textContent='no lock call';}
- var ct=txt($('callTxt')),ll=txt($('lockLn'));$('v2CL').textContent=ct?'The call: '+ct+(ll?' \u00b7 '+ll:''):'';
+ var ct=txt($('callTxt')),ll=txt($('lockLn'));/* t720 (Claude, Dec 16): owner: show only LEAN/LOCK + direction + confidence %, nothing else */
+ var cl6='';if(ct){var sd6=(ct.match(/\b(UP|DOWN)\b/)||[])[1],lk6=/\uD83D\uDD12/.test(ct)||/^LOCKED/.test(ll||''),pc6=(ct.match(/(\d+)%/)||[])[1];if(!pc6){var cf6=txt($('cConf'))||'';pc6=(cf6.match(/(\d+)%/)||[])[1];}
+  cl6=sd6?(lk6?'LOCK ':'LEAN ')+sd6+(pc6?' '+pc6+'%':''):ct.split(' \u00b7 ')[0];}
+ if($('v2CL').textContent!==cl6)$('v2CL').textContent=cl6;
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
@@ -5315,7 +5318,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
     +(sp3==null?'':sp3?'<span class="warn" title="'+SPLIT_TIP+'">\u26a0 Models split</span>':'<span class="ok" title="'+SPLIT_TIP+'">\u2713 Models agree</span>')
     +reach30(a3)+'</div>';}
   else if(el<30)h3='<div class="hd">0:30 call in '+mss(30-el)+'</div>';
-  if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.hidden=!h3;}
+  if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);}
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
  /* --- Window Calls: next 4 lock times not yet fired, rolling into the next window --- */
@@ -7178,5 +7181,47 @@ setInterval(function(){var c=D.querySelector('#v2Wx .cfg');if(!c||c.hidden||c.qu
  var n=load().length,days=(n/576).toFixed(1);d.innerHTML='<h4>Signal log</h4><div class="row"><button type="button" class="gbSigX">Export CSV ('+n+' rows · '+days+' days)</button></div>';c.appendChild(d);
  d.querySelector('.gbSigX').addEventListener('click',function(ev){ev.stopPropagation();W.__gbSigExport();});},700);
 })();
+</script>
+<style>/* t721 (Claude, Dec 16): compact call card that never changes size while data fills in.
+ Every row has a fixed height (empty rows keep their space), the call line is one line, Polymarket price boxes are smaller. Display only. */
+html body.v2 #v2Call>.v2LcB{height:276px!important;max-height:276px!important;overflow:hidden auto}
+html body.v2 #v2Call .v2CM{height:46px;align-items:center;gap:10px;overflow:hidden}
+html body.v2 #v2Call .v2CS{font-size:38px!important;line-height:1}
+html body.v2 #v2Call .v2CP{font-size:19px;min-width:60px}
+html body.v2 #v2Call .v2CP small{margin-top:3px;font-size:10.5px}
+html body.v2 #v2Call .v2PM{gap:6px;margin:8px 0 0;height:44px;overflow:hidden}
+html body.v2 #v2Call .v2PMb{padding:4px 6px;gap:6px;border-radius:8px;font-size:11px}
+html body.v2 #v2Call .v2PMb .a{font-size:13px}
+html body.v2 #v2Call .v2PMc>small{margin-top:2px;font-size:10px;line-height:1.2;height:12px;overflow:hidden}
+html body.v2 #v2Call .v2CL{margin:6px 0 0;height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:600;color:#d4d4d8}
+html body.v2 #v2Call .v2CLn{display:block!important;height:18px!important;min-height:18px;margin:3px 0 0!important;padding-top:0!important;padding-bottom:0!important;line-height:18px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+html body.v2 #v2Call .v2CR{margin:7px 0 0}
+html body.v2 #v2Call .v2CRt{margin-bottom:4px;font-size:11.5px}
+html body.v2 #v2Call .v2Ck{flex-wrap:nowrap;overflow:hidden;gap:5px;margin:8px 0 0;height:22px}
+html body.v2 #v2Call .v2Ck>span{padding:5px 8px;font-size:10.5px}
+html body.v2 #v2Call .v2C30{margin:8px 0 0;padding:6px 8px;height:58px;box-sizing:border-box;overflow:hidden}
+html body.v2 #v2Call .v2C30.emp{visibility:hidden}
+html body.v2 #v2Call .v2C30 .hd{margin-bottom:5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Call .v2C30 .rw{flex-wrap:nowrap;gap:5px;overflow:hidden}
+html body.v2 #v2Call .v2C30 .rw>span{padding:5px 7px;font-size:10.5px;white-space:nowrap;flex:0 0 auto}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rch{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style><style>/* t722 (Claude, Dec 16): touch-friendly buttons for phones/tablets, incl. phones in "desktop mode" or with browser scaling.
+ gbTouch = any touch screen: taps never trigger double-tap zoom (touch-action), small buttons get a 34px tap height.
+ gbDeskPhone = a phone showing the desktop layout (page much wider than the screen, so everything is shrunk): 44px buttons, bigger text.
+ Also: the Records/L2 "+ Extra" pill no longer sits behind the header's Guide button. Display only. */
+html body.v2 .v2TabG>.gbXp.abs{position:static!important;display:block!important;width:max-content;margin:0 0 8px auto!important}
+html.gbTouch body.v2 :is(button,[role=button],[role=tab],a,select,label,input,summary){touch-action:manipulation}
+html.gbTouch body.v2 :is(#v2Pills,#v2PxTf,#v2PxSc,#v2PxSt,.v2HRp,.v2Seg2,#v2Wx .cfg .row,#v2Wx .hd)>button,html.gbTouch body.v2 :is(.v2WxB,#v2L2t,#v2L2c .mn,.v2MxCh){min-height:34px;min-width:34px;line-height:normal;padding-top:6px;padding-bottom:6px;box-sizing:border-box}
+html.gbTouch body.v2 :is(.cmpP,.gbXp){min-height:30px;padding:6px 11px!important;font-size:12px!important;line-height:1.3!important;box-sizing:border-box}
+html.gbTouch body.v2 :is(#v2PxTf,#v2PxSc,#v2PxSt,.v2HRp,.v2Seg2,#v2Wx .cfg .row){gap:6px;flex-wrap:wrap}
+html.gbTouch body.v2 :is(.v2PxCtl,.v2PxSR,.v2RecH,.v2TcH,.v2LcH){flex-wrap:wrap;row-gap:6px}
+html.gbDeskPhone body.v2 :is(#v2Pills,#v2PxTf,#v2PxSc,#v2PxSt,.v2HRp,.v2Seg2,#v2Wx .cfg .row,#v2Wx .hd)>button,html.gbDeskPhone body.v2 :is(.v2WxB,#v2L2t,#v2L2c .mn,.v2MxCh,.v2ib){min-height:46px;min-width:46px;font-size:15px!important;padding:8px 14px!important}
+html.gbDeskPhone body.v2 :is(.cmpP,.gbXp){min-height:40px;padding:9px 14px!important;font-size:14px!important}
+html.gbDeskPhone body.v2 :is(#v2PxTf,#v2PxSc,#v2PxSt,.v2HRp,.v2Seg2,#v2Wx .cfg .row){gap:8px}
+</style>
+<script>
+/* t722: tag touch screens (gbTouch) and phones showing the desktop-size page (gbDeskPhone). Display only. */
+(function(){var D=document.documentElement;function chk(){try{var mq=function(q){return window.matchMedia&&matchMedia(q).matches;},touch=mq('(any-pointer: coarse)')||(navigator.maxTouchPoints>1&&mq('(hover: none)')),sm=Math.min(screen.width||9999,screen.height||9999),dp=touch&&sm<=900&&window.innerWidth>=sm*1.3;
+ D.classList.toggle('gbTouch',!!touch);D.classList.toggle('gbDeskPhone',!!dp);}catch(e){}}chk();addEventListener('resize',chk);addEventListener('orientationchange',function(){setTimeout(chk,300);});})();
 </script>
 </body></html>
