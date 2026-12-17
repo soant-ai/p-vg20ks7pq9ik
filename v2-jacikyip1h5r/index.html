@@ -6999,6 +6999,12 @@ html body.v2 #v2Wx .v2WxFl.dn{color:var(--v2dT);border-color:currentColor;backgr
    Net flow alone did not beat price momentum, so only bursts light it up. Never feeds a call, lock, sim, record or the engine. */
 (function(){var W=window,D=document,T0={};
 function money(v){return v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1e3)+'K';}
+/* t716: 30s net flow (all exchanges) and how big it is vs the usual |net| of the ten 30s blocks before it (median) */
+function flow30(){var F=W.__gbALLF;if(!F||!F.length)return null;var now=Date.now(),B=[],i,e,k;for(i=0;i<11;i++)B.push([0,0]);
+ for(i=F.length-1;i>=0;i--){e=F[i];k=Math.floor((now-e.t)/30000);if(k<0)continue;if(k>10)break;B[k][e.buy?0:1]+=e.p*e.q;}
+ if(now-F[0].t<120000)return {b:B[0][0],s:B[0][1],net:B[0][0]-B[0][1],x:0,lvl:0};
+ var m=B.slice(1).map(function(x){return Math.abs(x[0]-x[1]);}).sort(function(a,b){return a-b;}),med=(m[4]+m[5])/2||1,net=B[0][0]-B[0][1],x=Math.abs(net)/med;
+ return {b:B[0][0],s:B[0][1],net:net,x:x,lvl:x>=2.5&&Math.abs(net)>=1.5e6?2:x>=1.5&&Math.abs(net)>=7.5e5?1:0};}
 function paint(){var o=D.getElementById('v2Wx');if(!o||o.hidden)return;var hd=o.querySelector('.hd');if(!hd)return;
  var el=o.querySelector('.v2WxFl');if(!el){el=D.createElement('div');el.className='v2WxFl';hd.parentNode.insertBefore(el,hd.nextSibling);}
  var st=null;try{st=W.__gbSpPred&&W.__gbSpPred.state();}catch(e){}
@@ -7006,7 +7012,10 @@ function paint(){var o=D.getElementById('v2Wx');if(!o||o.hidden)return;var hd=o.
  if(st&&st.on&&(st.side==='BUY'||st.side==='SELL')){var k=st.side+'|'+st.usd;if(!T0[k])T0={},T0[k]=Date.now();var ag=Math.round((Date.now()-T0[k])/1000);
   cls='v2WxFl '+(st.side==='BUY'?'up':'dn');h=(st.side==='BUY'?'↑ Heavy buying':'↓ Heavy selling')+' ⚡ <small>'+money(st.usd)+' · '+ag+'s ago</small>';
   tip=money(st.usd)+' '+(st.side==='BUY'?'buy':'sell')+' burst on Binance spot + futures in 0.5s. After bursts like this BTC moved 0.1%+ that way about 42% of the time (vs 14% normally), about 13s ahead on average. Short-term flow, not a call.';}
- else{cls='v2WxFl';h='No heavy flow <small>waiting for a $5M+ burst</small>';tip='Lights up for 60s after a $5M+ buy or sell burst on Binance spot + futures in 0.5s. Short-term flow, not a call.';}
+ else{var fl=flow30();/* t716: no burst -> 30s net flow across ALL exchanges vs its own last-5-min normal */
+  if(fl&&fl.lvl){var bu=fl.net>0;cls='v2WxFl '+(bu?'up':'dn');h=(bu?(fl.lvl>1?'↑ Strong buying':'↑ Buying'):(fl.lvl>1?'↓ Strong selling':'↓ Selling'))+' <small>'+(bu?'+':'−')+money(Math.abs(fl.net))+' net · 30s</small>';
+   tip='All exchanges, last 30s: '+money(fl.b)+' bought vs '+money(fl.s)+' sold (net '+(bu?'+':'−')+money(Math.abs(fl.net))+', '+fl.x.toFixed(1)+'× the usual 30s imbalance of the last 5 min). '+(fl.lvl>1?'Strong':'Normal')+' = 2.5×/1.5× usual. Flow only: net flow has not beaten price momentum in tests, so this is not a call. ⚡ Heavy = $5M+ burst in 0.5s (tested).';}
+  else{cls='v2WxFl';h='Balanced flow <small>'+(fl?money(fl.b)+' / '+money(fl.s)+' · 30s':'waiting for trades')+'</small>';tip='All exchanges, last 30s, buys / sells. Turns green/red when the 30s imbalance is 1.5×+ its usual size; ⚡ Heavy after a $5M+ burst on Binance spot + futures in 0.5s. Flow only, not a call.';}}
  el.classList.toggle('up',/ up/.test(cls));el.classList.toggle('dn',/ dn/.test(cls));if(el.innerHTML!==h)el.innerHTML=h;if(el.title!==tip)el.title=tip;}
 setInterval(function(){try{paint();}catch(e){}},500);
 W.__gbWxFlow={paint:paint};})();
@@ -7110,4 +7119,44 @@ setInterval(function(){try{paint();}catch(e){}},200);
 W.__gbL2c={state:function(){return {open:wxOpen(),min:minz,side:side(),levels:BK.b.length+'/'+BK.a.length,age:BK.t?Date.now()-BK.t:null};},min:function(v){minz=!!v;sync();}};
 })();
 </script>
-<style>/* t715 (Claude, Dec 16): Orders column 'Bottom' dock: a low strip across the bottom (about a quarter of the screen, max 230px); orders flow in several columns so it stays short; the page gets matching bottom space; the Level 2 column sits on the right above it. Display only. */html body.v2 #v2Wx.B{top:auto;bottom:0;left:0;right:0;width:auto;height:min(26vh,230px);border-top:1px solid rgba(255,255,255,.1)}html body.v2 #v2Wx.B .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:18px;column-gap:6px;align-content:start}html.gbWxB body.v2{padding-bottom:min(26vh,230px)}html.gbWxB body.v2 #v2L2c{bottom:min(26vh,230px)}@media (max-width:700px){html body.v2 #v2Wx.B{left:6px;right:6px;bottom:62px;top:auto;width:auto;height:min(24vh,190px);border-radius:12px}html body.v2 #v2Wx.B .ls{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:17px}html.gbWxB body.v2{padding-bottom:calc(min(24vh,190px) + 62px)}html.gbWxB body.v2 #v2L2c{bottom:calc(min(24vh,190px) + 68px)}}</style></body></html>
+<style>/* t715 (Claude, Dec 16): Orders column 'Bottom' dock: a low strip across the bottom (about a quarter of the screen, max 230px); orders flow in several columns so it stays short; the page gets matching bottom space; the Level 2 column sits on the right above it. Display only. */html body.v2 #v2Wx.B{top:auto;bottom:0;left:0;right:0;width:auto;height:min(26vh,230px);border-top:1px solid rgba(255,255,255,.1)}html body.v2 #v2Wx.B .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:18px;column-gap:6px;align-content:start}html.gbWxB body.v2{padding-bottom:min(26vh,230px)}html.gbWxB body.v2 #v2L2c{bottom:min(26vh,230px)}@media (max-width:700px){html body.v2 #v2Wx.B{left:6px;right:6px;bottom:62px;top:auto;width:auto;height:min(24vh,190px);border-radius:12px}html body.v2 #v2Wx.B .ls{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:17px}html.gbWxB body.v2{padding-bottom:calc(min(24vh,190px) + 62px)}html.gbWxB body.v2 #v2L2c{bottom:calc(min(24vh,190px) + 68px)}}</style><script>
+/* t716 (Claude, Dec 16): signal logger for the call test. RECORDS ONLY: nothing here changes a call, lock, sim, record or the engine.
+   At 0:31 and 1:31 into each window it saves one row with the call shown at 0:30 / 1:30 and the new tools' readings:
+   all-exchange net flow (10s/30s/60s), Binance-only net, per-exchange 30s net, biggest 0.5s bucket each side,
+   $5M burst state, and Level 2 dollars within 0.1% / 0.25% of mid (one REST snapshot). Results are joined later from the engine record.
+   Kept in localStorage 'gb2.sigLog' (newest 6,000 rows, ~10 days). Export: Orders > Settings > Signal log, or __gbSigExport(). */
+(function(){var W=window,D=document,KEY='gb2.sigLog',CAP=6000,done={},EXS=['Binance','Binance F','Bybit','OKX','Coinbase'];
+var COLS=['w','k','t','side','p','pu0','ptb','cl','px','n10','n30','n60','v30','bn30','e_bn','e_bf','e_by','e_ok','e_cb','mb','ms','bmb','bms','burst','bb10','ba10','bb25','ba25','mid'];
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}
+function save(a){if(a.length>CAP)a=a.slice(a.length-CAP);for(var i=0;i<4;i++){try{localStorage.setItem(KEY,JSON.stringify(a));return;}catch(e){a=a.slice(Math.floor(a.length/4));}}}
+function r0(v){return v==null||!isFinite(v)?null:Math.round(v);}
+function flows(now){var F=W.__gbALLF||[],o={n10:0,n30:0,n60:0,v30:0,bn30:0,ex:{},mb:0,ms:0,bmb:0,bms:0},bk={},i,e,a,u,d;
+ for(i=F.length-1;i>=0;i--){e=F[i];a=now-e.t;if(a<0)continue;if(a>60000)break;u=e.p*e.q;d=e.buy?u:-u;o.n60+=d;if(a<=10000)o.n10+=d;
+  if(a<=30000){o.n30+=d;o.v30+=u;o.ex[e.ex]=(o.ex[e.ex]||0)+d;var bin=e.ex==='Binance'||e.ex==='Binance F';if(bin)o.bn30+=d;
+   var sl=Math.floor(e.t/500),k=(e.buy?'b':'s')+sl;bk[k]=(bk[k]||0)+u;if(bin){k='B'+k;bk[k]=(bk[k]||0)+u;}}}
+ for(var k2 in bk){var v=bk[k2];if(k2[0]==='b')o.mb=Math.max(o.mb,v);else if(k2[0]==='s')o.ms=Math.max(o.ms,v);else if(k2[1]==='b')o.bmb=Math.max(o.bmb,v);else o.bms=Math.max(o.bms,v);}
+ return o;}
+function book(cb){var U=['https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=500','https://api.binance.us/api/v3/depth?symbol=BTCUSD&limit=500'],i=0;
+ (function go(){if(i>=U.length)return cb(null);var c=new AbortController(),tm=setTimeout(function(){c.abort();},4000);
+  fetch(U[i++],{signal:c.signal,cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){clearTimeout(tm);if(!j||!j.bids||!j.bids.length)return go();
+   var bb=+j.bids[0][0],ba=+j.asks[0][0],mid=(bb+ba)/2,o={mid:mid,bb10:0,ba10:0,bb25:0,ba25:0};
+   j.bids.forEach(function(x){var p=+x[0],u=p*x[1];if(p>=mid*0.999)o.bb10+=u;if(p>=mid*0.9975)o.bb25+=u;});
+   j.asks.forEach(function(x){var p=+x[0],u=p*x[1];if(p<=mid*1.001)o.ba10+=u;if(p<=mid*1.0025)o.ba25+=u;});cb(o);}).catch(function(){clearTimeout(tm);go();});})();}
+function snap(w,k){var S=W.__gbS,win=S&&S.win;if(!win||win.w!==w)return;var st=win.stamps&&win.stamps[k],now=Date.now(),n=Math.floor(now/1000),f=flows(now),sp=null;
+ try{sp=W.__gbSpPred&&W.__gbSpPred.state();}catch(e){}var cl=null;try{cl=W.clTw?W.clTw(n):null;}catch(e){}
+ var px=null;try{var K=W.__gbK1;var r=K&&K.get&&K.get(n-1);px=r?r[3]:null;}catch(e){}
+ book(function(b){b=b||{};var row={w:w,k:k,t:n,side:st?st.side:null,p:st&&st.p!=null?+(+st.p).toFixed(3):null,pu0:st&&st.pu0!=null?+(+st.pu0).toFixed(3):null,ptb:win.ptb,cl:cl!=null?+cl.toFixed(2):null,px:px,
+  n10:r0(f.n10),n30:r0(f.n30),n60:r0(f.n60),v30:r0(f.v30),bn30:r0(f.bn30),e_bn:r0(f.ex.Binance),e_bf:r0(f.ex['Binance F']),e_by:r0(f.ex.Bybit),e_ok:r0(f.ex.OKX),e_cb:r0(f.ex.Coinbase),
+  mb:r0(f.mb),ms:r0(f.ms),bmb:r0(f.bmb),bms:r0(f.bms),burst:sp&&sp.on?(sp.side==='BUY'?1:-1):0,bb10:r0(b.bb10),ba10:r0(b.ba10),bb25:r0(b.bb25),ba25:r0(b.ba25),mid:b.mid?+b.mid.toFixed(2):null};
+  var a=load();if(a.some(function(x){return x[0]===w&&x[1]===k;}))return;a.push(COLS.map(function(c){return row[c]==null?null:row[c];}));save(a);});}
+function tick(){var n=Date.now()/1000,w=Math.floor(n/300)*300,el=n-w;[['30',31],['90',91]].forEach(function(x){var id=w+'-'+x[0];if(!done[id]&&el>=x[1]&&el<x[1]+20){done[id]=1;try{snap(w,x[0]);}catch(e){}}});}
+setInterval(tick,1000);
+W.__gbSigExport=function(){var a=load(),csv=COLS.join(',')+'\n'+a.map(function(r){return r.map(function(v){return v==null?'':v;}).join(',');}).join('\n');
+ var bl=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(bl),l=D.createElement('a');l.href=u;l.download='greedbot-signal-log-'+new Date().toISOString().slice(0,10)+'.csv';D.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove();},1000);return a.length;};
+W.__gbSigLog={rows:function(){return load().length;},cols:COLS};
+setInterval(function(){var c=D.querySelector('#v2Wx .cfg');if(!c||c.hidden||c.querySelector('.gbSig'))return;var d=D.createElement('div');d.className='gbSig';
+ var n=load().length,days=(n/576).toFixed(1);d.innerHTML='<h4>Signal log</h4><div class="row"><button type="button" class="gbSigX">Export CSV ('+n+' rows · '+days+' days)</button></div>';c.appendChild(d);
+ d.querySelector('.gbSigX').addEventListener('click',function(ev){ev.stopPropagation();W.__gbSigExport();});},700);
+})();
+</script>
+</body></html>
