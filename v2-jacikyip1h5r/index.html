@@ -7017,4 +7017,83 @@ function put(key,card,body){if(!card||!card.offsetParent||!body)return;watch(key
 function tick(){try{var lv=D.getElementById('v2Rec');put('live',lv,lv&&lv.querySelector('.v2RecSK'));var rc=D.getElementById('v2RStk');put('rec',rc,D.getElementById('v2RStkB'));}catch(e){}}
 setInterval(tick,1000);tick();})();
 </script>
+<style>
+/* t711 (Claude, Dec 16): Level 2 side column. Same size and look as the Orders column (#v2Wx); opens with it on the opposite side. Display only. */
+html body.v2 #v2L2c{position:fixed;top:0;bottom:0;width:232px;z-index:40;display:flex;flex-direction:column;color:#e4e4e7;font:11px/1.15 Inter,sans-serif;background:rgba(12,12,14,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+html body.v2 #v2L2c.L{left:0;right:auto}html body.v2 #v2L2c.R{right:0;left:auto}
+html body.v2 #v2L2c[hidden],html body.v2 #v2L2t[hidden]{display:none!important}
+html body.v2 #v2L2c .hd{display:flex;align-items:center;gap:6px;padding:8px 8px 6px;flex:none}
+html body.v2 #v2L2c .hd b.t{font:700 12px/1.2 Inter,sans-serif;color:#f4f4f5;min-width:0}
+html body.v2 #v2L2c .hd .mn{margin-left:auto;font:700 14px/1 Inter,sans-serif;color:#f4f4f5;background:#27272a;border:1px solid #3f3f46;border-radius:7px;width:26px;height:24px;cursor:pointer}
+html body.v2 #v2L2c .hd .mn:hover{background:#3f3f46}
+html body.v2 #v2L2c .sum{flex:none;padding:0 8px 6px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2L2c .sum .up{color:var(--v2uT)}html body.v2 #v2L2c .sum .dn{color:var(--v2dT)}
+html body.v2 #v2L2c .ls{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+html body.v2 #v2L2c .r{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:3px;align-items:center;height:18px;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+html body.v2 #v2L2c .r>i{position:absolute;top:1px;bottom:1px;right:0;pointer-events:none}
+html body.v2 #v2L2c .r.a>i{background:color-mix(in srgb,var(--v2d) 40%,transparent)}
+html body.v2 #v2L2c .r.b>i{background:color-mix(in srgb,var(--v2u) 46%,transparent)}
+html body.v2 #v2L2c .r>span{position:relative}
+html body.v2 #v2L2c .r .p{font-weight:700}html body.v2 #v2L2c .r.a .p{color:var(--v2dT)}html body.v2 #v2L2c .r.b .p{color:var(--v2uT)}
+html body.v2 #v2L2c .r .u{text-align:right;font-weight:800;color:#f4f4f5}
+html body.v2 #v2L2c .r .c{text-align:right;color:#a1a1aa;font-size:10px}
+html body.v2 #v2L2c .r.w{box-shadow:inset 3px 0 0 #eab308}html body.v2 #v2L2c .r.w .u{color:#eab308}
+html body.v2 #v2L2c .r.h{height:16px;color:#71717a;font-size:9.5px;font-weight:700}
+html body.v2 #v2L2c .mid{flex:none;display:flex;justify-content:space-between;padding:4px 8px;margin:2px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums;color:#d4d4d8}
+html body.v2 #v2L2c .mid b{color:#f4f4f5}
+html body.v2 #v2L2c .emp{padding:10px 8px;color:#a1a1aa}
+html body.v2 #v2L2t{position:fixed;top:50%;transform:translateY(-50%);z-index:40;width:26px;padding:10px 0;border:0;cursor:pointer;color:#f4f4f5;font:800 11px/1 Inter,sans-serif;background:rgba(12,12,14,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 0 0 1px rgba(255,255,255,.12);writing-mode:vertical-rl;letter-spacing:.08em}
+html body.v2 #v2L2t.L{left:0;border-radius:0 8px 8px 0}html body.v2 #v2L2t.R{right:0;border-radius:8px 0 0 8px}
+@media (max-width:700px){
+ html body.v2 #v2L2c{width:min(176px,48vw);top:46px;bottom:62px;height:auto;border-radius:12px}
+ html body.v2 #v2L2c.L{left:6px}html body.v2 #v2L2c.R{right:6px}
+ html body.v2 #v2L2c .r{height:17px;font-size:10.5px;grid-template-columns:minmax(0,1fr) 44px 44px}
+}
+</style>
+<script>
+/* t711 (Claude, Dec 16): Level 2 side column. DISPLAY ONLY.
+   Opens and closes with the Orders column (#v2Wx), docked on the opposite side, same size and style. Minimize (–) folds it to an "L2" tab on its edge.
+   Binance BTCUSDT top-20 order book at 100ms, its own socket only while the column is showing. Sizes in $ (price x size), cumulative $ beside them,
+   depth bars scaled to the biggest level shown, walls (a level 4x the median size or more) marked in yellow. Never feeds a call, lock, sim, record or the engine. */
+(function(){
+var W=window,D=document,DU=['wss://data-stream.binance.vision/ws/btcusdt@depth20@100ms','wss://stream.binance.com:9443/ws/btcusdt@depth20@100ms','wss://stream.binance.us:9443/ws/btcusdt@depth20@100ms'];
+var BK={b:[],a:[],t:0},ws=null,wi=0,wFail=0,wTm=0,minz=localStorage.getItem('gb2.l2cMin')==='1',was=false;
+function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
+function fp(p){return p.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
+function wxOpen(){var o=D.getElementById('v2Wx');return !!(o&&!o.hidden);}
+function side(){var d='right';try{d=W.__gbWx&&W.__gbWx.state().dock;}catch(e){}return d==='left'?'R':'L';}/* opposite of the Orders column */
+function build(){if(D.getElementById('v2L2c'))return;var o=D.createElement('div');o.id='v2L2c';o.hidden=true;
+ o.innerHTML='<div class="hd"><b class="t">Level 2</b><button type="button" class="mn" aria-label="Minimize" title="Minimize">\u2013</button></div><div class="sum"></div><div class="ls"></div>';
+ D.body.appendChild(o);var t=D.createElement('button');t.type='button';t.id='v2L2t';t.hidden=true;t.textContent='L2';t.title='Open the Level 2 column';D.body.appendChild(t);
+ o.querySelector('.mn').addEventListener('click',function(){minz=true;try{localStorage.setItem('gb2.l2cMin','1');}catch(e){}sync();});
+ t.addEventListener('click',function(){minz=false;try{localStorage.setItem('gb2.l2cMin','0');}catch(e){}sync();paint();});}
+function conn(){if(ws||wTm)return;var s;try{s=new WebSocket(DU[wi%DU.length]);}catch(e){wi++;wFail++;wTm=setTimeout(function(){wTm=0;conn();},Math.min(15000,1000*Math.pow(2,Math.min(4,wFail))));return;}ws=s;var got=0;
+ s.onmessage=function(e){var m;try{m=JSON.parse(e.data);}catch(x){return;}if(!m||!Array.isArray(m.bids)||!Array.isArray(m.asks))return;got=1;wFail=0;
+  BK.b=m.bids.map(function(r){return [+r[0],+r[1]];}).filter(function(r){return r[1]>0;});BK.a=m.asks.map(function(r){return [+r[0],+r[1]];}).filter(function(r){return r[1]>0;});BK.t=Date.now();};
+ s.onclose=function(){ws=null;if(!got){wi++;wFail++;}if(!showing())return;wTm=setTimeout(function(){wTm=0;conn();},Math.min(15000,1000*Math.pow(2,Math.min(4,wFail))));};
+ s.onerror=function(){try{s.close();}catch(x){}};}
+function disc(){if(wTm){clearTimeout(wTm);wTm=0;}if(ws){var s=ws;ws=null;s.onclose=null;try{s.close();}catch(e){}}}
+function showing(){return wxOpen()&&!minz&&!D.hidden;}
+function sync(){build();var o=D.getElementById('v2L2c'),t=D.getElementById('v2L2t'),on=wxOpen(),sd=side();
+ o.classList.toggle('L',sd==='L');o.classList.toggle('R',sd==='R');t.classList.toggle('L',sd==='L');t.classList.toggle('R',sd==='R');
+ o.hidden=!(on&&!minz);t.hidden=!(on&&minz);if(showing())conn();else disc();}
+function paint(){var o=D.getElementById('v2L2c');if(!o||o.hidden)return;var ls=o.querySelector('.ls'),sm=o.querySelector('.sum');
+ if(!BK.t||Date.now()-BK.t>10000||!BK.b.length||!BK.a.length){sm.textContent='Binance BTCUSDT \u00b7 top 20';ls.innerHTML='<div class="emp">'+(BK.t?'Order book paused (no update in 10s)\u2026':'Connecting to the order book\u2026')+'</div>';return;}
+ var hh=ls.clientHeight||600,n=Math.max(4,Math.min(20,Math.floor((hh-16-28)/2/18)));
+ var A=BK.a.slice(0,n),B=BK.b.slice(0,n),all=A.concat(B).map(function(r){return r[0]*r[1];}),mx=Math.max.apply(null,all)||1;
+ var sorted=all.slice().sort(function(x,y){return x-y;}),med=sorted[Math.floor(sorted.length/2)]||0,wall=function(u){return med>0&&u>=4*med&&u>=1e5;};
+ var ca=0,cb=0,aCum=A.map(function(r){return ca+=r[0]*r[1];}),bCum=B.map(function(r){return cb+=r[0]*r[1];});
+ var row=function(cls,r,cum){var u=r[0]*r[1];return '<div class="r '+cls+(wall(u)?' w':'')+'" title="'+(cls==='a'?'Ask':'Bid')+' $'+fp(r[0])+' \u00b7 '+r[1].toFixed(3)+' BTC = '+k(u)+(wall(u)?' \u00b7 wall':'')+'"><i style="width:'+Math.max(1,u/mx*100).toFixed(1)+'%"></i><span class="p">'+fp(r[0])+'</span><span class="u">'+k(u)+'</span><span class="c">'+k(cum)+'</span></div>';};
+ var h='<div class="r h"><span>Price</span><span class="u" style="color:inherit;font-weight:700">Size</span><span class="c">Total</span></div>';
+ for(var i=A.length-1;i>=0;i--)h+=row('a',A[i],aCum[i]);
+ var ba=BK.b[0][0],aa=BK.a[0][0],mid=(ba+aa)/2,spr=aa-ba;
+ h+='<div class="mid"><span>Mid <b>$'+fp(mid)+'</b></span><span>Spread $'+spr.toFixed(2)+'</span></div>';
+ for(var j=0;j<B.length;j++)h+=row('b',B[j],bCum[j]);
+ ls.innerHTML=h;var tb=cb,ta=ca,imb=tb+ta>0?Math.round(tb/(tb+ta)*100):50;
+ sm.innerHTML='Top '+n+': bids <b class="up">'+k(tb)+'</b> / asks <b class="dn">'+k(ta)+'</b> \u00b7 '+(imb>=50?'<b class="up">'+imb+'% bids</b>':'<b class="dn">'+(100-imb)+'% asks</b>');}
+setInterval(function(){try{var on=wxOpen();if(on!==was){was=on;}sync();}catch(e){}},250);
+setInterval(function(){try{paint();}catch(e){}},200);
+W.__gbL2c={state:function(){return {open:wxOpen(),min:minz,side:side(),levels:BK.b.length+'/'+BK.a.length,age:BK.t?Date.now()-BK.t:null};},min:function(v){minz=!!v;sync();}};
+})();
+</script>
 </body></html>
