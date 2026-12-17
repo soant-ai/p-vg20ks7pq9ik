@@ -5237,7 +5237,7 @@ function mk(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2LiveR'))return !!
  cCall.querySelector('.v2LcB').innerHTML='<div class="v2CM"><span class="v2CS" id="v2CS">\u2014</span><span class="v2CP" id="v2CP"></span></div><div class="v2CLn" id="v2CLn"></div>'
   +'<div class="v2PM" id="v2PM" title="Live Polymarket prices: big = buy (best ask), small = sell (best bid)"><div class="v2PMc" data-s="UP"><div class="v2PMb"><span class="nm">\u2191 Up</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div><div class="v2PMc" data-s="DOWN"><div class="v2PMb"><span class="nm">\u2193 Down</span><b class="a na">\u2014</b></div><small>sell \u2014</small></div></div>'
   +'<div class="v2CL" id="v2CL"></div>'
-  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div><div class="v2C30" id="v2C30" hidden></div>';
+  +'<div class="v2CR"><div class="v2CRt"><span id="v2CRt">Risk \u00b7 \u2014</span></div><div class="v2Bar"><i id="v2CRb"></i></div></div><div class="v2Ck" id="v2Ck"></div><div class="v2C30 emp" id="v2C30"></div>';
  cLocks.querySelector('.v2LcB').innerHTML='<div class="v2LG" id="v2LG"></div>';
  (cLocks.querySelector('.v2LcH>span')||cLocks.querySelector('.v2LkGl')||{}).title=/* t643b: subtitle replaced by goal pills */'Win % and W\u2013L = each lock\u2019s own record today. Outlined = passes the buy rule (\u226579% and under 3 losses).';
  [cLs,cCall,cLocks,cRec].forEach(function(c){R.appendChild(c);});
@@ -5318,7 +5318,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
     +(sp3==null?'':sp3?'<span class="warn" title="'+SPLIT_TIP+'">\u26a0 Models split</span>':'<span class="ok" title="'+SPLIT_TIP+'">\u2713 Models agree</span>')
     +reach30(a3)+'</div>';}
   else if(el<30)h3='<div class="hd">0:30 call in '+mss(30-el)+'</div>';
-  if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.hidden=!h3;}
+  if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);}
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
  /* --- Window Calls: next 4 lock times not yet fired, rolling into the next window --- */
@@ -7182,4 +7182,27 @@ setInterval(function(){var c=D.querySelector('#v2Wx .cfg');if(!c||c.hidden||c.qu
  d.querySelector('.gbSigX').addEventListener('click',function(ev){ev.stopPropagation();W.__gbSigExport();});},700);
 })();
 </script>
-</body></html>
+<style>/* t721 (Claude, Dec 16): compact call card that never changes size while data fills in.
+ Every row has a fixed height (empty rows keep their space), the call line is one line, Polymarket price boxes are smaller. Display only. */
+html body.v2 #v2Call>.v2LcB{height:276px!important;max-height:276px!important;overflow:hidden auto}
+html body.v2 #v2Call .v2CM{height:46px;align-items:center;gap:10px;overflow:hidden}
+html body.v2 #v2Call .v2CS{font-size:38px!important;line-height:1}
+html body.v2 #v2Call .v2CP{font-size:19px;min-width:60px}
+html body.v2 #v2Call .v2CP small{margin-top:3px;font-size:10.5px}
+html body.v2 #v2Call .v2PM{gap:6px;margin:8px 0 0;height:44px;overflow:hidden}
+html body.v2 #v2Call .v2PMb{padding:4px 6px;gap:6px;border-radius:8px;font-size:11px}
+html body.v2 #v2Call .v2PMb .a{font-size:13px}
+html body.v2 #v2Call .v2PMc>small{margin-top:2px;font-size:10px;line-height:1.2;height:12px;overflow:hidden}
+html body.v2 #v2Call .v2CL{margin:6px 0 0;height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:600;color:#d4d4d8}
+html body.v2 #v2Call .v2CLn{display:block!important;height:18px!important;min-height:18px;margin:3px 0 0!important;padding-top:0!important;padding-bottom:0!important;line-height:18px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+html body.v2 #v2Call .v2CR{margin:7px 0 0}
+html body.v2 #v2Call .v2CRt{margin-bottom:4px;font-size:11.5px}
+html body.v2 #v2Call .v2Ck{flex-wrap:nowrap;overflow:hidden;gap:5px;margin:8px 0 0;height:22px}
+html body.v2 #v2Call .v2Ck>span{padding:5px 8px;font-size:10.5px}
+html body.v2 #v2Call .v2C30{margin:8px 0 0;padding:6px 8px;height:58px;box-sizing:border-box;overflow:hidden}
+html body.v2 #v2Call .v2C30.emp{visibility:hidden}
+html body.v2 #v2Call .v2C30 .hd{margin-bottom:5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2Call .v2C30 .rw{flex-wrap:nowrap;gap:5px;overflow:hidden}
+html body.v2 #v2Call .v2C30 .rw>span{padding:5px 7px;font-size:10.5px;white-space:nowrap;flex:0 0 auto}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rch{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style></body></html>
