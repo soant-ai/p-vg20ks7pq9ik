@@ -6871,7 +6871,7 @@ html body.v2 #v2Wx .cfg .done{align-self:flex-start;color:#f4f4f5;background:#27
 (function(){
 var W=window,D=document,RAW=[],MAX=20000,KEEP=3600e3,EXS=['Binance','Binance F','Bybit','OKX','OKX spot','Coinbase'];
 var MIN=+(localStorage.getItem('gb2.wxMin')||1e4),TYP=localStorage.getItem('gb2.wxTyp')||'all',SD=localStorage.getItem('gb2.wxSd')||'all';
-var DOCK=localStorage.getItem('gb2.wxDock')==='left'?'left':'right',paused=false,cfg=false,open=false;
+var DOCK=(function(v){return v==='left'||v==='bottom'?v:'right';})(localStorage.getItem('gb2.wxDock')),paused=false,cfg=false,open=false;
 var EX={};EXS.forEach(function(x){EX[x]=true;});
 try{var sx=JSON.parse(localStorage.getItem('gb2.wxEx')||'null');if(sx)EXS.forEach(function(x){if(typeof sx[x]==='boolean')EX[x]=sx[x];});}catch(e){}
 if(['all','trades','liq'].indexOf(TYP)<0)TYP='all';if(['all','buy','sell'].indexOf(SD)<0)SD='all';
@@ -6883,7 +6883,7 @@ function ag(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':Math.flo
 function pass(e){if(e.usd<MIN)return false;if(TYP==='trades'&&e.liq)return false;if(TYP==='liq'&&!e.liq)return false;
  if(SD==='buy'&&e.side!=='BUY')return false;if(SD==='sell'&&e.side!=='SELL')return false;if(EX[e.ex]===false)return false;return true;}
 function saveEx(){try{localStorage.setItem('gb2.wxEx',JSON.stringify(EX));}catch(e){}}
-function applyDock(){var o=D.getElementById('v2Wx');if(!o)return;o.classList.toggle('L',DOCK==='left');o.classList.toggle('R',DOCK!=='left');}
+function applyDock(){var o=D.getElementById('v2Wx');if(!o)return;o.classList.toggle('L',DOCK==='left');o.classList.toggle('R',DOCK==='right');o.classList.toggle('B',DOCK==='bottom');D.documentElement.classList.toggle('gbWxB',DOCK==='bottom'&&!o.hidden);}/* t715: Bottom = low strip across the bottom */
 function build(){if(D.getElementById('v2Wx'))return;var o=D.createElement('div');o.id='v2Wx';o.hidden=true;
  o.innerHTML='<div class="hd"><b class="t">Orders</b><button type="button" class="set">Settings</button><button type="button" class="x" aria-label="Close">\u00d7</button></div><div class="sum"></div><div class="ls"></div><div class="cfg" hidden></div>';
  D.body.appendChild(o);applyDock();
@@ -6894,20 +6894,20 @@ function build(){if(D.getElementById('v2Wx'))return;var o=D.createElement('div')
   var g=b.getAttribute('data-g');if(g==='min'){MIN=+b.getAttribute('data-v');localStorage.setItem('gb2.wxMin',String(MIN));}
   else if(g==='typ'){TYP=b.getAttribute('data-v');localStorage.setItem('gb2.wxTyp',TYP);}
   else if(g==='sd'){SD=b.getAttribute('data-v');localStorage.setItem('gb2.wxSd',SD);}
-  else if(g==='dock'){DOCK=b.getAttribute('data-v')==='left'?'left':'right';localStorage.setItem('gb2.wxDock',DOCK);applyDock();}
+  else if(g==='dock'){DOCK=(function(v){return v==='left'||v==='bottom'?v:'right';})(b.getAttribute('data-v'));localStorage.setItem('gb2.wxDock',DOCK);applyDock();}
   else if(g==='ex'){var id=b.getAttribute('data-v');EX[id]=!EX[id];saveEx();}
   else if(g==='pz')paused=!paused;
   else return;drawCfg();paint(true);});
  D.addEventListener('keydown',function(ev){if(!open||ev.key!=='Escape')return;if(cfg){cfg=false;var c=D.querySelector('#v2Wx .cfg');if(c)c.hidden=true;paint();}else show(false);});}
 function drawCfg(){var c=D.querySelector('#v2Wx .cfg');if(!c)return;c.hidden=!cfg;if(!cfg)return;
  function btns(g,list){return '<div class="row">'+list.map(function(x){var on=g==='min'?+x[0]===MIN:g==='typ'?x[0]===TYP:g==='sd'?x[0]===SD:x[0]===DOCK;return '<button type="button" data-g="'+g+'" data-v="'+x[0]+'"'+(on?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';}
- c.innerHTML='<button type="button" class="done">Done</button><h4>Side of screen</h4>'+btns('dock',[['left','Left'],['right','Right']])+
+ c.innerHTML='<button type="button" class="done">Done</button><h4>Side of screen</h4>'+btns('dock',[['left','Left'],['right','Right'],['bottom','Bottom']])+
   '<h4>Minimum size</h4>'+btns('min',[[1e4,'$10K+'],[5e4,'$50K+'],[1e5,'$100K+'],[2.5e5,'$250K+'],[1e6,'$1M+']])+
   '<h4>Kind</h4>'+btns('typ',[['all','All'],['trades','Trades'],['liq','Liquidations']])+
   '<h4>Buy or sell</h4>'+btns('sd',[['all','Both'],['buy','Buy'],['sell','Sell']])+
   '<h4>Exchanges</h4><div class="row">'+EXS.map(function(x){return '<button type="button" data-g="ex" data-v="'+x+'"'+(EX[x]?' class="on"':'')+'>'+(SH[x]||x)+'</button>';}).join('')+'</div>'+
   '<h4>List</h4><div class="row"><button type="button" data-g="pz"'+(paused?' class="on"':'')+'>'+(paused?'Paused':'Pause')+'</button></div>';}
-function show(v){build();open=!!v;var o=D.getElementById('v2Wx');o.hidden=!open;if(open){cfg=false;var c=o.querySelector('.cfg');if(c)c.hidden=true;paint(true);}}
+function show(v){build();open=!!v;var o=D.getElementById('v2Wx');o.hidden=!open;applyDock();if(open){cfg=false;var c=o.querySelector('.cfg');if(c)c.hidden=true;paint(true);}}
 function liveEx(now){return ['Binance','Binance F','Bybit','OKX','Coinbase'].filter(function(x){var t=W.__gbV2XT&&W.__gbV2XT[x];return t&&now-t<30000;}).length;}
 function paint(force){if(!open||(paused&&!force))return;var o=D.getElementById('v2Wx');if(!o)return;var now=Date.now(),cut=now-KEEP;
  while(RAW.length&&RAW[0].t<cut)RAW.shift();
@@ -6923,7 +6923,7 @@ function addBtn(hd){if(!hd||hd.querySelector('.v2WxB'))return;var b=D.createElem
  b.addEventListener('click',function(e){e.stopPropagation();show(true);});hd.appendChild(b);}
 function hook(){[].forEach.call(D.querySelectorAll('#v2LTr>.v2TcH, #v2Trades .v2LcH'),addBtn);}
 hook();setInterval(hook,1000);setInterval(function(){if(open&&!paused&&!cfg)paint();},250);
-W.__gbWx={open:function(){show(true);},close:function(){show(false);},dock:function(s){DOCK=s==='left'?'left':'right';try{localStorage.setItem('gb2.wxDock',DOCK);}catch(e){}applyDock();},
+W.__gbWx={open:function(){show(true);},close:function(){show(false);},dock:function(s){DOCK=s==='left'||s==='bottom'?s:'right';try{localStorage.setItem('gb2.wxDock',DOCK);}catch(e){}applyDock();},
  state:function(){return {raw:RAW.length,min:MIN,typ:TYP,side:SD,dock:DOCK,open:open,paused:paused,ex:JSON.parse(JSON.stringify(EX))};}};
 })();
 </script>
@@ -7075,7 +7075,7 @@ var BK={b:[],a:[],t:0},ws=null,wi=0,wFail=0,wTm=0,minz=localStorage.getItem('gb2
 function k(v){v=Math.abs(v);return v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
 function fp(p){return p.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
 function wxOpen(){var o=D.getElementById('v2Wx');return !!(o&&!o.hidden);}
-function side(){var d='right';try{d=W.__gbWx&&W.__gbWx.state().dock;}catch(e){}return d==='left'?'R':'L';}/* opposite of the Orders column */
+function side(){var d='right';try{d=W.__gbWx&&W.__gbWx.state().dock;}catch(e){}return d==='left'||d==='bottom'?'R':'L';}/* t715: Orders at the bottom -> Level 2 on the right *//* opposite of the Orders column */
 function build(){if(D.getElementById('v2L2c'))return;var o=D.createElement('div');o.id='v2L2c';o.hidden=true;
  o.innerHTML='<div class="hd"><b class="t">Level 2</b><button type="button" class="mn" aria-label="Minimize" title="Minimize">\u2013</button></div><div class="sum"></div><div class="ls"></div>';
  D.body.appendChild(o);var t=D.createElement('button');t.type='button';t.id='v2L2t';t.hidden=true;t.textContent='L2';t.title='Open the Level 2 column';D.body.appendChild(t);
@@ -7090,7 +7090,7 @@ function disc(){if(wTm){clearTimeout(wTm);wTm=0;}if(ws){var s=ws;ws=null;s.onclo
 function showing(){return wxOpen()&&!minz&&!D.hidden;}
 function sync(){build();var o=D.getElementById('v2L2c'),t=D.getElementById('v2L2t'),on=wxOpen(),sd=side();
  o.classList.toggle('L',sd==='L');o.classList.toggle('R',sd==='R');t.classList.toggle('L',sd==='L');t.classList.toggle('R',sd==='R');
- o.hidden=!(on&&!minz);t.hidden=!(on&&minz);if(showing())conn();else disc();}
+ o.hidden=!(on&&!minz);t.hidden=!(on&&minz);try{var wd=W.__gbWx&&W.__gbWx.state().dock;D.documentElement.classList.toggle('gbWxB',on&&wd==='bottom');}catch(e){}if(showing())conn();else disc();}
 function paint(){var o=D.getElementById('v2L2c');if(!o||o.hidden)return;var ls=o.querySelector('.ls'),sm=o.querySelector('.sum');
  if(!BK.t||Date.now()-BK.t>10000||!BK.b.length||!BK.a.length){sm.textContent='Binance BTCUSDT \u00b7 top 20';ls.innerHTML='<div class="emp">'+(BK.t?'Order book paused (no update in 10s)\u2026':'Connecting to the order book\u2026')+'</div>';return;}
  var hh=ls.clientHeight||600,n=Math.max(4,Math.min(20,Math.floor((hh-16-28)/2/18)));
@@ -7110,4 +7110,4 @@ setInterval(function(){try{paint();}catch(e){}},200);
 W.__gbL2c={state:function(){return {open:wxOpen(),min:minz,side:side(),levels:BK.b.length+'/'+BK.a.length,age:BK.t?Date.now()-BK.t:null};},min:function(v){minz=!!v;sync();}};
 })();
 </script>
-</body></html>
+<style>/* t715 (Claude, Dec 16): Orders column 'Bottom' dock: a low strip across the bottom (about a quarter of the screen, max 230px); orders flow in several columns so it stays short; the page gets matching bottom space; the Level 2 column sits on the right above it. Display only. */html body.v2 #v2Wx.B{top:auto;bottom:0;left:0;right:0;width:auto;height:min(26vh,230px);border-top:1px solid rgba(255,255,255,.1)}html body.v2 #v2Wx.B .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:18px;column-gap:6px;align-content:start}html.gbWxB body.v2{padding-bottom:min(26vh,230px)}html.gbWxB body.v2 #v2L2c{bottom:min(26vh,230px)}@media (max-width:700px){html body.v2 #v2Wx.B{left:6px;right:6px;bottom:62px;top:auto;width:auto;height:min(24vh,190px);border-radius:12px}html body.v2 #v2Wx.B .ls{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:17px}html.gbWxB body.v2{padding-bottom:calc(min(24vh,190px) + 62px)}html.gbWxB body.v2 #v2L2c{bottom:calc(min(24vh,190px) + 68px)}}</style></body></html>
