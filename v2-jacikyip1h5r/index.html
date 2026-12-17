@@ -2954,7 +2954,7 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 const EARLY_KS=new Set(['30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
 async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
- for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?(sseOk()?8:1.5):8)||el>t+150)continue; /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:3000))continue;S.engTry[id]=Date.now();
+ for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||el>t+150)continue; /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:3000))continue;S.engTry[id]=Date.now();
   try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
