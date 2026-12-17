@@ -2957,8 +2957,13 @@ async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=w
  for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?(sseOk()?8:1.5):8)||el>t+150)continue; /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:3000))continue;S.engTry[id]=Date.now();
   try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
-function engApply(win,k,x,eK){if(S.win===win&&win.stamps[k]&&EARLY_KS.has(k)&&win.stamps[k].src!=='engine'&&x.side&&x.side!==win.stamps[k].side){fzKeep(win.w,k,win.stamps[k].side,win.stamps[k].src);fzKeep(win.w,k,x.side,'engine');} /* t572: first stamp wins; engine no longer replaces a stamped box */
- if(S.win===win&&!win.stamps[k]){delete x.w;delete x.k;delete x.ems;x.src='engine';win.stamps[k]=x;fzStamp(win,k);S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;}else if(S.win===win&&win.stamps[k])S.engOk[win.w+'-'+k]=1;}
+function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
+ it replaces this browser's own stamp (made from this device's feed, which can land on the other side in a close window) and becomes the frozen side.
+ Real check (one browser, 693 windows): device vs engine disagreed 3%; engine right 13, device 8. If the engine is quiet, the device's own call stays. */
+ if(S.win!==win)return;const cur=win.stamps[k];
+ if(cur&&EARLY_KS.has(k)&&cur.src!=='engine'&&x.side){delete x.w;delete x.k;delete x.ems;x.src='engine';if(cur.side!==x.side){x.loc0=cur.side;S.engRepl=(S.engRepl||0)+1;}
+  win.stamps[k]=x;const key=fzKey(win.w,k);FZ[key]=[x.side,'engine',Date.now()].concat(cur.side!==x.side?[cur.side]:[]);fzDirty=1;S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;try{render();}catch(e){}return;}
+ if(!cur){delete x.w;delete x.k;delete x.ems;x.src='engine';win.stamps[k]=x;fzStamp(win,k);S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;}else S.engOk[win.w+'-'+k]=1;}
 // t393s: silent data-only stream (ntfy SSE, no alerts: the engine posts min-priority JSON, Firebase off; this page is the only subscriber). If it drops the 1s GitHub stamp check below takes over.
 const sseOk=()=>S.sseEs&&S.sseEs.readyState===1&&Date.now()-(S.sseT||0)<75000;
 function sseConnect(topic){if(!topic||S.sseTopic===topic)return;S.sseTopic=topic;
@@ -5315,7 +5320,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  /* t719: the 0:30 call's own row, shown from 0:30 to the end of the window (the card above moves on to later calls every 30s) */
  var c3E=$('v2C30');if(c3E){var x3=stamps['30'],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='';
   if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
-   h3='<div class="hd"><span>0:30 call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+'</span>'
+   h3='<div class="hd"><span>0:30 call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<45?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
     +(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+'">\u2713 Models agree</em>')+'</div><div class="rw">'+reach30(a3)+'</div>';}
   else if(el<30)h3='<div class="hd">0:30 call in '+mss(30-el)+'</div>';
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);}
