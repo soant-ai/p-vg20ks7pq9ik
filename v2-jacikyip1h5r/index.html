@@ -3062,7 +3062,7 @@ function renderScCall(R){const el=$('scCall');if(!el)return;const c=R.scLive,now
  else h='<div class="scLab mu">SCALP · paper</div><div class="sh n">no scalp</div><div class="scMeta mu">'+(R&&R.el>250?'after 4:10, no new scalps':'no side has ≥ +10% fair value over the ask with flip risk under the gate')+'</div>';
  h+=rec;if(h!==S.scH){S.scH=h;el.innerHTML=h;}
  const b=$('scalpB');if(b&&st.n&&S.scBn!==st.n){S.scBn=st.n;b.innerHTML='<div class="mu" style="font-size:11px;margin-bottom:4px">'+st.n+' paper scalps (fees included) · '+st.w+' won · net '+usd(st.pnl)+' · '+(typeof scalpPause==='function'?scalpPause({trades:simTr()}).why:(st.ok?'profitable on both halves':'learning – not yet profitable'))+'</div><div class="tsc"><table class="t11"><tr><th>window</th><th>side</th><th>entry</th><th>exit</th><th>P&amp;L</th></tr>'+st.T.slice(-20).reverse().map(t=>{const ps=t.parts||[],lp=ps[ps.length-1],ex=lp?(Array.isArray(lp)?lp[0]:lp.px):t.res==='W'?1:0;return '<tr><td>'+etT(t.w)+'</td><td class="'+(t.side==='UP'?'up':'dn')+'">'+t.side+'</td><td>'+ct(t.entry)+'</td><td>'+ct(ex)+'</td><td class="'+((+t.pnl||0)>=0?'up':'dn')+'">'+usd(+t.pnl||0)+'</td></tr>';}).join('')+'</table></div>';}}
-function renderSimPrev(R){try{renderScCall(R);}catch(e){}const el=$('simPrev');if(!el||!R||!R.W)return;try{simSample(R);}catch(e){}
+function renderSimPrev(R){try{renderScCall(R);}catch(e){}const el=$('simPrev');if(!el||!R||!R.W)return;try{simSample(R);}catch(e){}/* t713 (Claude, Dec 16, performance): skip drawing hidden legacy UI; data/state code still runs. Display only. */{const bx=$('botLn');if(!el.offsetParent&&!(bx&&bx.offsetParent))return;}
  const mj=simMajors(),last=mj[mj.length-1],box=$('botLn');
  const cur=simEvents(R.W),hn=cur.filter(e=>e.a==='HOLD').length,nCur=cur.length;
   // owner t346: once a new window opens and it has no major action yet, the big box shows WAITING + the bot's live reason (from the real gates: browser bot each tick, engine think.json when it holds); the old major drops to the top of the tracker
@@ -3381,7 +3381,7 @@ function patFqPhases(pt){if(!pt)return null;if(pt.e!=null)return{e:pt.e,mi:pt.mi
 function patFreqOf(pt){const ph=patFqPhases(pt),fq=patFqMap();if(!ph||!ph.e||!fq.N)return null;let n=0;for(const[c,v]of Object.entries(fq.cnt)){const[e,mi,la]=c.split('/');if(ph.e!==e)continue;if(ph.mi&&mi!==ph.mi)continue;if(ph.la&&la!==ph.la)continue;n+=v;}return{pct:Math.round(n/fq.N*100),n,N:fq.N};}
 function patFqHtml(pt){const f=patFreqOf(pt);return f?' <span class="patF mu" title="'+f.pct+'% of recorded windows ('+f.n+' of '+f.N+'; early/mid/late class)">'+f.pct+'% · n '+f.n+'</span>':'';}
 function patFqChip(pt){const f=patFreqOf(pt);return f?CC(f.pct+'% · n '+f.n,'n',0,f.n+' of '+f.N+' recorded windows (early/mid/late class)'):CD();}
-function renderPat(){const el=$('patRow');if(!el||!S.win)return;const now=Date.now()/1000,W=S.win.w,el2=Math.floor(now-W);let h='';
+function renderPat(){const el=$('patRow');if(!el||!S.win||!el.offsetParent)return;/* t713 */const now=Date.now()/1000,W=S.win.w,el2=Math.floor(now-W);let h='';
  if(S.win.ptb!=null&&el2>=10){const v=patPts(W,S.win.ptb,now),pt=patOf(v,false);if(pt)h+='<span class="patS" title="this window so far: Chainlink vs target, 0:00–5:00">'+sparkSvg(v)+'<span class="patT"><b>now '+mmss(el2)+'</b> · '+pt.txt+patFqHtml(pt)+'</span></span>';}
  const r=patFor(W-300);if(r)h+='<span class="patS" title="just-closed window '+etT(W-300)+' '+TZA+'">'+r.svg+'<span class="patT"><b>'+etT(W-300)+'</b> · '+r.txt+patFqHtml(r.pt||r)+'</span></span>';
  if(h!==S.patH){S.patH=h;el.innerHTML=h;}}
@@ -3461,12 +3461,12 @@ function histCallsHtml(compact){let h='';try{const LV=HIST.lv,DR=HIST.dir,KS=STR
  return h;}
 function histApply(){try{const c=HIST.sub==='calls',p=$('patB'),q=$('histCalls');if(p)p.style.display=c?'none':'';if(q)q.style.display=c?'':'none';
  const t=$('histTabs');if(t)for(const b of t.querySelectorAll('button'))b.classList.toggle('on',(b.dataset.h==='calls')===c);}catch(e){}}
-function renderHistCalls(){try{const q=$('histCalls');if(!q)return;const h=histCallsHtml(0);if(h!==HIST.H){HIST.H=h;q.innerHTML=h;}}catch(e){}}
+function renderHistCalls(){try{const q=$('histCalls');if(!q||!q.offsetParent)return;/* t713 */const h=histCallsHtml(0);if(h!==HIST.H){HIST.H=h;q.innerHTML=h;}}catch(e){}}
 ;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hcF button');if(!b||b.closest('.hcSub'))return;e.preventDefault();e.stopPropagation();if(b.dataset.dir!=null){const c=b.dataset.dir;HIST.dir=c==='UP'||c==='DOWN'?c:'';try{localStorage.setItem('btc5m2_histDir',HIST.dir);}catch(x){}}else{const v=+b.dataset.lv;HIST.lv=v===75||v===85||v===99?v:0;try{localStorage.setItem('btc5m2_histLv',String(HIST.lv));}catch(x){}}HIST.H='';renderHistCalls();CMP.H={};try{if(S.lastR)cmpTick(S.lastR,1);}catch(x){}},true);   // owner t550d
 ;(()=>{const t=document.getElementById('histTabs');if(!t)return;t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HIST.sub=b.dataset.h==='calls'?'calls':'pat';try{localStorage.setItem('btc5m2_histTab',HIST.sub);}catch(x){}histApply();renderHistCalls();CMP.H={};try{if(S.lastR)cmpTick(S.lastR,1);}catch(x){}});histApply();})();
 ;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hcSub button');if(!b)return;e.preventDefault();e.stopPropagation();HIST.sub=b.dataset.hs==='calls'?'calls':'pat';try{localStorage.setItem('btc5m2_histTab',HIST.sub);}catch(x){}histApply();renderHistCalls();CMP.H={};try{if(S.lastR)cmpTick(S.lastR,1);}catch(x){}},true);   // owner t596u: compact History Patterns/Calls switch
 // owner t459u: Patterns tab: live "so far" entry, then settled windows newest first (time, sparkline, sentence, result) + label counts
-function renderPatTab(){const el=$('patB');if(!el||!S.win)return;const now=Date.now()/1000,W=S.win.w,e2=Math.floor(now-W);
+function renderPatTab(){const el=$('patB');if(!el||!S.win||!el.offsetParent)return;/* t713 */const now=Date.now()/1000,W=S.win.w,e2=Math.floor(now-W);
  const res=w=>{const er=((S.pvRec&&S.pvRec.windows)||[]).find(x=>x&&x.w===w&&x.up!=null),lr=(S.log||[]).find(x=>x&&x.w===w&&x.up!=null),u=er?er.up:lr?lr.up:null;return u==null?'<span class="mu">…</span>':u?'<span class="up">↑UP</span>':'<span class="dn">↓DOWN</span>';};
  let h='<table class="st4 patTb"><tr><th>window</th><th>pattern</th><th>result</th></tr>';
  if(S.win.ptb!=null&&e2>=10){const v=patPts(W,S.win.ptb,now),pt=patOf(v,false);if(pt)h+='<tr><td>'+etT(W)+'<br><span class="mu">now '+mmss(e2)+'</span></td><td class="patC"><span class="patS">'+sparkSvg(v)+'<span class="patT">'+pt.txt+patFqHtml(pt)+'</span></span></td><td class="mu">live</td></tr>';}
@@ -3531,7 +3531,7 @@ function cmpRec(){const bv=typeof botView!=='undefined'?botView:'srv',LR=typeof 
  CMP.recK=k;CMP.recH=h;return h;}
 function cmpTick(R,force){if(!R)return;const nowS=Math.floor(R.now);if(!force&&CMP.t===nowS)return;CMP.t=nowS;
  try{renderPat();}catch(e){}try{renderPatTab();}catch(e){}try{renderHistCalls();}catch(e){}
- try{const rr=$('resRow'),hr=$('hRes');if(rr&&hr){const h=[...rr.querySelectorAll('s')].map(x=>x.outerHTML).join('');if(h!==CMP.hResH){CMP.hResH=h;hr.innerHTML=h;}}}catch(e){}
+ try{const rr=$('resRow'),hr=$('hRes');if(rr&&hr&&hr.offsetParent){/* t713 */const h=[...rr.querySelectorAll('s')].map(x=>x.outerHTML).join('');if(h!==CMP.hResH){CMP.hResH=h;hr.innerHTML=h;}}}catch(e){}
  if(!CMP.cards.length)return;const ST=R.ST||{},win=R.win||{},k=win.lock,rk=R.RK?R.RK.risk*100:null;
  for(const c of CMP.cards){const id=cmpId(c);if(!cmpOn(id))continue;const tab=c.dataset.tab;let h='';try{
   if(tab==='Call'){const sd=k?k.side:ST.side,ed=cTx('cEdge'),en=parseFloat(ed);
@@ -6021,7 +6021,7 @@ function rNew6(rows,AW,set){
  var fh6='<div class="v2RL7 v2RF h"><span>Call</span><span></span><span>Flipped</span><span>Rate</span></div>'+FK.map(function(k){var n=0,f=0;FA.forEach(function(x){var r=st6(x,k);if(!r)return;n++;if(r.flip)f++;});var pc=n?f/n:null,hi=pc!=null&&pc>=0.3;
   return '<div class="v2RL7 v2RF" title="'+mss(+k)+' call \u00b7 '+(n?f+' of '+n+' flipped later':'no calls')+'"><span class="tm">'+mss(+k)+'</span><span class="bar"><i class="'+(hi?'hi':'')+'" style="width:'+(pc==null?0:Math.round(pc*100))+'%"></i></span><span class="mu">'+(n?f+' of '+n:'\u2014')+'</span><span><i class="'+(hi?'fl':'ok')+'">'+(pc==null?'\u2014':Math.round(pc*100)+'%')+'</i></span></div>';}).join('')+'<div class="v2RN6">'+(fr==='sess'?(ss?ss.name+' session':'this session'):fr==='3d'?'last 3 days':'all saved windows')+' \u00b7 flip = a later call in the same window switched to the other side \u00b7 30%+ marked</div>';
  set('v2RFlipB',fh6);}
-function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=recRange(),sig=(W.__gbS&&W.__gbS.pmRev||0)+'|'+((W.__gbS&&W.__gbS.pvRec&&W.__gbS.pvRec.updatedMs)||0);if(!force&&rg===RR.k&&RR.sig===sig&&Date.now()-RR.t<3000)return;RR.k=rg;RR.sig=sig;RR.t=Date.now();
+function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=recRange(),sig=(W.__gbS&&W.__gbS.pmRev||0)+'|'+((W.__gbS&&W.__gbS.pvRec&&W.__gbS.pvRec.updatedMs)||0)+'|'+Math.floor((Date.now()/1000-12)/300)+'|'+((W.__gbS&&W.__gbS.log&&W.__gbS.log.length)||0);if(!force&&rg===RR.k&&RR.sig===sig&&Date.now()-RR.t<15000)return;/* t713: rebuild on new data or ~12s after a close, else every 15s (was every 3s) */RR.k=rg;RR.sig=sig;RR.t=Date.now();
  [].forEach.call(el.querySelectorAll('#v2RecR button'),function(b){var on=b.getAttribute('data-r')===rg;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  var now=Date.now()/1000,today=fDay.format(new Date()),ss0=W.__gbSess?W.__gbSess():null,cm0=ss0?ss0.start:now-6*3600,rows=recRows6().filter(function(r){return rg==='all'||(rg==='7d'?r.w>=now-7*86400:r.w>=cm0);});/* t659: 'today' = Current Market (session) */
  var lv=function(L,arr){var w=0,n=0;arr.forEach(function(r){var h=window.__gbHit(r,L*100);if(h==null)return;n++;if(h)w++;});return{w:w,n:n};},fl=function(arr){var w=0;arr.forEach(function(r){if(r.full)w++;});return{w:w,n:arr.length};};
