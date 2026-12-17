@@ -5,11 +5,11 @@
    registered (line:col in this file). Does nothing otherwise. Read with __prof() in the console. Display/diagnostics only. */
 (function(){if(!/[?&]prof=1/.test(location.search))return;var W=window,P={},T0=performance.now(),busy=0;
 function site(){var s=(new Error().stack||'').split('\n');for(var i=2;i<s.length;i++){if(s[i].indexOf('github.io')<0&&s[i].indexOf('index.html')<0)continue;var m=s[i].match(/:(\d+):(\d+)\)?\s*$/);if(m)return 'L'+m[1]+':'+m[2];}return '?';}
-function wrap(kind,key,fn){if(typeof fn!=='function')return fn;return function(){var t=performance.now();try{return fn.apply(this,arguments);}finally{var d=performance.now()-t;busy+=d;var p=P[kind+' '+key]||(P[kind+' '+key]={n:0,ms:0,max:0});p.n++;p.ms+=d;if(d>p.max)p.max=d;}};}
+function lab(fn){try{return (fn.name?fn.name+' ':'')+String(fn).replace(/\s+/g,' ').slice(0,110);}catch(e){return '?';}}function wrap(kind,key,fn){if(typeof fn!=='function')return fn;return function(){var t=performance.now();try{return fn.apply(this,arguments);}finally{var d=performance.now()-t;busy+=d;var p=P[kind+' '+key]||(P[kind+' '+key]={n:0,ms:0,max:0});p.n++;p.ms+=d;if(d>p.max)p.max=d;}};}
 var si=W.setInterval,st=W.setTimeout,raf=W.requestAnimationFrame;
-W.setInterval=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('int'+(ms|0),site(),fn);return si.apply(W,a);};
-W.setTimeout=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('to',site(),fn);return st.apply(W,a);};
-W.requestAnimationFrame=function(fn){return raf.call(W,wrap('raf',site(),fn));};
+W.setInterval=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('int'+(ms|0),lab(fn),fn);return si.apply(W,a);};
+W.setTimeout=function(fn,ms){var a=[].slice.call(arguments);a[0]=wrap('to',lab(fn),fn);return st.apply(W,a);};
+W.requestAnimationFrame=function(fn){return raf.call(W,wrap('raf',lab(fn),fn));};
 var WS=W.WebSocket;function PW(u,p){var ws=p!==undefined?new WS(u,p):new WS(u),key=String(u).replace(/^wss?:\/\//,'').slice(0,46),ae=ws.addEventListener.bind(ws);
  ws.addEventListener=function(t,fn,o){return ae(t,t==='message'?wrap('ws',key,fn):fn,o);};
  var h=null;Object.defineProperty(ws,'onmessage',{get:function(){return h;},set:function(fn){h=fn;ae('message',wrap('ws',key,function(e){if(h===fn)fn.call(ws,e);}));},configurable:true});return ws;}
