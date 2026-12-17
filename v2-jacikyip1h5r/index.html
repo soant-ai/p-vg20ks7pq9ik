@@ -5717,7 +5717,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
- cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','Binance taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
+ cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
  cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
@@ -5858,10 +5858,9 @@ function rPrices(){var a=bx('pxLd'),c=bx('pxPm'),g=bx('pxGap'),px=/proxy/i.test(
 function rLast10(){var a=[].slice.call(D.querySelectorAll('#resRow s'));if(!a.length){put('last10','<div class="v2Emp">waiting for settled windows</div>');return;}
  a=a.slice(-10);var u=0,d=0,h='<div class="v2L10b">';a.forEach(function(e,i){var up=e.classList.contains('u'),dn=e.classList.contains('d');if(up)u++;if(dn)d++;h+='<i class="'+(up?'u':dn?'d':'n')+(i===a.length-1?' nw':'')+'" title="'+esc(e.title||'')+'">'+(up?'\u2191':dn?'\u2193':'\u00b7')+'</i>';});
  put('last10',h+'</div><div class="v2Nt"><span>oldest \u2192 newest</span><span>\u2191 '+u+' \u00b7 \u2193 '+d+'</span></div>');}
-function rFlow(){var F=W.__gbFLOW;if(!F||!F.length){put('flow','<div class="v2Emp">waiting for Binance trades</div>');return;}var now=Date.now(),t0=F[0].t,h='';
- [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bd=0,sdl=0,nb=0,ns=0;for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)break;var v=x.q*(x.p||0),c=x.n>0?x.n:1;if(x.buy){bd+=v;nb+=c;}else{sdl+=v;ns+=c;}}/* t654: counts = real fills (aggTrade first..last id), $ = price x size */
+function rFlow(){var F=ALLF;if(!F||!F.length){put('flow','<div class="v2Emp">waiting for trades</div>');return;}var now=Date.now(),t0=F[0].t,h=''; [[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m']].forEach(function(w){var cut=now-w[0]*1000,bd=0,sdl=0,nb=0,ns=0,EX={};for(var i=F.length-1;i>=0;i--){var x=F[i];if(x.t<cut)continue;var v=x.q*(x.p||0);if(x.buy){bd+=v;nb++;}else{sdl+=v;ns++;}var e=EX[x.ex]||(EX[x.ex]={b:0,s:0});if(x.buy)e.b+=v;else e.s+=v;}var exT=Object.keys(EX).sort(function(a,b){return (EX[b].b+EX[b].s)-(EX[a].b+EX[a].s);}).map(function(k){return k+': buy '+kU(EX[k].b)+' / sell '+kU(EX[k].s);}).join(' \u00b7 ');/* t654: counts = real fills (aggTrade first..last id), $ = price x size */
   var tot=bd+sdl,pb=tot>0?bd/tot*100:50,part=t0>cut,net=tot>0?(bd>=sdl?'<b class="up">Buy '+Math.round(pb)+'%</b>':'<b class="dn">Sell '+Math.round(100-pb)+'%</b>'):'<b>\u2014</b>';
-  h+='<div class="v2BS" data-w="'+w[1]+'" title="'+(nb+ns)+' trades'+(part?' so far (data since page load)':'')+'"><span class="lb">'+w[1]+'</span><div class="v2BSb"><i class="b" style="width:'+pb.toFixed(1)+'%"><em>'+kU(bd)+'</em></i><i class="s" style="width:'+(100-pb).toFixed(1)+'%"><em>'+kU(sdl)+'</em></i></div><div class="v2BSm"><span>'+nb.toLocaleString('en-US')+' buys / '+ns.toLocaleString('en-US')+' sells</span>'+net+'</div></div>';});
+  h+='<div class="v2BS" data-w="'+w[1]+'" title="'+(nb+ns)+' trades, all exchanges'+(part?' so far (data since page load)':'')+(exT?' \u00b7 '+exT:'')+'"><span class="lb">'+w[1]+'</span><div class="v2BSb"><i class="b" style="width:'+pb.toFixed(1)+'%"><em>'+kU(bd)+'</em></i><i class="s" style="width:'+(100-pb).toFixed(1)+'%"><em>'+kU(sdl)+'</em></i></div><div class="v2BSm"><span>'+nb.toLocaleString('en-US')+' buys / '+ns.toLocaleString('en-US')+' sells</span>'+net+'</div></div>';});
  put('flow',h);}
 /* big trades: every Binance aggTrade >= $100K (quote = price x qty) + liquidations >= $66K from OKX (and Binance futures when reachable) */
 var BT=[],LQ={okx:0,bnf:0,okF:0,bnF:0,n:0};
@@ -5869,11 +5868,10 @@ function btAdd(e){if(!e||!(e.usd>0)||!(e.p>0))return;BT.unshift(e);if(BT.length>
 /* t653 (Claude, Dec 15): aggr.trade-style feed. Every exchange's trades are grouped per market: same taker side within 50ms of the first fill = one order
    (size summed, price = size-weighted average), flushed 50ms after it starts. Orders >= $100K are listed; liquidations grouped the same way, >= $66K.
    Markets: Binance spot (page feed), Binance USDT perp, Bybit USDT perp, OKX perp + spot, Coinbase spot. Display only. */
-var AGM={},XL={};W.__gbV2XT=XL;/* last time each exchange delivered a trade. Display only. An open socket with no trade does not count. */
+var AGM={},XL={};W.__gbV2XT=XL;/* t710 (Claude, Dec 16): every trade from every exchange (Binance spot + futures, Bybit, OKX, Coinbase), last 5 min, for Buy vs sell. It read Binance spot only, a small slice of BTC volume that often leans the other way from futures, so it disagreed with aggr.trade. Display only. */var ALLF=[];W.__gbALLF=ALLF;/* last time each exchange delivered a trade. Display only. An open socket with no trade does not count. */
 function aggF(ex,side,p,q,t,liq){if(!(p>0)||!(q>0))return;var k=(liq?'L:':'')+ex,a=AGM[k],now=Date.now();
  if(!liq&&(!(t>0)||Math.abs(t-now)<30000))XL[ex==='OKX spot'?'OKX':ex]=now;/* t694: a trade in the last 30s, not a socket-open flag */
- t=t>0&&Math.abs(t-now)<10000?t:now;
- try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
+ t=t>0&&Math.abs(t-now)<10000?t:now; if(!liq){ALLF.push({t:t,q:q,p:p,buy:side==='BUY',ex:ex});if(ALLF.length>4000&&ALLF[0].t<now-300000){var c0=0;while(c0<ALLF.length&&ALLF[c0].t<now-300000)c0++;ALLF.splice(0,c0);}} try{if(!liq&&W.__gbAgTrade)W.__gbAgTrade(ex,side,p,q,t);}catch(e){}/* t665: display-only observer for chart bubbles. Does not change the $100k list. */
  if(a&&a.side===side&&t-a.t0<=50&&t>=a.t0){a.q+=q;a.v+=p*q;a.n++;return;}if(a)aggOut(a);AGM[k]={ex:ex,side:side,t0:t,q:q,v:p*q,n:1,liq:liq?1:0,exp:now+50};}
 function aggOut(a){try{if(W.__gbRawOrder)W.__gbRawOrder(a);}catch(e){}/* t691: expanded Whale Tracker sees every grouped order */if(a.v>=(a.liq?66000:1e5)){if(a.liq)LQ.n++;btAdd({t:a.t0,side:a.side,p:a.v/a.q,ex:a.ex,usd:a.v,n:a.n,liq:a.liq});}}
 setInterval(function(){var now=Date.now();for(var k in AGM){var a=AGM[k];if(a&&now>a.exp){aggOut(a);delete AGM[k];}}},50);
@@ -6035,7 +6033,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t627: Risk tab removed (its lead / prices / last 10 windows live on Live); the old Chart card (window summary + sparkline) stays hidden, not removed, so background logic keeps reading it */
  var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(cc)cc.classList.add('gbHidden');
  /* L2: buy vs sell + big trades; the order book card stays below (desktop only) */
- var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','Binance taker flow \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
+ var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','all exchanges \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
  /* Records */
  var rc=grp('v2RecT','Records');rc.innerHTML='<div class="v2RecH"><b>Records</b><span class="v2Seg2" id="v2RecR" role="group" aria-label="Range"><button type="button" data-r="today">Current Market</button><button type="button" data-r="7d">7 days</button><button type="button" data-r="all">All</button></span></div><div class="v2RecG"><div class="v2RecL"></div><div class="v2RecRt"></div></div>';
