@@ -5087,6 +5087,8 @@ html body.v2 #v2Call .v2Ck{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 html body.v2 #v2Call .v2Ck>span{font:600 11px/1 Inter,sans-serif;padding:6px 9px;border-radius:999px;background:#16161a;color:#8b8b94;border:1px solid #1f1f23;white-space:nowrap}
 html body.v2 #v2Call .v2Ck>span.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}
 html body.v2 #v2Call.offChecks .v2Ck{display:none}
+html body.v2 #v2Call .v2Ck>span.warn{background:color-mix(in srgb,#eab308 14%,#16161a);color:#eab308;border-color:#eab30855}
+html body.v2 #v2Call .v2CP small.v2Rch{font-size:10.5px;color:#a1a1aa;cursor:help}
 /* Window Calls */
 html body.v2 #v2Locks .v2LcH{align-items:center}html body.v2 #v2Locks .v2LkGl{margin-left:auto}
 html body.v2 #v2Locks .v2LG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -5281,11 +5283,21 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var vt=txt($('volLn')),vm=vt.match(/(CALM|MEDIUM|CHOPPY)\s+(\d+(?:\.\d+)?)\s*bps/i),bps=vm?+vm[2]:null,lvl=vm?vm[1].toLowerCase():null;
  /* the most recent fired lock this window (else the next one) */
  var fired=LKS().filter(function(t){return t<=el;}),curL=fired.length?fired[fired.length-1]:LKS()[0],curR=recOf(curL);
+ /* t717 (Claude, Dec 16): 0:30 call card. DISPLAY ONLY (the call, locks, sim, records and engine are unchanged).
+    Models split = the engine model (pu0), the lead-price model (pl) and the v3 model (p3) do not all point to the call's side.
+    Real engine log Dec 2-17 (3,913 windows, real Polymarket asks): all agree 65.4% full win / 85c 38.7%; split (9% of windows, mostly 50-60c asks) 48.2% / 16.5%.
+    At the same 50-60c ask, split calls won 47-48% vs 52-56% in both halves. 332 split cases so far: provisional.
+    Reach odds = share of 0:30 calls at that ask whose bid later reached 75/85/95c (bid highs logged to about 2:45, so a bit low) and full-win rate. */
+ function split30(x,side){if(!x)return null;var up=side==='UP',v=[x.pu0,x.pl,x.p3].filter(function(p){return p!=null&&isFinite(p);});if(v.length<3)return null;return v.some(function(p){return (p>=0.5)!==up;});}
+ var SPLIT_TIP='Do the bot\u2019s 3 models (main, lead-price, v3) all point the same way as this call? Real Polymarket results Dec 2-17: all agree = 65% won, reached 85\u00a2 39%; split = 48% won, reached 85\u00a2 17% (also worse at the same ask). Provisional: 332 split calls so far.';
+ var RCH=[[0.55,33,16,4,50],[0.60,44,22,4,55],[0.65,56,31,8,62],[0.70,70,40,10,69],[0.75,80,50,14,69],[0.80,null,64,24,75],[0.85,null,80,31,79],[1.01,null,null,53,90]];
+ function reach30(a){if(a==null||!(a>0))return '';var r=null;for(var i=0;i<RCH.length;i++)if(a<RCH[i][0]){r=RCH[i];break;}if(!r)return '';var p=[];if(r[1]!=null)p.push('75\u00a2 '+r[1]+'%');if(r[2]!=null)p.push('85\u00a2 '+r[2]+'%');if(r[3]!=null)p.push('95\u00a2 '+r[3]+'%');p.push('win '+r[4]+'%');
+  return '<small class="v2Rch" title="Real 0:30 calls Dec 2-17 bought at this ask (5\u00a2 band): how often the bid later reached each sell price, and how often the side won at settle. Bid highs are logged to about 2:45, so the sell-price odds run a little low.">reaches '+p.join(' \u00b7 ')+'</small>';}
  /* --- Call card (0:30 call) --- */
  if(!R.offsetParent){ST.hidden=true;return;}ST.hidden=false;
  /* t617: follow every fired 30s lock (0:30-4:30): the latest lock with a recorded call this window */var cT=30;for(var ci=LKS().length-1;ci>=0;ci--){if(LKS()[ci]<=el&&stamps[String(LKS()[ci])]){cT=LKS()[ci];break;}}var x=stamps[String(cT)],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
  var csE=$('v2CS'),cpE=$('v2CP'),fr=cCall.querySelector('.v2LcH>span');var cH=cCall.querySelector('.v2LcH>b'),cHt=(x||el>=30?mss(cT):'0:30')+' call';if(cH.textContent!==cHt)cH.textContent=cHt;
- if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>':'';fr.textContent=agoT(el-cT);}
+ if(side){csE.textContent=side;csE.className='v2CS '+sideCls(side);var rch=cT===30?reach30(ask):'';cpE.innerHTML=ask!=null?Math.round(ask*100)+'\u00a2<small>entry ask</small>'+rch:'';fr.textContent=agoT(el-cT);}
  else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-cT);}
  else if(el<30){csE.textContent='WAIT';csE.className='v2CS';cpE.innerHTML='<small>0:30 call in '+mss(30-el)+'</small>';fr.textContent='in '+mss(30-el);}
  else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no lock call<br>recorded this window</small>';fr.textContent='no lock call';}
@@ -5294,8 +5306,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
  var cf=null;try{cf=side&&W.__gbLean&&W.__gbLean.chance?W.__gbLean.chance(side):null;}catch(e){}var cfT=side?'Confidence '+(cf!=null?Math.round(cf*100)+'%':'\u2014'):'Confidence';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
- var ch=ck.map(function(c){return '<span class="'+(c[1]?'ok':'')+'">'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
+ var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];var spl=cT===30&&side?split30(x,side):null;if(spl!=null)ck.push(spl?['\u26a0 Models split','warn']:['Models agree',true]);/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
+ var ch=ck.map(function(c){if(c[1]==='warn')return '<span class="warn" title="'+SPLIT_TIP+'">'+c[0]+'</span>';return '<span class="'+(c[1]?'ok':'')+'"'+(c[0]==='Models agree'?' title="'+SPLIT_TIP+'"':'')+'>'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
  /* --- Window Calls: next 4 lock times not yet fired, rolling into the next window --- */
