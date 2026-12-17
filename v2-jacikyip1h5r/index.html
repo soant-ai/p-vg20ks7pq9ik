@@ -5301,7 +5301,10 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  else if(x){csE.textContent='NO CALL';csE.className='v2CS';cpE.innerHTML='';fr.textContent=agoT(el-cT);}
  else if(el<30){csE.textContent='WAIT';csE.className='v2CS';cpE.innerHTML='<small>0:30 call in '+mss(30-el)+'</small>';fr.textContent='in '+mss(30-el);}
  else{csE.textContent='\u2014';csE.className='v2CS';cpE.innerHTML='<small>no lock call<br>recorded this window</small>';fr.textContent='no lock call';}
- var ct=txt($('callTxt')),ll=txt($('lockLn'));$('v2CL').textContent=ct?'The call: '+ct+(ll?' \u00b7 '+ll:''):'';
+ var ct=txt($('callTxt')),ll=txt($('lockLn'));/* t720 (Claude, Dec 16): owner: show only LEAN/LOCK + direction + confidence %, nothing else */
+ var cl6='';if(ct){var sd6=(ct.match(/\b(UP|DOWN)\b/)||[])[1],lk6=/\uD83D\uDD12/.test(ct)||/^LOCKED/.test(ll||''),pc6=(ct.match(/(\d+)%/)||[])[1];if(!pc6){var cf6=txt($('cConf'))||'';pc6=(cf6.match(/(\d+)%/)||[])[1];}
+  cl6=sd6?(lk6?'LOCK ':'LEAN ')+sd6+(pc6?' '+pc6+'%':''):ct.split(' \u00b7 ')[0];}
+ if($('v2CL').textContent!==cl6)$('v2CL').textContent=cl6;
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
