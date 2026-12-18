@@ -5305,7 +5305,9 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var RCH=[[0.55,59,53,48,52],[0.60,70,62,57,54],[0.65,82,74,66,65],[0.70,86,79,73,71],[0.75,90,80,72,69],[0.80,null,84,78,76],[0.85,null,91,82,80],[1.01,null,null,91,91]];/* t718: full-window best bid (engine lx.mx, to 4:58), 2,099 real 0:30 calls */
  function reach30(a){if(a==null||!(a>0))return '';var r=null;for(var i=0;i<RCH.length;i++)if(a<RCH[i][0]){r=RCH[i];break;}if(!r)return '';var p=[],T='Real 0:30 calls bought at this ask (5\u00a2 band, 2,099 engine windows Dec 2026): how often the call side\u2019s best bid later reached this sell price before the close.';
   if(r[1]!=null&&a<0.75)p.push(['75\u00a2',r[1],T]);if(r[2]!=null&&a<0.85)p.push(['85\u00a2',r[2],T]);if(r[3]!=null&&a<0.95)p.push(['95\u00a2',r[3],T]);p.push(['Win',r[4],'How often 0:30 calls at this ask won at settlement (held to $1).']);
-  return p.map(function(q){return '<span class="v2Rp" title="'+q[2]+'"><i>'+q[0]+'</i><b>'+q[1]+'%</b></span>';}).join('');}
+  var tg=null;p.forEach(function(q,i){if(tg==null&&q[0]!=='Win'&&q[1]>=75)tg=i;});/* t736: first goal at 75%+ = the team rule's sell target */
+  return p.map(function(q,i){return '<span class="'+boxCls(q[1],i===tg)+'" title="'+q[2]+(i===tg?' Team rule: lowest sell goal at 75%+.':'')+'"><i>'+q[0]+'</i><b>'+q[1]+'%</b></span>';}).join('');}
+ function boxCls(v,t){return 'v2Rp'+(v>=75?' g75':'')+(v<60?' lo':'')+(t?' tgt':'');}
  /* t726: sell-price odds for calls with no saved table yet (0:15): built live from the engine record + this device, refreshed every 5 min.
     Same rules as the 0:30 table: 5c entry band, best bid after the call reaching 75/85/95c, won at settle. A band shows once it has 25+ calls. */
  /* t731 (Claude, Dec 18): trend chip. Real 0:30 calls Dec 2026 (3,848): against the last 15 min (price-to-beat now vs 15 min ago) reached 85c 64.4% / won 65.6%;
@@ -5331,8 +5333,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  function reachLive(k,a){if(a==null||!(a>0))return '';var c=reachTab(k),bi=0;for(;bi<RCH.length;bi++)if(a<RCH[bi][0])break;var o=c.b[bi];
   if(!o||o.n<25)return '<span class="v2Rp" style="grid-column:1/-1" title="Odds appear once 25+ '+(k==='15'?'0:15':k)+' calls at this entry price have results. Calls so far (all prices): '+c.n+'"><i>Sell-price odds: collecting</i><b>'+(o?o.n:0)+'/25</b></span>';
   var T='Real '+(k==='15'?'0:15':k)+' calls bought at this ask (5\u00a2 band, '+o.n+' calls so far): how often the best bid later reached this sell price.',p=[];
-  [['75\u00a2',0.75,0],['85\u00a2',0.85,1],['95\u00a2',0.95,2]].forEach(function(q){if(a<q[1]&&o.d[q[2]]>=10)p.push('<span class="v2Rp" title="'+T+'"><i>'+q[0]+'</i><b>'+Math.round(100*o.h[q[2]]/o.d[q[2]])+'%</b></span>');});
-  p.push('<span class="v2Rp" title="How often these calls won at settlement."><i>Win</i><b>'+Math.round(100*o.w/o.n)+'%</b></span>');return p.join('');}
+  var tg=0;[['75\u00a2',0.75,0],['85\u00a2',0.85,1],['95\u00a2',0.95,2]].forEach(function(q){if(a<q[1]&&o.d[q[2]]>=10){var v=Math.round(100*o.h[q[2]]/o.d[q[2]]),t=!tg&&v>=75;if(t)tg=1;p.push('<span class="'+boxCls(v,t)+'" title="'+T+'"><i>'+q[0]+'</i><b>'+v+'%</b></span>');}});
+  var wv=Math.round(100*o.w/o.n);p.push('<span class="'+boxCls(wv,false)+'" title="How often these calls won at settlement."><i>Win</i><b>'+wv+'%</b></span>');return p.join('');}
  /* --- Call card (0:30 call) --- */
  if(!R.offsetParent){ST.hidden=true;return;}ST.hidden=false;
  /* t617: follow every fired 30s lock (0:30-4:30): the latest lock with a recorded call this window */var cT=30;for(var ci=LKS().length-1;ci>=0;ci--){if(LKS()[ci]<=el&&stamps[String(LKS()[ci])]){cT=LKS()[ci];break;}}var x=stamps[String(cT)],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
@@ -5344,6 +5346,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var ct=txt($('callTxt')),ll=txt($('lockLn'));/* t720 (Claude, Dec 16): owner: show only LEAN/LOCK + direction + confidence %, nothing else */
  var cl6='';if(ct){var sd6=(ct.match(/\b(UP|DOWN)\b/)||[])[1],lk6=/\uD83D\uDD12/.test(ct)||/^LOCKED/.test(ll||''),pc6=(ct.match(/(\d+)%/)||[])[1];if(!pc6){var cf6=txt($('cConf'))||'';pc6=(cf6.match(/(\d+)%/)||[])[1];}
   cl6=sd6?(lk6?'LOCK ':'LEAN ')+sd6+(pc6?' '+pc6+'%':''):ct.split(' \u00b7 ')[0];}
+ if(side&&x&&x.p>0){var pS6=x.p>1?x.p/100:x.p;cl6=(pS6>=0.79?'LOCK ':'LEAN ')+side+' '+Math.round(pS6*100)+'%';}/* t736: same call as the big side (was this device's own live model, which could show the other side) */
  if($('v2CL').textContent!==cl6)$('v2CL').textContent=cl6;
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
  var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/20*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<8?'#22c55e':bps<12?'#eab308':'#ef4444';
@@ -5357,7 +5360,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
    h3='<div class="hd"><span>'+lb+' <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
     +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
-  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':(function(){try{var S0=W.__gbS,id=S0&&S0.win&&S0.win.w+'-'+k,tr=id&&S0.engTry&&S0.engTry[id];return tr&&Date.now()-tr>2500?'no call':'loading\u2026';}catch(e){return 'no call';}})())+'</span></span></div>';/* t735: never a blank gap in the card */
+  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':el>t+20?'no call':'loading\u2026')+'</span></span></div>';/* t735: never a blank gap in the card */
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -7334,5 +7337,55 @@ html body.v2 .v2Tag{left:auto;min-width:calc(100% - 4px);box-sizing:border-box;o
 @media (max-width:700px){html body.v2 #v2Locks .v2T.first .v2Tl em{display:none}}
 @media (max-width:700px){html body.v2 #v2LTr>.v2TcB,html body.v2 #v2Trades>.v2LcB{padding-right:8px;box-sizing:border-box}}#pv2Tab td>b,#pv2Tab td>span,#pv2Tab>div>b{white-space:nowrap}
 @media (max-width:900px){html body.v2 .v2BT{gap:6px;font-size:11px;grid-template-columns:70px minmax(0,1fr) 64px 52px 30px}}
+</style>
+<style>/* t736 (Claude, Dec 18): pitch-ready look. Sell goals as boxes, compact call card, quieter strips, one card style */
+html body.v2 #v2Call .v2C30 .rw{display:flex!important;gap:5px;overflow:visible}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp{flex:1 1 0!important}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 0 6px!important;border-radius:7px!important;background:#121216!important;border:1px solid #26262c!important;color:#a1a1aa!important;min-width:0}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp i{font:600 9.5px/1 Inter,sans-serif;font-style:normal;color:#71717a;letter-spacing:.03em}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp b{font:800 15px/1 Inter,sans-serif;color:#d4d4d8}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp.g75{background:color-mix(in srgb,var(--v2u) 10%,#121216)!important;border-color:color-mix(in srgb,var(--v2u) 40%,transparent)!important}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp.g75 b{color:var(--v2uT)}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp.tgt{border-color:var(--v2uT)!important;box-shadow:inset 0 0 0 1px var(--v2uT)}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp.tgt i:after{content:' \25B8 sell';color:var(--v2uT)}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp.lo b{color:#8b8b94}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp[style*="grid-column"]{flex-direction:row!important;gap:6px;padding:5px 8px!important}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp[style*="grid-column"] b{font-size:11px}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp[style*="grid-column"] i{font-size:10.5px}
+html body.v2 #v2Call .v2C30 .nw{gap:4px;margin-top:5px;height:18px}
+html body.v2 #v2Call .v2C30 .nw .np{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:5px;background:#121216;border:1px solid #26262c}
+html body.v2 #v2Call .v2C30 .nw .np.hi{border-color:color-mix(in srgb,var(--v2u) 40%,transparent);background:color-mix(in srgb,var(--v2u) 10%,#121216)}
+html body.v2 #v2Call .v2C30 .nw .lb{font-weight:700;margin-right:2px}
+/* fixed row heights so the card never grows while data fills in */
+html body.v2 #v2Call #v2C15.v2C30{height:76px!important}
+html body.v2 #v2Call #v2C30.v2C30{height:98px!important}
+html body.v2 #v2Call .v2C30{padding:6px 8px!important;background:#111114!important;border-color:#1f1f24!important}
+html body.v2 #v2LiveR #v2Call>.v2LcB{height:auto!important;max-height:none!important;overflow:visible!important}
+/* call card: less text */
+html body.v2 #v2Call .v2CP small{display:none}
+html body.v2 #v2Call .v2CR{display:none}
+html body.v2 #v2Call .v2CM{display:flex;align-items:baseline;gap:8px}
+html body.v2 #v2Call .v2PMc{position:relative}
+html body.v2 #v2Call .v2PM,html body.v2 #v2Call .v2PMc{height:auto!important;min-height:0!important}
+html body.v2 #v2Call .v2PMc>small{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:auto!important;line-height:1!important;margin:0!important;font-size:10px;color:#71717a;pointer-events:none}
+html body.v2 #v2Call .v2PMb{padding-right:56px!important;justify-content:flex-start!important}
+html body.v2 #v2Call .v2CL{display:inline-block;margin:8px 0 2px;padding:3px 8px;border-radius:6px;font:700 11px/1.2 Inter,sans-serif;background:#17171b;border:1px solid #26262c;color:#e4e4e7;letter-spacing:.02em}
+html body.v2 #v2Call .v2Ck{margin-top:6px;flex-wrap:nowrap;overflow:hidden}
+html body.v2 #v2Call .v2Ck>span{font-size:10.5px!important;padding:4px 8px!important;white-space:nowrap}
+/* MACD strip: idle chips stay hidden until they have something to say */
+html body.v2 #v2Agree .v2Spk.wt,html body.v2 #v2Agree .v2MxMv.mv_na,html body.v2 #v2Agree .v2SpPred:not(.on),html body.v2 #v2Agree .v2MxRk:not(.low):not(.medium):not(.high){display:none!important}
+/* Window Calls: no 'called'/'lock' label row; only the next call keeps its countdown */
+html body.v2 #v2Locks .v2T.done .v2Tl,html body.v2 #v2Locks .v2T:not(.first):not(.cur) .v2Tl{display:none}
+html body.v2 #v2Locks .v2T{min-height:0!important;padding-top:7px!important;padding-bottom:7px!important;background:#111114!important;border-color:#1f1f24!important}
+/* Streak Watch: run-over lives on Records */
+html body.v2 #v2Rec .v2MC,html body.v2 #v2Rec .v2MC~*,html body.v2 #v2Rec .v2SkCd{display:none}
+html body.v2 #v2Rec .v2RL7.h span{color:#6b6b74!important;font-size:10.5px!important}
+/* header: icon-only buttons on mid-size screens so it stays one row */
+@media (min-width:701px) and (max-width:1100px){html body.v2 #v2Hdr .v2ib{font-size:0!important;gap:0!important;padding:0 9px!important;min-width:36px;justify-content:center}}
+/* one card style everywhere */
+html body.v2 .v2Lc,html body.v2 .v2Tc{background:#0e0e11!important;border:1px solid #1d1d22!important;border-radius:12px!important}
+html body.v2 .v2LcH,html body.v2 .v2TcH{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #18181c}
+html body.v2 .v2LcH>b,html body.v2 .v2TcH>b{font:650 12.5px/1.2 Inter,sans-serif!important;letter-spacing:.01em;color:#f4f4f5}
+html body.v2 .v2LcH>span,html body.v2 .v2TcH>span{font-size:10.5px!important;color:#6b6b74!important}
 </style>
 </body></html>
