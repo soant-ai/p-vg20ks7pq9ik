@@ -1810,7 +1810,7 @@ async function liveLoad(){try{const j=await srvJson(SRV_PAGES,'live.json');await
 async function applyLive(j){if(!j||!(await verifyStamp(j)))return false;if(S.live&&(j.updatedMs||0)<(S.live.updatedMs||0)&&j.w===S.live.w)return false;S.live=j;return true;}
 // owner t390u: ntfy removed. Live locks come from the runner's 'live' branch (one file per window+lock, so raw never serves a stale copy) + live.json every 30s
 const LIVE_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/live/s/';
-async function liveLockPoll(){const R=S.lastR;if(!R||!R.W)return;const W=R.W,el=R.el,lts=(S.live&&S.live.lockTimes)||[15,45,90,150,195,240];S.lkTry=S.lkTry||{};
+async function liveLockPoll(){const R=S.lastR;if(!R||!R.W)return;if(!S.live||Date.now()-(S.live.updatedMs||0)>3600e3)return;/* t734: old runner retired Dec 2; stop ~50 404 requests a window */const W=R.W,el=R.el,lts=(S.live&&S.live.lockTimes)||[15,45,90,150,195,240];S.lkTry=S.lkTry||{};
  for(const lt of lts){if(el<+lt+2||el>+lt+90)continue;if(S.live&&S.live.w===W&&S.live.locks&&S.live.locks[String(lt)])continue;const id=W+'-'+lt;S.lkN=S.lkN||{};if(S.lkTry[id]&&Date.now()-S.lkTry[id]<((S.lkN[id]||0)<3?3000:15000))continue;S.lkTry[id]=Date.now();S.lkN[id]=(S.lkN[id]||0)+1;/* t714: 3 quick tries, then every 15s (missing files were re-requested every 3s for 90s) */
   try{const r=await fetch(LIVE_RAW+id+'.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(r.ok)await applyLive(await r.json());}catch(e){}}}
 // ---------- Binance (oracle gap: Binance spot vs Chainlink) ----------
@@ -2954,7 +2954,7 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 const EARLY_KS=new Set(['15','30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
 async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
- for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||el>t+150)continue; /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:3000))continue;S.engTry[id]=Date.now();
+ for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150?15000:3000))continue;S.engTry[id]=Date.now();
   try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
@@ -4649,7 +4649,7 @@ var wrap=D.querySelector('.wrap'),hdr=D.querySelector('.wrap>header');
 if(hdr){var hb=D.createElement('div');hb.id='v2Hdr';
  hb.innerHTML='<img id="v2Wm" class="v2logo" src="'+A+'wordmark.png" alt="GreedBot">'
   +'<nav id="v2Pills" role="tablist" aria-label="Tabs">'+TABS.map(function(t){return '<button type="button" role="tab" data-v2t="'+t+'"'+(t==='Test'?' class="v2desk"':'')+'>'+t+'</button>';}).join('')+'</nav>'
-  +'<span class="v2sp"></span><span id="v2Sess" title="market session"><i></i><span>--</span></span>'
+  +'<span class="v2sp"></span><span id="v2Mkt" hidden></span><span id="v2Sess" title="market session"><i></i><span>--</span></span>'
   +'<button type="button" class="v2ib" id="v2DictB" aria-label="Dictionary" title="Dictionary">'+BOOK+'<span class="v2desk">Dictionary</span></button>'
   +'<button type="button" class="v2ib v2Mob" id="v2MobB" aria-pressed="false" aria-label="Mobile layout" title="Mobile layout: single column, phone tabs (tap again to switch back)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="v2MobL">Mobile</span></button>'
   +'<button type="button" class="v2ib" id="v2SetB" aria-label="Settings" title="Settings">'+SLID+'</button>';
@@ -4659,7 +4659,7 @@ if(hdr){var hb=D.createElement('div');hb.id='v2Hdr';
 /* t628: header Mobile mode button (gb2.viewMode via window.__gbView) */(function(){var mb=$('v2MobB');if(!mb||!W.__gbView)return;var up=function(){var on=W.__gbView.isPhone();mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',String(on));mb.title=on?'Mobile layout is on (tap for the desktop layout)':'Switch to the mobile layout (single column, phone tabs)';};up();W.addEventListener('gb2:viewmode',up);mb.addEventListener('click',function(e){e.preventDefault();W.__gbView.toggle();});})();
 var tf=$('tabF');if(tf)tf.classList.add('gbHidden');
 /* session label mirrors the existing #sess badge */
-(function(){var src=$('sess'),dst=$('v2Sess');if(!src||!dst)return;var up=function(){var t=(src.textContent||'').trim()||'--';var sp=dst.querySelector('span');sp.textContent=t;sp.setAttribute('data-short',t.split(/\s*[·|]\s*/)[0]);dst.title=t;};up();new MutationObserver(up).observe(src,{childList:true,characterData:true,subtree:true});})();
+(function(){var src=$('sess'),dst=$('v2Sess');if(!src||!dst)return;var ab=function(x){return x.replace(/New York/g,'NY').replace(/London/g,'LDN').replace(/\s*overlap/i,'+').replace(/after hours/i,'After hrs');};/* t734: short header label (full text in the tooltip) */var up=function(){var t=(src.textContent||'').trim()||'--';var sp=dst.querySelector('span'),nm=ab(t.split(/\s*[·|]\s*/)[0]),cd=t.match(/\b(closes|opens|ends|starts)\s+in\s+([\ddhm ]+)/i),sh=nm+(cd?' \u00b7 '+cd[1]+' '+cd[2].trim():'');if(sp.textContent!==sh)sp.textContent=sh;sp.setAttribute('data-short',nm);dst.title=t;};up();new MutationObserver(up).observe(src,{childList:true,characterData:true,subtree:true});})();
 /* ---- phone tab bar ---- */
 var bar=D.createElement('nav');bar.id='v2Bar';bar.setAttribute('aria-label','Tabs');
 bar.innerHTML=TABS.filter(function(t){return t!=='Test';}).map(function(t){return '<button type="button" data-v2t="'+t+'">'+t+'</button>';}).join('');B.appendChild(bar);
@@ -4752,7 +4752,7 @@ var tzs=(W.__GB_TZS||[]).map(function(z){return '<option value="'+z[0]+'">'+esc(
 st.innerHTML='<div class="v2Pn v2PnS"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Settings</b><span class="mu">test build · full panel in Phase 5</span><button type="button" class="v2Done" id="v2SetX">Done</button></div><div class="v2PnB">'
  +'<div class="v2SRow"><div><b>Colour scheme</b><div class="mu">Detach: blue ↑, grey ↓. Colorblind: blue ↑, yellow ↓. Floor: lavender ↑, light red ↓. Standard: green ↑, red ↓.</div></div><div class="v2Seg" id="v2Sch"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="floor">Floor</button><button type="button" data-s="standard">Standard</button></div></div>'
  +'<div class="v2SRow"><div><b>Timezone</b><div class="mu">Every time on the site. Changing it reloads the page.</div></div><select id="v2SetTz">'+tzs+'</select></div>'
- +'<div class="v2SRow"><div><b>Signed in as <span id="v2Me"></span></b><div class="mu">Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</div></div><button type="button" class="v2Out" id="v2Out">Sign out on this device</button></div>'
+ +'<div class="v2SRow"><div><b>Signed in as <span id="v2Me"></span></b><div class="mu">Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</div></div><button type="button" class="v2Out" id="v2Out" title="Sign out on this device">Sign out</button></div>'
  +'</div></div>';
 B.appendChild(st);
 function syncSet(){var raw=g('gb2.scheme');var c=raw==='colorblind'?'colorblind':raw==='standard'?'standard':raw==='floor'?'floor':'detach';[].forEach.call(D.querySelectorAll('#v2Sch button'),function(b){var on=b.getAttribute('data-s')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
@@ -5207,7 +5207,7 @@ var SFm={};function hmz2(tz,d){var f=SFm[tz]||(SFm[tz]=new Intl.DateTimeFormat('
 var MOC=new Map();function mo2(w){var c=MOC.get(w);if(c)return c;var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=hmz2('Europe/London',d),tk=hmz2('Asia/Tokyo',d),we=function(x){return x.wd==='Sat'||x.wd==='Sun';};
  var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020);c={wk:wk,T:!wk&&tk.m>=540&&tk.m<1080&&!we(tk),L:!wk&&lo.m>=480&&lo.m<990&&!we(lo),N:!wk&&ny.m>=480&&ny.m<1020&&!we(ny)};if(MOC.size>4000)MOC.clear();MOC.set(w,c);return c;}
 function sess2(w){var o=mo2(w);return o.wk?'wknd':o.T&&o.L?'aslon':o.L&&o.N?'lnny':o.L?'lon':o.N?'ny':o.T?'asia':'closed';}
-var SNM={asia:'Asia',aslon:'Asia + London/EU',lon:'London/EU',lnny:'London/EU + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London/EU',N:'NY'},SES={k:null,start:0,w:0};/* t680: London = London + Frankfurt/EU (same open and close) */
+var SNM={asia:'Asia',aslon:'Asia + LDN',lon:'London/EU',lnny:'LDN + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London/EU',N:'NY'},SES={k:null,start:0,w:0};/* t680: London = London + Frankfurt/EU (same open and close) */
 function xOpen(X,w){var st=w;for(var i=0;i<200;i++){if(!mo2(st-300)[X])break;st-=300;}return st;}
 function xClose(X,w){var e=w;for(var i=0;i<200;i++){if(!mo2(e)[X])break;e+=300;}return e;}
 function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),o=mo2(w0),op=['T','L','N'].filter(function(X){return o[X];}),st=w0,ch=[];
@@ -5292,7 +5292,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var s15=mx&&mx.s15&&mx.s15.side,s1m=mx&&mx.s1m&&mx.s1m.side,agree=mx&&mx.agree;
  var win=S&&S.win,okW=win&&(win.w==null||Math.abs((+win.w>1e11?Math.floor(+win.w/1000):+win.w)-ws)<3),stamps=(okW&&win.stamps)||{};
  /* risk from the 0:30 market-condition badge (#volLn) */
- var vt=txt($('volLn')),vm=vt.match(/(CALM|MEDIUM|CHOPPY)\s+(\d+(?:\.\d+)?)\s*bps/i),bps=vm?+vm[2]:null,lvl=vm?vm[1].toLowerCase():null;
+ var vt=txt($('volLn')),vm=vt.match(/(CALM|MEDIUM|CHOPPY)\s+(\d+(?:\.\d+)?)\s*bps/i),bps=vm?+vm[2]:null,lvl=vm?vm[1].toLowerCase():null;/* t734: same reading as the header badge (recalibrated Dec: calm <8, medium 8-12, choppy 12+) */var MK=W.__gbMkt;if(MK&&Date.now()-MK.t<90000){bps=MK.bps;lvl=MK.c==='calm'?'calm':MK.c==='med'?'medium':'choppy';}else if(bps!=null)lvl=bps<8?'calm':bps<12?'medium':'choppy';
  /* the most recent fired lock this window (else the next one) */
  var fired=LKS().filter(function(t){return t<=el;}),curL=fired.length?fired[fired.length-1]:LKS()[0],curR=recOf(curL);
  /* t717 (Claude, Dec 16): 0:30 call card. DISPLAY ONLY (the call, locks, sim, records and engine are unchanged).
@@ -5308,6 +5308,22 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   return p.map(function(q){return '<span class="v2Rp" title="'+q[2]+'"><i>'+q[0]+'</i><b>'+q[1]+'%</b></span>';}).join('');}
  /* t726: sell-price odds for calls with no saved table yet (0:15): built live from the engine record + this device, refreshed every 5 min.
     Same rules as the 0:30 table: 5c entry band, best bid after the call reaching 75/85/95c, won at settle. A band shows once it has 25+ calls. */
+ /* t731 (Claude, Dec 18): trend chip. Real 0:30 calls Dec 2026 (3,848): against the last 15 min (price-to-beat now vs 15 min ago) reached 85c 64.4% / won 65.6%;
+    with the trend 58.7% / 63.0%. 6/6 months on Binance May-Oct, 3 of 4 quarters on real asks. Display only. */
+ /* t733 (Claude, Dec 18): "Now" line under the 0:30 pills = reach odds if you get in NOW at the live ask (0:31-2:30).
+    Real engine windows Dec 9-18: the 0:30 call side's ask at 1:00 / 1:30 / 2:00 and how often its bid later reached 75/85/95 (snapshot-based, so slightly conservative) and won.
+    Rows: 5c ask bands from 50c; [n, 75c%, 85c%, 95c%, win%]. Finding: odds follow the price you pay much more than the time you get in. */
+ var LATE={"60":[[230,55,48,46,53],[244,70,64,62,61],[273,77,67,59,58],[287,84,76,68,64],[278,91,79,69,67],[249,null,89,82,80],[218,null,93,86,82],[181,null,null,91,92],[105,null,null,95,92]],"90":[[176,49,44,43,53],[167,71,62,59,58],[174,78,73,66,65],[211,82,77,68,66],[218,88,76,70,68],[220,null,88,77,73],[228,null,93,84,80],[222,null,null,91,88],[193,null,null,94,92]],"120":[[150,49,41,40,54],[135,68,65,61,61],[135,76,67,63,61],[141,84,74,69,67],[173,89,81,71,71],[201,null,89,82,79],[203,null,92,82,75],[197,null,null,87,84],[241,null,null,96,94]]};
+ function nowLine(side,a30){try{var S0=W.__gbS,ws=Math.floor(Date.now()/300000)*300,el=Date.now()/1000-ws;if(el<31||el>150)return '<div class="nw"></div>';
+  var q=W.__gbV2PMQ&&W.__gbV2PMQ(side),a=q&&q.a>0?+q.a:null;if(a==null)return '<div class="nw"><span class="lb">Now</span> <small>waiting for the live ask\u2026</small></div>';
+  var tk=el<75?'60':el<105?'90':'120',bi=Math.floor((a-0.5)/0.05+1e-9),r=bi>=0&&bi<LATE[tk].length?LATE[tk][bi]:null,m=Math.floor(el/60)+':'+('0'+Math.floor(el%60)).slice(-2);
+  if(!r)return '<div class="nw"><span class="lb">Now '+m+'</span> @ '+Math.round(a*100)+'\u00a2 <small>'+(a<0.5?'call side is the underdog now':'too few real calls at this price')+'</small></div>';
+  var T='If you get in now at '+Math.round(a*100)+'\u00a2: real 0:30 calls entered around '+(+tk/60).toString().replace('.5',':30').replace(/^(\d)$/,'$1:00')+' at '+(50+5*bi)+'-'+(55+5*bi)+'\u00a2 ('+r[0]+' windows, Dec 2026). Odds follow the price you pay more than when you get in.',p=[];
+  if(r[1]!=null&&a<0.75)p.push(['75\u00a2',r[1]]);if(r[2]!=null&&a<0.85)p.push(['85\u00a2',r[2]]);if(r[3]!=null&&a<0.95)p.push(['95\u00a2',r[3]]);p.push(['Win',r[4]]);
+  return '<div class="nw" title="'+T+'"><span class="lb">Now '+m+' @ '+Math.round(a*100)+'\u00a2</span>'+p.map(function(x){return '<span class="np'+(x[0]!=='Win'&&x[1]>=75?' hi':'')+'"><i>'+x[0]+'</i> <b>'+x[1]+'%</b></span>';}).join('')+'</div>';}catch(e){return '<div class="nw"></div>';}}
+ var TRC={w:0};function trendChip(side){try{var S0=W.__gbS,win=S0&&S0.win;if(!win||!(win.ptb>0))return '';if(TRC.w!==win.w){var M=W.mergeRecMap&&W.mergeRecMap(),p=M&&M.get(win.w-900);TRC={w:win.w,p15:p&&p.ptb>0?+p.ptb:null};}
+  if(!TRC.p15)return '';var upT=win.ptb>TRC.p15,ag=(side==='UP')!==upT,tip='Last 15 min the price went '+(upT?'up':'down')+'. Real 0:30 calls Dec 2026: against the 15-min trend reached 85\u00a2 64% and won 66%; with it 59% and 63%. Display only, not a rule.';
+  return '<em class="'+(ag?'tr ok':'tr')+'" title="'+tip+'">'+(ag?'\u21ba Vs trend':'With trend')+'</em>';}catch(e){return '';}}
  var RLC={};function reachTab(k){var c=RLC[k],now=Date.now();if(c&&now-c.t<300000)return c;c={t:now,n:0,b:{}};RLC[k]=c;
   try{var m=W.mergeRecMap&&W.mergeRecMap(),HR=W.__gbBidReach;if(!m||!HR)return c;m.forEach(function(x){if(!x||x.up==null||!x.st)return;var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;
    var en=W.__gbEn?W.__gbEn(a):null;if(en==null)return;var mx=HR(x,k,a[0]).mx,won=(a[0]==='UP')===(+x.up===1),bi=0;for(;bi<RCH.length;bi++)if(en<RCH[bi][0])break;if(bi>=RCH.length)return;
@@ -5330,17 +5346,18 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   cl6=sd6?(lk6?'LOCK ':'LEAN ')+sd6+(pc6?' '+pc6+'%':''):ct.split(' \u00b7 ')[0];}
  if($('v2CL').textContent!==cl6)$('v2CL').textContent=cl6;
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
- var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
+ var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/20*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<8?'#22c55e':bps<12?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
  var cf=null;try{cf=side&&W.__gbLean&&W.__gbLean.chance?W.__gbLean.chance(side):null;}catch(e){}var cfT=side?'Confidence '+(cf!=null?Math.round(cf*100)+'%':'\u2014'):'Confidence';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
+ var ck=[['Calm mkt',bps!=null&&bps<8],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
  var ch=ck.map(function(c){if(c[1]==='warn')return '<span class="warn" title="'+SPLIT_TIP+'">'+c[0]+'</span>';return '<span class="'+(c[1]?'ok':'')+'"'+(c[0]==='Models agree'?' title="'+SPLIT_TIP+'"':'')+'>'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  /* t719/t726: own rows for the 0:15 and 0:30 calls, shown from their time to the end of the window (the card above moves on to later calls every 30s) */
  [['15','v2C15'],['30','v2C30']].forEach(function(q){var k=q[0],t=+k,c3E=$(q[1]);if(!c3E)return;var x3=stamps[k],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='',lb=k==='15'?'0:15':'0:30';
   if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
-   h3='<div class="hd"><span>'+lb+' call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
-    +(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>';}
+   h3='<div class="hd"><span>'+lb+' <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
+    +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
+  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':(function(){try{var S0=W.__gbS,id=S0&&S0.win&&S0.win.w+'-'+k,tr=id&&S0.engTry&&S0.engTry[id];return tr&&Date.now()-tr>2500?'no call':'loading\u2026';}catch(e){return 'no call';}})())+'</span></span></div>';/* t735: never a blank gap in the card */
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -5779,7 +5796,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
- cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
+ cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
  cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
@@ -5805,7 +5822,7 @@ function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab'
  ['notes','risk','recdet'].forEach(function(id){var el=hostFind(id),h=HM[id];if(!el||!cards[id])return;var want=!!L.on[id]&&!testVis,bd2=cards[id].querySelector('.v2LcB');
   if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
   else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
-function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
+function sched(){if(raf)return;raf=requestAnimationFrame(respan);setTimeout(function(){if(raf){cancelAnimationFrame(raf);respan();}},300);/* t735: re-pack even where animation frames are paused (some in-app browsers), so windows never overlap */}
 function respan(){raf=0;var ph=phone.matches;spanAll(ph);try{pinCols(ph);}catch(e){}try{placeTr(ph);}catch(e){}}
 /* t668: Whale Tracker sits right beside a half-width Testing notes (same rows, 4 columns), when that space is free; otherwise it flows as usual */
 function placeTr(ph){var t=CELL.trades,n=CELL.notes;if(!t||!n)return;var want=!ph&&t.classList.contains('v2C4')&&!t.classList.contains('v2Off')&&!n.classList.contains('v2Off');
@@ -6083,7 +6100,7 @@ function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=rec
  var all6=recRows6(),nc=(all6.skip||[]).filter(function(r){return rg==='all'||(rg==='7d'?r.w>=now-7*86400:r.w>=cm0);});
  var AW6=allWin6(),BYW6=new Map();AW6.forEach(function(x){BYW6.set(+x.w,x);});
  var lg=rows.concat(nc).sort(function(a,b){return a.w-b.w;}).slice(-300).reverse(),dt=function(r,L){return r.mx==null?'<i class="u" title="'+L+' \u00b7 no price after the call"></i>':'<i class="'+(function(h){return h==null?'u':h?'y':'n';})(window.__gbHit(r,+L.replace(/\D/g,'')))+'" title="'+L+((r.en!=null&&r.en+1e-9>=+L.replace(/\D/g,'')/100)?' \u00b7 entered at or above, not counted':'')+'"></i>';};
- var ch=lg.length?'<div class="v2CLr v2CLh"><span class="tm"></span><b></b><span class="en"></span><span class="v2D4 v2Gl v2GlH"><i title="reached 75\u00a2">75\u00a2</i><i title="reached 85\u00a2">85\u00a2</i><i title="reached 95\u00a2">95\u00a2</i><i title="won at settlement">Full</i><i class="fp" title="a later call in this window switched to the other side">Flip</i></span><span class="res"></span></div>'+lg.map(function(r){var d=new Date(r.w*1000);if(r.nc)return '<div class="v2CLr nc"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b>\u2014</b><span class="en">no call</span><span class="v2D4"></span><span class="res" title="no 0:30 call this window \u00b7 not counted in the stats">'+(r.up===1?'\u2191 Up':'\u2193 Down')+(r.prov?' ~':'')+'</span></div>';return '<div class="v2CLr'+(r.prov?' pv':'')+'"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b class="'+(r.sd==='UP'?'up':'dn')+'">'+(r.sd==='UP'?'\u2191':'\u2193')+'</b><span class="en">'+(r.en!=null?Math.round(r.en*100)+'\u00a2':'\u2014')+'</span><span class="v2D4 v2Gl">'+(function(){var x=BYW6.get(r.w),f=x&&st6(x,'30'),c=function(L){var h=window.__gbHit(r,L),ab=r.en!=null&&r.en+1e-9>=L/100;return '<i class="'+(h==null?'u':h?'y':'n')+'" title="'+L+'\u00a2 sell rule \u00b7 '+(r.mx==null?'no price after the call':ab?'entered at '+Math.round(r.en*100)+'\u00a2, at or above '+L+'\u00a2 \u00b7 not counted':h?'reached':'not reached')+'"></i>';};return c(75)+c(85)+c(95)+'<i class="'+(r.full?'y':'n')+'" title="Full win \u00b7 '+(r.full?'won at settlement':'lost at settlement')+'"></i>'+'<i class="fp'+(f&&f.flip?' on':'')+'" title="'+(f&&f.flip?'Flipped: a later call in this window switched to the other side':'No flip: later calls stayed on this side')+'"></i>';})()+'</span><span class="res '+(r.full?'w':'l')+'"'+(r.prov?' title="just ended \u00b7 scored from the live Chainlink feed \u00b7 confirmed when Polymarket\'s result is saved"':'')+'>'+(r.full?'Won':'Lost')+(r.prov?' ~':'')+'</span></div>';}).join(''):'<div class="v2Emp">'+(rg==='today'?'no scored 0:30 calls this '+(ss0?ss0.name+' session':'market session')+' yet':'no scored 0:30 calls in this range yet')+'</div>';
+ var ch=lg.length?'<div class="v2CLr v2CLh"><span class="tm"></span><b></b><span class="en"></span><span class="v2D4 v2Gl v2GlH"><i title="reached 75\u00a2">75\u00a2</i><i title="reached 85\u00a2">85\u00a2</i><i title="reached 95\u00a2">95\u00a2</i><i title="won at settlement">Full</i><i class="fp" title="a later call in this window switched to the other side">Flip</i></span><span class="res"></span></div>'+lg.map(function(r){var d=new Date(r.w*1000);if(r.nc)return '<div class="v2CLr nc"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b>\u2014</b><span class="en">no call</span><span class="v2D4"></span><span class="res" title="no 0:30 call this window \u00b7 not counted in the stats">'+(r.up===1?'\u2191 Up':'\u2193 Down')+(r.prov?' ~':'')+'</span></div>';return '<div class="v2CLr'+(r.prov?' pv':'')+'"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b class="'+(r.sd==='UP'?'up':'dn')+'">'+(r.sd==='UP'?'\u2191':'\u2193')+'</b><span class="en">'+(r.en!=null?Math.round(r.en*100)+'\u00a2':'\u2014')+'</span><span class="v2D4 v2Gl">'+(function(){var x=BYW6.get(r.w),f=x&&st6(x,'30'),c=function(L){var h=window.__gbHit(r,L),ab=r.en!=null&&r.en+1e-9>=L/100;return '<i class="'+(h==null?'u':h?'y':'n')+'" title="'+L+'\u00a2 sell rule \u00b7 '+(r.mx==null?'no price after the call':ab?'entered at '+Math.round(r.en*100)+'\u00a2, at or above '+L+'\u00a2 \u00b7 not counted':h?'reached':'not reached')+'"></i>';};return c(75)+c(85)+c(95)+'<i class="'+(r.full?'y':'n')+'" title="Full win \u00b7 '+(r.full?'won at settlement':'lost at settlement')+'"></i>'+'<i class="fp'+(f&&f.flip?' on':'')+'" title="'+(f&&f.flip?'Flipped: a later call in this window switched to the other side':'No flip: later calls stayed on this side')+'"></i>';})()+'</span><span class="res '+(r.full?'w':'l')+'"'+(r.prov?' title="just ended \u00b7 scored from the live Chainlink feed \u00b7 confirmed when Polymarket\'s result is saved"':'')+'>'+(r.full?'Won':(function(){var g=[95,85,75].filter(function(L){return window.__gbHit(r,L)===true;})[0];return g?'Lost \u00b7 hit '+g+'\u00a2':'Lost';})())+(r.prov?' ~':'')+'</span></div>';}).join(''):'<div class="v2Emp">'+(rg==='today'?'no scored 0:30 calls this '+(ss0?ss0.name+' session':'market session')+' yet':'no scored 0:30 calls in this range yet')+'</div>';
  var set=function(id,h){var b=$(id);if(b&&b.innerHTML!==h)b.innerHTML=h;};set('v2RSellB',sh);set('v2RMktB',mt);set('v2RLogB',ch);try{$('v2RLogB').style.setProperty('--clT',rg==='today'?'64px':'104px');}catch(e){}
  var ls=$('v2RLog')&&$('v2RLog').querySelector('.v2TcH>span');if(ls)ls.textContent=lg.length?lg.length+(rows.length>300?' of '+rows.length:'')+' call'+(lg.length===1?'':'s'):'';
  try{rNew6(rows,AW6,set);}catch(e){}
@@ -6095,7 +6112,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t627: Risk tab removed (its lead / prices / last 10 windows live on Live); the old Chart card (window summary + sparkline) stays hidden, not removed, so background logic keeps reading it */
  var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(cc)cc.classList.add('gbHidden');
  /* L2: buy vs sell + big trades; the order book card stays below (desktop only) */
- var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','all exchanges \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
+ var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','all exchanges \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');l2.appendChild(f);l2.appendChild(t);
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
  /* Records */
  var rc=grp('v2RecT','Records');rc.innerHTML='<div class="v2RecH"><b>Records</b><span class="v2Seg2" id="v2RecR" role="group" aria-label="Range"><button type="button" data-r="today">Current Market</button><button type="button" data-r="7d">7 days</button><button type="button" data-r="all">All</button></span></div><div class="v2RecG"><div class="v2RecL"></div><div class="v2RecRt"></div></div>';
@@ -6111,7 +6128,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  var old=$('recCard');if(old&&old.parentNode===wrap)wrap.insertBefore(rc,old);else wrap.appendChild(rc);
  var tr=$('v2TestR'),rd=null;if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')rd=sm.parentNode;});
  if(old&&rd){var sb=rd.querySelector('.v2SecB');var nt=sb.querySelector('.v2note2');if(nt)nt.textContent='The old Records card and its sub-tabs (moved here from the Records tab in Phase 6).';sb.insertBefore(old,nt?nt.nextSibling:sb.firstChild);}
- cards.trades.querySelector('.v2LcH>span').textContent='\u2265 $100K \u00b7 LIQ \u2265 $66K';
+ cards.trades.querySelector('.v2LcH>span').textContent='\u2265$100K \u00b7 LIQ \u2265$66K';
  btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);setTimeout(byConn,3000);setTimeout(cbConn,3500);}
 var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 /* t665 (Claude, Dec 15): the Live 'Sell rules + streaks' window now shows only the Streak counter for the CURRENT market session
@@ -6134,7 +6151,7 @@ var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWA
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
  ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
-var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
+var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Calm mkt \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
 function row(r){return '<div class="v2S5R"><div class="nm"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></div>'+sw(r[0],r[1])+'</div>';}
 function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$('v2S5'))return !!$('v2S5');
@@ -7276,4 +7293,46 @@ html body.v2.colorblind.floor{--v2u:#a78bfa;--v2uT:#a78bfa;--v2uF:#a78bfa;--v2d:
 html body.v2.colorblind.floor{--v2dS:rgba(248,113,113,.16)}
 html body.v2.colorblind.floor .v2MxTag.h.dn{color:#070707}
 html body.v2.colorblind.floor{--v2uT:#c4b5fd;--upT:#c4b5fd;--v2dT:#fca5a5;--dnT:#fca5a5}
-</style></body></html>
+</style><style>/* t731: header market badge, trend chip, call-log label */
+html body.v2 #v2Mkt{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 Inter,sans-serif;padding:5px 9px;border-radius:999px;border:1px solid #1f1f23;background:#16161a;color:#a1a1aa;white-space:nowrap;cursor:help;margin-right:8px}
+html body.v2 #v2Mkt[hidden]{display:none}
+html body.v2 #v2Mkt i{width:7px;height:7px;border-radius:50%;background:#71717a;flex:none}
+html body.v2 #v2Mkt.calm i{background:var(--v2u,#3b82f6)}html body.v2 #v2Mkt.med i{background:#a1a1aa}html body.v2 #v2Mkt.chop i{background:#eab308}
+html body.v2 #v2Mkt.best{border-color:color-mix(in srgb,var(--v2u,#3b82f6) 55%,transparent);color:#f4f4f5}
+html body.v2 #v2Mkt small{color:#71717a;font-weight:500}
+html body.v2 #v2Call .v2C30 .hd>em.tr{background:#16161a;color:#8b8b94;border:1px solid #1f1f23;margin-left:auto}
+html body.v2 #v2Call .v2C30 .hd>em.tr.ok{background:var(--v2uS);color:var(--v2uT);border-color:transparent}
+html body.v2 #v2Call .v2C30 .hd>em.tr+em{margin-left:5px}
+</style>
+<script>
+/* t731 (Claude, Dec 18): header market badge = median |final - price to beat| of the last 12 finished windows, in bps.
+   Recalibrated to Dec 2026 thirds: Calm < 8, Medium 8-12, Choppy 12+ (the old Risk meter's 17/28 called 87% of Dec 'calm').
+   Weekday + Calm = where the team's 0:30 rule did best on real Dec data (about 90-93% goal hits vs 85-87% in choppy hours; small samples). Display only. */
+(function(){var W=window,D=document;function med(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;}
+ function upd(){var el=D.getElementById('v2Mkt');if(!el||!W.mergeRecMap)return;var M;try{M=W.mergeRecMap();}catch(e){return;}var now=Math.floor(Date.now()/1000),w0=Math.floor(now/300)*300,v=[];
+  for(var k=2;k<=13;k++){var x=M.get(w0-300*k);if(x&&x.fin>0&&x.ptb>0)v.push(Math.abs(x.fin/x.ptb-1)*1e4);}
+  if(v.length<8){el.hidden=true;W.__gbMkt=null;return;}var b=med(v),c=b<8?'calm':b<12?'med':'chop',lb=c==='calm'?'Calm':c==='med'?'Medium':'Choppy',dw=new Date().getUTCDay(),wk=dw>=1&&dw<=5,best=c==='calm'&&wk;W.__gbMkt={bps:b,c:c,lb:lb,best:best,t:Date.now()};
+  var h='<i></i>'+lb+' <small>'+b.toFixed(1)+' bps</small>'+(best?' \u2713':'');if(el.innerHTML!==h)el.innerHTML=h;el.className=c+(best?' best':'');el.hidden=false;
+  el.title='Market state: typical close-vs-price-to-beat gap over the last hour = '+b.toFixed(1)+' bps (Calm < 8, Medium 8-12, Choppy 12+).'+(best?' Weekday + calm: where following the 0:30 call (pill 75%+) did best on real Dec data, about 90%+ of sell goals hit.':c==='chop'?' Choppy: sell goals still hit about 86% in choppy hours on real Dec data, so this is information, not a stop sign.':'');}
+ setInterval(upd,20000);setTimeout(upd,3000);D.addEventListener('visibilitychange',function(){if(!D.hidden)setTimeout(upd,500);});})();
+</script><style>/* t733: Now line */
+html body.v2 #v2Call #v2C30.v2C30{height:80px}
+html body.v2 #v2LiveR #v2Call>.v2LcB{height:364px!important;max-height:364px!important}
+html body.v2 #v2Call .v2C30 .nw{display:flex;align-items:center;gap:6px;margin-top:6px;height:16px;font:600 10.5px/1 Inter,sans-serif;color:#8b8b94;white-space:nowrap;overflow:hidden;cursor:help}
+html body.v2 #v2Call .v2C30 .nw .lb{color:#d4d4d8}
+html body.v2 #v2Call .v2C30 .nw .np i{font-style:normal;color:#71717a}
+html body.v2 #v2Call .v2C30 .nw .np b{color:#a1a1aa}
+html body.v2 #v2Call .v2C30 .nw .np.hi b{color:var(--v2uT)}
+html body.v2 #v2Call .v2C30 .nw small{color:#71717a;font-weight:500}
+</style>
+<style>/* t735 (Claude, Dec 18): UI clean-up, no wrapping labels at desktop/tablet/phone widths */
+html body.v2 .v2TcH .v2WP,html body.v2 .v2LcH .v2WP{white-space:nowrap;flex:0 0 auto}
+#stratB span.up,#stratB span.dn{white-space:nowrap}
+#pv2Tab{overflow-x:auto}
+html body.v2 .v2Tag{left:auto;min-width:calc(100% - 4px);box-sizing:border-box;overflow:visible}/* price tags with cents grow left instead of clipping */
+#gateTab td span.mu{white-space:nowrap}#stratB{overflow-x:auto}#stratB td>b{white-space:nowrap}
+@media (max-width:700px){html body.v2 #v2Locks .v2T.first .v2Tl em{display:none}}
+@media (max-width:700px){html body.v2 #v2LTr>.v2TcB,html body.v2 #v2Trades>.v2LcB{padding-right:8px;box-sizing:border-box}}#pv2Tab td>b,#pv2Tab td>span,#pv2Tab>div>b{white-space:nowrap}
+@media (max-width:900px){html body.v2 .v2BT{gap:6px;font-size:11px;grid-template-columns:70px minmax(0,1fr) 64px 52px 30px}}
+</style>
+</body></html>
