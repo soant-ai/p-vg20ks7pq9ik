@@ -3404,7 +3404,14 @@ function mergeRecMap(){if(!S.pmFix){try{S.pmFix=jget('btc5m2_pmfix',{})||{};}cat
  const put=r=>{if(!r||!(+r.w>0))return;const w=+r.w,cur=by.get(w),b=shadeRec(r);if(!cur){by.set(w,b);return;}
   if(betterOut(b,cur)){const st=Object.assign({},b.st);for(const k in cur.st)if(cur.st[k]&&!st[k])st[k]=cur.st[k];b.st=st;if(!(b.ptb>0)&&cur.ptb>0){b.ptb=cur.ptb;b.ptbSrc=cur.ptbSrc;}if(!(b.fin>0)&&cur.fin>0){b.fin=cur.fin;b.finSrc=cur.finSrc;}by.set(w,b);}
   else{cur.st=cur.st||{};for(const k in b.st)if(b.st[k]&&!cur.st[k])cur.st[k]=b.st[k];if(!(cur.ptb>0)&&b.ptb>0){cur.ptb=b.ptb;cur.ptbSrc=b.ptbSrc;}if(!(cur.fin>0)&&b.fin>0){cur.fin=b.fin;cur.finSrc=b.finSrc;}if(cur.up==null&&b.up!=null){cur.up=b.up;cur.upSrc=b.upSrc;cur.upHow=b.upHow;}}};
- for(const list of lists)if(Array.isArray(list))for(const r of list)put(r);/* t703 (Claude, Dec 16): call stamps are the engine's. Picking the 'better' result row could swap in this browser's own stamps (different side or no peak data) whenever a newer result arrived, so Streak Watch showed a right streak, then an L, then the right one again. The result (up) still comes from the best source (Polymarket first); each stamp the engine (then hist.json) has is used as-is. Display only. */for(const list of [(typeof window!=='undefined'&&window.__gbHist&&window.__gbHist.windows)||[],(S.pvRec&&S.pvRec.windows)||[]])if(Array.isArray(list))for(const r of list){if(!r||!(+r.w>0)||!r.st)continue;const o=by.get(+r.w);if(!o)continue;o.st=o.st||{};for(const k in r.st)if(r.st[k])o.st[k]=r.st[k];}
+ for(const list of lists)if(Array.isArray(list))for(const r of list)put(r);
+ /* t727 (Claude, Dec 18): engine's provisional results (eng/prov.json, ~4s after each close) fill windows that have no result yet, and give every device the engine's call stamps
+    for the last 12 windows (phones that slept through a window, pages opened late). Too close to call (< 1.5 bps from the price to beat) = no result until Polymarket's.
+    Lowest priority: any real result (Polymarket, this device, the engine record) wins, and the record's stamps replace these below. */
+ try{const PV=typeof window!=='undefined'&&window.__gbProv;if(PV)for(const k in PV){const r=PV[k];if(!r||!(+r.w>0))continue;const w=+r.w,pu=Math.abs(+r.m||0)>=1.5?r.up:null;let o=by.get(w);
+  if(!o){o={w,st:{},ptb:r.ptb,ptbSrc:r.ptbSrc,fin:r.fin,finSrc:'chainlink',up:pu,upSrc:pu==null?null:'prov',prov:1};by.set(w,o);}else if(o.up==null&&pu!=null){o.up=pu;o.upSrc='prov';o.prov=1;}
+  o.st=o.st||{};for(const kk in r.st||{})if(r.st[kk])o.st[kk]=r.st[kk];}}catch(e){}
+ /* t703 (Claude, Dec 16): call stamps are the engine's. Picking the 'better' result row could swap in this browser's own stamps (different side or no peak data) whenever a newer result arrived, so Streak Watch showed a right streak, then an L, then the right one again. The result (up) still comes from the best source (Polymarket first); each stamp the engine (then hist.json) has is used as-is. Display only. */for(const list of [(typeof window!=='undefined'&&window.__gbHist&&window.__gbHist.windows)||[],(S.pvRec&&S.pvRec.windows)||[]])if(Array.isArray(list))for(const r of list){if(!r||!(+r.w>0)||!r.st)continue;const o=by.get(+r.w);if(!o)continue;o.st=o.st||{};for(const k in r.st)if(r.st[k])o.st[k]=r.st[k];}
  for(const[w,o]of by){const n=by.get(w+300);if(!n||!(+n.ptb>0))continue;const nextPoly=n.ptbSrc==='poly'||n.upSrc==='pm'||n._pm;if(!nextPoly)continue;if(!(+o.fin>0)||Math.abs(+o.fin-+n.ptb)>0.02){if(o.finSrc!=='poly'){o.fin=+n.ptb;o.finSrc='poly';}}
   if(o.upSrc!=='pm'&&o.upHow!=='res'&&+o.ptb>0&&o.ptbSrc==='poly'&&o.finSrc==='poly'){o.up=+o.fin>=+o.ptb?1:0;o.upSrc='pm';o.upHow='px';}}
  for(const k in S.pmFix){const p=S.pmFix[k];if(!p||p.up==null)continue;const w=+k;if(!(w>0))continue;let o=by.get(w);if(!o){o={w,st:{},prov:0};by.set(w,o);}o.up=p.up;o.upSrc='pm';o.upHow=p.upHow||'px';o._pm=1;o.prov=0;if(p.ptb>0){o.ptb=p.ptb;o.ptbSrc='poly';}if(p.fin>0){o.fin=p.fin;o.finSrc='poly';}}
@@ -7252,4 +7259,11 @@ html body.v2 #v2Call .v2C30 .rw{display:grid!important;grid-auto-flow:column;gri
 html body.v2 #v2Call .v2C30 .rw>span.v2Rp{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 4px;border-radius:999px;background:#16161a;border:1px solid #1f1f23;font:600 10.5px/1 Inter,sans-serif;white-space:nowrap;min-width:0;overflow:hidden;cursor:help}
 html body.v2 #v2Call .v2C30 .rw>span.v2Rp i{font-style:normal;color:#8b8b94}
 html body.v2 #v2Call .v2C30 .rw>span.v2Rp b{color:#f4f4f5;font-weight:700;font-variant-numeric:tabular-nums}
-</style></body></html>
+</style><script>
+/* t727 (Claude, Dec 18): fetch the engine's provisional results (eng/prov.json): every 4s from 0:04 until the window that just closed is in, then every 30s. Display only. */
+(function(){var URL='https://raw.githubusercontent.com/soant-ai/p-vg20ks7pq9ik/refs/heads/eng/prov.json',busy=0,last=0;
+ function want(){var n=Date.now()/1000,w=Math.floor(n/300)*300,el=n-w,P=window.__gbProv,have=P&&P[w-300];if(el>=4&&el<200&&!have)return 4000;return 30000;}
+ function go(){if(busy||Date.now()-last<want()||document.hidden&&Date.now()-last<60000)return;busy=1;last=Date.now();
+  fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(x){if(x&&x.v&&typeof x.v==='object'){window.__gbProv=x.v;window.__gbProvMs=x.ms||Date.now();}}).catch(function(){}).then(function(){busy=0;});}
+ setInterval(go,1000);go();document.addEventListener('visibilitychange',function(){if(!document.hidden){last=0;go();}});})();
+</script></body></html>
