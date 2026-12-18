@@ -5796,7 +5796,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
  cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
- cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');
+ cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
  cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
@@ -5822,7 +5822,7 @@ function hostSync(){var L=ST.layout||readL(),testVis=B.getAttribute('data-v2tab'
  ['notes','risk','recdet'].forEach(function(id){var el=hostFind(id),h=HM[id];if(!el||!cards[id])return;var want=!!L.on[id]&&!testVis,bd2=cards[id].querySelector('.v2LcB');
   if(want){if(el.parentNode!==bd2){if(!h.ph&&el.parentNode){h.ph=D.createComment('v2home-'+id);el.parentNode.insertBefore(h.ph,el);}if(id==='recdet')h.open=el.open;bd2.appendChild(el);}if(id==='recdet'&&!el.open)el.open=true;}
   else if(h.ph&&h.ph.parentNode&&el.parentNode!==h.ph.parentNode){h.ph.parentNode.insertBefore(el,h.ph);if(id==='recdet'&&h.open!=null)el.open=h.open;}});}
-function sched(){if(raf)return;raf=requestAnimationFrame(respan);}
+function sched(){if(raf)return;raf=requestAnimationFrame(respan);setTimeout(function(){if(raf){cancelAnimationFrame(raf);respan();}},300);/* t735: re-pack even where animation frames are paused (some in-app browsers), so windows never overlap */}
 function respan(){raf=0;var ph=phone.matches;spanAll(ph);try{pinCols(ph);}catch(e){}try{placeTr(ph);}catch(e){}}
 /* t668: Whale Tracker sits right beside a half-width Testing notes (same rows, 4 columns), when that space is free; otherwise it flows as usual */
 function placeTr(ph){var t=CELL.trades,n=CELL.notes;if(!t||!n)return;var want=!ph&&t.classList.contains('v2C4')&&!t.classList.contains('v2Off')&&!n.classList.contains('v2Off');
@@ -6112,7 +6112,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t627: Risk tab removed (its lead / prices / last 10 windows live on Live); the old Chart card (window summary + sparkline) stays hidden, not removed, so background logic keeps reading it */
  var cc=D.querySelector('.wrap>[data-tab="Chart"]');if(cc)cc.classList.add('gbHidden');
  /* L2: buy vs sell + big trades; the order book card stays below (desktop only) */
- var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','all exchanges \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265 $100K \u00b7 LIQ \u2265 $66K');l2.appendChild(f);l2.appendChild(t);
+ var l2=grp('v2L2T','L2'),f=tc('v2LFlow','Buy vs sell','all exchanges \u00b7 rolling'),t=tc('v2LTr','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');l2.appendChild(f);l2.appendChild(t);
  var ml=$('ml2L2');if(ml&&ml.parentNode===wrap)wrap.insertBefore(l2,ml);else wrap.appendChild(l2);xt('flow',f.querySelector('.v2TcB'));xt('trades',t.querySelector('.v2TcB'));
  /* Records */
  var rc=grp('v2RecT','Records');rc.innerHTML='<div class="v2RecH"><b>Records</b><span class="v2Seg2" id="v2RecR" role="group" aria-label="Range"><button type="button" data-r="today">Current Market</button><button type="button" data-r="7d">7 days</button><button type="button" data-r="all">All</button></span></div><div class="v2RecG"><div class="v2RecL"></div><div class="v2RecRt"></div></div>';
