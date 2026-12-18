@@ -3771,6 +3771,9 @@ try{packInit();}catch(e){console.error(e);}
    BK.b=m.bids.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.a=m.asks.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.t=dLast;if(BK.b.length&&BK.a.length){BK.mid=(BK.b[0][0]+BK.a[0][0])/2;BK.spr=BK.a[0][0]-BK.b[0][0];}onBook();};
   ws.onclose=()=>{if(dWs===ws){dWs=null;if(!got){dI++;dFail++;}if(!dTm)dTm=setTimeout(dConn,got?1000:Math.min(30000,1000*2**Math.min(5,dFail)));}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
  setInterval(()=>{try{if(!shown()){if(dWs){const w=dWs;dWs=null;wsKill(w);}return;}if(dWs&&Date.now()-dLast>10000){const w=dWs;dWs=null;wsKill(w);dI++;dConn();}else if(!dWs&&!dTm)dConn();}catch(e){}},2000);
+ /* t737 (Claude, Dec 18): if the book socket is silent (blocked or slow on some phones/networks), fill the book from REST every 2s until it streams again */
+ let dRest=0,dRi=0;const DR=['https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=20','https://api.binance.us/api/v3/depth?symbol=BTCUSDT&limit=20'];
+ setInterval(()=>{try{if(!shown()||dRest||(BK.t&&Date.now()-BK.t<3500))return;dRest=1;const u=DR[dRi%DR.length];fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{dRest=0;if(!m||!Array.isArray(m.bids)||!Array.isArray(m.asks)||!m.bids.length){dRi++;return;}if(BK.t&&Date.now()-BK.t<3500)return;BK.b=m.bids.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.a=m.asks.map(r=>[+r[0],+r[1]]).filter(r=>r[0]>0&&r[1]>0);BK.t=Date.now();if(BK.b.length&&BK.a.length){BK.mid=(BK.b[0][0]+BK.a[0][0])/2;BK.spr=BK.a[0][0]-BK.b[0][0];}dSrc=u.split('/')[2]+' (REST)';onBook();}).catch(()=>{dRest=0;dRi++;});}catch(e){dRest=0;}},2000);
  const bookOk=()=>BK.t&&Date.now()-BK.t<3000&&BK.mid>0;
  const med=v=>{if(!v.length)return 0;const s=v.slice().sort((a,b)=>a-b),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2;};
  let WALLS=[],PREVW=new Map();const ALERTS=[],PULLS=[];
@@ -7387,5 +7390,11 @@ html body.v2 .v2Lc,html body.v2 .v2Tc{background:#0e0e11!important;border:1px so
 html body.v2 .v2LcH,html body.v2 .v2TcH{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #18181c}
 html body.v2 .v2LcH>b,html body.v2 .v2TcH>b{font:650 12.5px/1.2 Inter,sans-serif!important;letter-spacing:.01em;color:#f4f4f5}
 html body.v2 .v2LcH>span,html body.v2 .v2TcH>span{font-size:10.5px!important;color:#6b6b74!important}
+</style>
+<style>/* t737 (Claude, Dec 18): phones showing the desktop-size page (iPhone Safari): L2 '+ Extra' was a tall pill filling a column; header buttons wrapped */
+html body.v2 .v2TabG>.gbXp.abs{grid-column:1/-1!important;justify-self:end!important;align-self:start!important;height:auto!important;min-height:0!important;max-height:44px}
+html.gbDeskPhone body.v2 #v2Hdr .v2ib{font-size:0!important;gap:0!important;padding:0 8px!important;min-width:42px;justify-content:center}
+html.gbDeskPhone body.v2 #v2Hdr .v2ib svg{width:22px;height:22px}
+html.gbDeskPhone body.v2 :is(.v2TcH,.v2LcH)>button{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
 </style>
 </body></html>
