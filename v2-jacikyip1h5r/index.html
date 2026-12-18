@@ -2954,7 +2954,7 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 const EARLY_KS=new Set(['15','30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
 async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
- for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||el>t+150)continue; /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:3000))continue;S.engTry[id]=Date.now();
+ for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150?15000:3000))continue;S.engTry[id]=Date.now();
   try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
@@ -5207,7 +5207,7 @@ var SFm={};function hmz2(tz,d){var f=SFm[tz]||(SFm[tz]=new Intl.DateTimeFormat('
 var MOC=new Map();function mo2(w){var c=MOC.get(w);if(c)return c;var d=new Date((w+150)*1000),ny=hmz2('America/New_York',d),lo=hmz2('Europe/London',d),tk=hmz2('Asia/Tokyo',d),we=function(x){return x.wd==='Sat'||x.wd==='Sun';};
  var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020);c={wk:wk,T:!wk&&tk.m>=540&&tk.m<1080&&!we(tk),L:!wk&&lo.m>=480&&lo.m<990&&!we(lo),N:!wk&&ny.m>=480&&ny.m<1020&&!we(ny)};if(MOC.size>4000)MOC.clear();MOC.set(w,c);return c;}
 function sess2(w){var o=mo2(w);return o.wk?'wknd':o.T&&o.L?'aslon':o.L&&o.N?'lnny':o.L?'lon':o.N?'ny':o.T?'asia':'closed';}
-var SNM={asia:'Asia',aslon:'Asia + London/EU',lon:'London/EU',lnny:'London/EU + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London/EU',N:'NY'},SES={k:null,start:0,w:0};/* t680: London = London + Frankfurt/EU (same open and close) */
+var SNM={asia:'Asia',aslon:'Asia + LDN',lon:'London/EU',lnny:'LDN + NY',ny:'NY',closed:'Stocks closed',wknd:'Weekend'},XNM={T:'Asia',L:'London/EU',N:'NY'},SES={k:null,start:0,w:0};/* t680: London = London + Frankfurt/EU (same open and close) */
 function xOpen(X,w){var st=w;for(var i=0;i<200;i++){if(!mo2(st-300)[X])break;st-=300;}return st;}
 function xClose(X,w){var e=w;for(var i=0;i<200;i++){if(!mo2(e)[X])break;e+=300;}return e;}
 function curSess(){var w0=Math.floor(Date.now()/300000)*300;if(SES.w===w0)return SES;var k=sess2(w0),o=mo2(w0),op=['T','L','N'].filter(function(X){return o[X];}),st=w0,ch=[];
@@ -5357,6 +5357,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
    h3='<div class="hd"><span>'+lb+' call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
     +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
+  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':(function(){try{var S0=W.__gbS,id=S0&&S0.win&&S0.win.w+'-'+k,tr=id&&S0.engTry&&S0.engTry[id];return tr&&Date.now()-tr>2500?'no call':'loading\u2026';}catch(e){return 'no call';}})())+'</span></span></div>';/* t735: never a blank gap in the card */
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -6127,7 +6128,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  var old=$('recCard');if(old&&old.parentNode===wrap)wrap.insertBefore(rc,old);else wrap.appendChild(rc);
  var tr=$('v2TestR'),rd=null;if(tr)[].forEach.call(tr.querySelectorAll('details.v2Sec>summary'),function(sm){if(txt(sm)==='Records detail')rd=sm.parentNode;});
  if(old&&rd){var sb=rd.querySelector('.v2SecB');var nt=sb.querySelector('.v2note2');if(nt)nt.textContent='The old Records card and its sub-tabs (moved here from the Records tab in Phase 6).';sb.insertBefore(old,nt?nt.nextSibling:sb.firstChild);}
- cards.trades.querySelector('.v2LcH>span').textContent='\u2265 $100K \u00b7 LIQ \u2265 $66K';
+ cards.trades.querySelector('.v2LcH>span').textContent='\u2265$100K \u00b7 LIQ \u2265$66K';
  btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);setTimeout(byConn,3000);setTimeout(cbConn,3500);}
 var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 /* t665 (Claude, Dec 15): the Live 'Sell rules + streaks' window now shows only the Streak counter for the CURRENT market session
@@ -7323,5 +7324,11 @@ html body.v2 #v2Call .v2C30 .nw .np i{font-style:normal;color:#71717a}
 html body.v2 #v2Call .v2C30 .nw .np b{color:#a1a1aa}
 html body.v2 #v2Call .v2C30 .nw .np.hi b{color:var(--v2uT)}
 html body.v2 #v2Call .v2C30 .nw small{color:#71717a;font-weight:500}
+</style>
+<style>/* t735 (Claude, Dec 18): UI clean-up, no wrapping labels at desktop/tablet/phone widths */
+html body.v2 .v2TcH .v2WP,html body.v2 .v2LcH .v2WP{white-space:nowrap;flex:0 0 auto}
+#stratB span.up,#stratB span.dn{white-space:nowrap}
+#pv2Tab{overflow-x:auto}#pv2Tab td>b,#pv2Tab td>span,#pv2Tab>div>b{white-space:nowrap}
+@media (max-width:900px){html body.v2 .v2BT{gap:6px;font-size:11px;grid-template-columns:70px minmax(0,1fr) 64px 52px 30px}}
 </style>
 </body></html>
