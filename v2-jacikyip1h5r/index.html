@@ -7328,7 +7328,9 @@ html body.v2 #v2Call .v2C30 .nw small{color:#71717a;font-weight:500}
 <style>/* t735 (Claude, Dec 18): UI clean-up, no wrapping labels at desktop/tablet/phone widths */
 html body.v2 .v2TcH .v2WP,html body.v2 .v2LcH .v2WP{white-space:nowrap;flex:0 0 auto}
 #stratB span.up,#stratB span.dn{white-space:nowrap}
-#pv2Tab{overflow-x:auto}#pv2Tab td>b,#pv2Tab td>span,#pv2Tab>div>b{white-space:nowrap}
+#pv2Tab{overflow-x:auto}
+@media (max-width:700px){html body.v2 #v2Locks .v2T.first .v2Tl em{display:none}}
+@media (max-width:700px){html body.v2 #v2LTr>.v2TcB,html body.v2 #v2Trades>.v2LcB{padding-right:8px;box-sizing:border-box}}#pv2Tab td>b,#pv2Tab td>span,#pv2Tab>div>b{white-space:nowrap}
 @media (max-width:900px){html body.v2 .v2BT{gap:6px;font-size:11px;grid-template-columns:70px minmax(0,1fr) 64px 52px 30px}}
 </style>
 </body></html>
