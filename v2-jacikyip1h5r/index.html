@@ -5775,7 +5775,7 @@ var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-dig
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
  ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
- ['hits','Hit rate by lock time','Live · optional'],['notes','Testing notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
+ ['hits','Hit rate by lock time','Live · optional'],['notes','Notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
@@ -5806,7 +5806,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');
  ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
- cards.notes=card5('v2LiveNotes','Testing notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
+ cards.notes=card5('v2LiveNotes','Notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
  /* t685: Risk Management (Test tab) can be added to Live as a small window; the real card is moved in, never copied */
  cards.risk=card5('v2LiveRisk','Risk Management','this device');CELL.risk=cell(cards.risk,2,'risk');
  /* t655: Testing notes half-width button (4 <-> 2 columns, per device). Both sizes sit on the same 8-column grid, so they line up with the other windows. */
@@ -6333,7 +6333,7 @@ var G=[
  ['Flip record','How often each lock time’s call switched side later in the window.'],
  ['Call log','Every window: entry, 75¢ / 85¢ scalp, Flip, result. “Won ~” = not confirmed yet.']]],
 ['Test tab',[
- ['Testing notes','Your notes and W–L tracker. The ↔ button makes it half width.'],
+ ['Notes','Your notes on this device. The ↔ button makes it half width.'],
  ['Risk Management','Log buy-in and cash-out to track session P&L. Set a loss limit and max trades; Undo, and Reset (click twice).'],
  ['Strategies · System · About · Logger','Engine strategies, bot settings and health, the about page, and the price logger.']]],
 ['Header',[
@@ -7397,5 +7397,10 @@ html body.v2 .v2TabG>.gbXp.abs{grid-column:1/-1!important;justify-self:end!impor
 html.gbDeskPhone body.v2 #v2Hdr .v2ib{font-size:0!important;gap:0!important;padding:0 8px!important;min-width:42px;justify-content:center}
 html.gbDeskPhone body.v2 #v2Hdr .v2ib svg{width:22px;height:22px}
 html.gbDeskPhone body.v2 :is(.v2TcH,.v2LcH)>button{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
+</style>
+<style>/* t739 (Claude, Dec 18): Notes on Live = just the text box (the W-L tracker and the test tables stay on the Test tab) */
+html body.v2 #v2LiveNotes #testCard>:not(#trkNotes):not(.gbMv):not(.gbRz){display:none!important}
+html body.v2 #v2LiveNotes #testCard{padding:2px 0 0!important}
+html body.v2 #v2LiveNotes #trkNotes{display:block;width:100%;box-sizing:border-box;min-height:140px;margin:0}
 </style>
 </body></html>
