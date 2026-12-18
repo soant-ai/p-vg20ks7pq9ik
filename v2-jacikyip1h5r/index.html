@@ -4005,7 +4005,7 @@ try{packInit();}catch(e){console.error(e);}
 // emoji grayscale, and the main chart's own options.
 ;(()=>{const B=document.body,K='gb2.scheme',on=()=>B.classList.contains('detach');
  const PAL={vwbUp:'#8e96ab',vwbMid:'#a3a9b8',vwbLo:'#8e96ab',up:gbU('u'),dn:'#a1a1aa',warn:'#a1a1aa',info:'#8b8b94',line1:'#f4f4f5',line2:'#a1a1aa',fill:'#0f0f11'},NRM={vwbUp:'#a5b4fc',vwbMid:'#c7d2fe',vwbLo:'#a5b4fc',up:'#22c55e',dn:'#ef4444',warn:'#e8e8e8',info:'#8a8f98',line1:'#e8e8e8',line2:'#8a8f98',fill:'#1c1d21'};
- window.tc=r=>{if(on())return PAL[r]||PAL.info;if(B.classList.contains('colorblind')&&(r==='up'||r==='dn'))return r==='up'?'#3b82f6':'#eab308';return NRM[r]||NRM.info;};
+ window.tc=r=>{if(on())return PAL[r]||PAL.info;if(B.classList.contains('colorblind')&&(r==='up'||r==='dn'))return B.classList.contains('floor')?(r==='up'?'#a78bfa':'#f87171'):(r==='up'?'#3b82f6':'#eab308');return NRM[r]||NRM.info;};
  const CP=CanvasRenderingContext2D.prototype,dF=Object.getOwnPropertyDescriptor(CP,'fillStyle'),dS=Object.getOwnPropertyDescriptor(CP,'strokeStyle'),dSh=Object.getOwnPropertyDescriptor(CP,'shadowColor');
  const pc=document.createElement('canvas').getContext('2d'),PC=new Map();
  const parse=s=>{s=String(s).trim();if(PC.has(s))return PC.get(s);let o=null;try{if(s&&!/^(transparent|none|inherit|initial|currentcolor|unset)$/i.test(s)&&!/var\(/.test(s)){dF.set.call(pc,'#010203');dF.set.call(pc,s);const v=dF.get.call(pc);
@@ -4027,7 +4027,7 @@ try{packInit();}catch(e){console.error(e);}
  const TOK=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|green|lime|yellow|orange|gold|cyan|aqua|magenta|fuchsia|blue|purple|pink|violet|teal|coral|tomato|crimson|orangered|limegreen|deepskyblue|dodgerblue|navy|maroon|olive)\b/g;
  const mapS=(v,k)=>{if(!v||v==='none')return null;let ch=0;const r=v.replace(TOK,t=>{const m=mapC(t,k);if(m!=null&&m!==t){ch=1;return m;}return t;});return ch?r:null;};
  // ---- canvases: map at draw time (covers the main chart, MACD, heatmap, sparklines and any other canvas) ----
- const mapCb=s=>{const p=parse(s);if(!p||PASS.has(hx6(p)))return null;const ro=role(p);if(ro==='up')return out('#3b82f6',p[3]);if(ro==='dn')return out('#eab308',p[3]);return null;}; /* Colorblind: green up → #3b82f6, red down → #eab308. Caution, info and neutrals stay. */
+ const mapCb=s=>{const p=parse(s);if(!p)return null;const fl=B.classList.contains('floor'),h=hx6(p);/* t728 Floor: colorblind blue/yellow -> lavender/light red */if(fl){if(h==='#3b82f6'||h==='#2563eb')return out('#a78bfa',p[3]);if(h==='#60a5fa')return out('#c4b5fd',p[3]);if(h==='#eab308'||h==='#facc15'||h==='#ca8a04')return out('#f87171',p[3]);}if(PASS.has(h))return null;const ro=role(p);if(ro==='up')return out(fl?'#a78bfa':'#3b82f6',p[3]);if(ro==='dn')return out(fl?'#f87171':'#eab308',p[3]);return null;}; /* Colorblind: green up → #3b82f6, red down → #eab308. Caution, info and neutrals stay. */
  const paint=v=>{if(typeof v!=='string')return v;if(on()){const m=mapC(v,'line');return m!=null?m:v;}if(B.classList.contains('colorblind')){const m=mapCb(v);return m!=null?m:v;}return v;};
  const wrapP=d=>({configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){d.set.call(this,paint(v));}});
  try{Object.defineProperty(CP,'fillStyle',wrapP(dF));Object.defineProperty(CP,'strokeStyle',wrapP(dS));Object.defineProperty(CP,'shadowColor',wrapP(dSh));
@@ -4078,7 +4078,7 @@ try{packInit();}catch(e){console.error(e);}
    b.classList.toggle('on',on());b.setAttribute('aria-pressed',String(on()));
    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=!on();try{localStorage.setItem(K,d?'detach':'standard');}catch(x){}apply(d);});}catch(e){}};
  window.__gbDetachInit=mk;
- let m0='detach';try{const v=localStorage.getItem(K);if(v==='standard')m0='standard';else if(v==='colorblind')m0='colorblind';}catch(e){}if(m0!=='standard')apply(m0==='colorblind'?'colorblind':true);mk();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
+ let m0='detach';try{const v=localStorage.getItem(K);if(v==='standard')m0='standard';else if(v==='colorblind')m0='colorblind';else if(v==='floor'){m0='colorblind';B.classList.add('floor');}/* t728 Floor = colorblind paths + floor colours */}catch(e){}if(m0!=='standard')apply(m0==='colorblind'?'colorblind':true);mk();const tf=document.getElementById('tabF');if(tf)new MutationObserver(mk).observe(tf,{childList:true});
 })();
 // ===== owner t551 (Dec 9): LIVE STATUS card, from greedbot-live-status.js (adapter wired, house rules applied). DISPLAY ONLY: reads live data,
 // never changes THE CALL, lock, stamps, sim, records or the gate. Changes vs the module: ↑/↓ arrows; no amber (warn dot = neutral white, Detach = mid gray);
@@ -4638,9 +4638,9 @@ function $(id){return D.getElementById(id);}function esc(x){return String(x==nul
 var A='v2-jacikyip1h5r/assets/';
 B.classList.add('v2');
 /* scheme: gb2.scheme = detach | colorblind | standard (default detach); migrates once from the old btc5m2_detach flag */
-var sch=g('gb2.scheme');if(sch!=='detach'&&sch!=='standard'&&sch!=='colorblind'){sch=g('btc5m2_detach')==='0'?'standard':'detach';s('gb2.scheme',sch);}
-B.classList.toggle('detach',sch==='detach');B.classList.toggle('colorblind',sch==='colorblind');
-W.__gbV2Scheme=function(x){x=x==='standard'?'standard':x==='colorblind'?'colorblind':'detach';s('gb2.scheme',x);if(W.__gbDetach)W.__gbDetach(x==='detach'?true:x);else{B.classList.toggle('detach',x==='detach');B.classList.toggle('colorblind',x==='colorblind');}syncSet();};
+var sch=g('gb2.scheme');if(sch!=='detach'&&sch!=='standard'&&sch!=='colorblind'&&sch!=='floor'){sch=g('btc5m2_detach')==='0'?'standard':'detach';s('gb2.scheme',sch);}
+B.classList.toggle('detach',sch==='detach');B.classList.toggle('colorblind',sch==='colorblind'||sch==='floor');B.classList.toggle('floor',sch==='floor');
+W.__gbV2Scheme=function(x){x=x==='standard'?'standard':x==='colorblind'?'colorblind':x==='floor'?'floor':'detach';s('gb2.scheme',x);B.classList.toggle('floor',x==='floor');var y=x==='floor'?'colorblind':x;if(W.__gbDetach)W.__gbDetach(y==='detach'?true:y);else{B.classList.toggle('detach',y==='detach');B.classList.toggle('colorblind',y==='colorblind');}syncSet();};
 var BOOK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 var SLID='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
 var TABS=['Live','L2','Records','Test'];/* t627: Risk tab removed; a saved gb2.tab 'Risk' is not in TABS, so setTab falls back to Live */
@@ -4750,12 +4750,12 @@ $('v2DictB').onclick=function(e){e.preventDefault();W.__gbV2Dict();};
 var st=D.createElement('div');st.id='v2Set';st.className='v2Ov';st.setAttribute('hidden','');st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');st.setAttribute('aria-label','Settings');
 var tzs=(W.__GB_TZS||[]).map(function(z){return '<option value="'+z[0]+'">'+esc(z[1])+'</option>';}).join('');
 st.innerHTML='<div class="v2Pn v2PnS"><div class="v2Grab" aria-hidden="true"></div><div class="v2PnH"><b>Settings</b><span class="mu">test build · full panel in Phase 5</span><button type="button" class="v2Done" id="v2SetX">Done</button></div><div class="v2PnB">'
- +'<div class="v2SRow"><div><b>Colour scheme</b><div class="mu">Detach: blue ↑, grey ↓. Colorblind: blue ↑, yellow ↓. Standard: green ↑, red ↓.</div></div><div class="v2Seg" id="v2Sch"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="standard">Standard</button></div></div>'
+ +'<div class="v2SRow"><div><b>Colour scheme</b><div class="mu">Detach: blue ↑, grey ↓. Colorblind: blue ↑, yellow ↓. Floor: lavender ↑, light red ↓. Standard: green ↑, red ↓.</div></div><div class="v2Seg" id="v2Sch"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="floor">Floor</button><button type="button" data-s="standard">Standard</button></div></div>'
  +'<div class="v2SRow"><div><b>Timezone</b><div class="mu">Every time on the site. Changing it reloads the page.</div></div><select id="v2SetTz">'+tzs+'</select></div>'
  +'<div class="v2SRow"><div><b>Signed in as <span id="v2Me"></span></b><div class="mu">Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</div></div><button type="button" class="v2Out" id="v2Out">Sign out on this device</button></div>'
  +'</div></div>';
 B.appendChild(st);
-function syncSet(){var raw=g('gb2.scheme');var c=raw==='colorblind'?'colorblind':raw==='standard'?'standard':'detach';[].forEach.call(D.querySelectorAll('#v2Sch button'),function(b){var on=b.getAttribute('data-s')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+function syncSet(){var raw=g('gb2.scheme');var c=raw==='colorblind'?'colorblind':raw==='standard'?'standard':raw==='floor'?'floor':'detach';[].forEach.call(D.querySelectorAll('#v2Sch button'),function(b){var on=b.getAttribute('data-s')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  var sel=$('v2SetTz'),z=g('btc5m2_tz')||'';if(sel){if(z&&!sel.querySelector('option[value="'+z.replace(/"/g,'')+'"]')){var o=D.createElement('option');o.value=z;o.textContent=z.replace(/_/g,' ');sel.insertBefore(o,sel.firstChild);}sel.value=z;}
  var me=$('v2Me');if(me)me.textContent=g('discordName')||'—';}
 $('v2SetB').onclick=function(e){e.preventDefault();syncSet();st.removeAttribute('hidden');B.classList.add('v2Modal');};
@@ -4783,7 +4783,7 @@ var phone=W.matchMedia('(max-width:700px)');
 function det(){return D.body.classList.contains('detach');}
 function cbScheme(){return !det()&&D.body.classList.contains('colorblind');}
 function pal(){return det()?{up:gbU('u'),dn:'#a1a1aa',dnB:'rgba(0,0,0,0)',upV:'rgba('+gbU('r')+',.55)',dnV:'rgba(161,161,170,.55)',b1:'#a1a1aa',b2:'rgba(161,161,170,.55)',vw:'#a1a1aa'}
- :cbScheme()?{up:'#3b82f6',dn:'#eab308',dnB:'#eab308',upV:'rgba(59,130,246,.55)',dnV:'rgba(234,179,8,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'}
+ :cbScheme()&&D.body.classList.contains('floor')?{up:'#a78bfa',dn:'#f87171',dnB:'#f87171',upV:'rgba(167,139,250,.55)',dnV:'rgba(248,113,113,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'}:cbScheme()?{up:'#3b82f6',dn:'#eab308',dnB:'#eab308',upV:'rgba(59,130,246,.55)',dnV:'rgba(234,179,8,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'}
  :{up:'#22c55e',dn:'#ef4444',dnB:'#ef4444',upV:'rgba(34,197,94,.55)',dnV:'rgba(239,68,68,.55)',b1:'#a5b4fc',b2:'rgba(165,180,252,.5)',vw:'#c7d2fe'};}
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),fM=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
@@ -4929,7 +4929,7 @@ function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function offs(){try{var o=JSON.parse(g('gb2.settings')||'{}');return(o&&o.off)||{};}catch(e){return {};}}
 var PS={std:[12,26,9],fast:[6,13,5]};function ps(){try{var p=JSON.parse(g('gb.ml2.pref')||'{}')||{};return p.ps==='std'?'std':'fast';}catch(e){return 'fast';}}/* t632: panels default to Fast 6/13/5 (same as the pill); Standard still selectable */
 var phone=W.matchMedia('(max-width:700px)');function det(){return D.body.classList.contains('detach');}
-function pal(){if(det())return{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'};if(D.body.classList.contains('colorblind'))return{up:'#3b82f6',dn:'#eab308',ln:'#60a5fa',sg:'#e879f9',upT:'#3b82f6',dnT:'#eab308'};return{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
+function pal(){if(det())return{up:gbU('u'),dn:'#a1a1aa',ln:'#f4f4f5',sg:'#a1a1aa',upT:gbU('t'),dnT:'#a1a1aa'};if(D.body.classList.contains('colorblind'))return D.body.classList.contains('floor')?{up:'#a78bfa',dn:'#f87171',ln:'#60a5fa',sg:'#e879f9',upT:'#c4b5fd',dnT:'#fca5a5'}:{up:'#3b82f6',dn:'#eab308',ln:'#60a5fa',sg:'#e879f9',upT:'#3b82f6',dnT:'#eab308'};return{up:'#22c55e',dn:'#ef4444',ln:'#60a5fa',sg:'#e879f9',upT:'#4ade80',dnT:'#f87171'};}
 function mss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function ago(s){s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h';}
 function f2(v){return v==null||!isFinite(v)?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);}
@@ -6148,7 +6148,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
   +'<section class="v2S5Cat" data-cat="Display"><h4>Display</h4>'
   +'<div class="v2S5R v2DeskOnly"><div class="nm"><b>Test tab</b><small>Show the Test tab in the header (desktop only)</small></div>'+sw('test','Test tab')+'</div>'
   +row(['session','Session label','Market session dot and name in the header'])
-  +'<div class="v2S5R sch"><div class="nm"><b>Colour scheme</b><small>Detach: blue \u2191, grey \u2193. Colorblind: blue \u2191, yellow \u2193. Standard: green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><div class="v2Seg" id="v2S5Sch" role="group" aria-label="Colour scheme"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="standard">Standard</button></div></div>'
+  +'<div class="v2S5R sch"><div class="nm"><b>Colour scheme</b><small>Detach: blue \u2191, grey \u2193. Colorblind: blue \u2191, yellow \u2193. Floor: lavender \u2191, light red \u2193. Standard: green \u2191, red \u2193.</small></div><span class="v2PvD" id="v2S5Pv" aria-hidden="true"><i></i><i></i></span><div class="v2Seg" id="v2S5Sch" role="group" aria-label="Colour scheme"><button type="button" data-s="detach">Detach</button><button type="button" data-s="colorblind">Colorblind</button><button type="button" data-s="floor">Floor</button><button type="button" data-s="standard">Standard</button></div></div>'
   +'<div class="v2S5R"><div class="nm"><b>Detach colour</b><small>The \u2191 colour while Detach is selected. Colorblind stays blue. Changing it reloads the page.</small></div><div class="v2Seg" id="v2S5Dc"><button type="button" data-dc="blue"'+(gbLav()?'':' class="on"')+'><i class="v2DcDot" style="background:#3b82f6"></i>Blue</button><button type="button" data-dc="lavender"'+(gbLav()?' class="on"':'')+'><i class="v2DcDot" style="background:#a78bfa"></i>Lavender</button></div></div>'
   +'<div class="v2S5R"><div class="nm"><b>Timezone</b><small>Every time on the site. Changing it reloads the page.</small></div><span id="v2S5Tz"></span></div>'
   +'<div class="v2S5R"><div class="nm"><b>Signed in as <span id="v2S5Me"></span></b><small>Sign out clears your username, timezone pick and disclaimer on this device and shows the sign-in gate again.</small></div><span id="v2S5Out"></span></div>'
@@ -6171,7 +6171,7 @@ function drawLay(){var el=$('v2S5Lay');if(!el)return;var L=readL(),n=L.order.len
 function show(c){if(CATS.indexOf(c)<0)c='Layout';cur=c;if(!nav)return;[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-cat')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
  [].forEach.call(bd.querySelectorAll('.v2S5Cat'),function(s2){if(s2.getAttribute('data-cat')===c)s2.removeAttribute('hidden');else s2.setAttribute('hidden','');});try{bd.scrollTop=0;}catch(e){}}
 function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
- var cb=B.classList.contains('colorblind'),det=B.classList.contains('detach')&&!cb,mode=cb?'colorblind':det?'detach':'standard';[].forEach.call(D.querySelectorAll('#v2S5Sch button'),function(b){var on=b.getAttribute('data-s')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var pv=$('v2S5Pv');if(pv){var i=pv.children,u=cb?'#3b82f6':det?gbU('u'):'#22c55e',dn=cb?'#eab308':det?'#a1a1aa':'#ef4444';i[0].style.background=u;i[1].style.background=dn;pv.title=cb?'blue \u2191 \u00b7 yellow \u2193':det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
+ var cb=B.classList.contains('colorblind'),fl=cb&&B.classList.contains('floor'),det=B.classList.contains('detach')&&!cb,mode=fl?'floor':cb?'colorblind':det?'detach':'standard';[].forEach.call(D.querySelectorAll('#v2S5Sch button'),function(b){var on=b.getAttribute('data-s')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var pv=$('v2S5Pv');if(pv){var i=pv.children,u=fl?'#a78bfa':cb?'#3b82f6':det?gbU('u'):'#22c55e',dn=fl?'#f87171':cb?'#eab308':det?'#a1a1aa':'#ef4444';i[0].style.background=u;i[1].style.background=dn;pv.title=fl?'lavender \u2191 \u00b7 light red \u2193':cb?'blue \u2191 \u00b7 yellow \u2193':det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
 function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}show('Layout');drawLay();applyLayout();applyDisplay();syncSet();
@@ -6179,7 +6179,7 @@ function start(){if(!buildSet()||!build())return false;try{p6Mount();}catch(e){}
  new MutationObserver(function(){syncSet();try{hostSync();}catch(e){}setTimeout(sched,60);}).observe(B,{attributes:true,attributeFilter:['class','data-v2tab']});
  W.addEventListener('resize',sched);setInterval(function(){if(!D.hidden){try{render();}catch(e){}sched();}},500);render();
  W.__gbV2P6={okxMsg:okxMsg,bnfMsg:bnfMsg,rec:function(){rRec(true);return RR.st;},liq:function(){return{okx:LQ.okx,bnf:LQ.bnf,n:LQ.n};},trades:function(){return BT.slice();},render:render};
- W.__gbV2P5={state:function(){var L=readL();return{layout:L,off:offs(),scheme:B.classList.contains('colorblind')?'colorblind':B.classList.contains('detach')?'detach':'standard',cat:cur,spans:JSON.parse(JSON.stringify(ST.spans))};},apply:applyLayout,show:show};
+ W.__gbV2P5={state:function(){var L=readL();return{layout:L,off:offs(),scheme:B.classList.contains('floor')?'floor':B.classList.contains('colorblind')?'colorblind':B.classList.contains('detach')?'detach':'standard',cat:cur,spans:JSON.parse(JSON.stringify(ST.spans))};},apply:applyLayout,show:show};
  return true;}
 function go(){if($('v2LiveR')&&$('v2Px')&&$('v2Mx')&&$('v2MxPill')&&$('v2SetMx')&&W.__gbV2Live){if(!start())setTimeout(go,300);}else setTimeout(go,300);}
 setTimeout(go,250);
@@ -7266,4 +7266,14 @@ html body.v2 #v2Call .v2C30 .rw>span.v2Rp b{color:#f4f4f5;font-weight:700;font-v
  function go(){if(busy||Date.now()-last<want()||document.hidden&&Date.now()-last<60000)return;busy=1;last=Date.now();
   fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(x){if(x&&x.v&&typeof x.v==='object'){window.__gbProv=x.v;window.__gbProvMs=x.ms||Date.now();}}).catch(function(){}).then(function(){busy=0;});}
  setInterval(go,1000);go();document.addEventListener('visibilitychange',function(){if(!document.hidden){last=0;go();}});})();
-</script></body></html>
+</script><style>/* t728 (Claude, Dec 18): owner: 'Floor' colour scheme = Colorblind layout with lavender UP and light red DOWN everywhere. Display only. */
+html body.v2.colorblind.floor{--up:#a78bfa;--upT:#a78bfa;--upF:#a78bfa;--dn:#f87171;--dnT:#f87171;--dnF:#f87171;--upSoft:rgba(167,139,250,.14);--g:#a78bfa;--r:#f87171}
+html body.v2.colorblind.floor .v2Tag.last.up{color:#fff}
+html body.v2.colorblind.floor .v2Tag.last.dn{color:#070707}
+html body.v2.colorblind.floor #callTxt.bu{color:#fff}
+html body.v2.colorblind.floor #callTxt.bd{color:#070707}
+html body.v2.colorblind.floor{--v2u:#a78bfa;--v2uT:#a78bfa;--v2uF:#a78bfa;--v2d:#f87171;--v2dT:#f87171;--v2dF:#f87171;--v2uS:rgba(167,139,250,.14)}
+html body.v2.colorblind.floor{--v2dS:rgba(248,113,113,.16)}
+html body.v2.colorblind.floor .v2MxTag.h.dn{color:#070707}
+html body.v2.colorblind.floor{--v2uT:#c4b5fd;--upT:#c4b5fd;--v2dT:#fca5a5;--dnT:#fca5a5}
+</style></body></html>
