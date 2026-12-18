@@ -7407,5 +7407,7 @@ html body.v2 #v2LiveNotes #trkNotes{display:block;width:100%;box-sizing:border-b
 <style>/* t740 (Claude, Dec 18): wide layout side column (Call card, Window Calls) never narrower than 340px (360px on touch screens) */
 html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx{grid-template-columns:minmax(0,3fr) minmax(340px,1fr)!important}
 html.gbTouch body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx{grid-template-columns:minmax(0,3fr) minmax(360px,1fr)!important}
+html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4{grid-template-columns:minmax(0,1fr) repeat(3,minmax(40px,auto));column-gap:8px}
+html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </body></html>
