@@ -6333,7 +6333,7 @@ var G=[
  ['Flip record','How often each lock time’s call switched side later in the window.'],
  ['Call log','Every window: entry, 75¢ / 85¢ scalp, Flip, result. “Won ~” = not confirmed yet.']]],
 ['Test tab',[
- ['Notes','Your notes on this device. The ↔ button makes it half width.'],
+ ['Notes','Your W–L tracker and notes on this device. The ↔ button makes it half width.'],
  ['Risk Management','Log buy-in and cash-out to track session P&L. Set a loss limit and max trades; Undo, and Reset (click twice).'],
  ['Strategies · System · About · Logger','Engine strategies, bot settings and health, the about page, and the price logger.']]],
 ['Header',[
@@ -7398,8 +7398,9 @@ html.gbDeskPhone body.v2 #v2Hdr .v2ib{font-size:0!important;gap:0!important;padd
 html.gbDeskPhone body.v2 #v2Hdr .v2ib svg{width:22px;height:22px}
 html.gbDeskPhone body.v2 :is(.v2TcH,.v2LcH)>button{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
 </style>
-<style>/* t739 (Claude, Dec 18): Notes on Live = just the text box (the W-L tracker and the test tables stay on the Test tab) */
-html body.v2 #v2LiveNotes #testCard>:not(#trkNotes):not(.gbMv):not(.gbRz){display:none!important}
+<style>/* t739 (Claude, Dec 18): Notes on Live = the manual W-L tracker + the text box (the test tables stay on the Test tab) */
+html body.v2 #v2LiveNotes #testCard>:not(#trkNotes):not(#trk):not(.gbMv):not(.gbRz){display:none!important}
+html body.v2 #v2LiveNotes #trk{display:flex;margin-bottom:10px}
 html body.v2 #v2LiveNotes #testCard{padding:2px 0 0!important}
 html body.v2 #v2LiveNotes #trkNotes{display:block;width:100%;box-sizing:border-box;min-height:140px;margin:0}
 </style>
