@@ -5851,7 +5851,7 @@ function pinCols(ph){var col=B.classList.contains('v2MxCol')&&!ph;
   var rr=R.getBoundingClientRect(),gp=12,NC=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),cw=(rr.width-(NC-1)*gp)/NC,m={};
   CELLS.forEach(function(c){if(c.classList.contains('v2Off'))return;var x=c.getBoundingClientRect().left-rr.left;m[c.id]=Math.max(1,Math.min(NC,Math.round(x/(cw+gp))+1));});
   B.classList.add('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);PIN={key:key,m:m};}
- CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k||c._tp)return;var NC2=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),sp=Math.min(NC2,c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2),v=k+' / span '+sp;if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
+ CELLS.forEach(function(c){var k=PIN.m[c.id];if(!k||c._tp)return;var NC2=Math.max(1,(getComputedStyle(R).gridTemplateColumns||'').split(' ').filter(Boolean).length||8),sp=Math.min(NC2,c.classList.contains('v2C6')?6:c.classList.contains('v2C4')?4:2),v=Math.max(1,Math.min(k,NC2-sp+1))+' / span '+sp;/* t740: never start a window past the grid's last column (that made a skinny extra column on some phones) */if(c.style.gridColumn!==v)c.style.gridColumn=v;});}
 function spanAll(ph){ /* t649: on desktop, Whale Tracker matches the Buy vs sell window's height (its list scrolls inside) so the two sit side by side in one row */
  try{var tf=cards.trades,ff=cards.flow,fon=CELL.flow&&!CELL.flow.classList.contains('v2Off')&&CELL.trades&&!CELL.trades.classList.contains('v2Off');
   /* t668: when Testing notes is half width, Whale Tracker goes 4 columns wide at the notes' height so the two fill that row together */
@@ -7403,5 +7403,12 @@ html body.v2 #v2LiveNotes #testCard>:not(#trkNotes):not(#trk):not(.gbMv):not(.gb
 html body.v2 #v2LiveNotes #trk{display:flex;margin-bottom:10px}
 html body.v2 #v2LiveNotes #testCard{padding:2px 0 0!important}
 html body.v2 #v2LiveNotes #trkNotes{display:block;width:100%;box-sizing:border-box;min-height:140px;margin:0}
+</style>
+<style>/* t740 (Claude, Dec 18): wide layout side column (Call card, Window Calls) never narrower than 340px (360px on touch screens) */
+html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx{grid-template-columns:minmax(0,3fr) minmax(340px,1fr)!important}
+html.gbTouch body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx{grid-template-columns:minmax(0,3fr) minmax(360px,1fr)!important}
+html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4{grid-template-columns:minmax(0,1fr) repeat(3,minmax(40px,auto));column-gap:8px}
+html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.v2 .v2HRb .v2HRh2{min-width:0;overflow:hidden}html body.v2 .v2HRb .v2HRh2 small{letter-spacing:-.02em}
 </style>
 </body></html>
