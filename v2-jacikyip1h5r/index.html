@@ -5323,7 +5323,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   return '<div class="nw" title="'+T+'"><span class="lb">Now '+m+' @ '+Math.round(a*100)+'\u00a2</span>'+p.map(function(x){return '<span class="np'+(x[0]!=='Win'&&x[1]>=75?' hi':'')+'"><i>'+x[0]+'</i> <b>'+x[1]+'%</b></span>';}).join('')+'</div>';}catch(e){return '<div class="nw"></div>';}}
  var TRC={w:0};function trendChip(side){try{var S0=W.__gbS,win=S0&&S0.win;if(!win||!(win.ptb>0))return '';if(TRC.w!==win.w){var M=W.mergeRecMap&&W.mergeRecMap(),p=M&&M.get(win.w-900);TRC={w:win.w,p15:p&&p.ptb>0?+p.ptb:null};}
   if(!TRC.p15)return '';var upT=win.ptb>TRC.p15,ag=(side==='UP')!==upT,tip='Last 15 min the price went '+(upT?'up':'down')+'. Real 0:30 calls Dec 2026: against the 15-min trend reached 85\u00a2 64% and won 66%; with it 59% and 63%. Display only, not a rule.';
-  return '<em class="'+(ag?'tr ok':'tr')+'" title="'+tip+'">'+(ag?'\u21ba Against trend':'With trend')+'</em>';}catch(e){return '';}}
+  return '<em class="'+(ag?'tr ok':'tr')+'" title="'+tip+'">'+(ag?'\u21ba Vs trend':'With trend')+'</em>';}catch(e){return '';}}
  var RLC={};function reachTab(k){var c=RLC[k],now=Date.now();if(c&&now-c.t<300000)return c;c={t:now,n:0,b:{}};RLC[k]=c;
   try{var m=W.mergeRecMap&&W.mergeRecMap(),HR=W.__gbBidReach;if(!m||!HR)return c;m.forEach(function(x){if(!x||x.up==null||!x.st)return;var a=x.st[k];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;
    var en=W.__gbEn?W.__gbEn(a):null;if(en==null)return;var mx=HR(x,k,a[0]).mx,won=(a[0]==='UP')===(+x.up===1),bi=0;for(;bi<RCH.length;bi++)if(en<RCH[bi][0])break;if(bi>=RCH.length)return;
@@ -5354,7 +5354,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  /* t719/t726: own rows for the 0:15 and 0:30 calls, shown from their time to the end of the window (the card above moves on to later calls every 30s) */
  [['15','v2C15'],['30','v2C30']].forEach(function(q){var k=q[0],t=+k,c3E=$(q[1]);if(!c3E)return;var x3=stamps[k],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='',lb=k==='15'?'0:15':'0:30';
   if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
-   h3='<div class="hd"><span>'+lb+' call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
+   h3='<div class="hd"><span>'+lb+' <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
     +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
   else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':(function(){try{var S0=W.__gbS,id=S0&&S0.win&&S0.win.w+'-'+k,tr=id&&S0.engTry&&S0.engTry[id];return tr&&Date.now()-tr>2500?'no call':'loading\u2026';}catch(e){return 'no call';}})())+'</span></span></div>';/* t735: never a blank gap in the card */
