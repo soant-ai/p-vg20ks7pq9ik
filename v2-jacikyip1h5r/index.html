@@ -5310,6 +5310,17 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
     Same rules as the 0:30 table: 5c entry band, best bid after the call reaching 75/85/95c, won at settle. A band shows once it has 25+ calls. */
  /* t731 (Claude, Dec 18): trend chip. Real 0:30 calls Dec 2026 (3,848): against the last 15 min (price-to-beat now vs 15 min ago) reached 85c 64.4% / won 65.6%;
     with the trend 58.7% / 63.0%. 6/6 months on Binance May-Oct, 3 of 4 quarters on real asks. Display only. */
+ /* t733 (Claude, Dec 18): "Now" line under the 0:30 pills = reach odds if you get in NOW at the live ask (0:31-2:30).
+    Real engine windows Dec 9-18: the 0:30 call side's ask at 1:00 / 1:30 / 2:00 and how often its bid later reached 75/85/95 (snapshot-based, so slightly conservative) and won.
+    Rows: 5c ask bands from 50c; [n, 75c%, 85c%, 95c%, win%]. Finding: odds follow the price you pay much more than the time you get in. */
+ var LATE={"60":[[230,55,48,46,53],[244,70,64,62,61],[273,77,67,59,58],[287,84,76,68,64],[278,91,79,69,67],[249,null,89,82,80],[218,null,93,86,82],[181,null,null,91,92],[105,null,null,95,92]],"90":[[176,49,44,43,53],[167,71,62,59,58],[174,78,73,66,65],[211,82,77,68,66],[218,88,76,70,68],[220,null,88,77,73],[228,null,93,84,80],[222,null,null,91,88],[193,null,null,94,92]],"120":[[150,49,41,40,54],[135,68,65,61,61],[135,76,67,63,61],[141,84,74,69,67],[173,89,81,71,71],[201,null,89,82,79],[203,null,92,82,75],[197,null,null,87,84],[241,null,null,96,94]]};
+ function nowLine(side,a30){try{var S0=W.__gbS,ws=Math.floor(Date.now()/300000)*300,el=Date.now()/1000-ws;if(el<31||el>150)return '<div class="nw"></div>';
+  var q=W.__gbV2PMQ&&W.__gbV2PMQ(side),a=q&&q.a>0?+q.a:null;if(a==null)return '<div class="nw"><span class="lb">Now</span> <small>waiting for the live ask\u2026</small></div>';
+  var tk=el<75?'60':el<105?'90':'120',bi=Math.floor((a-0.5)/0.05+1e-9),r=bi>=0&&bi<LATE[tk].length?LATE[tk][bi]:null,m=Math.floor(el/60)+':'+('0'+Math.floor(el%60)).slice(-2);
+  if(!r)return '<div class="nw"><span class="lb">Now '+m+'</span> @ '+Math.round(a*100)+'\u00a2 <small>'+(a<0.5?'call side is the underdog now':'too few real calls at this price')+'</small></div>';
+  var T='If you get in now at '+Math.round(a*100)+'\u00a2: real 0:30 calls entered around '+(+tk/60).toString().replace('.5',':30').replace(/^(\d)$/,'$1:00')+' at '+(50+5*bi)+'-'+(55+5*bi)+'\u00a2 ('+r[0]+' windows, Dec 2026). Odds follow the price you pay more than when you get in.',p=[];
+  if(r[1]!=null&&a<0.75)p.push(['75\u00a2',r[1]]);if(r[2]!=null&&a<0.85)p.push(['85\u00a2',r[2]]);if(r[3]!=null&&a<0.95)p.push(['95\u00a2',r[3]]);p.push(['Win',r[4]]);
+  return '<div class="nw" title="'+T+'"><span class="lb">Now '+m+' @ '+Math.round(a*100)+'\u00a2</span>'+p.map(function(x){return '<span class="np'+(x[0]!=='Win'&&x[1]>=75?' hi':'')+'"><i>'+x[0]+'</i> <b>'+x[1]+'%</b></span>';}).join('')+'</div>';}catch(e){return '<div class="nw"></div>';}}
  var TRC={w:0};function trendChip(side){try{var S0=W.__gbS,win=S0&&S0.win;if(!win||!(win.ptb>0))return '';if(TRC.w!==win.w){var M=W.mergeRecMap&&W.mergeRecMap(),p=M&&M.get(win.w-900);TRC={w:win.w,p15:p&&p.ptb>0?+p.ptb:null};}
   if(!TRC.p15)return '';var upT=win.ptb>TRC.p15,ag=(side==='UP')!==upT,tip='Last 15 min the price went '+(upT?'up':'down')+'. Real 0:30 calls Dec 2026: against the 15-min trend reached 85\u00a2 64% and won 66%; with it 59% and 63%. Display only, not a rule.';
   return '<em class="'+(ag?'tr ok':'tr')+'" title="'+tip+'">'+(ag?'\u21ba Against trend':'With trend')+'</em>';}catch(e){return '';}}
@@ -5344,7 +5355,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  [['15','v2C15'],['30','v2C30']].forEach(function(q){var k=q[0],t=+k,c3E=$(q[1]);if(!c3E)return;var x3=stamps[k],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='',lb=k==='15'?'0:15':'0:30';
   if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
    h3='<div class="hd"><span>'+lb+' call <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
-    +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>';}
+    +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
  cCall.classList.toggle('offChecks',!!o.checks);
@@ -7303,4 +7314,14 @@ html body.v2 #v2Call .v2C30 .hd>em.tr+em{margin-left:5px}
   var h='<i></i>'+lb+' <small>'+b.toFixed(1)+' bps</small>'+(best?' \u2713':'');if(el.innerHTML!==h)el.innerHTML=h;el.className=c+(best?' best':'');el.hidden=false;
   el.title='Market state: typical close-vs-price-to-beat gap over the last hour = '+b.toFixed(1)+' bps (Calm < 8, Medium 8-12, Choppy 12+).'+(best?' Weekday + calm: where following the 0:30 call (pill 75%+) did best on real Dec data, about 90%+ of sell goals hit.':c==='chop'?' Choppy: sell goals still hit about 86% in choppy hours on real Dec data, so this is information, not a stop sign.':'');}
  setInterval(upd,20000);setTimeout(upd,3000);D.addEventListener('visibilitychange',function(){if(!D.hidden)setTimeout(upd,500);});})();
-</script></body></html>
+</script><style>/* t733: Now line */
+html body.v2 #v2Call #v2C30.v2C30{height:80px}
+#v2Call>.v2LcB{height:364px!important;max-height:364px!important}
+html body.v2 #v2Call .v2C30 .nw{display:flex;align-items:center;gap:6px;margin-top:6px;height:16px;font:600 10.5px/1 Inter,sans-serif;color:#8b8b94;white-space:nowrap;overflow:hidden;cursor:help}
+html body.v2 #v2Call .v2C30 .nw .lb{color:#d4d4d8}
+html body.v2 #v2Call .v2C30 .nw .np i{font-style:normal;color:#71717a}
+html body.v2 #v2Call .v2C30 .nw .np b{color:#a1a1aa}
+html body.v2 #v2Call .v2C30 .nw .np.hi b{color:var(--v2uT)}
+html body.v2 #v2Call .v2C30 .nw small{color:#71717a;font-weight:500}
+</style>
+</body></html>
