@@ -1810,7 +1810,7 @@ async function liveLoad(){try{const j=await srvJson(SRV_PAGES,'live.json');await
 async function applyLive(j){if(!j||!(await verifyStamp(j)))return false;if(S.live&&(j.updatedMs||0)<(S.live.updatedMs||0)&&j.w===S.live.w)return false;S.live=j;return true;}
 // owner t390u: ntfy removed. Live locks come from the runner's 'live' branch (one file per window+lock, so raw never serves a stale copy) + live.json every 30s
 const LIVE_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/live/s/';
-async function liveLockPoll(){const R=S.lastR;if(!R||!R.W)return;const W=R.W,el=R.el,lts=(S.live&&S.live.lockTimes)||[15,45,90,150,195,240];S.lkTry=S.lkTry||{};
+async function liveLockPoll(){const R=S.lastR;if(!R||!R.W)return;if(!S.live||Date.now()-(S.live.updatedMs||0)>3600e3)return;/* t734: old runner retired Dec 2; stop ~50 404 requests a window */const W=R.W,el=R.el,lts=(S.live&&S.live.lockTimes)||[15,45,90,150,195,240];S.lkTry=S.lkTry||{};
  for(const lt of lts){if(el<+lt+2||el>+lt+90)continue;if(S.live&&S.live.w===W&&S.live.locks&&S.live.locks[String(lt)])continue;const id=W+'-'+lt;S.lkN=S.lkN||{};if(S.lkTry[id]&&Date.now()-S.lkTry[id]<((S.lkN[id]||0)<3?3000:15000))continue;S.lkTry[id]=Date.now();S.lkN[id]=(S.lkN[id]||0)+1;/* t714: 3 quick tries, then every 15s (missing files were re-requested every 3s for 90s) */
   try{const r=await fetch(LIVE_RAW+id+'.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(r.ok)await applyLive(await r.json());}catch(e){}}}
 // ---------- Binance (oracle gap: Binance spot vs Chainlink) ----------
@@ -5292,7 +5292,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  var s15=mx&&mx.s15&&mx.s15.side,s1m=mx&&mx.s1m&&mx.s1m.side,agree=mx&&mx.agree;
  var win=S&&S.win,okW=win&&(win.w==null||Math.abs((+win.w>1e11?Math.floor(+win.w/1000):+win.w)-ws)<3),stamps=(okW&&win.stamps)||{};
  /* risk from the 0:30 market-condition badge (#volLn) */
- var vt=txt($('volLn')),vm=vt.match(/(CALM|MEDIUM|CHOPPY)\s+(\d+(?:\.\d+)?)\s*bps/i),bps=vm?+vm[2]:null,lvl=vm?vm[1].toLowerCase():null;
+ var vt=txt($('volLn')),vm=vt.match(/(CALM|MEDIUM|CHOPPY)\s+(\d+(?:\.\d+)?)\s*bps/i),bps=vm?+vm[2]:null,lvl=vm?vm[1].toLowerCase():null;/* t734: same reading as the header badge (recalibrated Dec: calm <8, medium 8-12, choppy 12+) */var MK=W.__gbMkt;if(MK&&Date.now()-MK.t<90000){bps=MK.bps;lvl=MK.c==='calm'?'calm':MK.c==='med'?'medium':'choppy';}else if(bps!=null)lvl=bps<8?'calm':bps<12?'medium':'choppy';
  /* the most recent fired lock this window (else the next one) */
  var fired=LKS().filter(function(t){return t<=el;}),curL=fired.length?fired[fired.length-1]:LKS()[0],curR=recOf(curL);
  /* t717 (Claude, Dec 16): 0:30 call card. DISPLAY ONLY (the call, locks, sim, records and engine are unchanged).
@@ -5346,10 +5346,10 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   cl6=sd6?(lk6?'LOCK ':'LEAN ')+sd6+(pc6?' '+pc6+'%':''):ct.split(' \u00b7 ')[0];}
  if($('v2CL').textContent!==cl6)$('v2CL').textContent=cl6;
  $('v2CRt').innerHTML='Risk \u00b7 <b>'+(bps!=null?Math.round(bps)+' bps':'\u2014')+'</b> \u00b7 '+(lvl||'not enough data');
- var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/40*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<20?'#22c55e':bps<28?'#eab308':'#ef4444';
+ var rb=$('v2CRb');rb.style.width=(bps!=null?Math.min(100,bps/20*100):0).toFixed(1)+'%';rb.style.background=bps==null?'#3f3f46':bps<8?'#22c55e':bps<12?'#eab308':'#ef4444';
  var mxP=mx&&mx.pill,fullA=!!(mxP&&mxP.st===4&&side&&mxP.side===(side==='UP'?1:-1));/* t628: full Agree (side colour) on the call's side only */
  var cf=null;try{cf=side&&W.__gbLean&&W.__gbLean.chance?W.__gbLean.chance(side):null;}catch(e){}var cfT=side?'Confidence '+(cf!=null?Math.round(cf*100)+'%':'\u2014'):'Confidence';
- var ck=[['Risk calm',bps!=null&&bps<20],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
+ var ck=[['Calm mkt',bps!=null&&bps<8],['MACD agree',fullA],[cfT,cf!=null&&cf>=0.79]];/* t641: live calibrated chance the called side wins at settle (same model as the Leaning subtitle); \u2713 at 79%+ */
  var ch=ck.map(function(c){if(c[1]==='warn')return '<span class="warn" title="'+SPLIT_TIP+'">'+c[0]+'</span>';return '<span class="'+(c[1]?'ok':'')+'"'+(c[0]==='Models agree'?' title="'+SPLIT_TIP+'"':'')+'>'+(c[1]?'\u2713 ':'')+c[0]+'</span>';}).join('');var ckE=$('v2Ck');if(ckE.innerHTML!==ch)ckE.innerHTML=ch;
  /* t719/t726: own rows for the 0:15 and 0:30 calls, shown from their time to the end of the window (the card above moves on to later calls every 30s) */
  [['15','v2C15'],['30','v2C30']].forEach(function(q){var k=q[0],t=+k,c3E=$(q[1]);if(!c3E)return;var x3=stamps[k],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='',lb=k==='15'?'0:15':'0:30';
@@ -6150,7 +6150,7 @@ var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWA
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
  ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
-var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Risk calm \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
+var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Calm mkt \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
 function row(r){return '<div class="v2S5R"><div class="nm"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></div>'+sw(r[0],r[1])+'</div>';}
 function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$('v2S5'))return !!$('v2S5');
@@ -7310,7 +7310,7 @@ html body.v2 #v2Call .v2C30 .hd>em.tr+em{margin-left:5px}
 (function(){var W=window,D=document;function med(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;}
  function upd(){var el=D.getElementById('v2Mkt');if(!el||!W.mergeRecMap)return;var M;try{M=W.mergeRecMap();}catch(e){return;}var now=Math.floor(Date.now()/1000),w0=Math.floor(now/300)*300,v=[];
   for(var k=2;k<=13;k++){var x=M.get(w0-300*k);if(x&&x.fin>0&&x.ptb>0)v.push(Math.abs(x.fin/x.ptb-1)*1e4);}
-  if(v.length<8){el.hidden=true;return;}var b=med(v),c=b<8?'calm':b<12?'med':'chop',lb=c==='calm'?'Calm':c==='med'?'Medium':'Choppy',dw=new Date().getUTCDay(),wk=dw>=1&&dw<=5,best=c==='calm'&&wk;
+  if(v.length<8){el.hidden=true;W.__gbMkt=null;return;}var b=med(v),c=b<8?'calm':b<12?'med':'chop',lb=c==='calm'?'Calm':c==='med'?'Medium':'Choppy',dw=new Date().getUTCDay(),wk=dw>=1&&dw<=5,best=c==='calm'&&wk;W.__gbMkt={bps:b,c:c,lb:lb,best:best,t:Date.now()};
   var h='<i></i>'+lb+' <small>'+b.toFixed(1)+' bps</small>'+(best?' \u2713':'');if(el.innerHTML!==h)el.innerHTML=h;el.className=c+(best?' best':'');el.hidden=false;
   el.title='Market state: typical close-vs-price-to-beat gap over the last hour = '+b.toFixed(1)+' bps (Calm < 8, Medium 8-12, Choppy 12+).'+(best?' Weekday + calm: where following the 0:30 call (pill 75%+) did best on real Dec data, about 90%+ of sell goals hit.':c==='chop'?' Choppy: sell goals still hit about 86% in choppy hours on real Dec data, so this is information, not a stop sign.':'');}
  setInterval(upd,20000);setTimeout(upd,3000);D.addEventListener('visibilitychange',function(){if(!D.hidden)setTimeout(upd,500);});})();
