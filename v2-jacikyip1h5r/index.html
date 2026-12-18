@@ -5360,7 +5360,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
    h3='<div class="hd"><span>'+lb+' <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
     +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
-  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':(function(){try{var S0=W.__gbS,id=S0&&S0.win&&S0.win.w+'-'+k,tr=id&&S0.engTry&&S0.engTry[id];return tr&&Date.now()-tr>2500?'no call':'loading\u2026';}catch(e){return 'no call';}})())+'</span></span></div>';/* t735: never a blank gap in the card */
+  else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':el>t+20?'no call':'loading\u2026')+'</span></span></div>';/* t735: never a blank gap in the card */
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
  cCall.classList.toggle('offChecks',!!o.checks);
  ST.call={side:side,ask:ask,bps:bps,lvl:lvl,checks:ck.map(function(c){return[c[0],c[1]];}),curLock:curL,callTxt:ct};
@@ -7366,7 +7366,7 @@ html body.v2 #v2Call .v2CR{display:none}
 html body.v2 #v2Call .v2CM{display:flex;align-items:baseline;gap:8px}
 html body.v2 #v2Call .v2PMc{position:relative}
 html body.v2 #v2Call .v2PM,html body.v2 #v2Call .v2PMc{height:auto!important;min-height:0!important}
-html body.v2 #v2Call .v2PMc>small{position:absolute;right:10px;top:0;bottom:0;display:flex!important;align-items:center;margin:0!important;font-size:10px;color:#71717a;pointer-events:none}
+html body.v2 #v2Call .v2PMc>small{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:auto!important;line-height:1!important;margin:0!important;font-size:10px;color:#71717a;pointer-events:none}
 html body.v2 #v2Call .v2PMb{padding-right:56px!important;justify-content:flex-start!important}
 html body.v2 #v2Call .v2CL{display:inline-block;margin:8px 0 2px;padding:3px 8px;border-radius:6px;font:700 11px/1.2 Inter,sans-serif;background:#17171b;border:1px solid #26262c;color:#e4e4e7;letter-spacing:.02em}
 html body.v2 #v2Call .v2Ck{margin-top:6px;flex-wrap:nowrap;overflow:hidden}
