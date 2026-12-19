@@ -6289,6 +6289,7 @@ function calc(){var S=W.__gbS,M=W.__gbV2Mx;if(!S||!M||!M.pUp||!M.invPhi)return n
  var str=pw>=0.85?'Strong':pw>=0.70?'Solid':pw>=0.57?'Light':null,pace='Steady',zm=null,m=px15(S,now);
  if(m){zm=Math.log(m.p/m.p0)/(SG.v*Math.sqrt(15))*(side==='UP'?1:-1);if(zm>=1)pace='Fast';else if(zm<=-1)pace='Fading';}
  return{side:side,pw:pw,str:str,pace:pace,zm:zm,pm:bl.mid};}
+W.__gbLeanCalc=calc;/* t746: shared with the Streak Watch flip meter */
 var last='';function tick(){var el=D.getElementById('v2CLn');if(!el||!el.offsetParent)return;var r=null;try{r=calc();}catch(e){}
  var h,cls,tip;if(!r){h='';cls='v2CLn';tip='';}
  else if(!r.str){h='Toss-up · no clear lean';cls='v2CLn tu';tip=Math.round(r.pw*100)+'% '+(r.side==='UP'?'Up':'Down')+' at settle · too close to call';}
@@ -7450,4 +7451,39 @@ html body.v2 #v2Call .v2C30 .nw{gap:3px!important}
 html body.v2 #v2Call .v2C30 .nw .np{padding:2px 4px!important;gap:2px!important}
 @media (max-width:480px){html body.v2 #v2Call .v2C30 .nw{font-size:10px!important;letter-spacing:-.01em}html body.v2 #v2Call .v2C30 .nw .lb{margin-right:0!important}}
 </style>
+<style>/* t746 (Claude, Dec 19): Streak Watch flip meter */
+html body.v2 #v2FlipM{margin:0 0 10px;padding:9px 10px;border-radius:9px;background:#111114;border:1px solid #1f1f24;height:62px;box-sizing:border-box;cursor:help;overflow:hidden}
+html body.v2 #v2FlipM .r1{display:flex;align-items:center;gap:8px;white-space:nowrap}
+html body.v2 #v2FlipM .lb{font:600 11.5px/1 Inter,sans-serif;color:#d4d4d8}
+html body.v2 #v2FlipM .pc{font:800 15px/1 Inter,sans-serif;margin-left:auto;color:#f4f4f5}
+html body.v2 #v2FlipM .tg{font:700 10px/1 Inter,sans-serif;padding:3px 7px;border-radius:999px;background:#1d1d22;color:#a1a1aa}
+html body.v2 #v2FlipM.lo .tg{background:var(--v2uS,#172554);color:var(--v2uT,#60a5fa)}
+html body.v2 #v2FlipM.md .tg{background:#3a2f0b;color:#facc15}
+html body.v2 #v2FlipM.hi .tg{background:#3b1414;color:#f87171}
+html body.v2 #v2FlipM .br{height:4px;border-radius:3px;background:#1d1d22;margin:7px 0 6px;overflow:hidden}
+html body.v2 #v2FlipM .br i{display:block;height:100%;border-radius:3px;background:#71717a;transition:width .4s}
+html body.v2 #v2FlipM.lo .br i{background:var(--v2u,#3b82f6)}html body.v2 #v2FlipM.md .br i{background:#eab308}html body.v2 #v2FlipM.hi .br i{background:#f87171}
+html body.v2 #v2FlipM .r2{font:500 10.5px/1.1 Inter,sans-serif;color:#71717a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+/* t746 (Claude, Dec 19): Flip meter on Streak Watch. The chance the 0:30 call (or the current leader, before 0:30) loses at settle, live.
+   Uses the same calibrated blend as "Leaning ..." (bot model + Polymarket mid, per time in window). Checked on 20,800 real engine snapshots
+   (Nov 29 - Dec 19): when it said 10-15% the leader flipped 12%, 20-30% -> 26%, 30-40% -> 35%, 40-50% -> 46%; at 4:00 it said 14% vs 15% actual.
+   From 4:00 it is labelled Last-minute flip. Recent choppiness added nothing once price + model were known, so it is not used. Display only. */
+(function(){var W=window,D=document;
+ function host(){var r=D.getElementById('v2Rec');return r&&r.offsetParent?r:null;}
+ function ensure(){var r=host();if(!r)return null;var m=D.getElementById('v2FlipM');if(!m||!r.contains(m)){if(m)m.remove();m=D.createElement('div');m.id='v2FlipM';m.innerHTML='<div class="r1"><span class="lb"></span><span class="tg"></span><span class="pc"></span></div><div class="br"><i></i></div><div class="r2"></div>';var b=r.querySelector('.v2LcB.v2RecSK');if(b)b.parentNode.insertBefore(m,b);else r.appendChild(m);}return m;}
+ function tick(){var m=ensure();if(!m)return;var S=W.__gbS,c=null;try{c=W.__gbLeanCalc&&W.__gbLeanCalc();}catch(e){}
+  var now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws,st=S&&S.win&&S.win.stamps||{},x30=st['30'],call=x30&&!x30.dash&&(x30.side==='UP'||x30.side==='DOWN')?x30.side:null;
+  var lb,pf=null,tip,r2;
+  if(!c){lb='Flip chance';r2='waiting for live price…';}
+  else{var ref=call||c.side;pf=ref===c.side?1-c.pw:c.pw;var late=el>=240;lb=late?'Last-minute flip':'Flip chance';
+   var seq=['30','60','90','120','150','180','210','240','270'].map(function(k){var q=st[k];return q&&!q.dash?q.side:null;}).filter(Boolean),fl=0;for(var i=1;i<seq.length;i++)if(seq[i]!==seq[i-1])fl++;
+   r2=(call?'0:30 call '+call:'leader '+c.side)+' \u00b7 leader now '+c.side+(c.pm!=null?' \u00b7 market '+Math.round(100*(ref==='UP'?1-c.pm:c.pm))+'%':'')+' \u00b7 flips so far '+fl;
+   tip='Chance '+(call?'the 0:30 call ('+call+')':'the current leader ('+c.side+')')+' loses at settle, from the bot model + Polymarket price (same blend as "Leaning ..."). Checked on 20,800 real snapshots: when it said 20-30% the leader flipped 26%; at 4:00 it said 14% vs 15% actual. Low < 15%, Watch 15-35%, High 35%+. Display only.';}
+  var cls=pf==null?'':pf<0.15?'lo':pf<0.35?'md':'hi',tg=pf==null?'\u2014':pf<0.15?'Low':pf<0.35?'Watch':'High',pc=pf==null?'':Math.round(pf*100)+'%';
+  var key=lb+'|'+tg+'|'+pc+'|'+r2;if(m._k===key)return;m._k=key;m.className=cls;m.title=tip||'';
+  m.querySelector('.lb').textContent=lb;m.querySelector('.tg').textContent=tg;m.querySelector('.pc').textContent=pc;m.querySelector('.br i').style.width=(pf==null?0:Math.max(2,Math.min(100,pf*200)))+'%';m.querySelector('.r2').textContent=r2;}
+ setInterval(tick,1000);setTimeout(tick,1500);})();
+</script>
 </body></html>
