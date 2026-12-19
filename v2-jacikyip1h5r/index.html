@@ -2966,7 +2966,7 @@ function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must
  if(!cur){delete x.w;delete x.k;delete x.ems;x.src='engine';win.stamps[k]=x;fzStamp(win,k);S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;}else S.engOk[win.w+'-'+k]=1;}
 // t393s: silent data-only stream (ntfy SSE, no alerts: the engine posts min-priority JSON, Firebase off; this page is the only subscriber). If it drops the 1s GitHub stamp check below takes over.
 const sseOk=()=>S.sseEs&&S.sseEs.readyState===1&&Date.now()-(S.sseT||0)<75000;
-function sseConnect(topic){if(!topic||S.sseTopic===topic)return;S.sseTopic=topic;
+function sseConnect(topic){return;/* t749 (Claude, Dec 19): ntfy fully removed (owner). Stamps come from the 1s eng-branch check. */if(!topic||S.sseTopic===topic)return;S.sseTopic=topic;
  try{const es=new EventSource('https://ntfy.sh/'+encodeURIComponent(topic)+'/sse');S.sseEs=es;S.sseLat=S.sseLat||[];
   es.addEventListener('open',()=>{S.sseT=Date.now();});es.addEventListener('keepalive',()=>{S.sseT=Date.now();});
   es.addEventListener('message',ev=>{const rx=Date.now();S.sseT=rx;try{const env=JSON.parse(ev.data),x=JSON.parse(env.message);if(x&&(x.k&&x.w||x.bot||x.strat))S.engLastMs=rx;if(x&&x.bot&&x.tr){pvLive(x);return;}if(x&&x.strat){(S.stratLive=S.stratLive||[]).push(x);if(S.stratLive.length>20)S.stratLive.shift();try{renderStrats();}catch(e){}return;}if(!x||!x.k||!x.side)return;const win=S.win;if(!win||x.w!==win.w)return;
