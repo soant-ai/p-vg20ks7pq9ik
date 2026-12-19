@@ -1205,7 +1205,17 @@ function emaSeries(L){const out=EMA_N.map(()=>[]),E=EMA_N.map(()=>null);for(cons
 function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-1000)),p=px>0?px:last.close;
   const e=S.map((s,j)=>{const v=s[s.length-1].value,a=2/(EMA_N[j]+1);return v+a*(p-v);}),up=e.every((v,j)=>!j||e[j-1]>v),dn=e.every((v,j)=>!j||e[j-1]<v);
   return{e,stack:up?1:dn?-1:0,ab:e.reduce((a,v)=>a+(p>v?1:-1),0),p};}catch(e){return null;}}
-window.__gbEma=emaBot;window.__gbEmaData=function(){try{const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl)};}catch(e){return null;}};
+window.__gbEma=emaBot;
+/* t751 (Claude, Dec 19): optional 15s candles for the chart's EMA ribbon (Settings > Chart > "EMAs on 15s candles"). Built from Binance 1s klines:
+   ~1,000 x 15s bars (about 4 hours) on first use, then topped up every 5s. Display only: Live status and the shadow side model stay on the tested 1m EMAs. */
+const E15={m:new Map(),seedT:0,busy:0,last:0};
+function e15Put(j){for(const x of j){const b=Math.floor(x[0]/15000)*15;E15.m.set(b,{time:b,close:+x[4]});if(x[0]>E15.last)E15.last=x[0];}if(E15.m.size>1200){const ks=[...E15.m.keys()].sort((a,b)=>a-b);for(let i=0;i<E15.m.size-1100;i++)E15.m.delete(ks[i]);}}
+async function e15Sync(){if(E15.busy)return;E15.busy=1;try{const now=Date.now();let st=E15.last&&now-E15.last<3600e3?E15.last+1000:now-15000*1050;for(let g=0;g<20&&st<now-1000;g++){const j=await bnKl('symbol=BTCUSDT&interval=1s&limit=1000&startTime='+st);if(!Array.isArray(j)||!j.length)break;e15Put(j);st=j[j.length-1][0]+1000;if(j.length<1000)break;}E15.seedT=now;}catch(e){}E15.busy=0;}
+function e15On(){try{const o=JSON.parse(localStorage.getItem('gb2.settings')||'{}');return !(o.off&&o.off.ema15);}catch(e){return false;}}
+try{if(!localStorage.getItem('gb.ema15Mig')){const mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.ema15=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.ema15Mig','1');}}catch(e){}
+setInterval(()=>{if(e15On()&&!document.hidden)e15Sync();},5000);
+window.__gbEmaData=function(){try{if(e15On()){const L=[...E15.m.values()].sort((a,b)=>a.time-b.time);if(L.length<160||Date.now()/1000-L[L.length-1].time>60)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl),tf:15};}
+  const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl),tf:60};}catch(e){return null;}};
 // Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
 function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
   return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
@@ -4842,8 +4852,8 @@ var EMS=null,emaK='',emaCol=null;
 function EMA_STY(grey){return grey?[['#f4f4f5',2,0],['rgba(212,212,216,.35)',1,0],['#b4b4bc',2,0],['rgba(147,147,156,.35)',1,0],['rgba(113,113,122,.35)',1,2],['#8b8b94',2,0]]
  :[['#ff5a5a',2,0],['rgba(255,159,67,.35)',1,0],['#ffd93d',2,0],['rgba(74,222,128,.35)',1,0],['rgba(56,189,248,.35)',1,0],['#a855f7',2,0]];}
 function emaDraw(a){if(!EMS)return;var ED=W.__gbEmaData&&W.__gbEmaData();if(!a.length||!ED){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
- var cl=ED.cl,S=ED.S,t0=a[0].t,tl=a[a.length-1].t,st=Math.max(60,tf),px=a[a.length-1].c;
- var key=tf+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
+ var cl=ED.cl,S=ED.S,t0=a[0].t,tl=a[a.length-1].t,st=Math.max(ED.tf||60,tf),px=a[a.length-1].c;
+ var key=tf+'|'+(ED.tf||60)+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
  S.forEach(function(sr,j){var al=2/(ED.N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
   if(full){var d=sr.filter(function(q){return q.time>=t0&&q.time<tl&&q.time%st===0;});d.push(live);EMS[j].setData(d);}else EMS[j].update(live);});}
 function lineOpt(c,st){return{color:c,lineWidth:1,lineStyle:st,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null;}};}
@@ -6180,7 +6190,7 @@ function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.quer
 var PRF2=/[?&]prof=1/.test(location.search),PR2={};W.__profV2=function(){return Object.keys(PR2).map(function(k){return [k,Math.round(PR2[k])];}).sort(function(a,b){return b[1]-a[1];});};function p2(k,f){if(!PRF2)return f();var t=performance.now();try{return f();}finally{PR2[k]=(PR2[k]||0)+performance.now()-t;}}function render(){try{p2('rLiveStk',rLiveStk);}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{p2(k,RND[k]);}catch(e){}}try{p2('rRec',rRec);}catch(e){}}
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
-var CH=[['vol','Volume strip','Volume bars under the price chart'],['emas','EMA ribbon','Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150 on 1-minute candles'],['emacol','Colored EMAs','Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet (off = greys)'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
+var CH=[['vol','Volume strip','Volume bars under the price chart'],['emas','EMA ribbon','Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150 on 1-minute candles'],['ema15','EMAs on 15s candles','Ribbon on 15-second candles instead of 1-minute (chart only; Live status and the bot keep the tested 1-minute EMAs)'],['emacol','Colored EMAs','Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet (off = greys)'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
  ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
