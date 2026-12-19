@@ -7513,7 +7513,7 @@ html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-to
    Hit times (5s paths, 201 calls): median 1:50, 25% 1:10, 75% 2:55. "Last 20 like this" was tested and dropped (no signal). Display only. */
 (function(){var W=window,D=document;
  var CLK=[[90,69],[120,63],[150,57],[180,52],[210,47],[240,43]];
- var DIP={90:[85,78,69,47],120:[85,80,75,47],150:[85,85,78,45]};
+ var DIP={90:[85,78,69,53,45,34],120:[85,80,75,61,47,31],150:[85,85,78,71,51,26]};
  var M={w:0,lo:null,hit:null,vd:''};
  function mm(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
  function ensure(){var c=D.getElementById('v2C30');if(!c||!c.offsetParent)return null;var m=D.getElementById('v2MC');if(!m||m.previousElementSibling!==c){if(m)m.remove();m=D.createElement('div');m.id='v2MC';c.parentNode.insertBefore(m,c.nextSibling);}return m;}
@@ -7521,7 +7521,7 @@ html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-to
   if(!r&&L0&&a<0.95)for(var d=1;d<4&&!r;d++)r=L0[bi-d]||L0[bi+d]||null;return r||null;}
  function tick(){var m=ensure();if(!m)return;var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws,st=S&&S.win&&S.win.stamps||{},x=st['30'];
   var side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,en=x&&x.mf&&x.mf.a!=null?+x.mf.a:null;
-  if(M.w!==ws)M={w:ws,lo:null,hit:null,vd:''};
+  if(M.w!==ws){M={w:ws,lo:null,hit:null,vd:''};if(side)['30','60','90','120','150','180','210','240','270'].forEach(function(k){var y=st[k],lx=y&&y.lx,v=lx&&(side==='UP'?lx.bU:lx.bD);if(v!=null&&+k<=el){if(M.lo==null||v<M.lo)M.lo=+v;if(M.hit==null&&v>=0.85)M.hit=+k;}});}
   var q=side&&W.__gbV2PMQ?W.__gbV2PMQ(side):null,a=q&&q.a>0?+q.a:null,b=q&&q.b>0?+q.b:null;
   var cls='',vd,h='';
   if(!side||el<30){vd=el<30?'Waiting for 0:30':'No call';cls='';
@@ -7535,10 +7535,10 @@ html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-to
    else{var pct=CLK[0][1];for(var i=0;i<CLK.length;i++)if(el>=CLK[i][0])pct=CLK[i][1];
     if(el<110){cl='On pace';cc='ok';cs='Usually hits 85¢ by ~1:50';}else if(el<175){cl='Behind pace';cc='wn';cs=pct+'% still hit 85¢ from here';}else{cl='Late';cc='bd';cs=pct+'% still hit 85¢ from here';}}
    var dl,dc,ds;if(M.hit!=null){dl='—';dc='';ds='Goal already hit';}else if(en==null||M.lo==null){dl='—';dc='';ds='waiting for live bid…';}
-   else{var dp=Math.max(0,Math.round((en-M.lo)*100)),k=el<105?90:el<135?120:150,tb=DIP[k],bi=dp<=2?0:dp<=7?1:dp<=14?2:3;
-    dl=['No dip','Normal dip','Bigger dip','Deep dip'][bi]+' · '+dp+'¢';dc=['ok','ok','wn','bd'][bi];ds=tb[bi]+'% still hit 85¢';}
+   else{var dp=Math.max(0,Math.round((en-M.lo)*100)),k=el<105?90:el<135?120:150,tb=DIP[k],bi=dp<=2?0:dp<=7?1:dp<=14?2:dp<=24?3:dp<=34?4:5;
+    dl=['No dip','Normal dip','Bigger dip','Deep dip','Deep dip','Very deep'][bi]+' · '+dp+'¢';dc=['ok','ok','wn','bd','bd','bd'][bi];ds=tb[bi]+'% still hit 85¢';}
    h='<div class="g"><div class="c '+cc+'" title="Not at 85¢ yet by 1:30: 69% still get there, 2:00 63%, 2:30 57%, 3:00 52%, 3:30 47%, 4:00 43%. Half of hits come by 1:50. Real 0:30 calls entered 55-80¢ (2,050)."><i>Target clock</i><b>'+cl+'</b><s>'+cs+'</s></div>'
-    +'<div class="c '+dc+'" title="How far the bid has dropped below your 0:30 entry so far. Still under 85¢: dip 0-2¢ 85% still hit 85¢, 3-7¢ ~80%, 8-14¢ ~75%, 15¢+ ~46%. Real 0:30 calls entered 55-80¢ (2,050)."><i>Dip guide</i><b>'+dl+'</b><s>'+ds+'</s></div></div>'
+    +'<div class="c '+dc+'" title="How far the bid has dropped below your 0:30 entry so far. Still under 85¢: dip 0-2¢ 85% still hit 85¢, 3-7¢ ~80%, 8-14¢ ~75%, 15-24¢ ~60%, 25-34¢ ~48%, 35¢+ ~30%. Real 0:30 calls entered 55-80¢ (2,050)."><i>Dip guide</i><b>'+dl+'</b><s>'+ds+'</s></div></div>'
     +'<div class="s">0:30 '+side+(en!=null?' @ '+Math.round(en*100)+'¢':'')+(a!=null?' · now '+Math.round(a*100)+'¢':'')+(r?' · 75¢ '+(g75!=null?g75+'%':'—')+' · 85¢ '+(g85!=null?g85+'%':'—')+' · Win '+r[4]+'%':'')+'</div>';}
   var full=cls+(side==='UP'?' up':'');var key=full+'|'+vd+'|'+h;if(m._k===key)return;m._k=key;
   var was=M.vd;M.vd=vd;var pulse=(cls==='tk'||cls==='st')&&was&&was.indexOf('ake')<0&&was!=='';
