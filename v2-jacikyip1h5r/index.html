@@ -1187,9 +1187,9 @@ if(typeof module!=='undefined')module.exports={vwbSeries};
 // promotes that rule on real asks. Nothing here writes a call, lock, stamp side or sim trade.
 // Binance kline store for the bands: 1m (bot, fixed 100 × 2) and 5m (chart 5m volume). Fed by REST (limit 300) + the shared MACDHUB kline socket.
 const VWBK={60:new Map(),300:new Map(),seedT:0,busy:0};
-function vwbPut(tf,t,o,h,l,c,v){const M=VWBK[tf];if(!M||!(c>0)||!(t>0))return;M.set(t,{time:t,open:o,high:h,low:l,close:c,volume:v});if(M.size>420){const ks=[...M.keys()].sort((a,b)=>a-b);for(let i=0;i<M.size-400;i++)M.delete(ks[i]);}}
+function vwbPut(tf,t,o,h,l,c,v){const M=VWBK[tf];if(!M||!(c>0)||!(t>0))return;M.set(t,{time:t,open:o,high:h,low:l,close:c,volume:v});if(M.size>1100){const ks=[...M.keys()].sort((a,b)=>a-b);for(let i=0;i<M.size-1050;i++)M.delete(ks[i]);}}
 function vwbKline(k){try{const tf={'1m':60,'5m':300}[k.i];if(tf)vwbPut(tf,k.t/1000,+k.o,+k.h,+k.l,+k.c,+k.v);}catch(e){}}
-async function vwbSeed(){if(VWBK.busy)return;VWBK.busy=1;try{for(const[tf,iv]of[[60,'1m'],[300,'5m']]){const j=await bnKl('symbol=BTCUSDT&interval='+iv+'&limit=300');if(Array.isArray(j))for(const x of j)vwbPut(tf,Math.floor(x[0]/1000),+x[1],+x[2],+x[3],+x[4],+x[5]);}VWBK.seedT=Date.now();}catch(e){}VWBK.busy=0;}
+async function vwbSeed(){if(VWBK.busy)return;VWBK.busy=1;try{for(const[tf,iv]of[[60,'1m'],[300,'5m']]){const j=await bnKl('symbol=BTCUSDT&interval='+iv+'&limit='+(tf===60?1000:300));/* t750: 1000 x 1m so EMA 150 is fully warmed up */if(Array.isArray(j))for(const x of j)vwbPut(tf,Math.floor(x[0]/1000),+x[1],+x[2],+x[3],+x[4],+x[5]);}VWBK.seedT=Date.now();}catch(e){}VWBK.busy=0;}
 function vwbList(tf){const M=VWBK[tf];return M?[...M.values()].sort((a,b)=>a.time-b.time):[];}
 try{setTimeout(vwbSeed,1500);setInterval(()=>{const L=vwbList(60),last=L[L.length-1];if(Date.now()-VWBK.seedT>600000||!last||Date.now()/1000-last.time>180)vwbSeed();},60000);}catch(e){}
 // Part B: position of price in the 1-minute bands (100, ×2, no smoothing), independent of the chart toggle/settings
@@ -1202,10 +1202,10 @@ function vwbBot(px){try{if(!(px>0)||!window.VWB)return null;const L=vwbList(60);
 // stacked AGAINST = ~1 pt more. On 1,172 real 0:30 calls at the same entry price it showed no clear edge, so it only feeds the shadow side model + Live status.
 const EMA_N=[12,40,50,65,125,150];
 function emaSeries(L){const out=EMA_N.map(()=>[]),E=EMA_N.map(()=>null);for(const c of L){for(let j=0;j<6;j++){const a=2/(EMA_N[j]+1);E[j]=E[j]==null?c.close:E[j]+a*(c.close-E[j]);out[j].push({time:c.time,value:E[j]});}}return out;}
-function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-400)),p=px>0?px:last.close;
+function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-1000)),p=px>0?px:last.close;
   const e=S.map((s,j)=>{const v=s[s.length-1].value,a=2/(EMA_N[j]+1);return v+a*(p-v);}),up=e.every((v,j)=>!j||e[j-1]>v),dn=e.every((v,j)=>!j||e[j-1]<v);
   return{e,stack:up?1:dn?-1:0,ab:e.reduce((a,v)=>a+(p>v?1:-1),0),p};}catch(e){return null;}}
-window.__gbEma=emaBot;window.__gbEmaData=function(){try{const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-400);return{N:EMA_N,cl,S:emaSeries(cl)};}catch(e){return null;}};
+window.__gbEma=emaBot;window.__gbEmaData=function(){try{const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl)};}catch(e){return null;}};
 // Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
 function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
   return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
@@ -4874,7 +4874,7 @@ function mk(){card=D.getElementById('ml2Card');if(!card||D.getElementById('v2Px'
   localization:{timeFormatter:function(t){return fS.format(new Date(t*1000));},priceFormatter:function(p){return phone.matches?String(Math.round(p)):n2(p,0);}},crosshair:{mode:0},
   handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false}});
  sU2=ch.addLineSeries(lineOpt('#a1a1aa',4));sL2=ch.addLineSeries(lineOpt('#a1a1aa',4));sU1=ch.addLineSeries(lineOpt('#a1a1aa',1));sL1=ch.addLineSeries(lineOpt('#a1a1aa',1));sV=ch.addLineSeries(lineOpt('#a1a1aa',2));
- EMS=['#facc15','#fb923c','#f472b6','#c084fc','#60a5fa','#22d3ee'].map(function(c){return ch.addLineSeries(lineOpt(c,0));});/* t750: EMA ribbon */try{if(!localStorage.getItem('gb.emaMig')){var mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.bands=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.emaMig','1');}}catch(e){}/* t750: one-time switch: EMA ribbon on, VWAP bands off (both stay in Settings > Chart) */
+ EMS=[['#f4f4f5',0],['#d4d4d8',0],['#b4b4bc',0],['#93939c',0],['#71717a',2],['#5b5b63',2]].map(function(c){return ch.addLineSeries(lineOpt(c[0],c[1]));});/* t750: greys (fast = bright, 125/150 dashed) so the Detach colour scheme keeps them readable *//* t750: EMA ribbon */try{if(!localStorage.getItem('gb.emaMig')){var mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.bands=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.emaMig','1');}}catch(e){}/* t750: one-time switch: EMA ribbon on, VWAP bands off (both stay in Settings > Chart) */
  cS=ch.addCandlestickSeries({priceLineVisible:false,lastValueVisible:false,autoscaleInfoProvider:auto});
  colors();new MutationObserver(colors).observe(D.body,{attributes:true,attributeFilter:['class']});
  ch.timeScale().subscribeVisibleLogicalRangeChange(function(){drawOv();});
