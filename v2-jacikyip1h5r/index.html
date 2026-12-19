@@ -6664,24 +6664,28 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
 var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
-function want(){return MQ.matches&&!(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}
+function want(){return !(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}/* t743: every non-phone width uses fixed places (was 1101px+ only; narrower screens used the free masonry, which left holes and skinny windows) */
 function mk(R,id,cls){var e=D.getElementById(id);if(!e){e=D.createElement('div');e.id=id;e.className=cls;}return e;}
 function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var w=want();
  if(w){var M=mk(R,'v2LayM','v2LayM'),S=mk(R,'v2LayS','v2LayS'),G=mk(R,'v2LayG','v2LayG'),X=mk(R,'v2LayX','v2LayX');
-  if(M.parentNode!==R)R.appendChild(M);if(S.parentNode!==R)R.appendChild(S);
-  TOP.forEach(function(k){var e=c(k);if(e&&e.parentNode!==M)M.appendChild(e);});if(G.parentNode!==M)M.appendChild(G);if(X.parentNode!==M)M.appendChild(X);
+  var rw=R.getBoundingClientRect().width||W.innerWidth,stack=rw<1069;/* t743: under ~1100px the Call card + Window Calls sit side by side under the chart instead of in a side column */
+  R.classList.toggle('v2FxS',stack);if(M.parentNode!==R)R.appendChild(M);
+  TOP.forEach(function(k){var e=c(k);if(e&&e.parentNode!==M)M.appendChild(e);});
+  if(stack){if(S.parentNode!==M||S.nextSibling!==G)M.appendChild(S);}else if(S.parentNode!==R)R.appendChild(S);
+  if(G.parentNode!==M||(stack&&G.previousSibling!==S))M.appendChild(G);if(X.parentNode!==M||X.previousSibling!==G)M.appendChild(X);
   SMALL.forEach(function(k){var e=c(k);if(e&&e.parentNode!==G)G.appendChild(e);});WIDE.forEach(function(k){var e=c(k);if(e&&e.parentNode!==X)X.appendChild(e);});
   SIDE.forEach(function(k){var e=c(k);if(e&&e.parentNode!==S)S.appendChild(e);});
   /* anything new that is not placed yet goes to the small grid */[].forEach.call(R.querySelectorAll(':scope>.v2Cell'),function(e){G.appendChild(e);});
   /* pack the small grid: notes is 2 wide (1 when half), and the last window of a row that is not full stretches to fill it, so no holes */
   var V=[].filter.call(G.children,function(e){return !e.classList.contains('v2Off');}).sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0);});G.classList.toggle('v2Empty',!V.length);
   /* t685: Risk Management keeps the half-width notes size (1 slot): a row's leftover space goes to another window in that row instead */
-  var col=0,row=[],SP=new Map(),fillRow=function(){if(!row.length||col===0||col>=3)return;var r=row.filter(function(x){return x.id!=='v2Cell_risk';}),t=r.length?r[r.length-1]:null;if(t)SP.set(t,SP.get(t)+(3-col));};
-  V.forEach(function(e){var sp=e.id==='v2Cell_notes'&&!e.classList.contains('v2C2')?2:1;if(col+sp>3){fillRow();col=0;row=[];}SP.set(e,sp);col+=sp;row.push(e);if(col===3){col=0;row=[];}});
+  var gw=(stack?rw:rw*0.75)||900,NG=gw>=900?3:gw>=520?2:1;if(G.style.gridTemplateColumns!=='repeat('+NG+', minmax(0px, 1fr))')G.style.gridTemplateColumns='repeat('+NG+',minmax(0,1fr))';/* t743: 3, 2 or 1 across by width */
+  var col=0,row=[],SP=new Map(),fillRow=function(){if(!row.length||col===0||col>=NG)return;var r=row.filter(function(x){return x.id!=='v2Cell_risk';}),t=r.length?r[r.length-1]:null;if(t)SP.set(t,SP.get(t)+(NG-col));};
+  V.forEach(function(e){var sp=Math.min(NG,e.id==='v2Cell_notes'&&!e.classList.contains('v2C2')?2:1);if(col+sp>NG){fillRow();col=0;row=[];}SP.set(e,sp);col+=sp;row.push(e);if(col===NG){col=0;row=[];}});
   fillRow();
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
- else if(ON){ON=false;R.classList.remove('v2Fx');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
+ else if(ON){ON=false;R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
   ['chart','mx','status','call','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
@@ -7422,5 +7426,16 @@ html body.v2 .v2HRb .v2HRh2{min-width:0;overflow:hidden}html body.v2 .v2HRb .v2H
 @media (max-width:560px){
  html body.v2.v2p5:not(.gb2-phone) #v2LiveR .v2C2{grid-column:span 4}
 }
+</style>
+<style>/* t743 (Claude, Dec 18): fixed places on every desktop-mode width. Under ~1100px: chart, MACD, then Call card + Window Calls side by side
+   (same height, edges lined up), then the other windows 2 across (1 across under ~520px). No free masonry, no holes, no skinny windows. */
+html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx.v2FxS{grid-template-columns:minmax(0,1fr)!important}
+html body.v2 #v2LiveR.v2FxS .v2LayM>.v2LayS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+html body.v2 #v2LiveR.v2FxS .v2LayS>#v2Cell_status{grid-column:1/-1}
+html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell{display:flex;flex-direction:column;min-width:0}
+html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell>*{flex:1 1 auto}
+html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell.v2Off{display:none!important}
+html body.v2 #v2LiveR.v2Fx .v2LayG>[data-fxs]{min-width:0}
+@media (max-width:560px){html body.v2 #v2LiveR.v2FxS .v2LayM>.v2LayS{grid-template-columns:minmax(0,1fr)}}
 </style>
 </body></html>
