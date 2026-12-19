@@ -7671,4 +7671,50 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
   set('v2NwHl',hl.length?hl.map(function(x){var m=mv(x.t),mc=m==null?'':m>0.05?'up':m<-0.05?'dn':'';return '<li class="i'+(x.i||0)+'" title="'+esc(x.s+': '+x.h)+'"><span class="tm">'+ago(x.t)+'</span><span class="tx">'+(x.g||[]).slice(0,2).map(function(g){return '<span class="tg '+g+'">'+g+'</span>';}).join('')+'<small>'+esc(x.s)+'</small>'+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.h)+'</a>':esc(x.h))+'</span><span class="mv '+mc+'">'+(m==null?(now-x.t<300?'\u2026':'\u2014'):(m>0?'+':'')+m.toFixed(2)+'%')+'</span></li>';}).join(''):'<li class="emp">Waiting for the engine\u2019s first news snapshot (about 1-2 min).</li>');}
  getNews();getMood();pxTick();setInterval(getNews,20000);setInterval(getMood,120000);setInterval(pxTick,5000);setInterval(function(){if(!D.hidden)draw();},1000);setInterval(needK,60000);})();
 </script>
+<style>/* t753: Advanced records */
+html body.v2 #v2RAdv .v2TcH{cursor:pointer;margin:0;user-select:none;align-items:center}
+html body.v2 #v2RAdv .v2TcH b::before{content:'\25B8';display:inline-block;margin-right:8px;color:#71717a;transition:transform .15s}
+html body.v2 #v2RAdv.open .v2TcH b::before{transform:rotate(90deg)}
+html body.v2 #v2RAdv .v2TcB{display:none;margin-top:12px}html body.v2 #v2RAdv.open .v2TcB{display:block}
+html body.v2 #v2RAdv .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+html body.v2 #v2RAdv table{width:100%;border-collapse:collapse;font:500 12.5px/1.2 Inter,sans-serif;table-layout:fixed}
+html body.v2 #v2RAdv th{font:600 10.5px/1 Inter,sans-serif;color:#71717a;text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:6px 6px;border-bottom:1px solid #1f1f23}
+html body.v2 #v2RAdv th:first-child,html body.v2 #v2RAdv td:first-child{text-align:left}
+html body.v2 #v2RAdv td{padding:8px 6px;text-align:right;border-bottom:1px solid #16161a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2RAdv td b{font-weight:700;color:#f4f4f5}html body.v2 #v2RAdv td small{color:#71717a;margin-left:4px;font-size:10.5px}
+html body.v2 #v2RAdv td.hi b{color:var(--v2uT,#60a5fa)}html body.v2 #v2RAdv td.lo b{color:#a1a1aa}
+html body.v2 #v2RAdv tr.all td{border-top:1px solid #2a2a30;color:#d4d4d8}
+html body.v2 #v2RAdv h5{margin:16px 0 6px;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8b8b94}
+html body.v2 #v2RAdv .nt{margin-top:8px;font:400 11px/1.4 Inter,sans-serif;color:#71717a}
+@media (max-width:700.98px){html body.v2 #v2RAdv td small{display:none}}
+</style>
+<script>
+/* t753 (Claude, Dec 19): Advanced records on the Records tab (collapsed by default, remembered per device). Sell-goal hit rates for the 0:15 or 0:30 call,
+   split UP / DOWN, over the past 4 hours, 8 hours or 1 day, plus the same split by entry price. Same data and rules as the call card odds:
+   a goal counts only for calls bought below it; "hit" = the best bid reached it before 4:58; Win = won at settlement. Display only. */
+(function(){var W=window,D=document;function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function sv(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ var RNG={'4h':4,'8h':8,'1d':24},K=null;
+ function rows(slot,hrs){var M=W.__gbMergeRec&&W.__gbMergeRec(),HR=W.__gbBidReach,EN=W.__gbEn,out=[];if(!M||!HR||!EN)return out;var lim=Date.now()/1000-hrs*3600;
+  M.forEach(function(x,w){w=+w;if(!x||x.up==null||!x.st||w<lim)return;var a=x.st[slot];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var en=EN(a);if(en==null||!(en>0))return;
+   var mx=null;try{mx=HR(x,slot,a[0]).mx;}catch(e){}out.push({side:a[0],en:en,mx:mx,won:(a[0]==='UP')===(+x.up===1)});});return out;}
+ function agg(L){var o={n:L.length,w:0,g:[[0,0],[0,0],[0,0]]};L.forEach(function(r){if(r.won)o.w++;[0.75,0.85,0.95].forEach(function(T,i){if(r.en<T&&r.mx!=null){o.g[i][1]++;if(r.mx>=T)o.g[i][0]++;}});});return o;}
+ function cell(h,d){if(!d)return '<td>\u2014</td>';var p=Math.round(100*h/d);return '<td class="'+(p>=75?'hi':p<60?'lo':'')+'"><b>'+p+'%</b><small>'+h+'/'+d+'</small></td>';}
+ function line(lab,o,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+lab+'</td><td>'+o.n+'</td>'+o.g.map(function(q){return cell(q[0],q[1]);}).join('')+cell(o.w,o.n)+'</tr>';}
+ var HEAD='<tr><th style="width:24%"></th><th>Calls</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th><th>Win</th></tr>';
+ function draw(force){var c=D.getElementById('v2RAdv');if(!c||!c.offsetParent||!c.classList.contains('open'))return;var rg=g('gb2.advR')||'4h',sl=g('gb2.advS')||'30',key=rg+'|'+sl+'|'+Math.floor(Date.now()/60000);if(!force&&key===K)return;K=key;
+  [].forEach.call(c.querySelectorAll('[data-ar]'),function(b){b.classList.toggle('on',b.getAttribute('data-ar')===rg);});[].forEach.call(c.querySelectorAll('[data-as]'),function(b){b.classList.toggle('on',b.getAttribute('data-as')===sl);});
+  var L=rows(sl,RNG[rg]||4),U=L.filter(function(r){return r.side==='UP';}),Dn=L.filter(function(r){return r.side==='DOWN';});
+  var h='<table>'+HEAD+line('\u2191 UP',agg(U))+line('\u2193 DOWN',agg(Dn))+line('All',agg(L),'all')+'</table>';
+  var B=[[0,0.6,'under 60\u00a2'],[0.6,0.7,'60\u201369\u00a2'],[0.7,0.8,'70\u201379\u00a2'],[0.8,2,'80\u00a2+']];
+  h+='<h5>By entry price</h5><table>'+HEAD+B.map(function(b){return ['UP','DOWN'].map(function(sd){var q=L.filter(function(r){return r.side===sd&&r.en>=b[0]&&r.en<b[1];});return q.length?line((sd==='UP'?'\u2191 ':'\u2193 ')+b[2],agg(q)):'';}).join('');}).join('')+'</table>';
+  h+='<div class="nt">'+(sl==='15'?'0:15':'0:30')+' calls that settled in the past '+(rg==='1d'?'day':rg.replace('h',' hours'))+'. A sell goal counts only for calls bought below it; hit = the best bid reached it before 4:58. Small samples swing a lot.</div>';
+  var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
+ function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc v2Wide';e.id='v2RAdv';
+  e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>sell goals by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span><span class="v2Seg2" role="group" aria-label="Call"><button type="button" data-as="30">0:30 call</button><button type="button" data-as="15">0:15 call</button></span></div><div id="v2RAdvB"></div></div>';
+  g6.appendChild(e);if(g('gb2.advOpen')==='1'){e.classList.add('open');e.firstChild.setAttribute('aria-expanded','true');}
+  var hd=e.firstChild,tog=function(){var o=!e.classList.contains('open');e.classList.toggle('open',o);hd.setAttribute('aria-expanded',String(o));sv('gb2.advOpen',o?'1':'0');draw(true);};
+  hd.addEventListener('click',tog);hd.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog();}});
+  e.addEventListener('click',function(ev){var b=ev.target.closest('[data-ar],[data-as]');if(!b)return;if(b.hasAttribute('data-ar'))sv('gb2.advR',b.getAttribute('data-ar'));else sv('gb2.advS',b.getAttribute('data-as'));draw(true);});}
+ setInterval(function(){try{mount();draw(false);}catch(e){}},2000);setTimeout(function(){try{mount();draw(true);}catch(e){}},1500);})();
+</script>
 </body></html>
