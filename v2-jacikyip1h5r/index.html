@@ -7696,6 +7696,8 @@ html body.v2 #v2RAdv .ep>.h{border-top:0;background:#121215;font:600 10.5px/1 In
 html body.v2 #v2RAdv .ep>.h.up{color:var(--v2uT,#60a5fa)}
 html body.v2 #v2RAdv .ep b{font:700 13px/1 Inter,sans-serif;color:#e4e4e7}html body.v2 #v2RAdv .ep b.hi{color:var(--v2uT,#60a5fa)}html body.v2 #v2RAdv .ep b.lo{color:#71717a}
 html body.v2 #v2RAdv .ep small{font:500 10.5px/1 Inter,sans-serif;color:#52525b}
+html body.v2 #v2RAdv .sec.first{margin-top:4px}html body.v2 #v2RAdv .sec .cn{font:500 11.5px/1 Inter,sans-serif;color:#71717a}
+html body.v2 #v2RAdv .sec .pk{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;color:#52525b}
 @media (max-width:560px){html body.v2 #v2RAdv .sd2{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -7715,17 +7717,17 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   return '<div class="sd '+(sd==='UP'?'up':'dn')+'"><div class="sdH"><b>'+(sd==='UP'?'\u2191 UP':'\u2193 DOWN')+'</b><span>'+q.length+' call'+(q.length===1?'':'s')+'</span></div><div class="gl">'
    +GL.map(function(G){var r=rate(q,G[1]);return '<div class="gb '+cls(r.p)+'" title="'+r.h+' of '+r.d+'"><i>'+G[0]+'</i><b>'+(r.p==null?'\u2014':r.p+'%')+'</b><s>'+(r.d?r.h+'/'+r.d:'none')+'</s></div>';}).join('')+'</div></div>';}
  function draw(force){var c=D.getElementById('v2RAdv');if(!c||!c.offsetParent||!c.classList.contains('open'))return;var rg=g('gb2.advR')||'1d',sl=g('gb2.advS')||'30',gi=+(g('gb2.advG')||1),key=rg+'|'+sl+'|'+gi+'|'+Math.floor(Date.now()/60000);if(!force&&key===K)return;K=key;
-  [].forEach.call(c.querySelectorAll('[data-ar]'),function(b){b.classList.toggle('on',b.getAttribute('data-ar')===rg);});[].forEach.call(c.querySelectorAll('[data-as]'),function(b){b.classList.toggle('on',b.getAttribute('data-as')===sl);});
-  var L=rows(sl,RNG[rg]||24),G=GL[gi]||GL[1];
-  var h='<div class="sd2">'+side('UP',L)+side('DOWN',L)+'</div>';
-  h+='<div class="sec"><h5>By entry price</h5><span class="v2Seg2" role="group" aria-label="Sell goal">'+GL.map(function(q,i){return '<button type="button" data-ag="'+i+'"'+(i===gi?' class="on"':'')+'>'+q[0]+'</button>';}).join('')+'</span></div>';
+  [].forEach.call(c.querySelectorAll('[data-ar]'),function(b){b.classList.toggle('on',b.getAttribute('data-ar')===rg);});
+  var G=GL[gi]||GL[1],h='',L15=rows('15',RNG[rg]||24),L30=rows('30',RNG[rg]||24),L=sl==='15'?L15:L30;
+  [['15','0:15 call',L15],['30','0:30 call',L30]].forEach(function(q,ix){h+='<div class="sec'+(ix?'':' first')+'"><h5>'+q[1]+'</h5><span class="cn">'+q[2].length+' calls</span></div><div class="sd2">'+side('UP',q[2])+side('DOWN',q[2])+'</div>';});
+  h+='<div class="sec"><h5>By entry price</h5><span class="pk"><span class="v2Seg2" role="group" aria-label="Call"><button type="button" data-as="15"'+(sl==='15'?' class="on"':'')+'>0:15</button><button type="button" data-as="30"'+(sl!=='15'?' class="on"':'')+'>0:30</button></span><span class="v2Seg2" role="group" aria-label="Sell goal">'+GL.map(function(q,i){return '<button type="button" data-ag="'+i+'"'+(i===gi?' class="on"':'')+'>'+q[0]+'</button>';}).join('')+'</span></span></div>';
   var B=[[0,0.6,'Under 60\u00a2'],[0.6,0.7,'60\u201369\u00a2'],[0.7,0.8,'70\u201379\u00a2'],[0.8,2,'80\u00a2+']];
   h+='<div class="ep"><div class="h">Bought at</div><div class="h up">\u2191 UP</div><div class="h">\u2193 DOWN</div>'+B.map(function(b){return '<div>'+b[2]+'</div>'+['UP','DOWN'].map(function(sd){var r=rate(L.filter(function(x){return x.side===sd&&x.en>=b[0]&&x.en<b[1];}),G[1]);
    return '<div>'+(r.d?'<b class="'+cls(r.p)+'">'+r.p+'%</b><small>'+r.h+'/'+r.d+'</small>':'<small>\u2014</small>')+'</div>';}).join('');}).join('')+'</div>';
-  h+='<div class="nt">'+(sl==='15'?'0:15':'0:30')+' calls settled in the past '+(rg==='1d'?'day':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
+  h+='<div class="nt">Calls settled in the past '+(rg==='1d'?'day':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
   var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
  function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc v2Wide';e.id='v2RAdv';
-  e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>sell goals by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span><span class="v2Seg2" role="group" aria-label="Call"><button type="button" data-as="30">0:30 call</button><button type="button" data-as="15">0:15 call</button></span></div><div id="v2RAdvB"></div></div>';
+  e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>0:15 + 0:30 sell rules by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span></div><div id="v2RAdvB"></div></div>';
   g6.appendChild(e);if(g('gb2.advOpen')==='1'){e.classList.add('open');e.firstChild.setAttribute('aria-expanded','true');}
   var hd=e.firstChild,tog=function(){var o=!e.classList.contains('open');e.classList.toggle('open',o);hd.setAttribute('aria-expanded',String(o));sv('gb2.advOpen',o?'1':'0');draw(true);};
   hd.addEventListener('click',tog);hd.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog();}});
