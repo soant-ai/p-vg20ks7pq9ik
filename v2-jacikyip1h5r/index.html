@@ -1195,7 +1195,17 @@ try{setTimeout(vwbSeed,1500);setInterval(()=>{const L=vwbList(60),last=L[L.lengt
 // Part B: position of price in the 1-minute bands (100, ×2, no smoothing), independent of the chart toggle/settings
 function vwbBot(px){try{if(!(px>0)||!window.VWB)return null;const L=vwbList(60);if(L.length<20)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;
   const r=VWB.vwbSeries(L.slice(-110),100,2,1),n=r.mid.length;if(!n)return null;const U=r.up[n-1].value,Lo=r.lo[n-1].value;if(!(U>Lo))return null;
-  return{pos:(px-Lo)/(U-Lo),out:px>U?1:px<Lo?-1:0,U,M:r.mid[n-1].value,L:Lo};}catch(e){return null;}}
+  return{pos:(px-Lo)/(U-Lo),out:px>U?1:px<Lo?-1:0,U,M:r.mid[n-1].value,L:Lo,ema:emaBot(px)};}catch(e){return null;}}
+// t750 (Claude, Dec 19): Floor's EMA ribbon 12/40/50/65/125/150 on 1-minute Binance closes (+ the live price as the forming candle).
+// Tested on 48,941 windows (May-Oct 2026, 1m and 15s): as a read on top of the 0:30 move it beat the VWAP bands in all 3 periods, and the VWAP bands
+// added nothing on top of it. Direction: EMAs fully stacked WITH the call = call won ~2 pts less than its move suggests (stretched, snaps back a little);
+// stacked AGAINST = ~1 pt more. On 1,172 real 0:30 calls at the same entry price it showed no clear edge, so it only feeds the shadow side model + Live status.
+const EMA_N=[12,40,50,65,125,150];
+function emaSeries(L){const out=EMA_N.map(()=>[]),E=EMA_N.map(()=>null);for(const c of L){for(let j=0;j<6;j++){const a=2/(EMA_N[j]+1);E[j]=E[j]==null?c.close:E[j]+a*(c.close-E[j]);out[j].push({time:c.time,value:E[j]});}}return out;}
+function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-400)),p=px>0?px:last.close;
+  const e=S.map((s,j)=>{const v=s[s.length-1].value,a=2/(EMA_N[j]+1);return v+a*(p-v);}),up=e.every((v,j)=>!j||e[j-1]>v),dn=e.every((v,j)=>!j||e[j-1]<v);
+  return{e,stack:up?1:dn?-1:0,ab:e.reduce((a,v)=>a+(p>v?1:-1),0),p};}catch(e){return null;}}
+window.__gbEma=emaBot;
 // Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
 function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
   return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
@@ -1882,7 +1892,7 @@ function macdAdjust(pUp,el,F){const w=macdWeights(el);if(!w||!F||!(pUp>0&&pUp<1)
 function sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw,vb){const s=side==='UP'?1:-1,o=side==='UP'?'DOWN':'UP',m=mw?Math.sign(m15):0;let cp=null,cs=null;
  if(pUp!=null&&isFinite(pUp)){let p=pUp;try{p=macdAdjust(p,el,MACDHUB.features(sig));}catch(e){}const c=Math.min(0.999,Math.max(0.001,p));let z=Math.log(c/(1-c));
   z+=-0.0129*(f10||0)-0.0945*(f60||0)+0.0816*((f10||0)-(f60||0))-0.1395*(bd||0)-0.1383*m+0.275*((iv&&iv.slow)||0)-0.267*((iv&&iv.speed)||0);
-  if(vb&&vb.pos!=null&&isFinite(vb.pos))z+=-0.368*(vb.pos-0.5);   // t568 B1: VWAP-band position (1m, 100, ×2), shadow side-model term
+  if(vb&&vb.ema&&isFinite(vb.ema.stack))z+=-0.07*vb.ema.stack;   // t750: EMA ribbon replaces the VWAP-band term (fit on 6 months: logit -0.07 per full stack in the UP direction), shadow side-model term
   cp=1/(1+Math.exp(-z));cs=cp>=0.5?'UP':'DOWN';}
  return{cs,cp,fs:mw&&Math.sign(f10||0)===-s&&m===-s?o:side};}
 // ---------- owner t545: go-live gate. Engine computes it (gateCompute on its window log) and publishes record.gate; GATE_CUR on the engine, record.gate on the page. Any error = every rule SHADOW. ----------
@@ -1948,7 +1958,7 @@ function gateCompute(rows,prev,ovr,nowMs){const P=(prev&&prev.rules)||{},O=ovr||
 function l2Pack(side,entry,k,pUp,el,sig,pmx){try{const r=v=>v==null||!isFinite(v)?null:+(+v).toFixed(4),n=Date.now(),iv=inflect(),f10=flowN(10,n),f60=flowN(60,n),bd=burstDir(n),mw=M15.n>=13,s=side==='UP'?1:-1,px=v=>v!=null&&v>0&&v<1?+v:null;
  const qu=l2Q('UP',n),qd=l2Q('DOWN',n),vb=(typeof vwbBot==='function')?vwbBot(S.bnPx>0&&Date.now()-S.bnT<10000?S.bnPx:S.clV):null,sc=sideCand(side,pUp,el,sig,f10,f60,bd,iv,mw,vb),
   o={side,f10:r(f10),f60:r(f60),bd,m15:mw?r(m15):null,slow:iv.slow,speed:iv.speed,cs:sc.cs,cp:r(sc.cp),fs:sc.fs,aU:px(qu&&qu.a!=null?qu.a:pmx&&pmx.up),aD:px(qd&&qd.a!=null?qd.a:pmx&&pmx.dn),bU:px(qu&&qu.b!=null?qu.b:pmx&&pmx.upB),bD:px(qd&&qd.b!=null?qd.b:pmx&&pmx.dnB)};
- o.vwbPos=vb?+(vb.pos).toFixed(4):null;o.vwbOut=vb?vb.out:null;   // t568: logged per stamp
+ o.vwbPos=vb?+(vb.pos).toFixed(4):null;o.vwbOut=vb?vb.out:null;o.emaS=vb&&vb.ema?vb.ema.stack:null;o.emaAb=vb&&vb.ema?vb.ema.ab:null;/* t750 */   // t568: logged per stamp
  if(k==='30'||k==null){const q=side==='UP'?qu:qd,g=greenLight(side,entry),rd=redLight(side,entry);Object.assign(o,{entry:r(entry),f30:r(flowN(30,n)),dd:ddir(),light:entry==null?'-':rd?'R':g?'G':'-',fol:mw&&Math.sign(f10||0)===s&&Math.sign(m15)===s?1:0,wsAsk:q&&q.a!=null?q.a:null,wsAge:q?q.age:null,mx:null});}
  return o;}catch(e){return null;}}
 // owner t450u: stale-socket watchdog (page + engine). After a sleep, a phone tab switch or a VM pause a websocket can stay 'open'
@@ -4187,7 +4197,7 @@ function lsEval(st,mem){
   if(st.lead!=null){const ld=st.lead-ptb;if(Math.sign(ld)!==Math.sign(d)&&Math.abs(ld/ptb*1e4)>=0.5&&rem>3)
     add('lead',(ld>0)===(me==='UP')?'good':'bad','Binance already '+(ld>0?'above':'below')+' the line · Chainlink should follow in a few seconds',86);}
   // 9) VWAP bands (t568, 1-minute bands 100 × 2): price outside a band
-  if(st.vwbOut===1||st.vwbOut===-1){const up=st.vwbOut===1;add('vwb',(up?'UP':'DOWN')===me?'warn':'good','Outside the '+(up?'upper':'lower')+' VWAP band · stretched '+(up?'up':'down'),66);}
+  /* t750: EMA ribbon (Floor's 12/40/50/65/125/150, 1m) replaces the VWAP-band line */try{const eb=window.__gbEma&&window.__gbEma(px);if(eb&&eb.stack&&me){const sd=eb.stack>0?'UP':'DOWN';add('ema','info',sd===me?'EMAs 12\u2013150 all stacked '+sd+' with the call \u00b7 stretched, small snap-back risk':'EMAs 12\u2013150 all stacked '+sd+' \u00b7 call is fading the trend',66);}}catch(e){}
   out.sort((x,y)=>y.pri-x.pri);
   return {lead,bps,z,rem,me,ahead,items:out.slice(0,4)};
 }
@@ -4827,6 +4837,12 @@ function auto(orig){var r=orig();if(!r||!r.priceRange)return r;var lo=r.priceRan
  if(ptbB!=null){lo=Math.min(lo,ptbB);hi=Math.max(hi,ptbB);}/* t672: the PTB line always stays on the chart (every zoom mode) */
  if(ys>1&&last){var half=Math.max((hi-lo)/2,0.5)/ys;lo=last.c-half;hi=last.c+half;}
  if(hi-lo<0.5){var m=(hi+lo)/2;lo=m-0.25;hi=m+0.25;}return{priceRange:{minValue:lo,maxValue:hi},margins:{above:8,below:8}};}
+var EMS=null,emaK='';
+function emaDraw(a){if(!EMS)return;if(!a.length||typeof vwbList!=='function'){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
+ var L=vwbList(60);if(L.length<160)return;var cl=L.slice(0,-1).slice(-400),S=emaSeries(cl),t0=a[0].t,tl=a[a.length-1].t,st=Math.max(60,tf),px=a[a.length-1].c;
+ var key=tf+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
+ S.forEach(function(sr,j){var al=2/(EMA_N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
+  if(full){var d=sr.filter(function(q){return q.time>=t0&&q.time<tl&&q.time%st===0;});d.push(live);EMS[j].setData(d);}else EMS[j].update(live);});}
 function lineOpt(c,st){return{color:c,lineWidth:1,lineStyle:st,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null;}};}
 function colors(){if(!cS)return;var p=pal();cS.applyOptions({upColor:p.up,downColor:p.dnB,borderVisible:true,borderUpColor:p.up,borderDownColor:p.dn,wickUpColor:p.up,wickDownColor:p.dn});
  sU1.applyOptions({color:p.b1});sL1.applyOptions({color:p.b1});sU2.applyOptions({color:p.b2});sL2.applyOptions({color:p.b2});sV.applyOptions({color:p.vw});}
@@ -4858,6 +4874,7 @@ function mk(){card=D.getElementById('ml2Card');if(!card||D.getElementById('v2Px'
   localization:{timeFormatter:function(t){return fS.format(new Date(t*1000));},priceFormatter:function(p){return phone.matches?String(Math.round(p)):n2(p,0);}},crosshair:{mode:0},
   handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false}});
  sU2=ch.addLineSeries(lineOpt('#a1a1aa',4));sL2=ch.addLineSeries(lineOpt('#a1a1aa',4));sU1=ch.addLineSeries(lineOpt('#a1a1aa',1));sL1=ch.addLineSeries(lineOpt('#a1a1aa',1));sV=ch.addLineSeries(lineOpt('#a1a1aa',2));
+ EMS=['#facc15','#fb923c','#f472b6','#c084fc','#60a5fa','#22d3ee'].map(function(c){return ch.addLineSeries(lineOpt(c,0));});/* t750: EMA ribbon */try{if(!localStorage.getItem('gb.emaMig')){var mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.bands=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.emaMig','1');}}catch(e){}/* t750: one-time switch: EMA ribbon on, VWAP bands off (both stay in Settings > Chart) */
  cS=ch.addCandlestickSeries({priceLineVisible:false,lastValueVisible:false,autoscaleInfoProvider:auto});
  colors();new MutationObserver(colors).observe(D.body,{attributes:true,attributeFilter:['class']});
  ch.timeScale().subscribeVisibleLogicalRangeChange(function(){drawOv();});
@@ -4870,13 +4887,13 @@ function setScale(m){scale=m;s('gb2.scale',m);if(m==='auto'){ys=1;s('gb2.ystretc
 function setYs(v,live){ys=v;if(!live)s('gb2.ystretch',String(v));if(ch)ch.priceScale('right').applyOptions({autoScale:true});ui();if(cS&&last)try{cS.update(barOf(last));}catch(e){}drawOv();}
 function ui(){if(!box)return;[].forEach.call(box.querySelectorAll('#v2PxTf button'),function(b){b.classList.toggle('on',+b.getAttribute('data-tf')===tf);});
  [].forEach.call(box.querySelectorAll('#v2PxSc button'),function(b){b.classList.toggle('on',b.getAttribute('data-sc')===scale);});var y=D.getElementById('v2PxYs');if(y)y.textContent=ysTxt(ys);
- var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);
+ var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);if(EMS){var eOn=!o.emas;EMS.forEach(function(x){x.applyOptions({visible:eOn});});}
  box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);box.classList.toggle('offWhales',!!o.whales);
  if(sU1){var bOn=!o.bands,b2On=bOn&&!o.band2;sU1.applyOptions({visible:bOn});sL1.applyOptions({visible:bOn});sV.applyOptions({visible:bOn});sU2.applyOptions({visible:b2On});sL2.applyOptions({visible:b2On});}}
 function barOf(c){return{time:c.t,open:c.o,high:c.h,low:c.l,close:c.c};}
 function tick(){if(!box||!ch)return;ui();var now=Date.now()/1000;
  var a=build();DATA=a;last=a.length?a[a.length-1]:null;var P=ptbNow();ptbV=P?P.v:null;ptbB=P?P.b:null;ptbT=!!(P&&P.tmp);
- var k=a.length?(tf+'|'+a[0].t+'|'+a.length):'';var bd=a.length?bands(a):null;B1=bd&&bd.r1;B2=bd&&bd.r2;
+ var k=a.length?(tf+'|'+a[0].t+'|'+a.length):'';var bd=a.length?bands(a):null;B1=bd&&bd.r1;B2=bd&&bd.r2;try{emaDraw(a);}catch(e){}
  try{if(k!==dKey){var first=!dKey;cS.setData(a.map(barOf));if(B1){sU1.setData(B1.up);sL1.setData(B1.lo);sV.setData(B1.mid);sU2.setData(B2.up);sL2.setData(B2.lo);}else[sU1,sL1,sU2,sL2,sV].forEach(function(x){x.setData([]);});
    dKey=k;if(first&&a.length){var n=phone.matches?60:100;ch.timeScale().setVisibleLogicalRange({from:a.length-n,to:a.length+3});}}
   else if(last){cS.update(barOf(last));if(B1){var i=B1.mid.length-1;sU1.update(B1.up[i]);sL1.update(B1.lo[i]);sV.update(B1.mid[i]);sU2.update(B2.up[i]);sL2.update(B2.lo[i]);}}}catch(e){dKey='';}
@@ -6160,7 +6177,7 @@ function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.quer
 var PRF2=/[?&]prof=1/.test(location.search),PR2={};W.__profV2=function(){return Object.keys(PR2).map(function(k){return [k,Math.round(PR2[k])];}).sort(function(a,b){return b[1]-a[1];});};function p2(k,f){if(!PRF2)return f();var t=performance.now();try{return f();}finally{PR2[k]=(PR2[k]||0)+performance.now()-t;}}function render(){try{p2('rLiveStk',rLiveStk);}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{p2(k,RND[k]);}catch(e){}}try{p2('rRec',rRec);}catch(e){}}
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
-var CH=[['vol','Volume strip','Volume bars under the price chart'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
+var CH=[['vol','Volume strip','Volume bars under the price chart'],['emas','EMA ribbon','Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150 on 1-minute candles'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
  ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
