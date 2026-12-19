@@ -7677,7 +7677,8 @@ html body.v2 #v2RAdv .v2TcH b::before{content:'\25B8';display:inline-block;margi
 html body.v2 #v2RAdv.open .v2TcH b::before{transform:rotate(90deg)}
 html body.v2 #v2RAdv>.v2TcB{display:none;margin-top:12px}html body.v2 #v2RAdv.open>.v2TcB{display:block}
 html body.v2 #v2RAdv .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px}
-html body.v2 #v2RAdv .sd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html body.v2 #v2RAdv .sd2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+html body.v2 #v2RecT .v2RecG>#v2RAdv{align-self:start}
 html body.v2 #v2RAdv .sd{background:#121215;border:1px solid #1f1f23;border-radius:12px;padding:10px 12px;min-width:0}
 html body.v2 #v2RAdv .sdH{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
 html body.v2 #v2RAdv .sdH b{font:800 15px/1 Inter,sans-serif;color:#f4f4f5}html body.v2 #v2RAdv .sd.up .sdH b{color:var(--v2uT,#60a5fa)}
@@ -7699,7 +7700,7 @@ html body.v2 #v2RAdv .ep small{font:500 10.5px/1 Inter,sans-serif;color:#52525b}
 html body.v2 #v2RAdv .sec.first{margin-top:4px}html body.v2 #v2RAdv .sec .cn{font:500 11.5px/1 Inter,sans-serif;color:#71717a}
 html body.v2 #v2RAdv .sec .pk{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;color:#52525b}
-@media (max-width:560px){html body.v2 #v2RAdv .sd2{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <script>
 /* t753 -> t754 (Claude, Dec 19): Advanced records, redesigned. Collapsed by default (remembered per device).
@@ -7726,7 +7727,7 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
    return '<div>'+(r.d?'<b class="'+cls(r.p)+'">'+r.p+'%</b><small>'+r.h+'/'+r.d+'</small>':'<small>\u2014</small>')+'</div>';}).join('');}).join('')+'</div>';
   h+='<div class="nt">Calls settled in the past '+(rg==='1d'?'day':rg==='1h'?'hour':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
   var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
- function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc v2Wide';e.id='v2RAdv';
+ function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc';e.id='v2RAdv';/* t756: half width (one column of the Records grid) */
   e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>0:15 + 0:30 sell rules by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="1h">1 hour</button><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span></div><div id="v2RAdvB"></div></div>';
   g6.appendChild(e);if(g('gb2.advOpen')==='1'){e.classList.add('open');e.firstChild.setAttribute('aria-expanded','true');}
   var hd=e.firstChild,tog=function(){var o=!e.classList.contains('open');e.classList.toggle('open',o);hd.setAttribute('aria-expanded',String(o));sv('gb2.advOpen',o?'1':'0');draw(true);};
