@@ -1205,7 +1205,7 @@ function emaSeries(L){const out=EMA_N.map(()=>[]),E=EMA_N.map(()=>null);for(cons
 function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-400)),p=px>0?px:last.close;
   const e=S.map((s,j)=>{const v=s[s.length-1].value,a=2/(EMA_N[j]+1);return v+a*(p-v);}),up=e.every((v,j)=>!j||e[j-1]>v),dn=e.every((v,j)=>!j||e[j-1]<v);
   return{e,stack:up?1:dn?-1:0,ab:e.reduce((a,v)=>a+(p>v?1:-1),0),p};}catch(e){return null;}}
-window.__gbEma=emaBot;
+window.__gbEma=emaBot;window.__gbEmaData=function(){try{const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-400);return{N:EMA_N,cl,S:emaSeries(cl)};}catch(e){return null;}};
 // Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
 function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
   return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
@@ -4838,10 +4838,10 @@ function auto(orig){var r=orig();if(!r||!r.priceRange)return r;var lo=r.priceRan
  if(ys>1&&last){var half=Math.max((hi-lo)/2,0.5)/ys;lo=last.c-half;hi=last.c+half;}
  if(hi-lo<0.5){var m=(hi+lo)/2;lo=m-0.25;hi=m+0.25;}return{priceRange:{minValue:lo,maxValue:hi},margins:{above:8,below:8}};}
 var EMS=null,emaK='';
-function emaDraw(a){if(!EMS)return;if(!a.length||typeof vwbList!=='function'){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
- var L=vwbList(60);if(L.length<160)return;var cl=L.slice(0,-1).slice(-400),S=emaSeries(cl),t0=a[0].t,tl=a[a.length-1].t,st=Math.max(60,tf),px=a[a.length-1].c;
+function emaDraw(a){if(!EMS)return;var ED=W.__gbEmaData&&W.__gbEmaData();if(!a.length||!ED){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
+ var cl=ED.cl,S=ED.S,t0=a[0].t,tl=a[a.length-1].t,st=Math.max(60,tf),px=a[a.length-1].c;
  var key=tf+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
- S.forEach(function(sr,j){var al=2/(EMA_N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
+ S.forEach(function(sr,j){var al=2/(ED.N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
   if(full){var d=sr.filter(function(q){return q.time>=t0&&q.time<tl&&q.time%st===0;});d.push(live);EMS[j].setData(d);}else EMS[j].update(live);});}
 function lineOpt(c,st){return{color:c,lineWidth:1,lineStyle:st,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null;}};}
 function colors(){if(!cS)return;var p=pal();cS.applyOptions({upColor:p.up,downColor:p.dnB,borderVisible:true,borderUpColor:p.up,borderDownColor:p.dn,wickUpColor:p.up,wickDownColor:p.dn});
