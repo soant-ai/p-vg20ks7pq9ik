@@ -5781,7 +5781,7 @@ var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m
 function defOn(id){return ['chart','status','agree','m15','m1','call','master','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
  var seen={},order=[];(Array.isArray(L.order)?L.order:[]).forEach(function(id){if(NM[id]&&!seen[id]){seen[id]=1;order.push(id);}});
- IDS.forEach(function(id){if(!seen[id]){if(id==='master'&&seen.call){order.splice(order.indexOf('call')+1,0,id);}else order.push(id);}});/* t747: Master Call goes right after the Call card; forward compatible: unknown ids dropped, missing ids appended */
+ IDS.forEach(function(id){if(!seen[id])order.push(id);});var mi=order.indexOf('master');if(mi>=0){order.splice(mi,1);order.splice(Math.max(0,order.indexOf('call')),0,'master');}/* t747: Master Call always sits right above the Call card; forward compatible: unknown ids dropped, missing ids appended */
  var on={},so=L.on&&typeof L.on==='object'?L.on:{};IDS.forEach(function(id){on[id]=typeof so[id]==='boolean'?so[id]:defOn(id);});return{order:order,on:on};}
 function saveL(L){s('gb2.layout',JSON.stringify({order:L.order,on:L.on}));}
 /* ---------- settings store ---------- */
@@ -6665,7 +6665,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
    top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
-var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['master','record','lead','prices','last10','flow','trades','notes','risk'];
+var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
 function want(){return !(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}/* t743: every non-phone width uses fixed places (was 1101px+ only; narrower screens used the free masonry, which left holes and skinny windows) */
 function mk(R,id,cls){var e=D.getElementById(id);if(!e){e=D.createElement('div');e.id=id;e.className=cls;}return e;}
@@ -7434,7 +7434,7 @@ html body.v2 .v2HRb .v2HRh2{min-width:0;overflow:hidden}html body.v2 .v2HRb .v2H
    (same height, edges lined up), then the other windows 2 across (1 across under ~520px). No free masonry, no holes, no skinny windows. */
 html body.v2.v2p5[data-v2tab="Live"] .wrap>#v2LiveR.v2Fx.v2FxS{grid-template-columns:minmax(0,1fr)!important}
 html body.v2 #v2LiveR.v2FxS .v2LayM>.v2LayS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-html body.v2 #v2LiveR.v2FxS .v2LayS>#v2Cell_status{grid-column:1/-1}
+html body.v2 #v2LiveR.v2FxS .v2LayS>#v2Cell_status,html body.v2 #v2LiveR.v2FxS .v2LayS>#v2Cell_master{grid-column:1/-1}
 html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell{display:flex;flex-direction:column;min-width:0}
 html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell>*{flex:1 1 auto}
 html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell.v2Off{display:none!important}
