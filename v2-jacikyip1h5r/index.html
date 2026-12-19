@@ -5144,6 +5144,9 @@ html body.v2 #v2Ls .v2LsS .fb{flex:1 1 30px;min-width:24px;height:4px;border-rad
 html body.v2 #v2Ls .v2LsS .fb>i{display:block;height:100%;border-radius:2px;background:#22c55e}
 html body.v2 #v2Ls .v2LsL{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #1a1a1e;display:flex;flex-direction:column;gap:7px}
 html body.v2 #v2Ls .v2LsL li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.35;color:#f4f4f5;min-width:0;overflow-wrap:anywhere}
+html body.v2 #v2Ls .v2LsL.v2LsFx li{height:16px;align-items:center;overflow:hidden;white-space:nowrap;overflow-wrap:normal}
+html body.v2 #v2Ls .v2LsL.v2LsFx li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.v2 #v2Ls .v2LsL.v2LsFx li.emp{visibility:hidden}
 html body.v2 #v2Ls .mk{flex:none;width:9px;height:9px;margin-top:3px;border-radius:50%;box-sizing:border-box}
 html body.v2 #v2Ls .mk.solid{background:var(--c,#a1a1aa)}
 html body.v2 #v2Ls .mk.ring{border:2px solid var(--c,#a1a1aa)}
@@ -5394,7 +5397,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   t=t.replace(/\s*(?:with|\u00b7)?\s*\d+s left\b/gi,'').replace(/\s*(?:with|\u00b7|,)?\s*\(?\d+:\d\d left\)?/gi,'').replace(/^\d+s ago:\s*/,'').trim();if(!t||/waiting for live price/i.test(t)&&false)return;
   var lv=e.classList.contains('lv-good')?'good':e.classList.contains('lv-warn')||e.classList.contains('lv-bad')?'warn':'info';
   var kd=/pulled|spoof/i.test(t)?'grey':/\bwall\b|resistance|support/i.test(t)?'half':/burst|spree|aggressive|rush/i.test(t)?'ring':'solid';items.push({t:t,lv:lv,k:kd});});
- var lh=sh+'<ul class="v2LsL">'+items.map(function(q){return '<li class="'+q.lv+'"><i class="mk '+q.k+'"></i><span>'+esc(q.t)+'</span></li>';}).join('')+'</ul>';
+ /* t748: fixed 5 one-line rows (full text on hover) so the window never grows or shrinks as items come and go */var it5=items.slice(0,5);while(it5.length<5)it5.push(null);var lh=sh+'<ul class="v2LsL v2LsFx">'+it5.map(function(q){return q?'<li class="'+q.lv+'" title="'+esc(q.t)+'"><i class="mk '+q.k+'"></i><span>'+esc(q.t)+'</span></li>':'<li class="emp"><span>&nbsp;</span></li>';}).join('')+'</ul>';
  var lb=cLs.querySelector('.v2LcB');if(lb.innerHTML!==lh)lb.innerHTML=lh;ST.ls={side:lsSide,items:items};
  /* --- Record card --- */
  var rc=RC.rec,rh;if(rc&&rc.n){var bx=function(n,v){return '<div><span>'+n+'</span><b>'+pct(v)+'</b><small>'+v.w+'\u2013'+v.l+'</small></div>';},sx=function(n,v,s){return '<div><span>'+n+'</span><b>'+v+'</b><small>'+s+'</small></div>';};
@@ -7506,7 +7509,7 @@ html body.v2 #v2MC .c b{display:block;font:700 12.5px/1.2 Inter,sans-serif;color
 html body.v2 #v2MC .c s{display:block;text-decoration:none;font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.v2 #v2MC .c.ok b{color:#34d399}html body.v2 #v2MC .c.wn b{color:#facc15}html body.v2 #v2MC .c.bd b{color:#f87171}
 html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.v2 #v2MC .c s,html body.v2 #v2MC .s{white-space:normal;overflow:visible}
+html body.v2 #v2MC{height:124px;overflow:hidden}/* t748: fixed height, never pushes the call card */
 </style>
 <script>
 /* t747 (Claude, Dec 19): Master Call box under the call card. Verdict = price-based sell-goal odds (Take = any goal 75%+, Strong take = 85c goal 80%+, else Skip);
@@ -7527,7 +7530,7 @@ html body.v2 #v2MC .c s,html body.v2 #v2MC .s{white-space:normal;overflow:visibl
   var q=side&&W.__gbV2PMQ?W.__gbV2PMQ(side):null,a=q&&q.a>0?+q.a:null,b=q&&q.b>0?+q.b:null;
   var cls='',vd,h='';
   if(!side||el<30){vd=el<30?'Waiting for 0:30':'No call';cls='';
-   h='<div class="s">'+(el<30?'The verdict appears at 0:30 with the call.':'No 0:30 call this window.')+'</div>';}
+   h='<div class="g"><div class="c"><i>Target clock</i><b>\u2014</b><s>starts at 0:30</s></div><div class="c"><i>Dip guide</i><b>\u2014</b><s>starts at 0:30</s></div></div><div class="s">'+(el<30?'The verdict appears at 0:30 with the call.':'No 0:30 call this window.')+'</div>';}
   else{if(b!=null){if(M.lo==null||b<M.lo)M.lo=b;if(M.hit==null&&b>=0.85)M.hit=el;}
    var r=row(a!=null?a:en,el<31?60:el),g75=r&&r[1]!=null&&(a||en)<0.75?r[1]:null,g85=r&&r[2]!=null&&(a||en)<0.85?r[2]:null,g95=r&&r[3]!=null&&(a||en)<0.95?r[3]:null;
    var best=Math.max(g75||0,g85||0,g95||0);
