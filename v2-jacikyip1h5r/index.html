@@ -5774,14 +5774,14 @@ var phone=W.matchMedia('(max-width:700px)');
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
-var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],
+var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],['master','Master Call','Live'],
  ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
-function defOn(id){return ['chart','status','agree','m15','m1','call','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
+function defOn(id){return ['chart','status','agree','m15','m1','call','master','locks'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
  var seen={},order=[];(Array.isArray(L.order)?L.order:[]).forEach(function(id){if(NM[id]&&!seen[id]){seen[id]=1;order.push(id);}});
- IDS.forEach(function(id){if(!seen[id])order.push(id);});/* forward compatible: unknown ids dropped, missing ids appended */
+ IDS.forEach(function(id){if(!seen[id]){if(id==='master'&&seen.call){order.splice(order.indexOf('call')+1,0,id);}else order.push(id);}});/* t747: Master Call goes right after the Call card; forward compatible: unknown ids dropped, missing ids appended */
  var on={},so=L.on&&typeof L.on==='object'?L.on:{};IDS.forEach(function(id){on[id]=typeof so[id]==='boolean'?so[id]:defOn(id);});return{order:order,on:on};}
 function saveL(L){s('gb2.layout',JSON.stringify({order:L.order,on:L.on}));}
 /* ---------- settings store ---------- */
@@ -5810,6 +5810,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cards.notes=card5('v2LiveNotes','Notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
  /* t685: Risk Management (Test tab) can be added to Live as a small window; the real card is moved in, never copied */
  cards.risk=card5('v2LiveRisk','Risk Management','this device');CELL.risk=cell(cards.risk,2,'risk');
+ cards.master=card5('v2Master','Master Call','verdict \u00b7 clock \u00b7 dip');CELL.master=cell(cards.master,2,'master');/* t747 */
  /* t655: Testing notes half-width button (4 <-> 2 columns, per device). Both sizes sit on the same 8-column grid, so they line up with the other windows. */
  (function(){var hd=cards.notes.querySelector('.v2LcH'),bt=D.createElement('button');bt.type='button';bt.className='v2NtW';
   function lab(){var h=CELL.notes.classList.contains('v2C2');bt.textContent=h?'\u2194':'\u2192\u2190';bt.title=h?'Full width':'Half width';bt.setAttribute('aria-label',bt.title);}
@@ -5817,7 +5818,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
   lab();hd.appendChild(bt);})();
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
- ['chart','status','call','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
+ ['chart','status','call','master','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
  var ia=ix('agree'),i15=ix('m15'),i1=ix('m1');cMx.style.order=Math.min(ia,i15,i1);agreeC.style.order=ia;P15.style.order=i15;P1m.style.order=i1;
  agreeC.classList.toggle('v2Off',!L.on.agree);P15.classList.toggle('v2Off',!L.on.m15);P1m.classList.toggle('v2Off',!L.on.m1);
  var n=(L.on.m15?1:0)+(L.on.m1?1:0);G2.classList.toggle('one',n===1);G2.classList.toggle('v2Off',n===0);cMx.classList.toggle('v2Off',!L.on.agree&&n===0);
@@ -6664,7 +6665,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
    top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
-var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
+var SIDE=['status','call','locks'],TOP=['chart','mx'],WIDE=['hits','recdet'],SMALL=['master','record','lead','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
 function want(){return !(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}/* t743: every non-phone width uses fixed places (was 1101px+ only; narrower screens used the free masonry, which left holes and skinny windows) */
 function mk(R,id,cls){var e=D.getElementById(id);if(!e){e=D.createElement('div');e.id=id;e.className=cls;}return e;}
@@ -6688,7 +6689,7 @@ function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
  else if(ON){ON=false;R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
-  ['chart','mx','status','call','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
+  ['chart','mx','status','call','master','locks','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
 setInterval(function(){if(!D.hidden)try{apply();}catch(e){}},700);try{MQ.addEventListener('change',apply);}catch(e){}})();
@@ -7487,7 +7488,7 @@ html body.v2 #v2FlipM .r2{font:500 10.5px/1.1 Inter,sans-serif;color:#71717a;whi
  setInterval(tick,1000);setTimeout(tick,1500);})();
 </script>
 <style>/* t747: Master Call */
-html body.v2 #v2MC{margin:8px 0 0;padding:9px 10px 8px;border-radius:10px;background:#0f0f12;border:1px solid #232329;box-sizing:border-box;transition:border-color .4s,box-shadow .4s}
+html body.v2 #v2MC{margin:0;padding:9px 10px 8px;border-radius:10px;background:#0f0f12;border:1px solid #232329;box-sizing:border-box;transition:border-color .4s,box-shadow .4s}
 html body.v2 #v2MC .h{display:flex;align-items:center;gap:8px;white-space:nowrap}
 html body.v2 #v2MC .t{font:700 10.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
 html body.v2 #v2MC .vd{margin-left:auto;font:800 13px/1 Inter,sans-serif;padding:5px 10px;border-radius:999px;background:#1d1d22;color:#a1a1aa}
@@ -7516,7 +7517,7 @@ html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-to
  var DIP={90:[85,78,69,53,45,34],120:[85,80,75,61,47,31],150:[85,85,78,71,51,26]};
  var M={w:0,lo:null,hit:null,vd:''};
  function mm(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
- function ensure(){var c=D.getElementById('v2C30');if(!c||!c.offsetParent)return null;var m=D.getElementById('v2MC');if(!m||m.previousElementSibling!==c){if(m)m.remove();m=D.createElement('div');m.id='v2MC';c.parentNode.insertBefore(m,c.nextSibling);}return m;}
+ function ensure(){var h=D.querySelector('#v2Master>.v2LcB');if(!h||!h.offsetParent)return null;var m=D.getElementById('v2MC');if(!m||m.parentNode!==h){if(m)m.remove();m=D.createElement('div');m.id='v2MC';h.appendChild(m);}return m;}
  function row(a,el){var L=W.__gbLATE;if(!L||a==null)return null;var tk=String(Math.min(240,Math.max(60,Math.round(el/30)*30))),bi=Math.min(19,Math.floor(a/0.05+1e-9)),L0=L[tk],r=L0&&L0[bi];
   if(!r&&L0&&a<0.95)for(var d=1;d<4&&!r;d++)r=L0[bi-d]||L0[bi+d]||null;return r||null;}
  function tick(){var m=ensure();if(!m)return;var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws,st=S&&S.win&&S.win.stamps||{},x=st['30'];
@@ -7543,7 +7544,7 @@ html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-to
   var full=cls+(side==='UP'?' up':'');var key=full+'|'+vd+'|'+h;if(m._k===key)return;m._k=key;
   var was=M.vd;M.vd=vd;var pulse=(cls==='tk'||cls==='st')&&was&&was.indexOf('ake')<0&&was!=='';
   m.className=full;m.title='Master Call: one verdict from the sell-goal odds at the price you can buy now (Take = a goal at 75%+, Strong take = 85¢ at 80%+). Odds follow the price you pay. Display only.';
-  m.innerHTML='<div class="h"><span class="t">Master Call</span><span class="vd">'+vd+'</span></div>'+h;
+  m.innerHTML='<div class="h"><span class="t">Verdict</span><span class="vd">'+vd+'</span></div>'+h;
   if(pulse){m.classList.remove('pz');void m.offsetWidth;m.classList.add('pz');}}
  setInterval(tick,1000);setTimeout(tick,1500);})();
 </script>
