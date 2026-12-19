@@ -7676,9 +7676,21 @@ html body.v2 #v2RAdv .v2TcH{cursor:pointer;margin:0;user-select:none;align-items
 html body.v2 #v2RAdv .v2TcH b::before{content:'\25B8';display:inline-block;margin-right:8px;color:#71717a;transition:transform .15s}
 html body.v2 #v2RAdv.open .v2TcH b::before{transform:rotate(90deg)}
 html body.v2 #v2RAdv>.v2TcB{display:none;margin-top:12px}html body.v2 #v2RAdv.open>.v2TcB{display:block}
-html body.v2 #v2RAdv .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px}
+html body.v2 #v2RAdv .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
 html body.v2 #v2RAdv .sd2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 html body.v2 #v2RecT .v2RecG>#v2RAdv{align-self:start}
+/* t757: compact grid */
+html body.v2 #v2RAdv .tg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) repeat(4,minmax(0,1fr));align-items:center;border:1px solid #1f1f23;border-radius:10px;overflow:hidden}
+html body.v2 #v2RAdv .tg>div{padding:7px 8px;border-top:1px solid #18181c;font:500 12.5px/1 Inter,sans-serif;color:#d4d4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body.v2 #v2RAdv .tg>.c{text-align:center}
+html body.v2 #v2RAdv .tg>.h{border-top:0;background:#121215;font:600 10.5px/1 Inter,sans-serif;color:#71717a;text-transform:uppercase;letter-spacing:.04em;padding:8px}
+html body.v2 #v2RAdv .tg>.g{grid-column:1/-1;background:#121215;font:700 10.5px/1 Inter,sans-serif;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;padding:7px 8px}
+html body.v2 #v2RAdv .tg>.n{color:#71717a;font-size:11.5px;text-align:center}
+html body.v2 #v2RAdv .tg>.s.up{color:var(--v2uT,#60a5fa);font-weight:700}html body.v2 #v2RAdv .tg>.s.dn{color:#e4e4e7;font-weight:700}
+html body.v2 #v2RAdv .tg b{display:inline-block;min-width:42px;padding:4px 0;border-radius:6px;font:700 13px/1 Inter,sans-serif;color:#e4e4e7}
+html body.v2 #v2RAdv .tg b.hi{background:var(--v2uS,#172554);color:var(--v2uT,#60a5fa)}html body.v2 #v2RAdv .tg b.lo{color:#71717a}
+html body.v2 #v2RAdv .tg .na{color:#3f3f46}
+html body.v2 #v2RAdv .ep2{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}
 html body.v2 #v2RAdv .sd{background:#121215;border:1px solid #1f1f23;border-radius:12px;padding:10px 12px;min-width:0}
 html body.v2 #v2RAdv .sdH{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
 html body.v2 #v2RAdv .sdH b{font:800 15px/1 Inter,sans-serif;color:#f4f4f5}html body.v2 #v2RAdv .sd.up .sdH b{color:var(--v2uT,#60a5fa)}
@@ -7719,13 +7731,16 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
    +GL.map(function(G){var r=rate(q,G[1]);return '<div class="gb '+cls(r.p)+'" title="'+r.h+' of '+r.d+'"><i>'+G[0]+'</i><b>'+(r.p==null?'\u2014':r.p+'%')+'</b><s>'+(r.d?r.h+'/'+r.d:'none')+'</s></div>';}).join('')+'</div></div>';}
  function draw(force){var c=D.getElementById('v2RAdv');if(!c||!c.offsetParent||!c.classList.contains('open'))return;var rg=g('gb2.advR')||'1d',sl=g('gb2.advS')||'30',gi=+(g('gb2.advG')||1),key=rg+'|'+sl+'|'+gi+'|'+Math.floor(Date.now()/60000);if(!force&&key===K)return;K=key;
   [].forEach.call(c.querySelectorAll('[data-ar]'),function(b){b.classList.toggle('on',b.getAttribute('data-ar')===rg);});
-  var G=GL[gi]||GL[1],h='',L15=rows('15',RNG[rg]||24),L30=rows('30',RNG[rg]||24),L=sl==='15'?L15:L30;
-  [['15','0:15 call',L15],['30','0:30 call',L30]].forEach(function(q,ix){h+='<div class="sec'+(ix?'':' first')+'"><h5>'+q[1]+'</h5><span class="cn">'+q[2].length+' calls</span></div><div class="sd2">'+side('UP',q[2])+side('DOWN',q[2])+'</div>';});
+  var G=GL[gi]||GL[1],L15=rows('15',RNG[rg]||24),L30=rows('30',RNG[rg]||24),L=sl==='15'?L15:L30;
+  var pc=function(r){return r.d?'<b class="'+cls(r.p)+'" title="'+r.h+' of '+r.d+' calls">'+r.p+'%</b>':'<span class="na">\u2014</span>';};
+  var h='<div class="tg"><div class="h"></div><div class="h c">Calls</div>'+GL.map(function(q){return '<div class="h c">'+q[0]+'</div>';}).join('');
+  [['0:15 call',L15],['0:30 call',L30]].forEach(function(q){h+='<div class="g">'+q[0]+'</div>';['UP','DOWN'].forEach(function(sd){var x=q[1].filter(function(r){return r.side===sd;});
+   h+='<div class="s '+(sd==='UP'?'up':'dn')+'">'+(sd==='UP'?'\u2191 UP':'\u2193 DOWN')+'</div><div class="n">'+x.length+'</div>'+GL.map(function(G2){return '<div class="c">'+pc(rate(x,G2[1]))+'</div>';}).join('');});});
+  h+='</div>';
   h+='<div class="sec"><h5>By entry price</h5><span class="pk"><span class="v2Seg2" role="group" aria-label="Call"><button type="button" data-as="15"'+(sl==='15'?' class="on"':'')+'>0:15</button><button type="button" data-as="30"'+(sl!=='15'?' class="on"':'')+'>0:30</button></span><span class="v2Seg2" role="group" aria-label="Sell goal">'+GL.map(function(q,i){return '<button type="button" data-ag="'+i+'"'+(i===gi?' class="on"':'')+'>'+q[0]+'</button>';}).join('')+'</span></span></div>';
   var B=[[0,0.6,'Under 60\u00a2'],[0.6,0.7,'60\u201369\u00a2'],[0.7,0.8,'70\u201379\u00a2'],[0.8,2,'80\u00a2+']];
-  h+='<div class="ep"><div class="h">Bought at</div><div class="h up">\u2191 UP</div><div class="h">\u2193 DOWN</div>'+B.map(function(b){return '<div>'+b[2]+'</div>'+['UP','DOWN'].map(function(sd){var r=rate(L.filter(function(x){return x.side===sd&&x.en>=b[0]&&x.en<b[1];}),G[1]);
-   return '<div>'+(r.d?'<b class="'+cls(r.p)+'">'+r.p+'%</b><small>'+r.h+'/'+r.d+'</small>':'<small>\u2014</small>')+'</div>';}).join('');}).join('')+'</div>';
-  h+='<div class="nt">Calls settled in the past '+(rg==='1d'?'day':rg==='1h'?'hour':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
+  h+='<div class="tg ep2"><div class="h">Bought at</div><div class="h c">\u2191 UP</div><div class="h c">\u2193 DOWN</div>'+B.map(function(b){return '<div>'+b[2]+'</div>'+['UP','DOWN'].map(function(sd){var r=rate(L.filter(function(x){return x.side===sd&&x.en>=b[0]&&x.en<b[1];}),G[1]);return '<div class="c">'+pc(r)+(r.d?' <small style="color:#52525b;font-size:10.5px">'+r.d+'</small>':'')+'</div>';}).join('');}).join('')+'</div>';
+  h+='<div class="nt">Settled in the past '+(rg==='1d'?'day':rg==='1h'?'hour':rg.replace('h',' hours'))+' \u00b7 hover a % for hits / calls \u00b7 a sell goal counts only for calls bought below it</div>';
   var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
  function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc';e.id='v2RAdv';/* t756: half width (one column of the Records grid) */
   e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>0:15 + 0:30 sell rules by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="1h">1 hour</button><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span></div><div id="v2RAdvB"></div></div>';
