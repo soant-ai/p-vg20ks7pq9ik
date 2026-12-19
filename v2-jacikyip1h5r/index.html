@@ -7592,7 +7592,7 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
  var N={nw:[],cal:[],ms:0},K={},MOOD={},lastM=0;
  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function ago(t){var d=Date.now()/1000-t;return d<60?'now':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':Math.floor(d/86400)+'d';}
- function cd(d){d=Math.max(0,Math.floor(d));var h=Math.floor(d/3600),m=Math.floor(d%3600/60),x=d%60;return h?h+'h '+('0'+m).slice(-2)+'m':m+':'+('0'+x).slice(-2);}
+ function cd(d){d=Math.max(0,Math.floor(d));if(d>=86400)return Math.floor(d/86400)+'d '+Math.floor(d%86400/3600)+'h';var h=Math.floor(d/3600),m=Math.floor(d%3600/60),x=d%60;return h?h+'h '+('0'+m).slice(-2)+'m':m+':'+('0'+x).slice(-2);}
  var fT=new Intl.DateTimeFormat('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
  var JUNK=/prediction market$|price (at|range on) .* (est|et)\b|referral code|promo code|giveaway/i;
  async function getNews(){var m=Math.floor(Date.now()/60000)*60;for(var k=60;k<=240;k+=60){var t=m-k;if(t<=lastM)return;try{var r=await fetch(RAW+'news-'+t+'.json');if(!r.ok)continue;var j=await r.json();lastM=t;N=j;N.nw=(j.nw||[]).filter(function(x){return !JUNK.test(x.h);});needK();draw();return;}catch(e){}}}
@@ -7608,7 +7608,7 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
   var lo=PX.reduce(function(a,x){return Math.min(a,x[1]);},p),hi=PX.reduce(function(a,x){return Math.max(a,x[1]);},p),up=(p-lo)/lo*100,dn=(p-hi)/hi*100,m=Math.abs(dn)>up?dn:up;
   if(Math.abs(m)>=0.35){var ht=(N.nw||[]).filter(function(x){return x.t>t/1000-900;}).slice(-1)[0];SH={t:t,m:m,h:ht||null};}draw();}catch(e){}}
  function events(){var now=Date.now()/1000,ev=(N.cal||[]).map(function(e){return {t:e[0],cur:e[1],im:e[2],n:e[3],fc:e[4],pv:e[5]};});
-  /* Deribit expiry: every Friday 08:00 UTC; last Friday of the month = monthly (big) */var d=new Date();for(var i=0;i<8;i++){var x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+i,8));if(x.getUTCDay()!==5)continue;var nx=new Date(x.getTime()+7*864e5),mon=nx.getUTCMonth()!==x.getUTCMonth();ev.push({t:x.getTime()/1000,cur:'BTC',im:mon?2:1,n:mon?'Monthly options expiry (Deribit)':'Weekly options expiry (Deribit)',fc:'',pv:''});}
+  /* Deribit expiry: every Friday 08:00 UTC; last Friday of the month = monthly (big) */var d=new Date();for(var i=0;i<8;i++){var x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+i,8));if(x.getUTCDay()!==5)continue;var nx=new Date(x.getTime()+7*864e5),mon=nx.getUTCMonth()!==x.getUTCMonth();ev.push({t:x.getTime()/1000,cur:'BTC',im:mon?2:1,n:mon?'Monthly BTC options expiry':'Weekly BTC options expiry',fc:'',pv:''});}
   return ev.filter(function(e){return e.t>now-7200;}).sort(function(a,b){return a.t-b.t;});}
  W.__gbNewsEvent=function(){var now=Date.now()/1000,e=events().filter(function(e){return e.im>=2&&e.cur!=='BTC'||e.n.indexOf('Monthly')===0;}).filter(function(e){return e.t>now-300&&e.t<now+900;})[0];return e?{n:e.n,d:e.t-now}:null;};
  function ensure(){var h=D.querySelector('#v2News>.v2LcB');if(!h||!h.offsetParent)return null;if(!h.querySelector('#v2NwTop')){h.innerHTML='<div id="v2NwTop"></div><div id="v2NwShock"></div><div id="v2NwBody"><section><h4>Events<em>USD high + medium \u00b7 your time</em></h4><ul id="v2NwCal"></ul></section><section><h4>Headlines<em>BTC move 5 min after</em></h4><ul id="v2NwHl"></ul></section></div>';}return h;}
