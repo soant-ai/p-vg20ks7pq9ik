@@ -7438,4 +7438,9 @@ html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell.v2Off{display:none!important}
 html body.v2 #v2LiveR.v2Fx .v2LayG>[data-fxs]{min-width:0}
 @media (max-width:560px){html body.v2 #v2LiveR.v2FxS .v2LayM>.v2LayS{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>/* t744 (Claude, Dec 19): call log result column fits its text, so "Lost · hit 75¢" is never cut off (was a fixed 44px) */
+html body.v2 .v2CLr,html body.v2 #v2RLogB .v2CLr{grid-template-columns:var(--clT,64px) 18px 40px minmax(0,1fr) max-content!important}
+html body.v2 .v2CLr>.res{white-space:nowrap;overflow:visible;text-overflow:clip;min-width:38px;text-align:right}
+@media (max-width:700px){html body.v2 .v2CLr,html body.v2 #v2RLogB .v2CLr{grid-template-columns:var(--clT,58px) 14px 34px minmax(0,1fr) max-content!important}}
+</style>
 </body></html>
