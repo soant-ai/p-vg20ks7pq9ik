@@ -5844,7 +5844,7 @@ function placeTr(ph){var t=CELL.trades,n=CELL.notes;if(!t||!n)return;var want=!p
 /* t652: when the MACD panels are collapsed (header only), every window keeps the column it had with the panels open; rows just close up.
    Columns are measured with the panels open in the same frame (no flicker), re-measured when the layout or width changes. */
 var PIN=null;
-function pinCols(ph){var col=B.classList.contains('v2MxCol')&&!ph;
+function pinCols(ph){var col=false;/* t742 (Claude, Dec 18): no more pinned columns when the MACD panels are collapsed. Pinning kept each window in the column it had with the panels open, which left empty holes; windows now always pack together. */
  if(!col){if(PIN){CELLS.forEach(function(c){if(c.style.gridColumn)c.style.gridColumn='';});PIN=null;}return;}
  var rw=Math.round(R.getBoundingClientRect().width),key=JSON.stringify(ST.layout||{})+'|'+rw+'|'+CELLS.map(function(c){return c.className;}).join(',')+'|'+CELLS.map(function(c){return c===cMx?'':c.style.gridRow;}).join(',');
  if(!PIN||PIN.key!==key){CELLS.forEach(function(c){if(!c._tp)c.style.gridColumn='';});B.classList.remove('v2MxCol');CELLS.forEach(function(c){c._h=null;});spanAll(false);
