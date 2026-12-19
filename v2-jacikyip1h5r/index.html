@@ -5483,6 +5483,14 @@ html body.v2 .v2S5R.sch{flex-wrap:wrap;align-items:flex-start}
 html body.v2 .v2S5R.sch .v2Seg{max-width:100%}
 html body.v2 .v2S5R.sch .v2Seg button{padding:7px 9px}
 html body.v2 .v2S5Cat>h4+.v2S5R{border-top:0}
+html body.v2 .v2S5Sub{margin:18px 0 2px;font:700 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8b8b94}
+html body.v2 .v2S5Sub+.v2S5R{border-top:0}
+html body.v2 .v2S5Ema{align-items:flex-start}html body.v2 .v2S5Ema>.v2Sw{margin-top:2px}
+html body.v2 .v2S5Opt{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:9px}
+html body.v2 .v2S5Opt>span{display:flex;align-items:center;gap:8px;font:500 12px/1.2 Inter,sans-serif;color:#d4d4d8;white-space:nowrap}
+html body.v2 .v2S5Opt em{font-style:normal;color:#71717a}
+html body.v2 .v2S5Opt .v2Sw{transform:scale(.82);transform-origin:left center;margin-right:-4px}
+html body.v2 .v2S5Ema:has(>.v2Sw[aria-checked="false"]) .v2S5Opt{opacity:.4;pointer-events:none}
 html body.v2 .v2S5R .nm{flex:1 1 auto;min-width:0}
 html body.v2 .v2S5R .nm b{display:block;font:500 13px/1.3 Inter,sans-serif;color:#f4f4f5}
 html body.v2 .v2S5R .nm small{display:block;font:400 11.5px/1.35 Inter,sans-serif;color:#8b8b94;margin-top:2px}
@@ -6190,9 +6198,12 @@ function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.quer
 var PRF2=/[?&]prof=1/.test(location.search),PR2={};W.__profV2=function(){return Object.keys(PR2).map(function(k){return [k,Math.round(PR2[k])];}).sort(function(a,b){return b[1]-a[1];});};function p2(k,f){if(!PRF2)return f();var t=performance.now();try{return f();}finally{PR2[k]=(PR2[k]||0)+performance.now()-t;}}function render(){try{p2('rLiveStk',rLiveStk);}catch(e){}var L=ST.layout||readL(),lv=!!(R&&R.offsetParent);for(var k in RND){if((lv&&L.on[k])||(XT[k]||[]).some(vis))try{p2(k,RND[k]);}catch(e){}}try{p2('rRec',rRec);}catch(e){}}
 /* ---------- Settings panel ---------- */
 var CATS=['Layout','Chart','MACD','Live','Display'],cur='Layout',st,nav,bd;
-var CH=[['vol','Volume strip','Volume bars under the price chart'],['emas','EMA ribbon','Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150 on 1-minute candles'],['ema15','EMAs on 15s candles','Ribbon on 15-second candles instead of 1-minute (chart only; Live status and the bot keep the tested 1-minute EMAs)'],['emacol','Colored EMAs','Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet (off = greys)'],['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines'],
+var CH=[['vol','Volume strip','Volume bars under the price chart'],
  ['axis','Axis price tags','Price, PTB and band tags on the right edge'],['ptbclr','Coloured PTB line','PTB line in the Up colour above it, Down colour below. Off = white dashed line'],['cd','Candle countdown','Time left in the current candle'],['prog','Window progress bar','Thin bar showing how far the 5-minute window is'],
  ['whales','Whale bubbles','Buy and sell bubbles on the price chart for 500ms buckets of $100k, $1M and $10M or more, plus net whale flow for the current 5-minute window. Display only. Not used in any call.']];
+/* t752 (Claude, Dec 19): Indicators sub-section of Chart settings. EMA ribbon is one merged row with its 15s / colour options inside. */
+var CHI=[['bands','VWAP bands','The VWAP line and its bands on the chart'],['band2','2nd band level','The outer band, twice as far from VWAP'],['labels','Band labels','Small names beside the band lines']];
+
 var MX=[['agree','Agree start line','Dashed line where the 15s and 1m MACD started agreeing'],['vals','Value tags','Histogram, MACD and signal values on the right edge']];
 var LV=[['pmpx','Live Polymarket prices','Up / Down buy (ask) and sell (bid) prices on the call card'],['checks','Call checks','Calm mkt \u00b7 MACD agree \u00b7 Lock \u226579% pills on the call card'],['dim','Dim weak locks','Fade Window Calls that don\u2019t pass the buy rule'],['late','Calls after 3:30','Show the 4:00 and 4:30 lock calls on Live (Window Calls, call card) and in Hit rate by lock time. Records always keep them.']];
 function sw(k,label){return '<button type="button" class="v2Sw" role="switch" aria-checked="true" data-k="'+k+'" aria-label="'+esc(label)+'"></button>';}
@@ -6202,7 +6213,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  var w=D.createElement('div');w.className='v2S5';w.id='v2S5';
  w.innerHTML='<nav class="v2S5Nav" role="tablist" aria-label="Settings categories">'+CATS.map(function(c){return '<button type="button" role="tab" data-cat="'+c+'">'+c+'</button>';}).join('')+'</nav><div class="v2S5B">'
   +'<section class="v2S5Cat" data-cat="Layout"><h4>Live windows \u00b7 this device</h4><div id="v2S5Lay"></div></section>'
-  +'<section class="v2S5Cat" data-cat="Chart"><h4>Price chart</h4>'+CH.map(row).join('')+'</section>'
+  +'<section class="v2S5Cat" data-cat="Chart"><h4>Price chart</h4>'+CH.map(row).join('')+'<h5 class="v2S5Sub">Indicators</h5>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>EMA ribbon</b><small>Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150. Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet.</small>'+'<div class="v2S5Opt"><span title="Chart only: Live status and the bot keep the tested 1-minute EMAs">'+sw('ema15','15s candles')+'15s candles <em>(off = 1m)</em></span><span>'+sw('emacol','Colors')+'Colors <em>(off = greys)</em></span></div></div>'+sw('emas','EMA ribbon')+'</div>'+CHI.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="MACD"><h4>MACD 15s + 1m</h4><div class="v2S5R"><div class="nm"><b>Preset</b><small>Standard 12/26/9: slower, fewer false flips. Fast 6/13/5: quicker, noisier.</small></div><span id="v2S5Ps"></span></div>'+MX.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="Live"><h4>Live cards</h4>'+LV.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="Display"><h4>Display</h4>'
