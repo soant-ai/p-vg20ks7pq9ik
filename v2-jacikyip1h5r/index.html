@@ -7707,7 +7707,7 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
    Filters: 4h / 8h / 1 day, 0:30 or 0:15 call. Same rules as the call card odds: a goal counts only for calls bought below it; hit = the best bid
    reached it before 4:58; Win = won at settlement. Display only. */
 (function(){var W=window,D=document;function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function sv(k,v){try{localStorage.setItem(k,v);}catch(e){}}
- var RNG={'4h':4,'8h':8,'1d':24},K=null,GL=[['75\u00a2',0.75],['85\u00a2',0.85],['95\u00a2',0.95],['Win',null]];
+ var RNG={'1h':1,'4h':4,'8h':8,'1d':24},K=null,GL=[['75\u00a2',0.75],['85\u00a2',0.85],['95\u00a2',0.95],['Win',null]];
  function rows(slot,hrs){var M=W.__gbMergeRec&&W.__gbMergeRec(),HR=W.__gbBidReach,EN=W.__gbEn,out=[];if(!M||!HR||!EN)return out;var lim=Date.now()/1000-hrs*3600;
   M.forEach(function(x,w){w=+w;if(!x||x.up==null||!x.st||w<lim)return;var a=x.st[slot];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var en=EN(a);if(en==null||!(en>0))return;
    var mx=null;try{mx=HR(x,slot,a[0]).mx;}catch(e){}out.push({side:a[0],en:en,mx:mx,won:(a[0]==='UP')===(+x.up===1)});});return out;}
@@ -7724,10 +7724,10 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   var B=[[0,0.6,'Under 60\u00a2'],[0.6,0.7,'60\u201369\u00a2'],[0.7,0.8,'70\u201379\u00a2'],[0.8,2,'80\u00a2+']];
   h+='<div class="ep"><div class="h">Bought at</div><div class="h up">\u2191 UP</div><div class="h">\u2193 DOWN</div>'+B.map(function(b){return '<div>'+b[2]+'</div>'+['UP','DOWN'].map(function(sd){var r=rate(L.filter(function(x){return x.side===sd&&x.en>=b[0]&&x.en<b[1];}),G[1]);
    return '<div>'+(r.d?'<b class="'+cls(r.p)+'">'+r.p+'%</b><small>'+r.h+'/'+r.d+'</small>':'<small>\u2014</small>')+'</div>';}).join('');}).join('')+'</div>';
-  h+='<div class="nt">Calls settled in the past '+(rg==='1d'?'day':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
+  h+='<div class="nt">Calls settled in the past '+(rg==='1d'?'day':rg==='1h'?'hour':rg.replace('h',' hours'))+' \u00b7 a sell goal counts only for calls bought below it \u00b7 small samples swing a lot</div>';
   var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
  function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc v2Wide';e.id='v2RAdv';
-  e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>0:15 + 0:30 sell rules by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span></div><div id="v2RAdvB"></div></div>';
+  e.innerHTML='<div class="v2TcH" role="button" tabindex="0" aria-expanded="false"><b>Advanced records</b><span>0:15 + 0:30 sell rules by side</span></div><div class="v2TcB"><div class="ctl"><span class="v2Seg2" role="group" aria-label="Range"><button type="button" data-ar="1h">1 hour</button><button type="button" data-ar="4h">4 hours</button><button type="button" data-ar="8h">8 hours</button><button type="button" data-ar="1d">1 day</button></span></div><div id="v2RAdvB"></div></div>';
   g6.appendChild(e);if(g('gb2.advOpen')==='1'){e.classList.add('open');e.firstChild.setAttribute('aria-expanded','true');}
   var hd=e.firstChild,tog=function(){var o=!e.classList.contains('open');e.classList.toggle('open',o);hd.setAttribute('aria-expanded',String(o));sv('gb2.advOpen',o?'1':'0');draw(true);};
   hd.addEventListener('click',tog);hd.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog();}});
