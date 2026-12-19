@@ -7411,4 +7411,16 @@ html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4{grid-template-columns:minmax
 html body.v2 #v2LiveR.v2Fx .v2LayG #v2Rec .v2RL7.c4>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.v2 .v2HRb .v2HRh2{min-width:0;overflow:hidden}html body.v2 .v2HRb .v2HRh2 small{letter-spacing:-.02em}
 </style>
+<style>/* t741 (Claude, Dec 18): desktop layout on a narrow screen (phone in desktop mode, any browser zoom): under 701px the grid fell back to 8 columns,
+   so the Call card and Window Calls got 1/8-wide slots. Use the tablet layout (4 columns: big windows full width, small ones half) instead. */
+@media (max-width:700.98px){/* written as 700.98px on purpose: Desktop mode switches off every (max-width:700px) rule */
+ html body.v2.v2p5:not(.gb2-phone)[data-v2tab="Live"] .wrap>#v2LiveR{grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:10px!important}
+ html body.v2.v2p5:not(.gb2-phone) #v2LiveR .v2C6,html body.v2.v2p5:not(.gb2-phone) #v2LiveR .v2C4{grid-column:span 4}
+ html body.v2.v2p5:not(.gb2-phone) #v2LiveR .v2C2{grid-column:span 2}
+ html body.v2:not(.gb2-phone) #v2RecT .v2RecG{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:560px){
+ html body.v2.v2p5:not(.gb2-phone) #v2LiveR .v2C2{grid-column:span 4}
+}
+</style>
 </body></html>
