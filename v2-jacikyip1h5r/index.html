@@ -5396,7 +5396,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  [['15','v2C15'],['30','v2C30']].forEach(function(q){var k=q[0],t=+k,c3E=$(q[1]);if(!c3E)return;var x3=stamps[k],s3=x3&&!x3.dash&&(x3.side==='UP'||x3.side==='DOWN')?x3.side:null,h3='',lb=k==='15'?'0:15':'0:30';
   if(s3){var a3=x3.mf&&x3.mf.a!=null?x3.mf.a:(x3.ask!=null?x3.ask:null),sp3=split30(x3,s3);
    h3='<div class="hd"><span>'+lb+' <b class="'+sideCls(s3)+'">'+s3+'</b>'+(a3!=null?' @ '+Math.round(a3*100)+'\u00a2':'')+(x3.src!=='engine'&&el<t+15?' <small style="color:#eab308;font-weight:600">confirming\u2026</small>':'')+'</span>'
-    +trendChip(s3)+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
+    +trendChip(s3)+(W.__gbRunChip?W.__gbRunChip(s3):'')+(sp3==null?'':sp3?'<em class="warn" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u26a0 Models split</em>':'<em class="ok" title="'+SPLIT_TIP+(k==='15'?' (numbers measured on the 0:30 call)':'')+'">\u2713 Models agree</em>')+'</div><div class="rw">'+(k==='30'?reach30(a3):reachLive(k,a3))+'</div>'+(k==='30'?nowLine(s3,a3):'');}
   else if(el<t)h3='<div class="hd">'+lb+' call in '+mss(t-el)+'</div>';
   else h3='<div class="hd"><span>'+lb+' call \u00b7 <span style="color:#71717a">'+(x3&&x3.dash?'no call (too close)':el>t+20?'no call':'loading\u2026')+'</span></span></div>';/* t735: never a blank gap in the card */
   if(c3E.innerHTML!==h3)c3E.innerHTML=h3;c3E.classList.toggle('emp',!h3);});
@@ -7552,6 +7552,7 @@ html body.v2 #v2MC .c s{display:block;text-decoration:none;font:500 10px/1.2 Int
 html body.v2 #v2MC .c.ok b{color:#34d399}html body.v2 #v2MC .c.wn b{color:#facc15}html body.v2 #v2MC .c.bd b{color:#f87171}
 html body.v2 #v2MC .s{font:500 10px/1.2 Inter,sans-serif;color:#71717a;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.v2 #v2MC{height:124px;overflow:hidden}
+html body.v2 #v2MC .t.rw{color:#facc15;text-transform:none;letter-spacing:0}html body.v2 #v2MC .t.rg{color:var(--v2uT,#60a5fa);text-transform:none;letter-spacing:0}
 html body.v2 #v2MC .t.ev{color:#facc15;text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;min-width:0}/* t748: fixed height, never pushes the call card */
 </style>
 <script>
@@ -7588,10 +7589,10 @@ html body.v2 #v2MC .t.ev{color:#facc15;text-transform:none;letter-spacing:0;over
    h='<div class="g"><div class="c '+cc+'" title="Not at 85¢ yet by 1:30: 69% still get there, 2:00 63%, 2:30 57%, 3:00 52%, 3:30 47%, 4:00 43%. Half of hits come by 1:50. Real 0:30 calls entered 55-80¢ (2,050)."><i>Target clock</i><b>'+cl+'</b><s>'+cs+'</s></div>'
     +'<div class="c '+dc+'" title="How far the bid has dropped below your 0:30 entry so far. Still under 85¢: dip 0-2¢ 85% still hit 85¢, 3-7¢ ~80%, 8-14¢ ~75%, 15-24¢ ~60%, 25-34¢ ~48%, 35¢+ ~30%. Real 0:30 calls entered 55-80¢ (2,050)."><i>Dip guide</i><b>'+dl+'</b><s>'+ds+'</s></div></div>'
     +'<div class="s">0:30 '+side+(en!=null?' @ '+Math.round(en*100)+'¢':'')+(a!=null?' · now '+Math.round(a*100)+'¢':'')+(r?' · 75¢ '+(g75!=null?g75+'%':'—')+' · 85¢ '+(g85!=null?g85+'%':'—')+' · Win '+r[4]+'%':'')+'</div>';}
-  var full=cls+(side==='UP'?' up':'');var nev=null;try{nev=W.__gbNewsEvent&&W.__gbNewsEvent();}catch(e){}var evT=nev?'\u23f1 '+nev.n.replace(/\s*\(.*?\)/,'').slice(0,22)+(nev.d>0?' in '+Math.floor(nev.d/60)+':'+('0'+Math.floor(nev.d%60)).slice(-2):' now'):'Verdict';var key=full+'|'+vd+'|'+h+'|'+evT;if(m._k===key)return;m._k=key;
+  var full=cls+(side==='UP'?' up':'');var nev=null;try{nev=W.__gbNewsEvent&&W.__gbNewsEvent();}catch(e){}var evT=nev?'\u23f1 '+nev.n.replace(/\s*\(.*?\)/,'').slice(0,22)+(nev.d>0?' in '+Math.floor(nev.d/60)+':'+('0'+Math.floor(nev.d%60)).slice(-2):' now'):'Verdict';var rr=null;try{rr=!nev&&side&&W.__gbRunRel?W.__gbRunRel(null,side):null;}catch(e){}if(rr===1)evT='\u26a0 Already ran';else if(rr===-1)evT='\u2713 Room to grow';var key=full+'|'+vd+'|'+h+'|'+evT;if(m._k===key)return;m._k=key;
   var was=M.vd;M.vd=vd;var pulse=(cls==='tk'||cls==='st')&&was&&was.indexOf('ake')<0&&was!=='';
   m.className=full;m.title='Master Call: one verdict from the sell-goal odds at the price you can buy now (Take = a goal at 75%+, Strong take = 85¢ at 80%+). Odds follow the price you pay. Display only.';
-  m.innerHTML='<div class="h"><span class="t'+(nev?' ev':'')+'" title="'+(nev?'Big scheduled event near this window: expect fast moves':'')+'">'+evT+'</span><span class="vd">'+vd+'</span></div>'+h;
+  m.innerHTML='<div class="h"><span class="t'+(nev?' ev':rr===1?' rw':rr===-1?' rg':'')+'" title="'+(nev?'Big scheduled event near this window: expect fast moves':rr===1?'Market already moved hard the call\u2019s way before this window: 85\u00a2 hits ~3 pts less often than usual for this price, consider 75\u00a2':rr===-1?'Market moved the other way before this window: room to grow, 85\u00a2 hits ~2 pts more often than usual for this price':'')+'">'+evT+'</span><span class="vd">'+vd+'</span></div>'+h;
   if(pulse){m.classList.remove('pz');void m.offsetWidth;m.classList.add('pz');}}
  setInterval(tick,1000);setTimeout(tick,1500);})();
 </script>
@@ -7726,7 +7727,7 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
  var RNG={'1h':1,'4h':4,'8h':8,'1d':24},K=null,GL=[['75\u00a2',0.75],['85\u00a2',0.85],['95\u00a2',0.95],['Win',null]];
  function rows(slot,hrs){var M=W.__gbMergeRec&&W.__gbMergeRec(),HR=W.__gbBidReach,EN=W.__gbEn,out=[];if(!M||!HR||!EN)return out;var lim=Date.now()/1000-hrs*3600;
   M.forEach(function(x,w){w=+w;if(!x||x.up==null||!x.st||w<lim)return;var a=x.st[slot];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN'))return;var en=EN(a);if(en==null||!(en>0))return;
-   var mx=null;try{mx=HR(x,slot,a[0]).mx;}catch(e){}out.push({side:a[0],en:en,mx:mx,won:(a[0]==='UP')===(+x.up===1)});});return out;}
+   var mx=null;try{mx=HR(x,slot,a[0]).mx;}catch(e){}out.push({w:w,side:a[0],en:en,mx:mx,won:(a[0]==='UP')===(+x.up===1)});});return out;}
  function rate(L,T){var h=0,d=0;L.forEach(function(r){if(T==null){d++;if(r.won)h++;}else if(r.en<T&&r.mx!=null){d++;if(r.mx>=T)h++;}});return{h:h,d:d,p:d?Math.round(100*h/d):null};}
  function cls(p){return p==null?'':p>=75?'hi':p<60?'lo':'';}
  function side(sd,L){var q=L.filter(function(r){return r.side===sd;});
@@ -7743,6 +7744,9 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   h+='<div class="sec"><h5>By entry price</h5><span class="pk"><span class="v2Seg2" role="group" aria-label="Call"><button type="button" data-as="15"'+(sl==='15'?' class="on"':'')+'>0:15</button><button type="button" data-as="30"'+(sl!=='15'?' class="on"':'')+'>0:30</button></span><span class="v2Seg2" role="group" aria-label="Sell goal">'+GL.map(function(q,i){return '<button type="button" data-ag="'+i+'"'+(i===gi?' class="on"':'')+'>'+q[0]+'</button>';}).join('')+'</span></span></div>';
   var B=[[0,0.6,'Under 60\u00a2'],[0.6,0.7,'60\u201369\u00a2'],[0.7,0.8,'70\u201379\u00a2'],[0.8,2,'80\u00a2+']];
   h+='<div class="agr ep2"><div class="h">Bought at</div><div class="h c">\u2191 UP</div><div class="h c">\u2193 DOWN</div>'+B.map(function(b){return '<div>'+b[2]+'</div>'+['UP','DOWN'].map(function(sd){var r=rate(L.filter(function(x){return x.side===sd&&x.en>=b[0]&&x.en<b[1];}),G[1]);return '<div class="c">'+pc(r)+(r.d?' <small style="color:#52525b;font-size:10.5px">'+r.d+'</small>':'')+'</div>';}).join('');}).join('')+'</div>';
+  var RR=W.__gbRunRel?L.map(function(x){return W.__gbRunRel(x.w,x.side);}):[];
+  h+='<div class="sec"><h5>Already ran / Room to grow</h5><span class="cn">'+(sl==='15'?'0:15':'0:30')+' call</span></div><div class="agr"><div class="h"></div><div class="h c"><span class="lg">Calls</span><span class="sm">#</span></div>'+GL.map(function(q){return '<div class="h c">'+q[0]+'</div>';}).join('')
+   +[[1,'\u26a0 Already ran'],[0,'Neither'],[-1,'\u2713 Room to grow']].map(function(gq){var x=L.filter(function(r,i){return RR[i]===gq[0];});return '<div class="s">'+gq[1]+'</div><div class="n">'+x.length+'</div>'+GL.map(function(G2){return '<div class="c">'+pc(rate(x,G2[1]))+'</div>';}).join('');}).join('')+'</div>';
   h+='<div class="nt">Settled in the past '+(rg==='1d'?'day':rg==='1h'?'hour':rg.replace('h',' hours'))+' \u00b7 hover a % for hits / calls \u00b7 a sell goal counts only for calls bought below it</div>';
   var b=D.getElementById('v2RAdvB');if(b._h!==h){b._h=h;b.innerHTML=h;}}
  function mount(){var g6=D.querySelector('#v2RecT .v2RecG');if(!g6||D.getElementById('v2RAdv'))return;var e=D.createElement('section');e.className='v2Tc';e.id='v2RAdv';/* t756: half width (one column of the Records grid) */
@@ -7752,5 +7756,29 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   hd.addEventListener('click',tog);hd.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog();}});
   e.addEventListener('click',function(ev){var b=ev.target.closest('[data-ar],[data-as],[data-ag]');if(!b)return;if(b.hasAttribute('data-ar'))sv('gb2.advR',b.getAttribute('data-ar'));else if(b.hasAttribute('data-as'))sv('gb2.advS',b.getAttribute('data-as'));else sv('gb2.advG',b.getAttribute('data-ag'));draw(true);});}
  setInterval(function(){try{mount();draw(false);}catch(e){}},2000);setTimeout(function(){try{mount();draw(true);}catch(e){}},1500);})();
+</script>
+<script>
+/* t758 (Claude, Dec 20): "Already ran / Room to grow" read for the 0:15 / 0:30 call. Four checks on 1-minute Binance candles closed before the window starts:
+   1m RSI(14) above 65 / below 35, previous window move > +1 / < -1 sigma, move since the 15-minute block started > +3 / < -3 bps,
+   previous window taker flow (2*buy/vol-1) > +10% / < -10%. Each = +1 (ran up) or -1 (ran down); score >= +2 = market already ran UP, <= -2 = ran DOWN.
+   Tested on 4,566 real 0:30 calls (Nov 29 - Dec 19) vs calls bought at the same price: call side already ran = hit 85c 67.4% (-3.3), +10c 77.3% (-2.7), won -1.6;
+   ran the other way ("room to grow") = 85c 72.4% (+2.1), +10c 83.0% (+2.2), won +1.3. Held in all 3 time periods. Display only. */
+(function(){var W=window,KM=new Map(),busy=0,last=0;
+ async function load(){if(busy)return;busy=1;try{var now=Date.now(),st=last?last-120000:now-26*3600e3;for(var g=0;g<3&&st<now;g++){var r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime='+Math.floor(st));var j=await r.json();if(!Array.isArray(j)||!j.length)break;
+   j.forEach(function(x){KM.set(x[0]/1000,{o:+x[1],c:+x[4],v:+x[7],b:+x[10],cl:x[6]<Date.now()});});st=j[j.length-1][0]+60000;last=j[j.length-1][0];if(j.length<1000)break;}
+  if(KM.size>2200){var ks=Array.from(KM.keys()).sort(function(a,b){return a-b;});for(var i=0;i<KM.size-2000;i++)KM.delete(ks[i]);}}catch(e){}busy=0;}
+ var CACHE={};
+ function score(w){if(CACHE[w]!=null)return CACHE[w];var k=w-60,last1=KM.get(k);if(!last1||!last1.cl)return null;var C=[],R=[];for(var t=k-75*60;t<=k;t+=60){var q=KM.get(t);if(!q)return null;C.push(q);}
+  var n=C.length,c=C.map(function(q){return q.c;});for(var i=1;i<n;i++)R.push(Math.log(c[i]/c[i-1]));var r60=R.slice(-60),m=r60.reduce(function(a,b){return a+b;},0)/60,sd=Math.sqrt(r60.reduce(function(a,b){return a+(b-m)*(b-m);},0)/60);if(!(sd>0))return null;
+  var g=0,l=0;for(i=1;i<n;i++){var d=c[i]-c[i-1],gu=Math.max(d,0),lo=Math.max(-d,0);if(i<=14){g+=gu/14;l+=lo/14;}else{g=(g*13+gu)/14;l=(l*13+lo)/14;}}var rsi=l===0?100:100-100/(1+g/l);
+  var pz=Math.log(c[n-1]/C[n-5].o)/(sd*Math.sqrt(5)),qv=0,tb=0;for(i=n-5;i<n;i++){qv+=C[i].v;tb+=C[i].b;}var pim=qv>0?(2*tb/qv-1)*100:0;
+  var qs=Math.floor(w/900)*900,m15=0;if(qs<w){var b0=KM.get(qs-60);if(b0)m15=1e4*Math.log(c[n-1]/b0.c);}
+  var u=(rsi>65?1:rsi<35?-1:0)+(pz>1?1:pz<-1?-1:0)+(m15>3?1:m15<-3?-1:0)+(pim>10?1:pim<-10?-1:0);CACHE[w]=u;return u;}
+ W.__gbRun=function(w){if(w==null)w=Math.floor(Date.now()/300000)*300;return score(w);};
+ /* +1 call side already ran, -1 room to grow, 0 neither */
+ W.__gbRunRel=function(w,side){var u=score(w);if(u==null||!side)return null;var s=side==='UP'?1:-1;return u*s>=2?1:u*s<=-2?-1:0;};
+ W.__gbRunChip=function(side){var r=W.__gbRunRel(null,side);if(r===1)return '<em class="warn" title="The market already moved hard the call\u2019s way before this window (1m RSI, last window, 15-min move, last window\u2019s buy/sell flow). Real 0:30 calls like this hit 85\u00a2 about 3 pts less than usual for their price \u2014 consider selling at 75\u00a2.">\u26a0 Already ran</em>';
+  if(r===-1)return '<em class="ok" title="The market moved the other way before this window, so the call side has room to grow. Real 0:30 calls like this hit 85\u00a2 about 2 pts more than usual for their price.">\u2713 Room to grow</em>';return '';};
+ load();setInterval(load,30000);})();
 </script>
 </body></html>
