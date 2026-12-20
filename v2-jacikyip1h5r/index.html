@@ -7429,7 +7429,8 @@ html body.v2 #v2Call .v2CL{display:inline-block;margin:8px 0 2px;padding:3px 8px
 html body.v2 #v2Call .v2Ck{margin-top:6px;flex-wrap:nowrap;overflow:hidden}
 html body.v2 #v2Call .v2Ck>span{font-size:10.5px!important;padding:4px 8px!important;white-space:nowrap}
 /* MACD strip: idle chips stay hidden until they have something to say */
-html body.v2 #v2Agree .v2Spk.wt,html body.v2 #v2Agree .v2MxMv.mv_na,html body.v2 #v2Agree .v2SpPred:not(.on),html body.v2 #v2Agree .v2MxRk:not(.low):not(.medium):not(.high){display:none!important}
+html body.v2 #v2Agree .v2MxMv.mv_na,html body.v2 #v2Agree .v2MxRk:not(.low):not(.medium):not(.high){display:none!important}/* t759: Spike caller + Spike prediction always visible again (dim while waiting) */
+html body.v2 #v2Agree .v2Spk.wt,html body.v2 #v2Agree .v2SpPred:not(.on){opacity:.55}
 /* Window Calls: no 'called'/'lock' label row; only the next call keeps its countdown */
 html body.v2 #v2Locks .v2T.done .v2Tl,html body.v2 #v2Locks .v2T:not(.first):not(.cur) .v2Tl{display:none}
 html body.v2 #v2Locks .v2T{min-height:0!important;padding-top:7px!important;padding-bottom:7px!important;background:#111114!important;border-color:#1f1f24!important}
@@ -7781,4 +7782,13 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   if(r===-1)return '<em class="ok" title="The market moved the other way before this window, so the call side has room to grow. Real 0:30 calls like this hit 85\u00a2 about 2 pts more than usual for their price.">\u2713 Room to grow</em>';return '';};
  load();setInterval(load,30000);})();
 </script>
+<style>/* t759 (Claude, Dec 20): status pills -> squared tags (cleaner, pro look). Shape/size only; colours unchanged. Controls (segmented buttons) untouched. */
+html body.v2 #v2Ck>span,html body.v2 #v2Call .hd em,html body.v2 #v2MxPill>span,html body.v2 #v2FlipM .tg,html body.v2 #v2MC .vd,html body.v2 #lsHdr .lsPill,html body.v2 #v2Trades em.v2WP,html body.v2 #v2Agree .v2Spk,html body.v2 #v2Agree .v2SpPred,html body.v2 #v2Agree .v2MxRk,html body.v2 #v2CL{border-radius:4px!important;letter-spacing:.01em}
+html body.v2 #v2Ck>span,html body.v2 #v2Call .hd em{padding:3px 7px!important;font-size:10.5px!important;font-weight:600!important;line-height:14px!important}
+html body.v2 #v2Ck>span:not(.ok):not(.warn){background:transparent!important;border-color:#2a2a30!important;color:#8b8b94!important}
+html body.v2 #v2MxPill>span,html body.v2 #lsHdr .lsPill{padding:4px 9px!important;font-weight:700!important}
+html body.v2 #v2MC .vd{padding:5px 10px!important;font-weight:700!important}
+html body.v2 #v2FlipM .tg{padding:2px 6px!important;font-weight:600!important}
+html body.v2 #v2Agree .v2Spk,html body.v2 #v2Agree .v2SpPred,html body.v2 #v2Agree .v2MxRk{padding:3px 8px!important;font-size:11px!important;font-weight:600!important}
+</style>
 </body></html>
