@@ -7429,7 +7429,7 @@ html body.v2 #v2Call .v2CL{display:inline-block;margin:8px 0 2px;padding:3px 8px
 html body.v2 #v2Call .v2Ck{margin-top:6px;flex-wrap:nowrap;overflow:hidden}
 html body.v2 #v2Call .v2Ck>span{font-size:10.5px!important;padding:4px 8px!important;white-space:nowrap}
 /* MACD strip: idle chips stay hidden until they have something to say */
-html body.v2 #v2Agree .v2MxMv.mv_na,html body.v2 #v2Agree .v2MxRk:not(.low):not(.medium):not(.high){display:none!important}/* t759: Spike caller + Spike prediction always visible again (dim while waiting) */
+/* t762: nothing hidden in the MACD header any more *//* t759: Spike caller + Spike prediction always visible again (dim while waiting) */
 html body.v2 #v2Agree .v2Spk.wt,html body.v2 #v2Agree .v2SpPred:not(.on){opacity:.55}
 /* Window Calls: no 'called'/'lock' label row; only the next call keeps its countdown */
 html body.v2 #v2Locks .v2T.done .v2Tl,html body.v2 #v2Locks .v2T:not(.first):not(.cur) .v2Tl{display:none}
@@ -7797,5 +7797,13 @@ html body.v2 #v2Call .v2C30 .rw>*,html body.v2 #v2MC .c,html body.v2 #v2Call .v2
 </style>
 <style>/* t761 (Claude, Dec 20): owner: everything square on every tab - cards, boxes, tags, buttons, switches, inputs, menus, dots. */
 html body.v2 *,html body.v2 *::before,html body.v2 *::after{border-radius:0!important}
+</style>
+<style>/* t762 (Claude, Dec 20): MACD call header = one aligned row of equal boxes (desktop), 3 per row on phones. All boxes always shown; full text on hover. */
+html body.v2 #v2Agree .v2MxHd{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr)) 30px;gap:6px;align-items:stretch;width:100%}
+html body.v2 #v2Agree .v2MxHd>*{display:flex!important;align-items:center;justify-content:center;height:30px;min-width:0;margin:0!important;padding:0 8px!important;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important;line-height:1!important}
+html body.v2 #v2Agree .v2MxHd>*>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.v2 #v2Agree .v2MxHd>#v2MxCh{padding:0!important}
+html body.v2 #v2Agree .v2MxHd>.v2MxRk:not(.low):not(.medium):not(.high),html body.v2 #v2Agree .v2MxHd>.v2MxMv.mv_na{opacity:.55}
+@media (max-width:700.98px){html body.v2 #v2Agree .v2MxHd{grid-template-columns:repeat(3,minmax(0,1fr))}html body.v2 #v2Agree .v2MxHd>#v2MxCh{width:auto}}
 </style>
 </body></html>
