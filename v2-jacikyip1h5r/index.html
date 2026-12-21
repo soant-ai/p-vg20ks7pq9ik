@@ -7590,6 +7590,10 @@ html body.v2 #v2MC .t.ev{color:#facc15;text-transform:none;letter-spacing:0;over
    h='<div class="g"><div class="c '+cc+'" title="Not at 85¢ yet by 1:30: 69% still get there, 2:00 63%, 2:30 57%, 3:00 52%, 3:30 47%, 4:00 43%. Half of hits come by 1:50. Real 0:30 calls entered 55-80¢ (2,050)."><i>Target clock</i><b>'+cl+'</b><s>'+cs+'</s></div>'
     +'<div class="c '+dc+'" title="How far the bid has dropped below your 0:30 entry so far. Still under 85¢: dip 0-2¢ 85% still hit 85¢, 3-7¢ ~80%, 8-14¢ ~75%, 15-24¢ ~60%, 25-34¢ ~48%, 35¢+ ~30%. Real 0:30 calls entered 55-80¢ (2,050)."><i>Dip guide</i><b>'+dl+'</b><s>'+ds+'</s></div></div>'
     +'<div class="s">0:30 '+side+(en!=null?' @ '+Math.round(en*100)+'¢':'')+(a!=null?' · now '+Math.round(a*100)+'¢':'')+(r?' · 75¢ '+(g75!=null?g75+'%':'—')+' · 85¢ '+(g85!=null?g85+'%':'—')+' · Win '+r[4]+'%':'')+'</div>';}
+  /* t764: from 4:00 the right box shows the Last-minute lock (testing) */var LK=null;try{LK=el>=240&&W.__gbLock?W.__gbLock():null;}catch(e){}
+  if(el>=240){var lc=LK?(LK.edge!=null&&LK.edge>=0.05?'ok':''):'',lb=LK?LK.side+' ahead \u00b7 fair '+Math.round(LK.fair*100)+'%':'Waiting for price\u2026',ls=LK?(LK.ask!=null?'ask '+Math.round(LK.ask*100)+'\u00a2 \u00b7 edge '+(LK.edge>=0?'+':'')+Math.round(LK.edge*100)+'\u00a2':'no ask yet'):'from 4:00';
+   var lcell='<div class="c '+lc+'" title="TESTING, not proven. The result is the 60-second average of Chainlink from 4:00 to 5:00, so after 4:00 part of it is already locked in. Fair = chance from the locked part plus where the price is now; edge = fair minus the ask minus the taker fee. Old logs suggested the market misprices this, but those prices were stale. The last-minute logger is checking it on fresh prices."><i>Last-min lock \u00b7 test</i><b>'+lb+'</b><s>'+ls+'</s></div>';
+   h=h.replace(/(<div class="g"><div class="c[^"]*"[^>]*>.*?<\/div>)<div class="c[^"]*"[^>]*>.*?<\/div><\/div>/,'$1'+lcell+'</div>');}
   var full=cls+(side==='UP'?' up':'');var nev=null;try{nev=W.__gbNewsEvent&&W.__gbNewsEvent();}catch(e){}var evT=nev?'\u23f1 '+nev.n.replace(/\s*\(.*?\)/,'').slice(0,22)+(nev.d>0?' in '+Math.floor(nev.d/60)+':'+('0'+Math.floor(nev.d%60)).slice(-2):' now'):'Verdict';var rr=null;try{rr=!nev&&side&&W.__gbRunRel?W.__gbRunRel(null,side):null;}catch(e){}if(rr===1)evT='\u26a0 Already ran';else if(rr===-1)evT='\u2713 Room to grow';var key=full+'|'+vd+'|'+h+'|'+evT;if(m._k===key)return;m._k=key;
   var was=M.vd;M.vd=vd;var pulse=(cls==='tk'||cls==='st')&&was&&was.indexOf('ake')<0&&was!=='';
   m.className=full;m.title='Master Call: one verdict from the sell-goal odds at the price you can buy now (Take = a goal at 75%+, Strong take = 85¢ at 80%+). Odds follow the price you pay. Display only.';
@@ -7766,7 +7770,7 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
    ran the other way ("room to grow") = 85c 72.4% (+2.1), +10c 83.0% (+2.2), won +1.3. Held in all 3 time periods. Display only. */
 (function(){var W=window,KM=new Map(),busy=0,last=0;
  async function load(){if(busy)return;busy=1;try{var now=Date.now(),st=last?last-120000:now-26*3600e3;for(var g=0;g<3&&st<now;g++){var r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime='+Math.floor(st));var j=await r.json();if(!Array.isArray(j)||!j.length)break;
-   j.forEach(function(x){KM.set(x[0]/1000,{o:+x[1],c:+x[4],v:+x[7],b:+x[10],cl:x[6]<Date.now()});});st=j[j.length-1][0]+60000;last=j[j.length-1][0];if(j.length<1000)break;}
+   j.forEach(function(x){KM.set(x[0]/1000,{o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7],bv:+x[5],b:+x[10],cl:x[6]<Date.now()});});st=j[j.length-1][0]+60000;last=j[j.length-1][0];if(j.length<1000)break;}
   if(KM.size>2200){var ks=Array.from(KM.keys()).sort(function(a,b){return a-b;});for(var i=0;i<KM.size-2000;i++)KM.delete(ks[i]);}}catch(e){}busy=0;}
  var CACHE={};
  function score(w){if(CACHE[w]!=null)return CACHE[w];var k=w-60,last1=KM.get(k);if(!last1||!last1.cl)return null;var C=[],R=[];for(var t=k-75*60;t<=k;t+=60){var q=KM.get(t);if(!q)return null;C.push(q);}
@@ -7777,10 +7781,69 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
   var u=(rsi>65?1:rsi<35?-1:0)+(pz>1?1:pz<-1?-1:0)+(m15>3?1:m15<-3?-1:0)+(pim>10?1:pim<-10?-1:0);CACHE[w]=u;return u;}
  W.__gbRun=function(w){if(w==null)w=Math.floor(Date.now()/300000)*300;return score(w);};
  /* +1 call side already ran, -1 room to grow, 0 neither */
- W.__gbRunRel=function(w,side){var u=score(w);if(u==null||!side)return null;var s=side==='UP'?1:-1;return u*s>=2?1:u*s<=-2?-1:0;};
- W.__gbRunChip=function(side){var r=W.__gbRunRel(null,side);if(r===1)return '<em class="warn" title="The market already moved hard the call\u2019s way before this window (1m RSI, last window, 15-min move, last window\u2019s buy/sell flow). Real 0:30 calls like this hit 85\u00a2 about 3 pts less than usual for their price \u2014 consider selling at 75\u00a2.">\u26a0 Already ran</em>';
+ W.__gbKM=KM;W.__gbRunV1=function(w,side){var u=score(w);if(u==null||!side)return null;var s=side==='UP'?1:-1;return u*s>=2?1:u*s<=-2?-1:0;};
+ /* t763: v2 = old 4 checks OR the 6 extra checks (W.__gbRun6, below) adding up to 2+ the same way */
+ W.__gbRunRel=function(w,side){var v1=W.__gbRunV1(w,side);if(v1==null)return null;var s=side==='UP'?1:-1,x=null;try{x=W.__gbRun6?W.__gbRun6(w==null?Math.floor(Date.now()/300000)*300:w):null;}catch(e){}var r6=x?x.sum*s:0;if(v1===1||r6>=2)return 1;if(v1===-1||r6<=-2)return -1;return 0;};
+ W.__gbRunChip=function(side){var r=W.__gbRunRel(null,side);if(r===1)return '<em class="warn" title="The market already moved hard the call\u2019s way before this window (1m RSI, last window, 15-min move, buy/sell flow, plus v2: hour move, structure break, big-volume breakout, 1h value area, day premium/discount, 4h fib 78.6). Real 0:30 calls like this hit 85\u00a2 about 3 pts less than usual for their price \u2014 consider selling at 75\u00a2.'+(W.__gbRun6Txt?W.__gbRun6Txt(side):'')+'">\u26a0 Already ran</em>';
   if(r===-1)return '<em class="ok" title="The market moved the other way before this window, so the call side has room to grow. Real 0:30 calls like this hit 85\u00a2 about 2 pts more than usual for their price.">\u2713 Room to grow</em>';return '';};
  load();setInterval(load,30000);})();
+</script>
+<script>
+/* t763 (Claude, Dec 21): "Already ran" v2 = six extra stretch checks on 1-minute Binance candles closed before the window (t758 cache, W.__gbKM).
+   Each check says which way the market already ran (+1 up, -1 down): hour move so far (windows at :30+), break of a 1m swing in the last 10 min,
+   new 30-min high/low on 1.5x volume, outside the last hour's 70% value area, NY-day premium/discount (top/bottom 25% of the range since NY midnight),
+   4h fib 78.6-100% retrace (ran against the 4h leg). Tested on 63,004 Binance 0:30 calls (May 1 - Dec 19): calls with 2+ of these against them hit 85c
+   1.6-3.3 pts less than usual for their price, all 3 periods. Skipping Already ran OR 2+ new checks: 85c 72.6 -> 73.0%, win 63.7 -> 64.3% vs Already ran alone;
+   real Polymarket (Dec 2-19): hold profit +4.4 -> +4.9% per $1 (88% chance it's real, not proven). Display only (feeds the existing Already ran / Room to grow tag). */
+(function(){var W=window;
+ var ETF=null;try{ETF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});}catch(e){}
+ function etSec(t){if(!ETF)return null;var p=ETF.formatToParts(new Date(t*1000)),h=0,m=0,x=0;p.forEach(function(q){if(q.type==='hour')h=+q.value%24;else if(q.type==='minute')m=+q.value;else if(q.type==='second')x=+q.value;});return h*3600+m*60+x;}
+ var C6={};
+ function run6(w){if(C6[w])return C6[w];var KM=W.__gbKM;if(!KM)return null;var k=w-60,q0=KM.get(k);if(!q0||!q0.cl)return null;
+  var A=[];for(var t=k-240*60;t<=k;t+=60){var q=KM.get(t);A.push(q||null);}
+  var n=A.length,op=q0.c,out={sum:0,f:[]};function add(v,name){if(v){out.sum+=v;out.f.push((v>0?'\u2191 ':'\u2193 ')+name);}}
+  var get=function(i){return A[n-1-i];};/* i=0 = last closed minute */
+  // 1) hour move so far (Power of 3), windows at :30 or later
+  var hs=w%3600;if(hs>=1800){var ho=KM.get(w-hs-60);if(ho)add(Math.sign(op-ho.c),'hour move');}
+  // 2) break of a 1m swing (5-bar fractal) in the last 10 min
+  (function(){var H=[],L=[];for(var i=59;i>=0;i--){var q=get(i);if(!q)return;H.push(q);}var m=H.length,lastH=null,lastL=null,brk=null;
+   for(var j=0;j<m;j++){if(j>=4){var c2=j-2,a=H[c2];if(a.h>H[c2-1].h&&a.h>H[c2-2].h&&a.h>H[c2+1].h&&a.h>H[c2+2].h)lastH=a.h;if(a.l<H[c2-1].l&&a.l<H[c2-2].l&&a.l<H[c2+1].l&&a.l<H[c2+2].l)lastL=a.l;}
+    if(lastH!=null&&H[j].c>lastH){brk=[j,1];lastH=null;}if(lastL!=null&&H[j].c<lastL){brk=[j,-1];lastL=null;}}
+   if(brk&&brk[0]>=m-10)add(brk[1],'structure break');})();
+  // 3) new 30-min high/low on big volume (last 5 min vs the 30 min before)
+  (function(){var h5=-1e18,l5=1e18,v5=0,hp=-1e18,lp=1e18,vp=0;for(var i=0;i<35;i++){var q=get(i);if(!q)return;if(i<5){h5=Math.max(h5,q.h);l5=Math.min(l5,q.l);v5+=q.bv;}else{hp=Math.max(hp,q.h);lp=Math.min(lp,q.l);vp+=q.bv;}}
+   var big=v5>1.5*vp/6,nh=h5>hp,nl=l5<lp;if(big&&nh!==nl)add(nh?1:-1,'big-volume breakout');})();
+  // 4) outside the last hour's value area (70% of volume), $5 levels, each minute's volume spread over its range
+  (function(){var B={},tot=0;for(var i=0;i<60;i++){var q=get(i);if(!q)return;var lo=Math.floor(q.l/5),hi=Math.floor(q.h/5),nb=hi-lo+1;for(var b=lo;b<=hi;b++){B[b]=(B[b]||0)+q.bv/nb;}tot+=q.bv;}
+   var ks=Object.keys(B).map(Number).sort(function(a,b){return B[b]-B[a];}),acc=0,mn=1e18,mx=-1e18;for(var j=0;j<ks.length&&acc<0.7*tot;j++){acc+=B[ks[j]];mn=Math.min(mn,ks[j]);mx=Math.max(mx,ks[j]);}
+   if(op>(mx+1)*5)add(1,'above 1h value area');else if(op<mn*5)add(-1,'below 1h value area');})();
+  // 5) NY-day premium/discount: top/bottom 25% of the range since NY midnight (needs 30+ min of day)
+  (function(){var es=etSec(w);if(es==null||es<1800)return;var d0=w-es,hi=-1e18,lo=1e18,miss=0;for(var t=d0;t<=k;t+=60){var q=KM.get(t);if(!q){miss++;continue;}hi=Math.max(hi,q.h);lo=Math.min(lo,q.l);}
+   if(miss>5||!(hi>lo))return;var qq=(op-lo)/(hi-lo);if(qq>0.75)add(1,'day premium');else if(qq<0.25)add(-1,'day discount');})();
+  // 6) 4h fib: price retraced 78.6-100% of the 4h leg (leg >= 30 bps) = ran against the leg
+  (function(){var hi=-1e18,lo=1e18,ih=-1,il=-1;/* the last 240 closed minutes, oldest first */
+   for(var j=0;j<240;j++){var q=A[n-240+j];if(!q)return;if(q.h>hi){hi=q.h;ih=j;}if(q.l<lo){lo=q.l;il=j;}}
+   if(!((hi-lo)/op*1e4>=30))return;var up=il<ih,r=up?(hi-op)/(hi-lo):(op-lo)/(hi-lo);if(r>=0.786&&r<1)add(up?-1:1,'4h fib 78.6');})();
+  C6[w]=out;var ks=Object.keys(C6);if(ks.length>400)ks.slice(0,200).forEach(function(x){delete C6[x];});return out;}
+ W.__gbRun6=run6;
+ W.__gbRun6Txt=function(side){try{var w=Math.floor(Date.now()/300000)*300,x=run6(w);if(!x||!x.f.length)return '';return ' v2 checks: '+x.f.join(', ')+'.';}catch(e){return '';}};})();
+</script>
+<script>
+/* t764 (Claude, Dec 21): Last-minute lock (4:00-4:59), TESTING. Settlement = 60 s average of Chainlink 4:00-5:00, so after 4:00 part of the answer is already locked.
+   Fair chance = locked part + where the price is now, with the last 10 min volatility; compared with the live Polymarket ask (+ taker fee 5% x p x (1-p)).
+   On logged prices this looked like +5 to +27c per trade, but the logged 4:00/4:30 asks were stale, so it is NOT proven. The last-minute logger is checking it on fresh quotes.
+   Shown in the Master Call's right box from 4:00 (replaces the dip guide, which ends at 2:30). Display only. */
+(function(){var W=window;
+ function Phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+ W.__gbLock=function(){try{var S=W.__gbS,PM=W.__gbPM;if(!S||!S.cl)return null;var now=Math.floor(Date.now()/1000),ws=Math.floor(now/300)*300,el=now-ws;if(el<240)return null;
+  var cl=function(s,b){for(var k=s;k>=s-(b==null?3:b);k--){var v=S.cl.get(k);if(v!=null)return v;}return null;};
+  var ev=PM&&PM.ev&&PM.ev[ws],ptb=ev&&ev.ptb>0?+ev.ptb:(S.win&&S.win.ptb>0?+S.win.ptb:null);if(!(ptb>0))return null;/* official price to beat, else the page's own */
+  var spot=cl(now);if(!(spot>0))return null;var s0=ws+240,sum=0,nn=0;for(var k=s0;k<now;k++){var v=cl(k,2);if(v!=null){sum+=Math.log(v/ptb);nn++;}}var nl=now-s0;if(nl>0&&nn<nl*0.75)return null;var Lm=nl>0?sum/nn:0;
+  var ss=0,m=0;for(var t=now-600;t<now;t+=5){var a=cl(t,2),b=cl(t+5,2);if(a&&b){var r=Math.log(b/a);ss+=r*r;m++;}}if(m<60)return null;var sg=Math.sqrt(ss/(m*5));
+  var rr=Math.max(300-el,1),mu=(nl*Lm+rr*Math.log(spot/ptb))/60,sd=(rr/60)*sg*Math.sqrt(rr/3)+1e-9,pU=Phi(mu/sd),side=pU>=0.5?'UP':'DOWN',fair=Math.max(pU,1-pU);
+  var q=W.__gbV2PMQ?W.__gbV2PMQ(side):null,ask=q&&q.a>0?+q.a:null,edge=ask!=null?fair-ask-0.05*ask*(1-ask):null;
+  var lockedUsd=nl>0?(Math.exp(Lm)-1)*ptb:0;
+  return {side:side,fair:fair,ask:ask,edge:edge,locked:nl/60,lockedUsd:lockedUsd,el:el};}catch(e){return null;}};})();
 </script>
 <style>/* t759 (Claude, Dec 20): status pills -> squared tags (cleaner, pro look). Shape/size only; colours unchanged. Controls (segmented buttons) untouched. */
 html body.v2 #v2Ck>span,html body.v2 #v2Call .hd em,html body.v2 #v2MxPill>span,html body.v2 #v2FlipM .tg,html body.v2 #v2MC .vd,html body.v2 #lsHdr .lsPill,html body.v2 #v2Trades em.v2WP,html body.v2 #v2Agree .v2Spk,html body.v2 #v2Agree .v2SpPred,html body.v2 #v2Agree .v2MxRk,html body.v2 #v2CL{border-radius:0!important;letter-spacing:.01em}
