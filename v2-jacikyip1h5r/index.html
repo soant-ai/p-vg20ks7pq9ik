@@ -2014,7 +2014,10 @@ async function pmClPoll(){if(S.pmClBusy||(typeof document!=='undefined'&&documen
  try{let ok=0;const list=pmClUrls();if(S.pmClSrc){const i=list.indexOf(S.pmClSrc);if(i>0){list.splice(i,1);list.unshift(S.pmClSrc);}}
   for(const u of list){try{if(await tryOne(u)){ok=1;break;}}catch(e){}}if(!ok&&S.pmClRx&&Date.now()-S.pmClRx>15000)S.pmClOk=0;try{pmGapNow();}catch(e){}}
  finally{S.pmClBusy=0;}}
-setTimeout(()=>pmClPoll().catch(()=>{S.pmClBusy=0;}),0);setInterval(()=>pmClPoll().catch(()=>{S.pmClBusy=0;}),2500);
+/* t773 (Claude, Dec 24): this check feeds only the "GAP vs PM" reading, but it ran every 2.5s on every open page (1,440 Worker requests an hour each) and used up
+   Cloudflare's daily free limit. Now it runs every 5s, and only while that reading is on the screen. */
+function pmClSeen(){if(typeof document==='undefined')return true;return ['v2Prices','pxGap'].some(id=>{const e=document.getElementById(id);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});}
+let pmClAt=0;setInterval(()=>{if(Date.now()-pmClAt<5000||document.hidden||!pmClSeen())return;pmClAt=Date.now();pmClPoll().catch(()=>{S.pmClBusy=0;});},500);
 // ---------- per-window state ----------
 function newWin(w){const prev=S.win;S.W=w;
  const pre=S.pre&&S.pre.forW===w?S.pre:null;
