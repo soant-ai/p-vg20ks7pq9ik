@@ -1,6 +1,6 @@
 {
- "name": "GreedBot (v2 test)",
- "short_name": "GreedBot",
+ "name": "GreedBot Test",
+ "short_name": "GreedBot Test",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
