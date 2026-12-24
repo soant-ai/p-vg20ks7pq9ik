@@ -1550,7 +1550,7 @@ function tapePnl(o){if(!o||o.act!=='SELL'||typeof simTr!=='function')return null
 function signCex(src,side,p,q){const act=side>0?'BUY':'SELL';pushSign('cexbig',side>0?'UP':'DOWN',`Large ${src} ${act} ${(+q).toFixed(2)} BTC (${usdK(p*q)})`,src+Math.round(Date.now()/3000),3,{act,sh:+q,px:+p,unit:'BTC',usd:p*q});}
 // Polymarket trade tape (data-api v2, CORS open): big prints in this window's market
 async function pmTape(){const W=S.W,o=PM.ev[W];if(!o||!o.cid||!o.mk||(typeof document!=='undefined'&&document.hidden))return;
- try{const r=await fetch('https://data-api.polymarket.com/v2/trades?conditionId='+o.cid+'&limit=50',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const j=await r.json(),seen=S.pmSeen||(S.pmSeen=new Set()),now=Date.now()/1000;
+ try{const r=await fetch('https://data-api.polymarket.com/v2/trades?conditionId='+o.cid+'&limit=100&_='+Date.now()/* t766: without a fresh address Polymarket keeps serving the same list for up to 5 min */,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const j=await r.json(),seen=S.pmSeen||(S.pmSeen=new Set()),now=Date.now()/1000;
   for(const t of (j.data||[]).slice().reverse()){const id=t.transaction_hash||(t.timestamp+'|'+t.proxy_wallet+'|'+t.size+'|'+t.price);if(seen.has(id))continue;seen.add(id);
    const ts=+t.timestamp||0;if(ts&&ts<now-180)continue;const sh=+t.size,px=+t.price,usd=sh*px;if(!(sh>0)||!(px>0))continue;
    const up=t.token_id===o.mk.up,buy=String(t.side).toUpperCase()==='BUY',dir=(up===buy)?'UP':'DOWN',act=buy?'BUY':'SELL',out=up?'UP':'DOWN';
