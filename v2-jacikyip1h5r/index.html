@@ -4775,6 +4775,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Flip','A later call in the same window switched to the other side.'],
  ['Flip record','For each lock time, the share of calls that flipped later in the window.'],
  ['Best time per market','The 1\u20132 hour block in each market session with the steadiest 0:30 result at 85\u00a2.'],
+ ['Session Insights','How each call time and sell goal did at real Polymarket prices, by market session, New York weekday and market type. Net = profit per share after the ask paid, 1\u00a2 slippage and fees. Under 100 calls shows Insufficient data. A strategy is only named when it is proven: 200+ calls, a profit in both halves of the history, and too large to be luck.'],
  ['Current Market','The market session running now (Asia, Asia + London/EU, London/EU, London/EU + NY, NY, Stocks closed or Weekend; London/EU = London and Frankfurt, which open and close together). When one market runs into the next, the record keeps going through the overlap.'],
  ['P&L','Profit and loss: cashed out minus buy-in, added up over the session in Risk Management.'],
  ['Loss limit','The most you allow yourself to lose in a session. Risk Management warns when you reach it.'],
@@ -5871,11 +5872,11 @@ var phone=W.matchMedia('(max-width:700px)');
 var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeFormat('en-US',{timeZone:TZ});}catch(e){TZ=undefined;}
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
-var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],['master','Master Call','Live'],['news','News','Live'],
+var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],['master','Master Call','Live'],['sesin','Session Insights','Live'],['news','News','Live'],
  ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['prices','Binance / Chainlink / Gap / PTB','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
-function defOn(id){return ['chart','status','agree','m15','m1','call','master','locks','news'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
+function defOn(id){return ['chart','status','agree','m15','m1','call','master','locks','sesin','news'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
  var seen={},order=[];(Array.isArray(L.order)?L.order:[]).forEach(function(id){if(NM[id]&&!seen[id]){seen[id]=1;order.push(id);}});
  IDS.forEach(function(id){if(!seen[id])order.push(id);});var mi=order.indexOf('master');if(mi>=0){order.splice(mi,1);order.splice(Math.max(0,order.indexOf('call')),0,'master');}/* t747: Master Call always sits right above the Call card; forward compatible: unknown ids dropped, missing ids appended */
@@ -5909,6 +5910,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  cards.risk=card5('v2LiveRisk','Risk Management','this device');CELL.risk=cell(cards.risk,2,'risk');
  cards.master=card5('v2Master','Master Call','verdict \u00b7 clock \u00b7 dip');CELL.master=cell(cards.master,2,'master');/* t747 */
  cards.news=card5('v2News','News','events \u00b7 headlines \u00b7 mood');CELL.news=cell(cards.news,6,'news');/* t748 */
+ cards.sesin=card5('v2SesIn','Session Insights','what each strategy did at real prices \u00b7 not a signal');CELL.sesin=cell(cards.sesin,6,'sesin');/* t771 */
  /* t655: Testing notes half-width button (4 <-> 2 columns, per device). Both sizes sit on the same 8-column grid, so they line up with the other windows. */
  (function(){var hd=cards.notes.querySelector('.v2LcH'),bt=D.createElement('button');bt.type='button';bt.className='v2NtW';
   function lab(){var h=CELL.notes.classList.contains('v2C2');bt.textContent=h?'\u2194':'\u2192\u2190';bt.title=h?'Full width':'Half width';bt.setAttribute('aria-label',bt.title);}
@@ -5916,7 +5918,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
   lab();hd.appendChild(bt);})();
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
- ['chart','status','call','master','locks','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
+ ['chart','status','call','master','locks','sesin','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
  var ia=ix('agree'),i15=ix('m15'),i1=ix('m1');cMx.style.order=Math.min(ia,i15,i1);agreeC.style.order=ia;P15.style.order=i15;P1m.style.order=i1;
  agreeC.classList.toggle('v2Off',!L.on.agree);P15.classList.toggle('v2Off',!L.on.m15);P1m.classList.toggle('v2Off',!L.on.m1);
  var n=(L.on.m15?1:0)+(L.on.m1?1:0);G2.classList.toggle('one',n===1);G2.classList.toggle('v2Off',n===0);cMx.classList.toggle('v2Off',!L.on.agree&&n===0);
@@ -6120,7 +6122,7 @@ function hmz(tz,d){var f=SPF[tz]||(SPF[tz]=new Intl.DateTimeFormat('en-US',{time
 /* market sessions (same hours as the header badge): weekend or no Tokyo / London / New York session open = Stocks closed */
 function sessOf(w){var c=SSC.get(w);if(c)return c;var d=new Date((w+150)*1000),ny=hmz('America/New_York',d),lo=hmz('Europe/London',d),tk=hmz('Asia/Tokyo',d),we=function(x){return x.wd==='Sat'||x.wd==='Sun';};
  var wk=ny.wd==='Sat'||(ny.wd==='Sun'&&ny.m<1020)||(ny.wd==='Fri'&&ny.m>=1020),inT=tk.m>=540&&tk.m<1080&&!we(tk),inL=lo.m>=480&&lo.m<990&&!we(lo),inN=ny.m>=480&&ny.m<1020&&!we(ny);
- c=wk?'wknd':inT&&inL?'aslon':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';SSC.set(w,c);return c;}/* t679: + Asia + London overlap, + Weekend */
+ c=wk?'wknd':inT&&inL?'aslon':inL&&inN?'lnny':inL?'lon':inN?'ny':inT?'asia':'closed';SSC.set(w,c);return c;}/* t679: + Asia + London overlap, + Weekend */W.__gbSesOf=sessOf;/* t771 */
 function dayOf(w){var c=DYC.get(w);if(!c){c=fDay.format(new Date(w*1000));DYC.set(w,c);}return c;}
 var SESS6=[['asia','Asia'],['aslon','Asia + London/EU'],['lon','London/EU'],['lnny','London/EU + NY'],['ny','NY'],['closed','Stocks closed'],['wknd','Weekend']];
 /* t682 (Claude, Dec 15): each market's start - finish in the user's time zone, worked out from THIS week's calendar (so DST is always right).
@@ -6776,7 +6778,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
    top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
-var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['news','hits','recdet'],SMALL=['record','prices','last10','flow','trades','notes','risk'];
+var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['sesin','news','hits','recdet'],SMALL=['record','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
 /* t767 (Claude, Dec 23): Mobile Grid (Settings > Layout, gb2.mgrid): phones and narrow screens show every window in 2 columns; the price chart and the MACD call strip span both. */
 function ph(){return !!(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone());}
@@ -6834,7 +6836,7 @@ function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
  else if(ON){ON=false;SIG='';D.body.classList.remove('gbMG');R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
-  ['chart','mx','status','call','master','locks','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
+  ['chart','mx','status','call','master','locks','sesin','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
 setInterval(function(){if(!D.hidden)try{apply();}catch(e){}},700);try{MQ.addEventListener('change',apply);}catch(e){}})();
@@ -8034,5 +8036,122 @@ function tick(){if(D.hidden)return;var S=W.__gbS,h=D.querySelector('.wrap>header
  q('.p b',T[0]);q('.p small',T[1]);q('.m i',T[2]);q('.m b',T[3]);q('.d b',T[4]);q('.d small',T[5]);q('.t b',T[6]);
  e.querySelector('.p').title=S.clFb?'Live estimate of the Chainlink price from Coinbase. Polymarket settles on Chainlink\u2019s 60-second average.':'Chainlink BTC/USD. Polymarket settles on its 60-second average.';}
 setInterval(function(){try{tick();}catch(x){}},150);})();
+</script>
+<style>/* t771 (Claude, Dec 24): Session Insights window (Hudson #7) */
+html body.v2 #v2SesIn .v2LcB{height:478px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+html body.v2 #v2SiTop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none}
+html body.v2 #v2SiTop>div{background:#111114;border:1px solid #1f1f24;padding:7px 9px;height:52px;box-sizing:border-box;overflow:hidden;min-width:0}
+html body.v2 #v2SiTop i{display:block;font:600 10px/1 Inter,sans-serif;color:#8b8b94;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+html body.v2 #v2SiTop b{display:block;font:700 13px/1.2 Inter,sans-serif;color:#e4e4e7;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.v2 #v2SiTop b.ok{color:var(--v2uT,#60a5fa)}html body.v2 #v2SiTop b.wn{color:#facc15}
+html body.v2 #v2SiF{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex:none}
+html body.v2 #v2SiF label{display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1 Inter,sans-serif;color:#8b8b94}
+html body.v2 #v2SiF select{height:30px;background:#16161a;border:1px solid #1f1f23;color:#e4e4e7;font:600 12px/1 Inter,sans-serif;padding:0 8px;max-width:190px}
+html body.v2 #v2SiB{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+html body.v2 #v2SiB>section{min-height:0;min-width:0;display:flex;flex-direction:column;background:#0f0f12;border:1px solid #1c1c21;overflow:hidden}
+html body.v2 #v2SiB .hd{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:38px;box-sizing:border-box;padding:4px 9px;border-bottom:1px solid #1c1c21;font:700 10.5px/1.2 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a1a1aa}
+html body.v2 #v2SiB .hd .sp{margin-left:auto}
+html body.v2 #v2SiB .v2Seg2 button{padding:6px 8px;font-size:11.5px;text-transform:none;letter-spacing:0}
+html body.v2 #v2SiB .bd{flex:1 1 auto;min-height:0;overflow-y:auto}
+html body.v2 #v2SiB table{width:100%;border-collapse:collapse;table-layout:fixed;font:500 12.5px/1.15 Inter,sans-serif;color:#d4d4d8;font-variant-numeric:tabular-nums}
+html body.v2 #v2SiB th{font:600 10.5px/1 Inter,sans-serif;color:#8b8b94;text-align:center;padding:7px 3px;background:#121215;position:sticky;top:0}
+html body.v2 #v2SiB td{text-align:center;padding:5px 3px;border-top:1px solid #18181c;overflow:hidden;white-space:nowrap}
+html body.v2 #v2SiB th:first-child,html body.v2 #v2SiB td:first-child{text-align:left;padding-left:9px;text-overflow:ellipsis}
+html body.v2 #v2SiB td b{display:block;font-weight:700;color:#e4e4e7}
+html body.v2 #v2SiB td small{display:block;margin-top:2px;font-size:11px;color:#8b8b94}
+html body.v2 #v2SiB .ps{color:var(--v2uT,#60a5fa)}html body.v2 #v2SiB .ng{color:var(--v2dT,#a1a1aa)}
+html body.v2 #v2SiB .na{color:#71717a;font-size:11px}
+html body.v2 #v2SiB tr.gp td{background:#121215;font:700 10px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8b8b94;padding-top:7px;padding-bottom:7px}
+html body.v2 #v2SiB tr.now td:first-child{box-shadow:inset 3px 0 0 var(--v2uT,#60a5fa);color:#fafafa;font-weight:600}
+html body.v2 #v2SiB .c4 th:first-child{width:40%}html body.v2 #v2SiB .c5 th:first-child{width:17%}
+html body.v2 #v2SiN{flex:none;font:400 11px/1.4 Inter,sans-serif;color:#8b8b94}
+@media (max-width:700.98px){html body.v2 #v2SesIn .v2LcB{height:960px}html body.v2 #v2SiB .hd{flex-wrap:wrap}html body.v2 #v2SiB .hd .sp{display:none}html body.v2 #v2SiTop{grid-template-columns:repeat(2,minmax(0,1fr))}html body.v2 #v2SiB{grid-template-columns:minmax(0,1fr);grid-template-rows:306px minmax(0,1fr)}
+html body.v2 #v2SiF{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html body.v2 #v2SiF label{flex-direction:column;align-items:stretch;gap:4px}html body.v2 #v2SiF select{max-width:none;width:100%;font-size:12px;padding:0 4px}}
+html body.v2.gbMG #v2SesIn .v2LcB{height:1020px}html body.v2.gbMG #v2SiB .hd,html body.v2.gbMG #v2SiF{flex-wrap:wrap}html body.v2.gbMG #v2SiB .na{font-size:9px}html body.v2.gbMG #v2SiF{display:grid;grid-template-columns:minmax(0,1fr)}html body.v2.gbMG #v2SiF label{flex-direction:row;justify-content:space-between}html body.v2.gbMG #v2SiF select{width:62%}html body.v2.gbMG #v2SiB .hd .sp{display:none}html body.v2.gbMG #v2SiTop b{font-size:11px}html body.v2.gbMG #v2SiB table{font-size:11px}html body.v2.gbMG #v2SiB td small{font-size:10px}html body.v2.gbMG #v2SiTop{grid-template-columns:repeat(2,minmax(0,1fr))}html body.v2.gbMG #v2SiB{grid-template-columns:minmax(0,1fr);grid-template-rows:306px minmax(0,1fr)}
+</style>
+<script>
+/* t771 (Claude, Dec 24): Session Insights (Hudson #7). How each call time and sell goal did at REAL Polymarket prices, by market session, New York weekday and market type.
+   History = assets/strat.txt (built from the engine record + hist.json by the same code below, W.__gbSI.line); newer windows are added from the live record and kept on this device.
+   Bought at: the logged ask + 1c slippage + taker fee 5% x p x (1-p). Goal hit = best bid reached 75/85/95c after the call, sold there with a resting order (no fee); not hit = held to settlement.
+   A goal counts only for calls bought below it. 99c / hold = held to settlement.
+   Under 100 calls = "Insufficient data". "Proven" needs 200+ calls, a profit in both halves of the history, and a profit too big to be luck across all 24 call time x goal cells (2.9 standard errors).
+   Tested Dec 24 on 5,600 windows (Nov 30 - Dec 24): no session, day or market type passes, and picking each session's past best did not make money on later days. Display only. */
+(function(){var W=window,KS=['15','30','60','90','120','180'],GS=[['75\u00a2',0.75],['85\u00a2',0.85],['95\u00a2',0.95],['99\u00a2 / hold',null]],
+ SK=['asia','aslon','lon','lnny','ny','closed','wknd'],SN=['Asia','Asia + London/EU','London/EU','London/EU + NY','NY','Stocks closed','Weekend'],DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+ RN=['Trending','Ranging','Choppy','High volatility'],MINN=100,SURE=200,Z=2.9;
+ var fNY=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short'});
+ /* market type + trend from the 60 one-minute Binance candles closed before the window: vol = typical 1-min move (bps, root mean square), er = net move / total path */
+ function ctx(w){var KM=W.__gbKM,sc=W.__gbSesOf;if(!KM||!sc)return null;var c=[];for(var i=61;i>=1;i--){var q=KM.get(w-60*i);if(!q||!q.cl)return null;c.push(q.c);}
+  var net=0,ab=0,sq=0;for(i=1;i<61;i++){var r=1e4*Math.log(c[i]/c[i-1]);net+=r;ab+=Math.abs(r);sq+=r*r;}var vol=Math.sqrt(sq/60),er=ab>0?Math.abs(net)/ab:0,z=vol>0?net/(vol*Math.sqrt(60)):0;
+  var run=W.__gbRunRel?W.__gbRunRel(w,'UP'):null;
+  return{ses:SK.indexOf(sc(w)),day:DN.indexOf(fNY.format(new Date((w+150)*1000))),mkt:vol>=12?3:er>=0.15?0:vol>=8?2:1,tr:Math.abs(z)<0.5?0:z>0?1:-1,run:run,vol:vol};}
+ /* one finished window as one line: window/300 (base 36), result, session, day, market type, trend (0 down 1 flat 2 up), ran (0 down 1 neither 2 up, 9 unknown),
+    then per call time: U or D, ask x 1000 (4 digits), highest goal reached 0-3, order flow vs call (1 agrees, 0 mixed, 2 against, 9 unknown); "-" = no call */
+ function line(x){var w=+x.w,k=ctx(w);if(!k||k.ses<0||k.day<0||(x.up!==0&&x.up!==1))return null;var fz=W.__gbFrz&&W.__gbFrz(x),any=0;
+  var o=(w/300).toString(36)+x.up+k.ses+k.day+k.mkt+(k.tr+1)+(k.run==null?9:k.run+1);
+  KS.forEach(function(s){var a=x.st&&x.st[s],en=a&&!a[2]&&(a[0]==='UP'||a[0]==='DOWN')&&!fz?W.__gbEn(a):null,mx=en!=null?W.__gbBidReach(x,s,a[0]).mx:null;if(en==null||mx==null){o+='-';return;}any=1;
+   var lx=a[14]&&a[14].lx,d=a[0]==='UP'?1:-1,f=9;if(lx&&lx.f10!=null&&lx.f60!=null){var p=Math.sign(lx.f10)*d,q=Math.sign(lx.f60)*d;f=p>0&&q>0?1:p<0&&q<0?2:0;}
+   o+=a[0].charAt(0)+String(Math.round(en*1000)).padStart(4,'0')+(mx+1e-9>=0.95?3:mx+1e-9>=0.85?2:mx+1e-9>=0.75?1:0)+f;});return any?o:null;}
+ function parse(s){var n=s.length,i=6;/* window id is 5 base-36 digits until year 2545 */if(n<18)return null;var r={w:parseInt(s.slice(0,5),36)*300,up:+s[5],ses:+s[6],day:+s[7],mkt:+s[8],tr:+s[9]-1,run:s[10]==='9'?null:+s[10]-1,c:[]};i=11;
+  for(var k=0;k<KS.length;k++){if(s[i]==='-'){r.c.push(null);i++;continue;}var u=s[i]==='U';r.c.push({d:u?1:-1,en:+s.substr(i+1,4)/1000,rc:+s[i+5],f:+s[i+6],won:u===(r.up===1)});i+=7;}return i===n&&r.w>0?r:null;}
+ /* profit of one call in cents per share; null = bought at or above the goal */
+ function pl(c,g){var T=GS[g][1],p=c.en+0.01;if(p>=(T||1))return null;var hit=T?c.rc>=g+1:c.won;return{hit:hit,v:100*((hit?(T||1):c.won?1:0)-p-0.05*p*(1-p))};}
+ function stat(R,k,g,ok){var n=0,h=0,s=0,q=0,V=[];for(var i=0;i<R.length;i++){var c=R[i].c[k];if(!c||(ok&&!ok(c,R[i])))continue;var x=pl(c,g);if(!x)continue;n++;if(x.hit)h++;s+=x.v;q+=x.v*x.v;V.push(x.v);}
+  if(!n)return{n:0};var m=s/n,se=n>1?Math.sqrt(Math.max(0,q/n-m*m)/(n-1)):null,hf=V.length>>1,av=function(a){return a.reduce(function(t,v){return t+v;},0)/a.length;};
+  return{n:n,hit:h/n,net:m,se:se,sure:n>=SURE&&se>0&&m-Z*se>0&&av(V.slice(0,hf))>0&&av(V.slice(hf))>0};}
+ W.__gbSI={KS:KS,GS:GS,MINN:MINN,ctx:ctx,line:line,parse:parse,stat:stat};
+ if(W.__gbSInode)return;
+ var D=document,LK='gb2.siRows',BASE=null,TO=0,EXTRA={},ROWS=[],NEWN=0,HI=-1,KEY='',lastAdd=0,ld=0;
+ function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function sv(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function rebuild(){var x=Object.keys(EXTRA).map(Number).filter(function(w){return w>TO;}).sort(function(a,b){return a-b;});NEWN=x.length;ROWS=(BASE||[]).concat(x.map(function(w){return EXTRA[w];}));HI++;}
+ async function load(){if(ld)return;ld=1;try{var r=await fetch('v2-jacikyip1h5r/assets/strat.txt?v=771');if(!r.ok)throw 0;var t=await r.text();BASE=t.trim().split('\n').map(parse).filter(Boolean);TO=BASE.length?BASE[BASE.length-1].w:0;
+   (g(LK)||'').split('\n').forEach(function(s){var p=parse(s);if(p&&p.w>TO){p.s=s;EXTRA[p.w]=p;}});rebuild();}catch(e){setTimeout(function(){ld=0;},60000);}}
+ /* windows settled since the history file: only Polymarket-confirmed results at least 15 minutes old */
+ function add(){if(!BASE||!W.__gbMergeRec||Date.now()-lastAdd<60000)return;lastAdd=Date.now();var lim=Date.now()/1000-1200,ch=0;W.__gbMergeRec().forEach(function(x,w){w=+w;if(w<=TO||w>lim||EXTRA[w]||!x||x.prov||x.up==null||!x.st)return;var s=line({w:w,up:+x.up,st:x.st}),p=s&&parse(s);if(p){p.s=s;EXTRA[w]=p;ch=1;}});
+  if(ch){rebuild();sv(LK,ROWS.slice(-NEWN).slice(-4000).map(function(r){return r.s;}).join('\n'));}}
+ function sel(){var o={ses:g('gb2.siSes')||'now',day:g('gb2.siDay')||'any',mkt:g('gb2.siMkt')||'any',k:+(g('gb2.siK')||1),g:+(g('gb2.siG')||3),v:g('gb2.siV')||'cond'};return o;}
+ var CX=null,CW=0;function now(){var w=Math.floor(Date.now()/300000)*300;if(CW!==w||!CX||CX.old){var c=ctx(w),o=0;if(!c){c=ctx(w-300);o=1;}if(c){CX=c;CX.old=o;CX.ses=SK.indexOf(W.__gbSesOf(w));CX.day=DN.indexOf(fNY.format(new Date((w+150)*1000)));CW=w;}}return CX;}
+ function c1(v){return(v>=0?'+':'\u2212')+Math.abs(v).toFixed(1)+'\u00a2';}
+ function cls(x){return x.se&&x.net-2*x.se>0?'ps':x.se&&x.net+2*x.se<0?'ng':'';}
+ function net(x){var c=cls(x);return(c==='ps'?'\u25b2 ':c==='ng'?'\u25bc ':'')+c1(x.net);}function tip(x){return x.n+' calls \u00b7 net '+c1(x.net)+' per share, give or take '+(2*x.se).toFixed(1)+'\u00a2';}
+ function opt(L,cur){return L.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');}
+ function set(id,h){var e=D.getElementById(id);if(e&&e._h!==h){e._h=h;e.innerHTML=h;}}
+ function draw(force){var bd=D.querySelector('#v2SesIn>.v2LcB');if(!bd||!bd.offsetParent)return;load();add();var S=sel(),N=now(),key=[HI,CW,N&&N.mkt,JSON.stringify(S)].join('|');
+  if(!bd.querySelector('#v2SiTop')){bd.innerHTML='<div id="v2SiTop"></div><div id="v2SiF"></div><div id="v2SiB"><section><div class="hd"><span id="v2SiLt"></span></div><div class="bd" id="v2SiL"></div></section><section><div class="hd" id="v2SiRh"></div><div class="bd" id="v2SiR"></div></section></div><div id="v2SiN"></div>';force=1;
+   bd.addEventListener('change',function(e){var q=e.target.getAttribute('data-f');if(q){sv(q,e.target.value);draw(1);}});bd.addEventListener('click',function(e){var b=e.target.closest('[data-si]');if(b){var p=b.getAttribute('data-si').split('=');sv(p[0],p[1]);draw(1);}});}
+  if(!force&&key===KEY)return;KEY=key;
+  if(!BASE){set('v2SiN','Loading the call history\u2026');return;}
+  var si=S.ses==='now'?(N?N.ses:-1):S.ses==='any'?-1:+S.ses,di=S.day==='now'?(N?N.day:-1):S.day==='any'?-1:+S.day,mi=S.mkt==='now'?(N?N.mkt:-1):S.mkt==='any'?-1:+S.mkt;
+  var F=function(a,b,c){return ROWS.filter(function(r){return(a<0||r.ses===a)&&(b<0||r.day===b)&&(c<0||r.mkt===c);});},R=F(si,di,mi);
+  var lab=[si<0?'All sessions':SN[si],di<0?'':DN[di],mi<0?'':RN[mi]].filter(Boolean).join(' \u00b7 ');
+  /* left: call time x sell goal */
+  var best=null,big=0,sure=null,lt='<table class="c5"><thead><tr><th>Call</th>'+GS.map(function(q){return '<th>'+q[0]+'</th>';}).join('')+'</tr></thead><tbody>'+KS.map(function(k,i){return '<tr><td>'+Math.floor(k/60)+':'+String(k%60).padStart(2,'0')+'</td>'+GS.map(function(q,j){var x=stat(R,i,j);big=Math.max(big,x.n);
+    if(x.n<MINN)return '<td class="na" title="'+x.n+' calls so far, needs '+MINN+'">Insufficient<small>'+x.n+' calls</small></td>';if(!best||x.net>best.x.net)best={x:x,i:i,j:j};if(x.sure&&(!sure||x.net>sure.x.net))sure={x:x,i:i,j:j};
+    return '<td title="'+tip(x)+'"><b>'+Math.round(100*x.hit)+'%</b><small class="'+cls(x)+'">'+net(x)+'</small></td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+  set('v2SiLt','Call time \u00d7 sell goal \u00b7 '+esc(lab));set('v2SiL',lt);
+  var nm=function(b){return Math.floor(KS[b.i]/60)+':'+String(KS[b.i]%60).padStart(2,'0')+' \u00b7 '+GS[b.j][0];};
+  set('v2SiTop','<div title="'+(N?'Typical 1-minute move over the last hour: '+N.vol.toFixed(1)+' bps. High volatility = 12+; Trending = one-way hour; Choppy = 8-12 with no direction; Ranging = quiet. Different measure from the badge at the top of the page.':'')+'"><i>Right now</i><b>'+(N?SN[N.ses]+' \u00b7 '+RN[N.mkt]:'reading\u2026')+'</b></div>'
+   +'<div title="Finished windows with a logged Polymarket price that match your filters"><i>Windows matched</i><b>'+R.length.toLocaleString('en-US')+'</b></div>'
+   +'<div title="The highest net result with '+MINN+'+ calls. Not a recommendation unless it is marked proven."><i>Highest net so far</i><b>'+(best?nm(best)+' '+c1(best.x.net):'\u2014')+'</b></div>'
+   +'<div title="Proven = '+SURE+'+ calls, profitable in both halves of the history, and too large to be luck across the 24 cells"><i>Strategy pick</i><b class="'+(sure?'ok':'wn')+'">'+(sure?nm(sure):big<SURE?'Insufficient data':'None proven')+'</b></div>');
+  var sf=function(k,l,L,c){return '<label>'+l+'<select data-f="'+k+'">'+opt(L,c)+'</select></label>';},ix=function(a){return a.map(function(q,i){return[i,q];});};
+  set('v2SiF',sf('gb2.siSes','Session',[['now','Current'],['any','All sessions']].concat(ix(SN)),S.ses)+sf('gb2.siDay','Day (NY)',[['any','Any day'],['now','Today']].concat(ix(DN)),S.day)+sf('gb2.siMkt','Market type',[['any','Any'],['now','Current']].concat(ix(RN)),S.mkt));
+  /* right: slices of one call time + goal */
+  var seg=function(k,L,c,al){return '<span class="v2Seg2" role="group" aria-label="'+al+'">'+L.map(function(o){return '<button type="button" data-si="'+k+'='+o[0]+'"'+(String(o[0])===String(c)?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+o[1]+'</button>';}).join('')+'</span>';};
+  var kk=S.k===0?0:1,gg=S.g>=0&&S.g<=3?S.g:3;
+  set('v2SiRh',seg('gb2.siV',[['cond','Setups'],['ses','Sessions'],['day','Days']],S.v,'Compare')+'<span class="sp"></span>'+seg('gb2.siK',[[0,'0:15'],[1,'0:30']],kk,'Call time')+seg('gb2.siG',[[0,'75\u00a2'],[1,'85\u00a2'],[2,'95\u00a2'],[3,'Hold']],gg,'Sell goal'));
+  var row=function(l,Q,ok,on){var x=stat(Q,kk,gg,ok);return '<tr'+(on?' class="now"':'')+'><td title="'+esc(l)+'">'+esc(l)+'</td>'+(x.n<MINN?'<td>'+x.n+'</td><td colspan="2" class="na">Insufficient data</td>':'<td>'+x.n+'</td><td><b>'+Math.round(100*x.hit)+'%</b></td><td class="'+cls(x)+'" title="'+tip(x)+'">'+net(x)+'</td>')+'</tr>';},gp=function(t){return '<tr class="gp"><td colspan="4">'+t+'</td></tr>';},h='';
+  if(S.v==='ses'){var a=F(-1,di,mi);h=SN.map(function(s,i){return row(s,a.filter(function(r){return r.ses===i;}),null,N&&N.ses===i);}).join('')+row('All sessions',a);}
+  else if(S.v==='day'){var b=F(si,-1,mi);h=DN.map(function(s,i){return row(s,b.filter(function(r){return r.day===i;}),null,N&&N.day===i);}).join('')+row('All days',b);}
+  else{var m=F(si,di,-1),tr=function(v){return function(c,r){return r.tr*c.d===v;};},rn=function(v){return function(c,r){return r.run!=null&&r.run*c.d===v;};},fl=function(v){return function(c){return c.f===v;};},and=function(p,q){return function(c,r){return p(c,r)&&q(c,r);};};
+   h=gp('Market type')+RN.map(function(s,i){return row(s,m.filter(function(r){return r.mkt===i;}),null,N&&N.mkt===i);}).join('')
+    +gp('Call vs the last hour\u2019s trend')+row('With trend',R,tr(1))+row('Countertrend',R,tr(-1))+row('No clear trend',R,tr(0))
+    +gp('Indicators')+row('Room to grow',R,rn(-1))+row('Already ran',R,rn(1))+row('Order flow agrees',R,fl(1))+row('Order flow against',R,fl(2))
+    +gp('Combinations (flow = order flow agrees)')+row('With trend + flow',R,and(tr(1),fl(1)))+row('Room to grow + flow',R,and(rn(-1),fl(1)))+row('Under 65\u00a2 + flow',R,and(function(c){return c.en<0.65;},fl(1)));}
+  set('v2SiR','<table class="c4"><thead><tr><th>'+esc(S.v==='cond'?lab:S.v==='ses'?'Session':'New York day')+'</th><th>Calls</th><th>Hit</th><th>Net</th></tr></thead><tbody>'+h+'</tbody></table>');
+  var fd=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}),dd=function(r){return r?fd.format(new Date(r.w*1000)):'';};
+  set('v2SiN','Net = profit per share after the real ask, 1\u00a2 slippage and fees \u00b7 \u25b2 \u25bc = clearly above or below zero \u00b7 hold = won at settlement \u00b7 a goal counts only for calls bought below it \u00b7 '+dd(ROWS[0])+' \u2013 '+dd(ROWS[ROWS.length-1])+(NEWN?', '+NEWN+' new since the last rebuild':''));}
+ setInterval(function(){if(!D.hidden)try{draw();}catch(e){}},2000);setTimeout(function(){try{draw();}catch(e){}},1800);})();
 </script>
 </body></html>
