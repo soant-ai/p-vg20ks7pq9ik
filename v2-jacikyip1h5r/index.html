@@ -8074,7 +8074,7 @@ html body.v2.gbMG #v2SesIn .v2LcB{height:1020px}html body.v2.gbMG #v2SiB .hd,htm
    History = assets/strat.txt (built from the engine record + hist.json by the same code below, W.__gbSI.line); newer windows are added from the live record and kept on this device.
    Bought at: the logged ask + 1c slippage + taker fee 5% x p x (1-p). Goal hit = best bid reached 75/85/95c after the call, sold there with a resting order (no fee); not hit = held to settlement.
    A goal counts only for calls bought below it. 99c / hold = held to settlement.
-   Under 100 calls = "Insufficient data". "Proven" needs 200+ calls, a profit in both halves of the history, and a profit too big to be luck across all 24 call time x goal cells (2.9 standard errors).
+   Under 100 calls = "Insufficient data". "Proven" (and the up arrow, on any row) needs 200+ calls, a profit in both halves of the history, and a profit too big to be luck across all 24 call time x goal cells (2.9 standard errors).
    Tested Dec 24 on 5,600 windows (Nov 30 - Dec 24): no session, day or market type passes, and picking each session's past best did not make money on later days. Display only. */
 (function(){var W=window,KS=['15','30','60','90','120','180'],GS=[['75\u00a2',0.75],['85\u00a2',0.85],['95\u00a2',0.95],['99\u00a2 / hold',null]],
  SK=['asia','aslon','lon','lnny','ny','closed','wknd'],SN=['Asia','Asia + London/EU','London/EU','London/EU + NY','NY','Stocks closed','Weekend'],DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
@@ -8113,7 +8113,7 @@ html body.v2.gbMG #v2SesIn .v2LcB{height:1020px}html body.v2.gbMG #v2SiB .hd,htm
  function sel(){var o={ses:g('gb2.siSes')||'now',day:g('gb2.siDay')||'any',mkt:g('gb2.siMkt')||'any',k:+(g('gb2.siK')||1),g:+(g('gb2.siG')||3),v:g('gb2.siV')||'cond'};return o;}
  var CX=null,CW=0;function now(){var w=Math.floor(Date.now()/300000)*300;if(CW!==w||!CX||CX.old){var c=ctx(w),o=0;if(!c){c=ctx(w-300);o=1;}if(c){CX=c;CX.old=o;CX.ses=SK.indexOf(W.__gbSesOf(w));CX.day=DN.indexOf(fNY.format(new Date((w+150)*1000)));CW=w;}}return CX;}
  function c1(v){return(v>=0?'+':'\u2212')+Math.abs(v).toFixed(1)+'\u00a2';}
- function cls(x){return x.se&&x.net-2*x.se>0?'ps':x.se&&x.net+2*x.se<0?'ng':'';}
+ function cls(x){return x.sure?'ps':x.se&&x.net+2*x.se<0?'ng':'';}
  function net(x){var c=cls(x);return(c==='ps'?'\u25b2 ':c==='ng'?'\u25bc ':'')+c1(x.net);}function tip(x){return x.n+' calls \u00b7 net '+c1(x.net)+' per share, give or take '+(2*x.se).toFixed(1)+'\u00a2';}
  function opt(L,cur){return L.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');}
  function set(id,h){var e=D.getElementById(id);if(e&&e._h!==h){e._h=h;e.innerHTML=h;}}
@@ -8151,7 +8151,7 @@ html body.v2.gbMG #v2SesIn .v2LcB{height:1020px}html body.v2.gbMG #v2SiB .hd,htm
     +gp('Combinations (flow = order flow agrees)')+row('With trend + flow',R,and(tr(1),fl(1)))+row('Room to grow + flow',R,and(rn(-1),fl(1)))+row('Under 65\u00a2 + flow',R,and(function(c){return c.en<0.65;},fl(1)));}
   set('v2SiR','<table class="c4"><thead><tr><th>'+esc(S.v==='cond'?lab:S.v==='ses'?'Session':'New York day')+'</th><th>Calls</th><th>Hit</th><th>Net</th></tr></thead><tbody>'+h+'</tbody></table>');
   var fd=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}),dd=function(r){return r?fd.format(new Date(r.w*1000)):'';};
-  set('v2SiN','Net = profit per share after the real ask, 1\u00a2 slippage and fees \u00b7 \u25b2 \u25bc = clearly above or below zero \u00b7 hold = won at settlement \u00b7 a goal counts only for calls bought below it \u00b7 '+dd(ROWS[0])+' \u2013 '+dd(ROWS[ROWS.length-1])+(NEWN?', '+NEWN+' new since the last rebuild':''));}
+  set('v2SiN','Net = profit per share after the real ask, 1\u00a2 slippage and fees \u00b7 \u25bc = clear loss, \u25b2 = proven profit \u00b7 hold = won at settlement \u00b7 a goal counts only for calls bought below it \u00b7 '+dd(ROWS[0])+' \u2013 '+dd(ROWS[ROWS.length-1])+(NEWN?', '+NEWN+' new since the last rebuild':''));}
  setInterval(function(){if(!D.hidden)try{draw();}catch(e){}},2000);setTimeout(function(){try{draw();}catch(e){}},1800);})();
 </script>
 </body></html>
