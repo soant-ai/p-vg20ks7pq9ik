@@ -64,7 +64,7 @@ W.addEventListener('load',init);[1500,4000,10000].forEach(function(t){setTimeout
 })();
 </script>
 <!-- t629: GreedBot layout v2 TEST BUILD (t629: Polymarket odds repaint on every websocket tick + next-window pre-subscribe; Testing notes and Records detail addable to Live in Settings > Layout; Market table winrates; t628: MACD call header + risk meter, live Polymarket prices on the call card, lock tile fixes, price logger, header Mobile mode button; Phases 1-6: Records / L2 tabs, Risk tab removed, shared Live windows, max window heights; Hit rate by lock time with All / Up / Down / Top 5 views). Private test link; the live page is the repo root index.html and is unchanged. -->
-<title>GreedBot - Yen</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
+<title>GreedBot Test</title><base href="https://soant-ai.github.io/p-vg20ks7pq9ik/"><link rel="icon" type="image/png" sizes="32x32" href="v2-jacikyip1h5r/assets/favicon-32.png"><link rel="apple-touch-icon" href="v2-jacikyip1h5r/assets/apple-touch-icon.png"><link rel="manifest" href="v2-jacikyip1h5r/manifest.json"><meta name="theme-color" content="#070707"><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lwc-4.1.3.js"></script><script>/* t402: chart library fallbacks */window.LightweightCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"><\/script>');</script><script>window.LightweightCharts||document.write('<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"><\/script>');</script>
@@ -4766,6 +4766,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Spike prediction','Separate pill next to the MACD spike chip. Quiet until a $5M+ Binance spot plus futures burst in 500ms, then it shows Big spike, Soon, and a confidence: the share of 60s windows in the last hour that moved 10 bps, times 2.5, capped at 60%. Display only. Not a call.'],
  ['Calls after 3:30','Setting that hides the 4:00 and 4:30 calls everywhere except Records.'],
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
+ ['Mobile Grid','Phones and narrow screens: every Live window in 2 columns, with the price chart across both. Switch in Settings > Layout.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
  ['Streak Watch','Streaks of the 0:30 call: Scalp 75\u00a2 (reached 75\u00a2 after the call), 85\u00a2 rule (reached 85\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
  ['Scalp streak','Calls in a row whose side reached 75\u00a2 after the call.'],
@@ -6237,7 +6238,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  var old=pn.querySelector('.v2PnB'),mu=pn.querySelector('.v2PnH .mu');if(mu)mu.textContent='';pn.classList.add('v2P5');
  var w=D.createElement('div');w.className='v2S5';w.id='v2S5';
  w.innerHTML='<nav class="v2S5Nav" role="tablist" aria-label="Settings categories">'+CATS.map(function(c){return '<button type="button" role="tab" data-cat="'+c+'">'+c+'</button>';}).join('')+'</nav><div class="v2S5B">'
-  +'<section class="v2S5Cat" data-cat="Layout"><h4>Live windows \u00b7 this device</h4><div id="v2S5Lay"></div></section>'
+  +'<section class="v2S5Cat" data-cat="Layout"><h4>Grid</h4><div class="v2S5R"><div class="nm"><b>Mobile Grid</b><small>Phones and narrow screens: every window in 2 columns, going down the page. The price chart stays full width.</small></div><button type="button" class="v2Sw" role="switch" aria-checked="false" data-mg="1" aria-label="Mobile Grid"></button></div><h4>Live windows \u00b7 this device</h4><div id="v2S5Lay"></div></section>'
   +'<section class="v2S5Cat" data-cat="Chart"><h4>Price chart</h4>'+CH.map(row).join('')+'<h5 class="v2S5Sub">Indicators</h5>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>EMA ribbon</b><small>Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150. Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet.</small>'+'<div class="v2S5Opt"><span title="Chart only: Live status and the bot keep the tested 1-minute EMAs">'+sw('ema15','15s candles')+'15s candles <em>(off = 1m)</em></span><span>'+sw('emacol','Colors')+'Colors <em>(off = greys)</em></span></div></div>'+sw('emas','EMA ribbon')+'</div>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>VWAP bands</b><small>Rolling VWAP line with \u00b11\u03c3 bands on the chart.</small><div class="v2S5Opt"><span>'+sw('band2','2nd band')+'2nd band <em>(\u00b12\u03c3)</em></span><span>'+sw('labels','Labels')+'Labels</span></div></div>'+sw('bands','VWAP bands')+'</div></section>'
   +'<section class="v2S5Cat" data-cat="MACD"><h4>MACD 15s + 1m</h4><div class="v2S5R"><div class="nm"><b>Preset</b><small>Standard 12/26/9: slower, fewer false flips. Fast 6/13/5: quicker, noisier.</small></div><span id="v2S5Ps"></span></div>'+MX.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="Live"><h4>Live cards</h4>'+LV.map(row).join('')+'</section>'
@@ -6254,7 +6255,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  var ps=$('v2SetMx');if(ps)$('v2S5Ps').appendChild(ps);var tz=$('v2SetTz');if(tz)$('v2S5Tz').appendChild(tz);var out=$('v2Out');if(out)$('v2S5Out').appendChild(out);
  if(old)old.classList.add('gbHidden');
  nav.addEventListener('click',function(e){var b=e.target.closest('button[data-cat]');if(b)show(b.getAttribute('data-cat'));});
- w.addEventListener('click',function(e){var b=e.target.closest('.v2Sw[data-k]');if(b){setOff(b.getAttribute('data-k'),b.getAttribute('aria-checked')==='true');return;}
+ w.addEventListener('click',function(e){var mgb=e.target.closest('.v2Sw[data-mg]');if(mgb){s('gb2.mgrid',g('gb2.mgrid')==='1'?'0':'1');syncSet();try{W.__gbFx.apply();}catch(e3){}applyLayout();return;}/* t767 */var b=e.target.closest('.v2Sw[data-k]');if(b){setOff(b.getAttribute('data-k'),b.getAttribute('aria-checked')==='true');return;}
   var schB=e.target.closest('#v2S5Sch button');if(schB){if(W.__gbV2Scheme)W.__gbV2Scheme(schB.getAttribute('data-s'));syncSet();setTimeout(tickAll,30);return;}
   var mv=e.target.closest('.v2Mv button');if(mv){var L=readL(),id=mv.getAttribute('data-id'),i=L.order.indexOf(id),j=i+(mv.getAttribute('data-d')==='up'?-1:1);
    if(i>=0&&j>=0&&j<L.order.length){L.order[i]=L.order[j];L.order[j]=id;saveL(L);applyLayout();drawLay();var nb=$('v2S5Lay').querySelector('.v2Mv button[data-id="'+id+'"][data-d="'+mv.getAttribute('data-d')+'"]');if(nb&&!nb.disabled)try{nb.focus();}catch(e2){}}return;}
@@ -6266,7 +6267,7 @@ function drawLay(){var el=$('v2S5Lay');if(!el)return;var L=readL(),n=L.order.len
   +'<div class="nm"><b>'+esc(NM[id])+'</b><span class="v2Src">'+esc(SRC[id])+'</span></div><button type="button" class="v2Sw" role="switch" data-lid="'+id+'" aria-checked="'+on+'" aria-label="Show '+esc(NM[id])+'"></button></div>';}).join('');}
 function show(c){if(CATS.indexOf(c)<0)c='Layout';cur=c;if(!nav)return;[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-cat')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
  [].forEach.call(bd.querySelectorAll('.v2S5Cat'),function(s2){if(s2.getAttribute('data-cat')===c)s2.removeAttribute('hidden');else s2.setAttribute('hidden','');});try{bd.scrollTop=0;}catch(e){}}
-function syncSet(){if(!bd)return;var o=offs();[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
+function syncSet(){if(!bd)return;var o=offs();var mgq=bd.querySelector('.v2Sw[data-mg]');if(mgq)mgq.setAttribute('aria-checked',String(g('gb2.mgrid')==='1'));[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
  var cb=B.classList.contains('colorblind'),fl=cb&&B.classList.contains('floor'),det=B.classList.contains('detach')&&!cb,mode=fl?'floor':cb?'colorblind':det?'detach':'standard';[].forEach.call(D.querySelectorAll('#v2S5Sch button'),function(b){var on=b.getAttribute('data-s')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var pv=$('v2S5Pv');if(pv){var i=pv.children,u=fl?'#a78bfa':cb?'#3b82f6':det?gbU('u'):'#22c55e',dn=fl?'#f87171':cb?'#eab308':det?'#a1a1aa':'#ef4444';i[0].style.background=u;i[1].style.background=dn;pv.title=fl?'lavender \u2191 \u00b7 light red \u2193':cb?'blue \u2191 \u00b7 yellow \u2193':det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
@@ -6737,15 +6738,49 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
 var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['news','hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
-function want(){return !(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone())&&D.body.classList.contains('v2p5');}/* t743: every non-phone width uses fixed places (was 1101px+ only; narrower screens used the free masonry, which left holes and skinny windows) */
+/* t767 (Claude, Dec 23): Mobile Grid (Settings > Layout, gb2.mgrid): phones and narrow screens show every window in 2 columns; the price chart and the MACD call strip span both. */
+function ph(){return !!(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone());}
+function mg(){try{return localStorage.getItem('gb2.mgrid')==='1';}catch(e){return false;}}
+function want(){return (!ph()||mg())&&D.body.classList.contains('v2p5');}/* t743: every non-phone width uses fixed places (was 1101px+ only; narrower screens used the free masonry, which left holes and skinny windows) */
 function mk(R,id,cls){var e=D.getElementById(id);if(!e){e=D.createElement('div');e.id=id;e.className=cls;}return e;}
+/* t767: narrow screens = two independent columns. Each window goes under the shorter column, and the last window of the shorter column stretches to the
+   bottom, so a window that is switched off (Live status, for example) can no longer leave an empty box. Re-packed when windows, order or width change,
+   and at most once a minute if the columns drift apart, so windows do not jump around. */
+var SIG='',T0=0,TN=0;
+function byOrd(a,b){return (+a.style.order||0)-(+b.style.order||0);}
+function pick(V,H,gp){var n=V.length,k=Math.min(6,n),A=[],a=0,b=0,i;for(i=0;i<n-k;i++){if(a<=b){A.push(0);a+=H[i]+gp;}else{A.push(1);b+=H[i]+gp;}}
+ var best=null;for(var m=0;m<(1<<k);m++){var x=a,y=b,run=0;for(i=0;i<k;i++){var h=H[n-k+i]+gp,sd=(m>>i)&1;/* small cost for skipping the shorter column keeps your order readable */if(sd===0){if(x>y)run+=x-y;x+=h;}else{if(y>x)run+=y-x;y+=h;}}
+  var sc=Math.abs(x-y)+run*0.15+(n>1&&(x===0||y===0)?1e6:0);if(best===null||sc<best.sc-0.5)best={sc:sc,m:m,d:Math.abs(x-y)};}
+ for(i=0;i<k;i++)A.push((best.m>>i)&1);return{A:A,d:best.d};}
+function cols(R,S,G,X,MG,rw){var one=!MG&&rw<520,list=[],wide=[],nt=c('notes'),half=nt&&nt.classList.contains('v2C2');
+ if(MG)SIDE.concat(SMALL,WIDE).forEach(function(k){var e=c(k);if(e)list.push(e);});
+ else{SIDE.forEach(function(k){var e=c(k);if(e)list.push(e);});SMALL.map(c).filter(Boolean).sort(byOrd).forEach(function(e){(e===nt&&!half&&!one?wide:list).push(e);});WIDE.forEach(function(k){var e=c(k);if(e)wide.push(e);});}
+ [].forEach.call(R.querySelectorAll(':scope>.v2Cell'),function(e){if(list.indexOf(e)<0&&wide.indexOf(e)<0)list.push(e);});
+ if(MG)list.sort(byOrd);
+ wide.forEach(function(e){if(e.parentNode!==X)X.appendChild(e);});G.classList.add('v2Empty');
+ var A=S.querySelector(':scope>.v2MCol'),B2=A&&A.nextSibling;if(!A){A=D.createElement('div');B2=D.createElement('div');A.className=B2.className='v2MCol';S.appendChild(A);S.appendChild(B2);SIG='';}
+ var V=list.filter(function(e){return !e.classList.contains('v2Off');}),now=Date.now(),sig=[MG,one,Math.round(rw/20),V.map(function(e){return e.id;}).join()].join('|'),stray=list.some(function(e){return e.parentNode!==A&&e.parentNode!==B2;}),nw=sig!==SIG||stray;
+ S.classList.toggle('v2One',one);
+ /* on a normal phone width half a screen is ~180px: shrink the windows' contents a little so nothing is cut off (same look as zooming the page out) */
+ var z=MG?Math.max(0.6,Math.min(1,Math.floor((rw-12)/2/280*100)/100)):1;if(S.getAttribute('data-z')!==String(z)){S.setAttribute('data-z',z);S.style.setProperty('--mgz',z);SIG='';nw=true;}
+ if(!nw&&now<TN)return;if(!R.offsetParent&&!R.getClientRects().length&&!nw)return;
+ if(nw){SIG=sig;T0=now;}TN=now-T0<3000?now+2500:now-T0<12000?now+8000:now+60000;
+ list.forEach(function(e){if(e.parentNode!==A&&e.parentNode!==B2)A.appendChild(e);});
+ var put=function(cl){list.forEach(function(e){var i=V.indexOf(e),t=one||i<0||!cl[i]?A:B2;t.appendChild(e);});};
+ if(one){put([]);return;}
+ S.classList.add('v2Meas');var H=V.map(function(e){return e.getBoundingClientRect().height;}),p=pick(V,H,12);
+ var a=0,b=0;V.forEach(function(e,i){if(e.parentNode===A)a+=H[i]+12;else b+=H[i]+12;});var cur=Math.abs(a-b);
+ S.classList.remove('v2Meas');
+ if(nw||(cur>120&&p.d<cur-80)){var foc=D.activeElement,fi=foc&&S.contains(foc)&&/^(TEXTAREA|INPUT|SELECT)$/.test(foc.tagName);if(nw||!fi)put(p.A);/* never move windows while you are typing in one */}}
 function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var w=want();
  if(w){var M=mk(R,'v2LayM','v2LayM'),S=mk(R,'v2LayS','v2LayS'),G=mk(R,'v2LayG','v2LayG'),X=mk(R,'v2LayX','v2LayX');
-  var rw=R.getBoundingClientRect().width||W.innerWidth,stack=rw<1069;/* t743: under ~1100px the Call card + Window Calls sit side by side under the chart instead of in a side column */
-  R.classList.toggle('v2FxS',stack);if(M.parentNode!==R)R.appendChild(M);
+  var rw=R.getBoundingClientRect().width||W.innerWidth,stack=rw<1069||ph();/* t743: under ~1100px the Call card + Window Calls sit side by side under the chart instead of in a side column */
+  R.classList.toggle('v2FxS',stack);if(M.parentNode!==R)R.appendChild(M);var MG=stack&&mg();D.body.classList.toggle('gbMG',MG);
+  if(!stack&&S.querySelector(':scope>.v2MCol')){[].slice.call(S.querySelectorAll('.v2Cell')).forEach(function(e){S.appendChild(e);});[].slice.call(S.querySelectorAll(':scope>.v2MCol')).forEach(function(e){S.removeChild(e);});SIG='';}
   TOP.forEach(function(k){var e=c(k);if(e&&e.parentNode!==M)M.appendChild(e);});
   if(stack){if(S.parentNode!==M||S.nextSibling!==G)M.appendChild(S);}else if(S.parentNode!==R)R.appendChild(S);
   if(G.parentNode!==M||(stack&&G.previousSibling!==S))M.appendChild(G);if(X.parentNode!==M||X.previousSibling!==G)M.appendChild(X);
+  if(stack){cols(R,S,G,X,MG,rw);if(!ON){ON=true;R.classList.add('v2Fx');}return;}
   SMALL.forEach(function(k){var e=c(k);if(e&&e.parentNode!==G)G.appendChild(e);});WIDE.forEach(function(k){var e=c(k);if(e&&e.parentNode!==X)X.appendChild(e);});
   SIDE.forEach(function(k){var e=c(k);if(e&&e.parentNode!==S)S.appendChild(e);});
   /* anything new that is not placed yet goes to the small grid */[].forEach.call(R.querySelectorAll(':scope>.v2Cell'),function(e){G.appendChild(e);});
@@ -6758,7 +6793,7 @@ function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var
   fillRow();
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
- else if(ON){ON=false;R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
+ else if(ON){ON=false;SIG='';D.body.classList.remove('gbMG');R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
   ['chart','mx','status','call','master','locks','news','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
@@ -7511,6 +7546,29 @@ html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell>*{flex:1 1 auto}
 html body.v2 #v2LiveR.v2FxS .v2LayS>.v2Cell.v2Off{display:none!important}
 html body.v2 #v2LiveR.v2Fx .v2LayG>[data-fxs]{min-width:0}
 @media (max-width:560px){html body.v2 #v2LiveR.v2FxS .v2LayM>.v2LayS{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>/* t767 (Claude, Dec 23): two-column packing on narrow screens + Mobile Grid */
+html body.v2 #v2LiveR.v2FxS .v2LayS>.v2MCol{display:flex;flex-direction:column;gap:12px;min-width:0}
+html body.v2 #v2LiveR.v2FxS .v2LayS.v2One{grid-template-columns:minmax(0,1fr)}
+html body.v2 #v2LiveR.v2FxS .v2LayS.v2One>.v2MCol+.v2MCol{display:none}
+html body.v2 #v2LiveR.v2FxS .v2MCol>.v2Cell{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;order:0!important}
+html body.v2 #v2LiveR.v2FxS .v2MCol>.v2Cell.v2Off{display:none!important}
+html body.v2 #v2LiveR.v2FxS .v2MCol>.v2Cell>*{flex:1 1 auto;height:auto!important;min-height:0}
+html body.v2 #v2LiveR.v2FxS .v2LayS:not(.v2Meas):not(.v2One)>.v2MCol>.v2Cell:not(:has(~.v2Cell:not(.v2Off))){flex:1 0 auto}
+html body.v2 #v2LiveR.v2FxS .v2LayS.v2Meas{align-items:start}
+html body.v2 #v2LiveR.v2FxS .v2MCol #v2Trades>.v2LcB{flex:1 0 260px}
+/* Mobile Grid: 2 columns at every phone width */
+html body.v2.gbMG #v2LiveR.v2FxS .v2LayM>.v2LayS{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body.v2.v2p5.gbMG #v2LiveR #v2Mx{display:flex!important;flex-direction:column;gap:12px}
+html body.v2.v2p5.gbMG #v2LiveR #v2Mx>.v2MxG{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html body.v2.v2p5.gbMG #v2LiveR #v2Mx>.v2MxG.one{grid-template-columns:minmax(0,1fr)}
+html body.v2.v2p5.gbMG #v2LiveR #v2Mx .v2Off{display:none!important}
+html body.v2.gbMG #v2LiveR .v2MCol>.v2Cell>*{zoom:var(--mgz,1)}
+html body.v2.gbMG #v2Locks .v2LG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body.v2.gbMG #v2News .v2LcB{height:560px!important}
+html body.v2.gbMG #v2LiveR #v2Hits>.v2LcB{max-height:none}
+html body.v2.gbMG #v2NwTop{flex-wrap:wrap!important}html body.v2.gbMG #v2NwTop>div{flex:1 1 30%!important}html body.v2.gbMG #v2NwTop>div:first-child{flex-basis:60%!important}
+html body.v2.gbMG #v2NwBody{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,2fr) minmax(0,3fr)!important}
 </style>
 <style>/* t744 (Claude, Dec 19): call log result column fits its text, so "Lost · hit 75¢" is never cut off (was a fixed 44px) */
 html body.v2 .v2CLr{grid-template-columns:minmax(70px,auto) 18px 40px minmax(0,1fr) max-content!important}
