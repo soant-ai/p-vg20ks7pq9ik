@@ -1528,7 +1528,7 @@ function tapePnl(o){if(!o||o.act!=='SELL'||typeof simTr!=='function')return null
 function signCex(src,side,p,q){const act=side>0?'BUY':'SELL';pushSign('cexbig',side>0?'UP':'DOWN',`Large ${src} ${act} ${(+q).toFixed(2)} BTC (${usdK(p*q)})`,src+Math.round(Date.now()/3000),3,{act,sh:+q,px:+p,unit:'BTC',usd:p*q});}
 // Polymarket trade tape (data-api v2, CORS open): big prints in this window's market
 async function pmTape(){const W=S.W,o=PM.ev[W];if(!o||!o.cid||!o.mk||(typeof document!=='undefined'&&document.hidden))return;
- try{const r=await fetch('https://data-api.polymarket.com/v2/trades?conditionId='+o.cid+'&limit=50',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const j=await r.json(),seen=S.pmSeen||(S.pmSeen=new Set()),now=Date.now()/1000;
+ try{const r=await fetch('https://data-api.polymarket.com/v2/trades?conditionId='+o.cid+'&limit=100&_='+Date.now()/* t746b: without a fresh address Polymarket keeps serving the same list for up to 5 min */,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const j=await r.json(),seen=S.pmSeen||(S.pmSeen=new Set()),now=Date.now()/1000;
   for(const t of (j.data||[]).slice().reverse()){const id=t.transaction_hash||(t.timestamp+'|'+t.proxy_wallet+'|'+t.size+'|'+t.price);if(seen.has(id))continue;seen.add(id);
    const ts=+t.timestamp||0;if(ts&&ts<now-180)continue;const sh=+t.size,px=+t.price,usd=sh*px;if(!(sh>0)||!(px>0))continue;
    const up=t.token_id===o.mk.up,buy=String(t.side).toUpperCase()==='BUY',dir=(up===buy)?'UP':'DOWN',act=buy?'BUY':'SELL',out=up?'UP':'DOWN';
@@ -2953,9 +2953,11 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 /* Dec 1 v2: 0:30-2:30 CALL/LEAN comes only from the engine: the engine's stamp replaces this browser's own one */
 const EARLY_KS=new Set(['15','30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
+/* t746b (Claude, Dec 23; same fix as t765): GitHub remembers "file not there yet" for 60s per address and ignores ?t=, which hid some official calls for up to a minute. Letter case in the owner/repo part does not matter to GitHub but makes each address new. */
+const engU=f=>ENG_RAW.replace('soant-ai/'+SRV_REPO,x=>x.replace(/[a-z]/g,c=>Math.random()<0.5?c.toUpperCase():c))+f+'.json?t='+Date.now();
 async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
  for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150?15000:3000))continue;S.engTry[id]=Date.now();
-  try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
+  try{const r=await fetch(engU(id),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
  it replaces this browser's own stamp (made from this device's feed, which can land on the other side in a close window) and becomes the frozen side.
@@ -2976,7 +2978,7 @@ setInterval(()=>engFetch(),1000);setInterval(()=>liveLockPoll(),1500);setInterva
 // owner t313: backfill the current window's Chainlink ticks from the engine (pushed with each checkpoint) when this page missed the window start
 async function tickFill(){const now=Math.floor(Date.now()/1000),W=(S.lastR&&S.lastR.W)||(now-now%300);let miss=0;for(let t=W-60;t<=Math.min(now-2,W+300);t++)if(!S.cl.has(t))miss++;if(miss<4)return;
  if(S.tkBusy||(S.tkTry&&Date.now()-S.tkTry<(S.tkN>0?15000:1200)))return;S.tkTry=Date.now();S.tkBusy=1;
- try{const r=await fetch(ENG_RAW+W+'-ticks.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const x=await r.json();if(!x||x.w!==W||!Array.isArray(x.v))return;
+ try{const r=await fetch(engU(W+'-ticks'),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const x=await r.json();if(!x||x.w!==W||!Array.isArray(x.v))return;
   let n=0;x.v.forEach((v,i)=>{const t=x.s0+i;if(v!=null&&!S.cl.has(t)){S.cl.set(t,v);n++;}});if(n){for(let t=x.s0;t<=x.s0+x.v.length+60;t++)S.twc.delete(t);S.cc.delete(W);S.chT=0;S.cN=null;S.tkFill=(S.tkFill||0)+n;S.tkN=(S.tkN||0)+1;if(typeof seedGap==='function')seedGap();}}catch(e){}finally{S.tkBusy=0;}}
 setTimeout(()=>tickFill(),0);setInterval(()=>tickFill(),2000);
 addEventListener('visibilitychange',()=>{S.visMs=Date.now();if(!document.hidden){try{render();}catch(e){}engFetch();pvLoad();srvLoad().catch(()=>{});}});
@@ -3047,7 +3049,7 @@ function simMajors(){const k=simTr().length+'|'+botView+'|'+(S.pvRec&&S.pvRec.up
  o.sort((a,b)=>a.at-b.at);S.mjK=k;S.mj=o;return o;}
 const mjRow=(e,big)=>{const cls=e.a==='TAKE PROFIT'?'sell-w':e.k||e.a.split(' ')[0].toLowerCase();return '<div class="simRow bst bst-'+cls+' two'+(big?' mjBig':'')+'"><span><span class="wn">'+etS(e.at).replace(/ [AP]M/,'')+' '+TZA+' · '+mmss(e.t)+'</span>'+e.a+' · '+e.L+'</span><span class="br">'+(e.R||'')+'</span></div>';};
 function thinkNow(R){const W=R.W,b=typeof BOT!=='undefined'&&BOT.think&&BOT.think.w===W?BOT.think:null;
- if(botView==='srv'&&(!S.thT||Date.now()-S.thT>20000)){S.thT=Date.now();fetch(ENG_RAW+'think.json?t='+Math.floor(Date.now()/15000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{if(x)S.engTh=x;}).catch(()=>{});}
+ if(botView==='srv'&&(!S.thT||Date.now()-S.thT>20000)){S.thT=Date.now();fetch(engU('think'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{if(x)S.engTh=x;}).catch(()=>{});}
  const e=botView==='srv'&&S.engTh&&S.engTh.w===W&&Date.now()-S.engTh.ms<45000?S.engTh:null;
  if(botView==='srv'){if(e&&(e.k==='hold'||!b||b.k==='hold'))return{r:e.r,src:'engine @'+mmss(e.t)};if(b&&b.k!=='hold')return{r:b.r,src:'live gates'};}else if(b)return{r:b.r,src:'live gates'};return{r:R.el<5?'new window · watching market':'watching market',src:'starting'};}
 // owner t362: SCALP call in the CALL tab (display + paper record only; never touches THE CALL / lock rule)
