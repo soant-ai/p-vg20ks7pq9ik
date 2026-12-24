@@ -834,7 +834,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
 (function(){
   /* t609 (v2 test build, Phase 1A): Gate -> Welcome -> Dashboard, once per device. Same beacon/admin calls as live (load/ping/close), plus tzPick + ack. */
   try {
-    var WORKER_URL = "https://greedbotbtcadmin.anthonysoth12.workers.dev";
+    var WORKER_URL = "https://greedbotbtcadmin-v2preview.anthonysoth12.workers.dev" /* STAGE 3 TEST PAGE: test admin worker + test D1 */;
     var W = window, D = document, ls = null;
     try { ls = W.localStorage; } catch (e) {}
     var ACK_V = 1, ASSET = "v2-jacikyip1h5r/assets/";
@@ -1095,7 +1095,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
         var o = { method: "POST", body: payload(kind, extra), headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit", mode: "cors", cache: "no-store" };
         try { if (W.AbortSignal && AbortSignal.timeout) o.signal = AbortSignal.timeout(8000); } catch (e) {}
         return W.fetch(WORKER_URL + "/b", o).then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(j){ if (j && j.banned === true) revoke(); applyGate(j, !j); return j; })
+          .then(function(j){ if (j && j.lt) W.__gbLT = j.lt; if (j && j.banned === true) revoke(); applyGate(j, !j); return j; })
           .catch(function(){ applyGate(null, true); return null; });
       } catch (e) { applyGate(null, true); return Promise.resolve(null); }
     }
@@ -2973,7 +2973,7 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 /* Dec 1 v2: 0:30-2:30 CALL/LEAN comes only from the engine: the engine's stamp replaces this browser's own one */
 const EARLY_KS=new Set(['15','30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
-async function engFetch(){const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
+async function engFetch(){if(lhOk())return; /* test page: calls come from LiveHub; GitHub stamps only while the socket is down */const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
  for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150?15000:3000))continue;S.engTry[id]=Date.now();
   try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
@@ -2985,13 +2985,29 @@ function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must
   win.stamps[k]=x;const key=fzKey(win.w,k);FZ[key]=[x.side,'engine',Date.now()].concat(cur.side!==x.side?[cur.side]:[]);fzDirty=1;S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;try{render();}catch(e){}return;}
  if(!cur){delete x.w;delete x.k;delete x.ems;x.src='engine';win.stamps[k]=x;fzStamp(win,k);S.engFill=(S.engFill||0)+1;S.engOk[win.w+'-'+k]=1;}else S.engOk[win.w+'-'+k]=1;}
 // t393s: silent data-only stream (ntfy SSE, no alerts: the engine posts min-priority JSON, Firebase off; this page is the only subscriber). If it drops the 1s GitHub stamp check below takes over.
-const sseOk=()=>S.sseEs&&S.sseEs.readyState===1&&Date.now()-(S.sseT||0)<75000;
+const sseOk=()=>lhOk()||S.sseEs&&S.sseEs.readyState===1&&Date.now()-(S.sseT||0)<75000;
 function sseConnect(topic){return;/* t749 (Claude, Dec 19): ntfy fully removed (owner). Stamps come from the 1s eng-branch check. */if(!topic||S.sseTopic===topic)return;S.sseTopic=topic;
  try{const es=new EventSource('https://ntfy.sh/'+encodeURIComponent(topic)+'/sse');S.sseEs=es;S.sseLat=S.sseLat||[];
   es.addEventListener('open',()=>{S.sseT=Date.now();});es.addEventListener('keepalive',()=>{S.sseT=Date.now();});
   es.addEventListener('message',ev=>{const rx=Date.now();S.sseT=rx;try{const env=JSON.parse(ev.data),x=JSON.parse(env.message);if(x&&(x.k&&x.w||x.bot||x.strat))S.engLastMs=rx;if(x&&x.bot&&x.tr){pvLive(x);return;}if(x&&x.strat){(S.stratLive=S.stratLive||[]).push(x);if(S.stratLive.length>20)S.stratLive.shift();try{renderStrats();}catch(e){}return;}if(!x||!x.k||!x.side)return;const win=S.win;if(!win||x.w!==win.w)return;
    if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;if(x.ems){S.sseLat.push(rx-x.ems);if(S.sseLat.length>50)S.sseLat.shift();}
    S.engLastMs=rx;engApply(win,x.k,x,EARLY_KS.has(x.k));S.sseN=(S.sseN||0)+1;try{render();}catch(e){}}catch(e){}});}catch(e){}}
+
+/* ===== STAGE 3 TEST: LiveHub socket (greedbot-livehub-test). Engine calls, lock strip stamps, paper trades and think arrive as pushes (<1s).
+   Same objects the silent stream carried; applied through the same engApply/pvLive paths. Reconnect 1s,2s,5s,10s; full state is resent on every connect. */
+var LH_URL='wss://greedbot-livehub-test.anthonysoth12.workers.dev/live',lhWs=null,lhBack=1000,lhT=0;
+function lhOk(){return !!(lhWs&&lhWs.readyState===1&&Date.now()-lhT<75000);}
+function engMsg(x,rx){S.sseLat=S.sseLat||[];if(x&&(x.k&&x.w||x.bot||x.strat))S.engLastMs=rx;if(x&&x.bot&&x.tr){pvLive(x);return;}if(x&&x.strat){(S.stratLive=S.stratLive||[]).push(x);if(S.stratLive.length>20)S.stratLive.shift();try{renderStrats();}catch(e){}return;}if(!x||!x.k||!x.side)return;const win=S.win;if(!win||x.w!==win.w)return;
+ if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;if(x.ems){S.sseLat.push(rx-x.ems);if(S.sseLat.length>50)S.sseLat.shift();}
+ S.engLastMs=rx;engApply(win,x.k,x,EARLY_KS.has(x.k));S.sseN=(S.sseN||0)+1;if(!document.hidden){try{render();}catch(e){}}}
+function lhApply(set,rx,ems){for(const k in set){const v=set[k];if(!v||typeof v!=='object')continue;try{if(k==='think'){S.engTh=v;S.thT=Date.now();continue;}if(k==='bot'||k==='strat'){engMsg(v,rx);continue;}const m=/^s:(\d+)-(\w+)$/.exec(k);if(!m)continue;const x=Object.assign({},v,{w:+m[1],k:m[2]});if(ems&&!x.ems)x.ems=ems;engMsg(x,rx);}catch(e){}}}
+function lhConnect(){if(!window.__gbLT)return setTimeout(lhConnect,1000);try{lhWs=new WebSocket(LH_URL+'?t='+encodeURIComponent(window.__gbLT));}catch(e){return setTimeout(lhConnect,lhBack);}
+ lhWs.onopen=function(){lhT=Date.now();lhBack=1000;};
+ lhWs.onmessage=function(e){const rx=Date.now();lhT=rx;let j;try{j=JSON.parse(e.data);}catch(x){return;}if(j.t==='full')lhApply(j.s||{},rx,0);else if(j.t==='d')lhApply(j.d||{},rx,j.ems);};
+ lhWs.onclose=function(ev){if(ev.code===4003)return; /* revoked */ setTimeout(lhConnect,lhBack);lhBack=lhBack<2000?2000:lhBack<5000?5000:10000;};
+ lhWs.onerror=function(){try{lhWs.close();}catch(x){}};}
+setInterval(function(){try{if(lhWs&&lhWs.readyState===1)lhWs.send('ping');}catch(e){}},30000);
+lhConnect();
 setInterval(()=>engFetch(),1000);setInterval(()=>liveLockPoll(),1500);setInterval(()=>liveLoad(),30000);
 // owner t313: backfill the current window's Chainlink ticks from the engine (pushed with each checkpoint) when this page missed the window start
 async function tickFill(){const now=Math.floor(Date.now()/1000),W=(S.lastR&&S.lastR.W)||(now-now%300);let miss=0;for(let t=W-60;t<=Math.min(now-2,W+300);t++)if(!S.cl.has(t))miss++;if(miss<4)return;
