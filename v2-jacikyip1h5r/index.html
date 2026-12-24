@@ -1353,6 +1353,8 @@ const NEWS=[// ET wall-clock release times from bls.gov (CPI, Employment Situati
  ['2026-10-02','08:30','Jobs'],['2026-10-14','08:30','CPI'],['2026-10-28','14:00','FOMC'],['2026-11-06','08:30','Jobs'],['2026-11-10','08:30','CPI'],['2026-12-04','08:30','Jobs'],['2026-12-09','14:00','FOMC'],['2026-12-10','08:30','CPI'],
  ['2027-01-08','08:30','Jobs'],['2027-01-13','08:30','CPI'],['2027-01-27','14:00','FOMC']];
 let _fEP=null;function etParts(s){const p=(_fEP||(_fEP=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}))).formatToParts(new Date(s*1000));const o={};for(const x of p)o[x.type]=x.value;return{d:o.year+'-'+o.month+'-'+o.day,h:+o.hour%24,m:+o.minute,wd:o.weekday};}
+/* t765: jobs / CPI / Fed times as unix seconds, for the News window and the Master Call event warning when the engine's calendar is missing */
+window.__gbNewsCal=function(){const o=[],now=Date.now()/1000;for(const[d,t,n]of NEWS){const u=Date.parse(d+'T'+t+':00Z')/1000;let x=null;for(const h of[4,5]){const e=etParts(u+h*3600);if(e.d===d&&pad(e.h)+':'+pad(e.m)===t)x=u+h*3600;}if(x!=null&&x>now-7200&&x<now+60*86400)o.push([x,'USD',2,n==='Jobs'?'US jobs report':n==='CPI'?'US CPI inflation':'Fed rate decision','','']);}return o;};
 function newsNow(s){const e=etParts(s),mins=e.h*60+e.m;for(const[d,t,n]of NEWS){if(d!==e.d)continue;const[hh,mm]=t.split(':').map(Number),m0=hh*60+mm;if(mins>=m0-2&&mins<m0+5)return n+' '+t+' ET';}return null;}
 // owner t318: RUG turned off (held-out −0.248/$1); stats stay visible as disabled
 const RUG_OFF=false; /* owner t368: RUG on, math-only (P_flip ≥ ask+3pp after fees, quarter-Kelly) */
@@ -2973,9 +2975,14 @@ setInterval(fzSave,5000);addEventListener('pagehide',fzSave);
 /* Dec 1 v2: 0:30-2:30 CALL/LEAN comes only from the engine: the engine's stamp replaces this browser's own one */
 const EARLY_KS=new Set(['15','30','60','90','120','150']);
 const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/heads/eng/';
-async function engFetch(){if(lhOk())return; /* test page: calls come from LiveHub; GitHub stamps only while the socket is down */const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
- for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150?15000:3000))continue;S.engTry[id]=Date.now();
-  try{const r=await fetch(ENG_RAW+id+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
+/* t765 (Claude, Dec 23): GitHub remembers a "not found" answer for 60s and ignores ?t=. A device that asked a moment before the engine published
+ made that call read "not found" for everyone nearby for up to a minute (seen live: a 1:30 call published at 1:33 reached the page at 2:35). GitHub treats
+ upper and lower case in the account / repo name as the same place but caches them apart, so a random mix gives every try a fresh, real answer.
+ (?t= and %XX letters were tested in a browser and do NOT get past that memory.) */
+const engU=f=>ENG_RAW.replace('soant-ai/'+SRV_REPO,x=>x.replace(/[a-z]/g,c=>Math.random()<0.5?c.toUpperCase():c))+f+'.json?t='+Date.now();window.__gbEngU=engU;
+async function engFetch(){const lhB=lhOk()?4:0; /* t765: calls come from LiveHub; if one has not arrived 4s after GitHub would normally have it, read it from GitHub (before: never while the socket was open) */S.engMs=S.engMs||{};const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
+ for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+lhB+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150||(S.engMs[id]||0)>=20?15000:3000))continue;S.engTry[id]=Date.now();
+  try{const r=await fetch(engU(id),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok){S.engMs[id]=(S.engMs[id]||0)+1;/* t765: a call the engine never publishes is asked for less often */continue;}const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
  it replaces this browser's own stamp (made from this device's feed, which can land on the other side in a close window) and becomes the frozen side.
@@ -3012,7 +3019,7 @@ setInterval(()=>engFetch(),1000);setInterval(()=>liveLockPoll(),1500);setInterva
 // owner t313: backfill the current window's Chainlink ticks from the engine (pushed with each checkpoint) when this page missed the window start
 async function tickFill(){const now=Math.floor(Date.now()/1000),W=(S.lastR&&S.lastR.W)||(now-now%300);let miss=0;for(let t=W-60;t<=Math.min(now-2,W+300);t++)if(!S.cl.has(t))miss++;if(miss<4)return;
  if(S.tkBusy||(S.tkTry&&Date.now()-S.tkTry<(S.tkN>0?15000:1200)))return;S.tkTry=Date.now();S.tkBusy=1;
- try{const r=await fetch(ENG_RAW+W+'-ticks.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const x=await r.json();if(!x||x.w!==W||!Array.isArray(x.v))return;
+ try{const r=await fetch(engU(W+'-ticks'),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const x=await r.json();if(!x||x.w!==W||!Array.isArray(x.v))return;
   let n=0;x.v.forEach((v,i)=>{const t=x.s0+i;if(v!=null&&!S.cl.has(t)){S.cl.set(t,v);n++;}});if(n){for(let t=x.s0;t<=x.s0+x.v.length+60;t++)S.twc.delete(t);S.cc.delete(W);S.chT=0;S.cN=null;S.tkFill=(S.tkFill||0)+n;S.tkN=(S.tkN||0)+1;if(typeof seedGap==='function')seedGap();}}catch(e){}finally{S.tkBusy=0;}}
 setTimeout(()=>tickFill(),0);setInterval(()=>tickFill(),2000);
 addEventListener('visibilitychange',()=>{S.visMs=Date.now();if(!document.hidden){try{render();}catch(e){}engFetch();pvLoad();srvLoad().catch(()=>{});}});
@@ -3083,7 +3090,7 @@ function simMajors(){const k=simTr().length+'|'+botView+'|'+(S.pvRec&&S.pvRec.up
  o.sort((a,b)=>a.at-b.at);S.mjK=k;S.mj=o;return o;}
 const mjRow=(e,big)=>{const cls=e.a==='TAKE PROFIT'?'sell-w':e.k||e.a.split(' ')[0].toLowerCase();return '<div class="simRow bst bst-'+cls+' two'+(big?' mjBig':'')+'"><span><span class="wn">'+etS(e.at).replace(/ [AP]M/,'')+' '+TZA+' · '+mmss(e.t)+'</span>'+e.a+' · '+e.L+'</span><span class="br">'+(e.R||'')+'</span></div>';};
 function thinkNow(R){const W=R.W,b=typeof BOT!=='undefined'&&BOT.think&&BOT.think.w===W?BOT.think:null;
- if(botView==='srv'&&(!S.thT||Date.now()-S.thT>20000)){S.thT=Date.now();fetch(ENG_RAW+'think.json?t='+Math.floor(Date.now()/15000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{if(x)S.engTh=x;}).catch(()=>{});}
+ if(botView==='srv'&&(!S.thT||Date.now()-S.thT>20000)){S.thT=Date.now();fetch(engU('think'),{cache:'no-store'})/* t765: same-name file, GitHub kept serving a copy up to 5 min old */.then(r=>r.ok?r.json():null).then(x=>{if(x)S.engTh=x;}).catch(()=>{});}
  const e=botView==='srv'&&S.engTh&&S.engTh.w===W&&Date.now()-S.engTh.ms<45000?S.engTh:null;
  if(botView==='srv'){if(e&&(e.k==='hold'||!b||b.k==='hold'))return{r:e.r,src:'engine @'+mmss(e.t)};if(b&&b.k!=='hold')return{r:b.r,src:'live gates'};}else if(b)return{r:b.r,src:'live gates'};return{r:R.el<5?'new window · watching market':'watching market',src:'starting'};}
 // owner t362: SCALP call in the CALL tab (display + paper record only; never touches THE CALL / lock rule)
@@ -5057,9 +5064,11 @@ function invPhi(p){/* Acklam's rational approximation of the inverse normal CDF 
  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+/* t765 (Claude, Dec 23): the official 60s average trails the exchange clock by 4s (CLLAG), so it is made of trades from 3:56 to 4:56, not 4:00 to 5:00.
+   Checked on 389 official prices: error vs official 0.77 bps with no shift, 0.39 with 4s. Log loss on 297 real results: 4:00 .163 -> .160, 4:20 .070 -> .064, 4:30 .052 -> .044; earlier times unchanged. */
 function pUp(now,ws,cl,ptb,sig,S){var t=now-ws,mean,sd;
- if(t<240){mean=cl;sd=cl*sig*Math.sqrt(240-t+20);}
- else{var n=Math.max(0,300-t),k=[];for(var x=ws+240;x<now;x++){var v=S&&S.cl&&S.cl.get(x);if(v>0)k.push(v);}
+ if(t<236){mean=cl;sd=cl*sig*Math.sqrt(236-t+20);}
+ else{var n=Math.max(0,296-t),k=[];for(var x=ws+236;x<now&&x<ws+296;x++){var v=S&&S.cl&&S.cl.get(x);if(v>0)k.push(v);}
   mean=(k.reduce(function(a,b){return a+b;},0)+cl*n)/(k.length+n);sd=cl*sig*Math.sqrt(n*n*n/(3*3600))+1e-9;}
  return Phi((mean-ptb)/sd);}
 function conf(st,h,now){var r=h==null||!isFinite(h)?0:Math.sign(h);if(r!==st.raw){st.raw=r;st.since=now;}if(r&&now-st.since>=4)st.side=r;}
@@ -7353,10 +7362,10 @@ html body.v2 #v2Call .v2C30 .rw>span.v2Rp i{font-style:normal;color:#8b8b94}
 html body.v2 #v2Call .v2C30 .rw>span.v2Rp b{color:#f4f4f5;font-weight:700;font-variant-numeric:tabular-nums}
 </style><script>
 /* t727 (Claude, Dec 18): fetch the engine's provisional results (eng/prov.json): every 4s from 0:04 until the window that just closed is in, then every 30s. Display only. */
-(function(){var URL='https://raw.githubusercontent.com/soant-ai/p-vg20ks7pq9ik/refs/heads/eng/prov.json',busy=0,last=0;
- function want(){var n=Date.now()/1000,w=Math.floor(n/300)*300,el=n-w,P=window.__gbProv,have=P&&P[w-300];if(el>=4&&el<200&&!have)return 4000;return 30000;}
+(function(){var URL='https://raw.githubusercontent.com/soant-ai/p-vg20ks7pq9ik/refs/heads/eng/prov.json',busy=0,last=0,miss=0;
+ function want(){if(miss>=10)return 120000;/* t765: file missing 10 times in a row = the engine is not publishing it, check every 2 min */var n=Date.now()/1000,w=Math.floor(n/300)*300,el=n-w,P=window.__gbProv,have=P&&P[w-300];if(el>=4&&el<200&&!have)return 4000;return 30000;}
  function go(){if(busy||Date.now()-last<want()||document.hidden&&Date.now()-last<60000)return;busy=1;last=Date.now();
-  fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(x){if(x&&x.v&&typeof x.v==='object'){window.__gbProv=x.v;window.__gbProvMs=x.ms||Date.now();}}).catch(function(){}).then(function(){busy=0;});}
+  fetch(window.__gbEngU?window.__gbEngU('prov'):URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){miss=r.ok?0:miss+1;return r.ok?r.json():null;}).then(function(x){if(x&&x.v&&typeof x.v==='object'){window.__gbProv=x.v;window.__gbProvMs=x.ms||Date.now();}}).catch(function(){}).then(function(){busy=0;});}
  setInterval(go,1000);go();document.addEventListener('visibilitychange',function(){if(!document.hidden){last=0;go();}});})();
 </script><style>/* t728 (Claude, Dec 18): owner: 'Floor' colour scheme = Colorblind layout with lavender UP and light red DOWN everywhere. Display only. */
 html body.v2.colorblind.floor{--up:#a78bfa;--upT:#a78bfa;--upF:#a78bfa;--dn:#f87171;--dnT:#f87171;--dnF:#f87171;--upSoft:rgba(167,139,250,.14);--g:#a78bfa;--r:#f87171}
@@ -7542,7 +7551,7 @@ html body.v2 #v2FlipM .r2{font:500 10.5px/1.1 Inter,sans-serif;color:#71717a;whi
   if(!c){lb='Flip chance';r2='waiting for live price…';}
   else{var ref=call||c.side;pf=ref===c.side?1-c.pw:c.pw;var late=el>=240;lb=late?'Last-minute flip':'Flip chance';
    var seq=['30','60','90','120','150','180','210','240','270'].map(function(k){var q=st[k];return q&&!q.dash?q.side:null;}).filter(Boolean),fl=0;for(var i=1;i<seq.length;i++)if(seq[i]!==seq[i-1])fl++;
-   r2=(call?'0:30 '+call:'Leader '+c.side)+' \u00b7 now '+c.side+(c.pm!=null?' \u00b7 market '+Math.round(100*(ref==='UP'?1-c.pm:c.pm))+'%':'')+' \u00b7 '+fl+(fl===1?' flip':' flips');
+   r2=(call?'0:30 '+call:'Leader '+c.side)+' \u00b7 now '+c.side+(c.pm!=null?' \u00b7 market says '+Math.round(100*(ref==='UP'?1-c.pm:c.pm))+'% flip':'')+' \u00b7 '+fl+(fl===1?' flip':' flips');
    tip='Chance '+(call?'the 0:30 call ('+call+')':'the current leader ('+c.side+')')+' loses at settle, from the bot model + Polymarket price (same blend as "Leaning ..."). Checked on 20,800 real snapshots: when it said 20-30% the leader flipped 26%; at 4:00 it said 14% vs 15% actual. Low < 15%, Watch 15-35%, High 35%+. Display only.';}
   var cls=pf==null?'':pf<0.15?'lo':pf<0.35?'md':'hi',tg=pf==null?'\u2014':pf<0.15?'Low':pf<0.35?'Watch':'High',pc=pf==null?'':Math.round(pf*100)+'%';
   var key=lb+'|'+tg+'|'+pc+'|'+r2;if(m._k===key)return;m._k=key;m.className=cls;m.title=tip||'';
@@ -7608,7 +7617,7 @@ html body.v2 #v2MC .t.ev{color:#facc15;text-transform:none;letter-spacing:0;over
     +'<div class="s">0:30 '+side+(en!=null?' @ '+Math.round(en*100)+'¢':'')+(a!=null?' · now '+Math.round(a*100)+'¢':'')+(r?' · 75¢ '+(g75!=null?g75+'%':'—')+' · 85¢ '+(g85!=null?g85+'%':'—')+' · Win '+r[4]+'%':'')+'</div>';}
   /* t764: from 4:00 the right box shows the Last-minute lock (testing) */var LK=null;try{LK=el>=240&&W.__gbLock?W.__gbLock():null;}catch(e){}
   if(el>=240){var lc=LK?(LK.edge!=null&&LK.edge>=0.05?'ok':''):'',lb=LK?LK.side+' ahead \u00b7 fair '+Math.round(LK.fair*100)+'%':'Waiting for price\u2026',ls=LK?(LK.ask!=null?'ask '+Math.round(LK.ask*100)+'\u00a2 \u00b7 edge '+(LK.edge>=0?'+':'')+Math.round(LK.edge*100)+'\u00a2':'no ask yet'):'from 4:00';
-   var lcell='<div class="c '+lc+'" title="TESTING, not proven. The result is the 60-second average of Chainlink from 4:00 to 5:00, so after 4:00 part of it is already locked in. Fair = chance from the locked part plus where the price is now; edge = fair minus the ask minus the taker fee. Old logs suggested the market misprices this, but those prices were stale. The last-minute logger is checking it on fresh prices."><i>Last-min lock \u00b7 test</i><b>'+lb+'</b><s>'+ls+'</s></div>';
+   var lcell='<div class="c '+lc+'" title="TESTING, not proven. The result is a 60-second average that covers exchange prices from about 3:56 to 4:56, so after 4:00 part of it is already locked in. Fair = chance from the locked part plus where the price is now; edge = fair minus the ask minus the taker fee. Old logs suggested the market misprices this, but those prices were stale. The last-minute logger is checking it on fresh prices."><i>Last-min lock \u00b7 test</i><b>'+lb+'</b><s>'+ls+'</s></div>';
    h=h.replace(/(<div class="g"><div class="c[^"]*"[^>]*>.*?<\/div>)<div class="c[^"]*"[^>]*>.*?<\/div><\/div>/,'$1'+lcell+'</div>');}
   var full=cls+(side==='UP'?' up':'');var nev=null;try{nev=W.__gbNewsEvent&&W.__gbNewsEvent();}catch(e){}var evT=nev?'\u23f1 '+nev.n.replace(/\s*\(.*?\)/,'').slice(0,22)+(nev.d>0?' in '+Math.floor(nev.d/60)+':'+('0'+Math.floor(nev.d%60)).slice(-2):' now'):'Verdict';var rr=null;try{rr=!nev&&side&&W.__gbRunRel?W.__gbRunRel(null,side):null;}catch(e){}if(rr===1)evT='\u26a0 Already ran';else if(rr===-1)evT='\u2713 Room to grow';var key=full+'|'+vd+'|'+h+'|'+evT;if(m._k===key)return;m._k=key;
   var was=M.vd;M.vd=vd;var pulse=(cls==='tk'||cls==='st')&&was&&was.indexOf('ake')<0&&was!=='';
@@ -7652,13 +7661,14 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
    This page adds: Fear & Greed (alternative.me), funding + open interest (OKX), 24h change and the 5-min BTC move after each headline (Binance 1m candles),
    a shock line (BTC moves 0.35%+ in ~1 min -> shows the latest headline), and Deribit options expiry (Fridays 08:00 UTC). Display only, nothing trades on it. */
 (function(){var W=window,D=document,RAW='https://raw.githubusercontent.com/soant-ai/p-vg20ks7pq9ik/refs/heads/eng/';
- var N={nw:[],cal:[],ms:0},K={},MOOD={},lastM=0;
+ var N={nw:[],cal:[],ms:0},K={},MOOD={},lastM=0,nMiss=0,nT=0,bC=null,bT=0;
+ /* t765: built-in jobs / CPI / Fed dates fill in when the engine sends no calendar */function cal(){if(N.cal&&N.cal.length&&Date.now()/1000-lastM<7200)return N.cal;if(!bC||Date.now()-bT>600000){try{bC=W.__gbNewsCal?W.__gbNewsCal():null;bT=Date.now();}catch(e){}}return bC||[];}
  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function ago(t){var d=Date.now()/1000-t;return d<60?'now':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':Math.floor(d/86400)+'d';}
  function cd(d){d=Math.max(0,Math.floor(d));if(d>=86400)return Math.floor(d/86400)+'d '+Math.floor(d%86400/3600)+'h';var h=Math.floor(d/3600),m=Math.floor(d%3600/60),x=d%60;return h?h+'h '+('0'+m).slice(-2)+'m':m+':'+('0'+x).slice(-2);}
- var fT=new Intl.DateTimeFormat('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+ /* t765: the timezone picked on this page (was the device's), and the date once an event is more than 6 days away */var fT0=function(o){try{var z=W.localStorage.getItem('btc5m2_tz');if(z&&z!=='browser')o.timeZone=z;}catch(e){}try{return new Intl.DateTimeFormat('en-US',o);}catch(e){delete o.timeZone;return new Intl.DateTimeFormat('en-US',o);}},fT1=fT0({weekday:'short',hour:'numeric',minute:'2-digit'}),fT2=fT0({month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),fT={format:function(d){return (d-Date.now()>6*864e5?fT2:fT1).format(d);}};
  var JUNK=/prediction market$|price (at|range on) .* (est|et)\b|referral code|promo code|giveaway/i;
- async function getNews(){var m=Math.floor(Date.now()/60000)*60;for(var k=60;k<=240;k+=60){var t=m-k;if(t<=lastM)return;try{var r=await fetch(RAW+'news-'+t+'.json');if(!r.ok)continue;var j=await r.json();lastM=t;N=j;N.nw=(j.nw||[]).filter(function(x){return !JUNK.test(x.h);});needK();draw();return;}catch(e){}}}
+ async function getNews(){if(nMiss>=3&&Date.now()-nT<120000)return;nT=Date.now();var m=Math.floor(Date.now()/60000)*60;for(var k=60;k<=240;k+=60){var t=m-k;if(t<=lastM)return;try{var r=await fetch(W.__gbEngU?W.__gbEngU('news-'+t):RAW+'news-'+t+'.json');if(!r.ok)continue;var j=await r.json();lastM=t;N=j;N.nw=(j.nw||[]).filter(function(x){return !JUNK.test(x.h);});nMiss=0;needK();draw();return;}catch(e){}}nMiss++;draw();}
  async function needK(){var now=Date.now(),old=(N.nw||[]).reduce(function(a,x){return Math.min(a,x.t);},now/1000);if(K.at&&now-K.at<55000&&K.from<=old*1000)return;
   try{var st=Math.max(old*1000-120000,now-12*3600e3),out={},r,j,s=st;for(var g=0;g<2&&s<now;g++){r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime='+Math.floor(s));j=await r.json();if(!Array.isArray(j)||!j.length)break;j.forEach(function(c){out[Math.floor(c[0]/1000)]=[+c[1],+c[4]];});s=j[j.length-1][0]+60000;}K={at:now,from:st,c:out};draw();}catch(e){}}
  function mv(t){if(!K.c)return null;var m0=Math.floor(t/60)*60,a=K.c[m0],b=K.c[m0+300];if(!a||!b)return null;return (b[1]-a[0])/a[0]*100;}
@@ -7670,7 +7680,7 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
  async function pxTick(){try{var r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');var j=await r.json();var p=+j.price;if(!(p>0))return;var t=Date.now();PX.push([t,p]);while(PX.length&&t-PX[0][0]>75000)PX.shift();
   var lo=PX.reduce(function(a,x){return Math.min(a,x[1]);},p),hi=PX.reduce(function(a,x){return Math.max(a,x[1]);},p),up=(p-lo)/lo*100,dn=(p-hi)/hi*100,m=Math.abs(dn)>up?dn:up;
   if(Math.abs(m)>=0.35){var ht=(N.nw||[]).filter(function(x){return x.t>t/1000-900;}).slice(-1)[0];SH={t:t,m:m,h:ht||null};}draw();}catch(e){}}
- function events(){var now=Date.now()/1000,ev=(N.cal||[]).map(function(e){return {t:e[0],cur:e[1],im:e[2],n:e[3],fc:e[4],pv:e[5]};});
+ function events(){var now=Date.now()/1000,ev=cal().map(function(e){return {t:e[0],cur:e[1],im:e[2],n:e[3],fc:e[4],pv:e[5]};});
   /* Deribit expiry: every Friday 08:00 UTC; last Friday of the month = monthly (big) */var d=new Date();for(var i=0;i<8;i++){var x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+i,8));if(x.getUTCDay()!==5)continue;var nx=new Date(x.getTime()+7*864e5),mon=nx.getUTCMonth()!==x.getUTCMonth();ev.push({t:x.getTime()/1000,cur:'BTC',im:mon?2:1,n:mon?'Monthly BTC options expiry':'Weekly BTC options expiry',fc:'',pv:''});}
   return ev.filter(function(e){return e.t>now-7200;}).sort(function(a,b){return a.t-b.t;});}
  W.__gbNewsEvent=function(){var now=Date.now()/1000,e=events().filter(function(e){return e.im>=2&&e.cur!=='BTC'||e.n.indexOf('Monthly')===0;}).filter(function(e){return e.t>now-300&&e.t<now+900;})[0];return e?{n:e.n,d:e.t-now}:null;};
@@ -7690,7 +7700,7 @@ html body.v2 #v2NwBody .emp{padding:12px 9px;color:#52525b;font:500 11.5px/1.3 I
   var s=D.getElementById('v2NwShock');if(s&&(s._h!==sh||s.className!==cls)){s._h=sh;s.innerHTML=sh;s.className=cls;}
   set('v2NwCal',ev.length?ev.slice(0,40).map(function(e){var past=e.t<now,soon=!past&&e.t-now<3600;return '<li class="'+(past?'past':soon?'soon':'')+'" title="'+esc(e.n)+(e.fc?' \u00b7 forecast '+esc(e.fc):'')+(e.pv?' \u00b7 previous '+esc(e.pv):'')+'"><span class="tm">'+(past?ago(e.t)+' ago':e.t-now<86400?'in '+cd(e.t-now):esc(fT.format(new Date(e.t*1000))))+'</span><span class="tx"><i class="im'+(e.im>=2?' h':'')+'"></i>'+(e.cur!=='USD'?'<small>'+esc(e.cur)+'</small>':'')+esc(e.n)+(e.fc?' <small>f '+esc(e.fc)+'</small>':'')+'</span><span class="mv"></span></li>';}).join(''):'<li class="emp">Calendar loads from the engine (updates every 30 min).</li>');
   var hl=(N.nw||[]).slice().reverse().slice(0,80);
-  set('v2NwHl',hl.length?hl.map(function(x){var m=mv(x.t),mc=m==null?'':m>0.05?'up':m<-0.05?'dn':'';return '<li class="i'+(x.i||0)+'" title="'+esc(x.s+': '+x.h)+'"><span class="tm">'+ago(x.t)+'</span><span class="tx">'+(x.g||[]).slice(0,2).map(function(g){return '<span class="tg '+g+'">'+g+'</span>';}).join('')+'<small>'+esc(x.s)+'</small>'+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.h)+'</a>':esc(x.h))+'</span><span class="mv '+mc+'">'+(m==null?(now-x.t<300?'\u2026':'\u2014'):(m>0?'+':'')+m.toFixed(2)+'%')+'</span></li>';}).join(''):'<li class="emp">Waiting for the engine\u2019s first news snapshot (about 1-2 min).</li>');}
+  set('v2NwHl',hl.length?hl.map(function(x){var m=mv(x.t),mc=m==null?'':m>0.05?'up':m<-0.05?'dn':'';return '<li class="i'+(x.i||0)+'" title="'+esc(x.s+': '+x.h)+'"><span class="tm">'+ago(x.t)+'</span><span class="tx">'+(x.g||[]).slice(0,2).map(function(g){return '<span class="tg '+g+'">'+g+'</span>';}).join('')+'<small>'+esc(x.s)+'</small>'+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.h)+'</a>':esc(x.h))+'</span><span class="mv '+mc+'">'+(m==null?(now-x.t<300?'\u2026':'\u2014'):(m>0?'+':'')+m.toFixed(2)+'%')+'</span></li>';}).join(''):'<li class="emp">'+(nMiss>=3?'Headlines are off: the engine is not sending news right now. Event times still work.':'Waiting for the engine\u2019s first news snapshot (about 1-2 min).')+'</li>');}
  getNews();getMood();pxTick();setInterval(getNews,20000);setInterval(getMood,120000);setInterval(pxTick,5000);setInterval(function(){if(!D.hidden)draw();},1000);setInterval(needK,60000);})();
 </script>
 <style>/* t753/t754: Advanced records (redesign) */
@@ -7854,9 +7864,9 @@ html body.v2 #v2RAdv .nt{margin-top:10px;font:400 11px/1.4 Inter,sans-serif;colo
  W.__gbLock=function(){try{var S=W.__gbS,PM=W.__gbPM;if(!S||!S.cl)return null;var now=Math.floor(Date.now()/1000),ws=Math.floor(now/300)*300,el=now-ws;if(el<240)return null;
   var cl=function(s,b){for(var k=s;k>=s-(b==null?3:b);k--){var v=S.cl.get(k);if(v!=null)return v;}return null;};
   var ev=PM&&PM.ev&&PM.ev[ws],ptb=ev&&ev.ptb>0?+ev.ptb:(S.win&&S.win.ptb>0?+S.win.ptb:null);if(!(ptb>0))return null;/* official price to beat, else the page's own */
-  var spot=cl(now);if(!(spot>0))return null;var s0=ws+240,sum=0,nn=0;for(var k=s0;k<now;k++){var v=cl(k,2);if(v!=null){sum+=Math.log(v/ptb);nn++;}}var nl=now-s0;if(nl>0&&nn<nl*0.75)return null;var Lm=nl>0?sum/nn:0;
+  /* t765: the settle average trails the exchange clock by 4s, so it covers 3:56-4:56 */var spot=cl(now);if(!(spot>0))return null;var s0=ws+236,sEnd=Math.min(now,s0+60),sum=0,nn=0;for(var k=s0;k<sEnd;k++){var v=cl(k,2);if(v!=null){sum+=Math.log(v/ptb);nn++;}}var nl=sEnd-s0;if(nl>0&&nn<nl*0.75)return null;var Lm=nl>0?sum/nn:0;
   var ss=0,m=0;for(var t=now-600;t<now;t+=5){var a=cl(t,2),b=cl(t+5,2);if(a&&b){var r=Math.log(b/a);ss+=r*r;m++;}}if(m<60)return null;var sg=Math.sqrt(ss/(m*5));
-  var rr=Math.max(300-el,1),mu=(nl*Lm+rr*Math.log(spot/ptb))/60,sd=(rr/60)*sg*Math.sqrt(rr/3)+1e-9,pU=Phi(mu/sd),side=pU>=0.5?'UP':'DOWN',fair=Math.max(pU,1-pU);
+  var rr=60-nl,mu=(nl*Lm+rr*Math.log(spot/ptb))/60,sd=(rr/60)*sg*Math.sqrt(rr/3)+1e-9,pU=Phi(mu/sd),side=pU>=0.5?'UP':'DOWN',fair=Math.max(pU,1-pU);
   var q=W.__gbV2PMQ?W.__gbV2PMQ(side):null,ask=q&&q.a>0?+q.a:null,edge=ask!=null?fair-ask-0.05*ask*(1-ask):null;
   var lockedUsd=nl>0?(Math.exp(Lm)-1)*ptb:0;
   return {side:side,fair:fair,ask:ask,edge:edge,locked:nl/60,lockedUsd:lockedUsd,el:el};}catch(e){return null;}};})();
