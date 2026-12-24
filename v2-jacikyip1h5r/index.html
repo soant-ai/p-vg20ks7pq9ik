@@ -4743,7 +4743,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Spoof','A big order-book wall that is pulled before price reaches it. It is likely fake size meant to scare or pull other traders.'],
  ['Liquidation (LIQ)','A futures position the exchange closes by force because its margin ran out. Bursts of big liquidations can push price fast.'],
  ['Buy vs sell','How much was bought vs sold with market orders over a rolling window (15s, 30s, 1m, 2m), by trade count and $ volume, from Binance trades.'],
- ['Flip chance','How likely the current leader is to lose its lead before the window closes, from distance to the price to beat, speed and time left.'],
+ ['Flip risk','The chance the call you follow (0:15 or 0:30) loses at settlement, from price, time left and Polymarket. Stable, Elevated risk (35%+), Potential flip (50%+), Confirmed flip (70%+). Each step up must hold 5 seconds.'],
  ['Lead-adjusted','The Binance price shifted by its recent gap to Chainlink, so it lines up with the settlement price. It hints where Chainlink is heading.'],
  ['Live status','The card that says in plain words what the chart is doing right now: trend, momentum and nearby walls.'],
  ['Confidence','The chance the called side wins at settle, from the bot\u2019s price model blended with Polymarket\u2019s live price (tested on 3,800 real windows), shown on the Call card pill. \u2713 appears at 79% or more.'],
@@ -5075,14 +5075,14 @@ function mvSample(key,h,closes,nowS){var M=MH[key];if(h==null||!isFinite(h)){M.m
  M.m={h:h,h3:a3.h,d3:v1*3/sc,acc:(v1-v0)*3/sc,sc:sc};}
 function mvLabel(){var a=MH[15].m,b=MH[60].m,A=CF[15],B=CF[60];if(PL.st===0||(!a&&!b))return{lab:'\u2014',cls:'na',st:0};
  var sg=Math.sign,zc=function(m){return m&&sg(m.h)!==sg(m.h3)&&Math.abs(m.d3)>=0.3;},fl=function(c){return c.side&&c.raw&&c.raw!==c.side;};
- if(fl(A)||fl(B)||zc(a)||zc(b))return{lab:'flipping',cls:'am',st:0};
+ if(fl(A)||fl(B)||zc(a)||zc(b))return{lab:'turning',cls:'am',st:0};
  var ms=[a,b].filter(Boolean),net=ms.reduce(function(x,m){return x+m.d3;},0)/ms.length,acc=ms.reduce(function(x,m){return x+m.acc;},0)/ms.length,dir=sg(net),
   strong=ms.length===2&&ms.every(function(m){return sg(m.d3)===dir&&Math.abs(m.d3)>=MVS;})&&dir*acc>=-0.05;
  if(dir&&strong)return dir>0?{lab:'rising strong',cls:'up',st:1}:{lab:'dropping hard',cls:'dn',st:1};
  if(PL.st>=2&&PL.side&&ms.length===2&&ms.every(function(m){return m.d3*PL.side<=-MVT;}))return{lab:'fading',cls:'fd',st:0};
  if(Math.abs(net)>=MVT)return net>0?{lab:'rising',cls:'up',st:0}:{lab:'dropping',cls:'dn',st:0};
  return{lab:'flat',cls:'na',st:0};}
-function mvStep(now){var c=mvLabel();if(c.lab!==MV.lab&&(c.lab==='flipping'||MV.lab==='\u2014'||c.lab==='\u2014'||now-MV.since>=1.5)){MV.lab=c.lab;MV.cls=c.cls;MV.st=c.st;MV.since=now;}
+function mvStep(now){var c=mvLabel();if(c.lab!==MV.lab&&(c.lab==='turning'||MV.lab==='\u2014'||c.lab==='\u2014'||now-MV.since>=(MV.lab==='turning'?5:1.5))/* t772: was "flipping". It is a MACD zero cross, not a call flip: in the test it did not change the odds of a flip */){MV.lab=c.lab;MV.cls=c.cls;MV.st=c.st;MV.since=now;}
  var a=MH[15].m,b=MH[60].m;MV.d15=a?a.d3:null;MV.d1m=b?b.d3:null;MV.acc=a&&b?(a.acc+b.acc)/2:(a?a.acc:b?b.acc:null);}
 function macdLiveHist(closes,p,f,s,g2){f=f||6;s=s||13;g2=g2||5;var k=function(n){return 2/(n+1);},e1=closes[0],e2=closes[0],sg=0;
  for(var i=0;i<closes.length;i++){var c=closes[i];e1+=k(f)*(c-e1);e2+=k(s)*(c-e2);var m=e1-e2;sg=i?sg+k(g2)*(m-sg):m;}
@@ -5134,10 +5134,10 @@ function paintHd(now){if(!pill)return;var ar=function(v){return v>0?'\u25b2':'\u
  else{cls+=' agree '+(PL.side>0?'up':'dn');h='<span>\u25cf Agree \u00b7 '+sn(PL.side)+' <b>'+mss(now-PL.since)+'</b></span>';}
  if(pill.className!==cls)pill.className=cls;if(HD.p!==h){HD.p=h;pill.innerHTML=h;}
  var mv=D.getElementById('v2MxMv');if(mv){var mk2=MV.lab+'|'+MV.cls+'|'+MV.st;if(HD.m!==mk2){HD.m=mk2;mv.className='v2MxMv mv_'+MV.cls+(MV.st?' mv_st':'');mv.querySelector('.tx').textContent=(MV.lab==='rising strong'?'\u25b2\u25b2 ':MV.lab==='dropping hard'?'\u25bc\u25bc ':MV.lab==='rising'?'\u25b2 ':MV.lab==='dropping'?'\u25bc ':'')+MV.lab;}
-  var f2=function(v){return v==null?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);},tt='How the live 6/13/5 15s & 1m MACD histograms are moving right now. Move over ~3s vs a typical bar: 15s '+f2(MV.d15)+' \u00b7 1m '+f2(MV.d1m)+'. Flipping = a side is changing sign; fading = both shrinking toward zero against the Agree side.';
+  var f2=function(v){return v==null?'\u2014':(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);},tt='How the live 6/13/5 15s & 1m MACD histograms are moving right now. Move over ~3s vs a typical bar: 15s '+f2(MV.d15)+' \u00b7 1m '+f2(MV.d1m)+'. Turning = a MACD side is changing sign (not a flip signal, see Flip risk); fading = both shrinking toward zero against the Agree side.';
   if(HD.t!==tt){HD.t=tt;mv.title=tt;}}
  var rk=D.getElementById('v2MxRk');if(!rk)return;var show=PL.st>=2&&PL.risk!=null,rp=show?Math.round(PL.risk*100):null,lv=show?(rp<15?'low':rp<30?'medium':'high'):'',
-  rt=show?'Risk '+rp+'% \u00b7 '+lv:'Risk \u2014',col=show?(rp<15?'#22c55e':rp<30?'#eab308':'#ef4444'):'#3f3f46',w=show?Math.min(100,PL.risk*100).toFixed(1)+'%':'0%',key=rt+'|'+col+'|'+w;
+  rt=show?'MACD risk '+rp+'%':'MACD risk \u2014',col=show?(rp<15?'#22c55e':rp<30?'#eab308':'#ef4444'):'#3f3f46',w=show?Math.min(100,PL.risk*100).toFixed(1)+'%':'0%',key=rt+'|'+col+'|'+w;
  if(HD.r!==key){HD.r=key;rk.querySelector('.tx').textContent=rt;var bi=rk.querySelector('.bar>i');bi.style.width=w;bi.style.background=col;rk.className='v2MxRk'+(show?' '+lv:'');}}
 function colGet(){return g('gb2.macdCollapsed')==='1';}
 function colSet(v){try{localStorage.setItem('gb2.macdCollapsed',v?'1':'0');}catch(e){}colApply();try{W.dispatchEvent(new Event('resize'));}catch(e){}}
@@ -5477,7 +5477,7 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  /* --- Live status: summary row + one clean line per item --- */
  var h=$('lsHdr'),pl=h&&h.querySelector('.lsPill'),bb=h&&h.querySelector('b'),lt=h&&h.querySelector('.lsT'),fm=h&&h.querySelector('.lsM i'),ff=h&&h.querySelector('.lsF');
  var lsSide=pl?(pl.classList.contains('lsUp')?'UP':pl.classList.contains('lsDn')?'DOWN':null):null,fw=fm?parseFloat(fm.style.width)||0:0;
- var sh='<div class="v2LsS"><span class="pl '+sideCls(lsSide)+'">'+(pl?esc(txt(pl)):'\u2014')+'</span><b>'+esc(txt(bb)||'\u2014')+'</b><span>'+(lt?esc(txt(lt))+' left':'')+'</span><span class="fb" title="flip chance"><i style="width:'+fw.toFixed(0)+'%;background:'+(fw<10?'#22c55e':fw<30?'#eab308':'#ef4444')+'"></i></span><span>'+esc(txt(ff).replace(/^(\d+)% flip/,'$1% flip')||'')+'</span></div>';
+ var sh='<div class="v2LsS"><span class="pl '+sideCls(lsSide)+'">'+(pl?esc(txt(pl)):'\u2014')+'</span><b>'+esc(txt(bb)||'\u2014')+'</b><span>'+(lt?esc(txt(lt))+' left':'')+'</span></div>';
  var items=[];[].forEach.call(D.querySelectorAll('#lsBody .lsI'),function(e){var c=e.cloneNode(true);var ic=c.querySelector('i');if(ic)ic.remove();var t=txt(c);
   t=t.replace(/\s*(?:with|\u00b7)?\s*\d+s left\b/gi,'').replace(/\s*(?:with|\u00b7|,)?\s*\(?\d+:\d\d left\)?/gi,'').replace(/^\d+s ago:\s*/,'').trim();if(!t||/waiting for live price/i.test(t)&&false)return;
   var lv=e.classList.contains('lv-good')?'good':e.classList.contains('lv-warn')||e.classList.contains('lv-bad')?'warn':'info';
@@ -6240,6 +6240,8 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t659: 0:30 sell rules card removed; rows = Market table | Best time, Streak counter | Flip record, then the Call log */
  rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);var sk6=tc('v2RStk','Streak Watch','','v2RStkB');skSeg(sk6.querySelector('.v2TcH'),null);rg6.appendChild(sk6);
  var fl6=tc('v2RFlip','Flip record','','v2RFlipB');fl6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2FlR" role="group" aria-label="Flip range"><button type="button" data-f="sess">Session</button><button type="button" data-f="3d">3 days</button><button type="button" data-f="all">All</button></span>');rg6.appendChild(fl6);
+ /* t772 (Hudson #6): Flip tracker */var ft6=tc('v2RFT','Flip tracker','did the flip signals come true','v2RFTB');ft6.classList.add('v2Wide');var fh6b=ft6.querySelector('.v2TcH');skSeg(fh6b,null);fh6b.insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2FtR" role="group" aria-label="Flip tracker range"><button type="button" data-ft="sess">Session</button><button type="button" data-ft="3d">3 days</button><button type="button" data-ft="all">All</button></span>');rg6.appendChild(ft6);
+ W.__gbFtx={sess:sessOf,ses:SESS6,mss:mss,time:function(w){var d=new Date(w*1000);return fMd.format(d)+' '+fTm.format(d);},day:function(w){return fMd.format(new Date(w*1000));}};
  var lg6=tc('v2RLog','Call log','','v2RLogB');lg6.classList.add('v2Wide');rg6.appendChild(lg6);
  rc.addEventListener('click',function(e){var fb=e.target.closest('#v2FlR button');if(!fb)return;s('gb2.flipRange',fb.getAttribute('data-f'));rRec(true);});
  rc.addEventListener('click',function(e){var bb=e.target.closest('#v2BtR button');if(!bb)return;s('gb2.bestRange',bb.getAttribute('data-b'));rRec(true);});
@@ -6403,7 +6405,7 @@ function calc(){var S=W.__gbS,M=W.__gbV2Mx;if(!S||!M||!M.pUp||!M.invPhi)return n
  var str=pw>=0.85?'Strong':pw>=0.70?'Solid':pw>=0.57?'Light':null,pace='Steady',zm=null,m=px15(S,now);
  if(m){zm=Math.log(m.p/m.p0)/(SG.v*Math.sqrt(15))*(side==='UP'?1:-1);if(zm>=1)pace='Fast';else if(zm<=-1)pace='Fading';}
  return{side:side,pw:pw,str:str,pace:pace,zm:zm,pm:bl.mid};}
-W.__gbLeanCalc=calc;/* t746: shared with the Streak Watch flip meter */
+W.__gbLeanCalc=calc;/* t746: shared with the Flip risk box (t772) */
 var last='';function tick(){var el=D.getElementById('v2CLn');if(!el||!el.offsetParent)return;var r=null;try{r=calc();}catch(e){}
  var h,cls,tip;if(!r){h='';cls='v2CLn';tip='';}
  else if(!r.str){h='Toss-up · no clear lean';cls='v2CLn tu';tip=Math.round(r.pw*100)+'% '+(r.side==='UP'?'Up':'Down')+' at settle · too close to call';}
@@ -7637,27 +7639,6 @@ html body.v2 #v2FlipM .br i{display:block;height:100%;border-radius:3px;backgrou
 html body.v2 #v2FlipM.lo .br i{background:var(--v2u,#3b82f6)}html body.v2 #v2FlipM.md .br i{background:#eab308}html body.v2 #v2FlipM.hi .br i{background:#f87171}
 html body.v2 #v2FlipM .r2{font:500 10.5px/1.1 Inter,sans-serif;color:#71717a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
-<script>
-/* t746 (Claude, Dec 19): Flip meter on Streak Watch. The chance the 0:30 call (or the current leader, before 0:30) loses at settle, live.
-   Uses the same calibrated blend as "Leaning ..." (bot model + Polymarket mid, per time in window). Checked on 20,800 real engine snapshots
-   (Nov 29 - Dec 19): when it said 10-15% the leader flipped 12%, 20-30% -> 26%, 30-40% -> 35%, 40-50% -> 46%; at 4:00 it said 14% vs 15% actual.
-   From 4:00 it is labelled Last-minute flip. Recent choppiness added nothing once price + model were known, so it is not used. Display only. */
-(function(){var W=window,D=document;
- function host(){var r=D.getElementById('v2Rec');return r&&r.offsetParent?r:null;}
- function ensure(){var r=host();if(!r)return null;var m=D.getElementById('v2FlipM');if(!m||!r.contains(m)){if(m)m.remove();m=D.createElement('div');m.id='v2FlipM';m.innerHTML='<div class="r1"><span class="lb"></span><span class="tg"></span><span class="pc"></span></div><div class="br"><i></i></div><div class="r2"></div>';var b=r.querySelector('.v2LcB.v2RecSK');if(b)b.parentNode.insertBefore(m,b);else r.appendChild(m);}return m;}
- function tick(){var m=ensure();if(!m)return;var S=W.__gbS,c=null;try{c=W.__gbLeanCalc&&W.__gbLeanCalc();}catch(e){}
-  var now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws,st=S&&S.win&&S.win.stamps||{},x30=st['30'],call=x30&&!x30.dash&&(x30.side==='UP'||x30.side==='DOWN')?x30.side:null;
-  var lb,pf=null,tip,r2;
-  if(!c){lb='Flip chance';r2='waiting for live price…';}
-  else{var ref=call||c.side;pf=ref===c.side?1-c.pw:c.pw;var late=el>=240;lb=late?'Last-minute flip':'Flip chance';
-   var seq=['30','60','90','120','150','180','210','240','270'].map(function(k){var q=st[k];return q&&!q.dash?q.side:null;}).filter(Boolean),fl=0;for(var i=1;i<seq.length;i++)if(seq[i]!==seq[i-1])fl++;
-   r2=(call?'0:30 '+call:'Leader '+c.side)+' \u00b7 now '+c.side+(c.pm!=null?' \u00b7 market says '+Math.round(100*(ref==='UP'?1-c.pm:c.pm))+'% flip':'')+' \u00b7 '+fl+(fl===1?' flip':' flips');
-   tip='Chance '+(call?'the 0:30 call ('+call+')':'the current leader ('+c.side+')')+' loses at settle, from the bot model + Polymarket price (same blend as "Leaning ..."). Checked on 20,800 real snapshots: when it said 20-30% the leader flipped 26%; at 4:00 it said 14% vs 15% actual. Low < 15%, Watch 15-35%, High 35%+. Display only.';}
-  var cls=pf==null?'':pf<0.15?'lo':pf<0.35?'md':'hi',tg=pf==null?'\u2014':pf<0.15?'Low':pf<0.35?'Watch':'High',pc=pf==null?'':Math.round(pf*100)+'%';
-  var key=lb+'|'+tg+'|'+pc+'|'+r2;if(m._k===key)return;m._k=key;m.className=cls;m.title=tip||'';
-  m.querySelector('.lb').textContent=lb;m.querySelector('.tg').textContent=tg;m.querySelector('.pc').textContent=pc;m.querySelector('.br i').style.width=(pf==null?0:Math.max(2,Math.min(100,pf*200)))+'%';m.querySelector('.r2').textContent=r2;}
- setInterval(tick,1000);setTimeout(tick,1500);})();
-</script>
 <style>/* t747: Master Call */
 html body.v2 #v2MC{margin:0;padding:9px 10px 8px;border-radius:10px;background:#0f0f12;border:1px solid #232329;box-sizing:border-box;transition:border-color .4s,box-shadow .4s}
 html body.v2 #v2MC .h{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -8153,5 +8134,134 @@ html body.v2.gbMG #v2SesIn .v2LcB{height:1020px}html body.v2.gbMG #v2SiB .hd,htm
   var fd=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}),dd=function(r){return r?fd.format(new Date(r.w*1000)):'';};
   set('v2SiN','Net = profit per share after the real ask, 1\u00a2 slippage and fees \u00b7 \u25bc = clear loss, \u25b2 = proven profit \u00b7 hold = won at settlement \u00b7 a goal counts only for calls bought below it \u00b7 '+dd(ROWS[0])+' \u2013 '+dd(ROWS[ROWS.length-1])+(NEWN?', '+NEWN+' new since the last rebuild':''));}
  setInterval(function(){if(!D.hidden)try{draw();}catch(e){}},2000);setTimeout(function(){try{draw();}catch(e){}},1800);})();
+</script>
+<style>/* t772 (Claude, Dec 24): Hudson #5 + #6. One Flip risk box in Live status, Flip tracker card in Records. */
+html body.v2 #v2FlipM{margin:0 0 8px;padding:8px 10px;height:80px;box-sizing:border-box;overflow:hidden}
+html body.v2 #v2FlipM .r1{height:20px}html body.v2 #v2FlipM .br{margin:5px 0 7px}
+html body.v2 #v2FlipM .r2{color:#a1a1aa}html body.v2 #v2FlipM .r3{font:500 10.5px/1.1 Inter,sans-serif;color:#8b8b94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+html body.v2 #v2FlipM.pf .tg{background:#3b2410;color:#fb923c}html body.v2 #v2FlipM.pf .br i{background:#fb923c}
+html body.v2 #v2RFT .v2TcH{align-items:center;flex-wrap:wrap}html body.v2 #v2RFT .v2TcH>span:not(.v2Seg2){margin-right:auto}
+html body.v2 #v2RFT .ftG td:not(:first-child):not(.mu):not(.w):not(.l){color:#f4f4f5!important;font-weight:600}html body.v2 #v2RFT .ftG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+html body.v2 #v2RFT .ftH{font:600 11.5px/1 Inter,sans-serif;color:#a1a1aa;margin:14px 0 6px}
+html body.v2 #v2RFT td.w{color:#34d399}html body.v2 #v2RFT td.l{color:#f87171}html body.v2 #v2RFT td.mu,html body.v2 #v2RFT .mu{color:#8b8b94;font-weight:500}
+html body.v2 #v2RFT .ftL{max-height:300px;overflow:auto;border:1px solid #1a1a1e;-webkit-overflow-scrolling:touch}
+html body.v2 #v2RFT .ftL table{min-width:800px}html body.v2 #v2RFT .ftL th{position:sticky;top:0;background:#0f0f11;z-index:1}html body.v2 #v2RFT .ftL th,html body.v2 #v2RFT .ftL td{padding:6px 8px!important;text-align:left;font-size:11.5px!important}
+html body.v2 #v2RFT .ftL .c3{color:#f87171}html body.v2 #v2RFT .ftL .c2{color:#fb923c}
+@media (max-width:700.98px){html body.v2 #v2RFT .ftG{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media (max-width:1000px){html body.v2 #v2MxRk .bar{display:none}}
+</style>
+<script>
+/* GreedBot flip core v1. Same numbers on the page (live, 1s) and in the tracker (5s samples from the engine record). Display and logging only: it never changes a call.
+   q = chance the followed call loses at settlement (price model + Polymarket mid, the "Leaning ..." blend).
+   Levels: 0 Stable, 1 Elevated risk (35%+), 2 Potential flip (50%+), 3 Confirmed flip (70%+). A level must hold 5s to be raised.
+   It is lowered only after 5s at or under 30% (from 1) or 45% (from 2 and 3). Picked on 17,500 windows (Sep-Oct 2026), checked on 15,200 later ones. */
+var FlipCore=(function(){
+ var UP=[0.35,0.50,0.70],DN=[0.30,0.45,0.45],HOLD=5,LAST=285;
+ function lvl(q){return q>=UP[2]?3:q>=UP[1]?2:q>=UP[0]?1:0;}
+ /* s = {l,up,dn} (level, time each pending change began); t = seconds into the window */
+ function step(s,t,q){var k=lvl(q);if(s.l==null){s.l=Math.min(1,k);s.up=s.dn=null;if(k<=s.l)return s;}
+  if(k>s.l){s.dn=null;if(s.up==null)s.up=t;if(t-s.up>=HOLD){s.l=k;s.up=null;}}
+  else if(s.l>0&&q<=DN[s.l-1]){s.up=null;if(s.dn==null)s.dn=t;if(t-s.dn>=HOLD){s.l=k;s.dn=null;}}
+  else s.up=s.dn=null;return s;}
+ function Phi(x){var t=1/(1+0.2316419*Math.abs(x)),p=0.3989422804014327*Math.exp(-x*x/2)*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?1-p:p;}
+ function lg(p){p=Math.min(Math.max(p,1e-3),1-1e-3);return Math.log(p/(1-p));}
+ function px(v){return v!=null&&v>0&&v<1?+v:null;}
+ /* 1-second volatility in dollars from the last hour of 5s price paths. prev = the windows before this one */
+ function sigma(w,by){var s=0,n=0;for(var k=1;k<=12;k++){var x=by.get(w-300*k),p=x&&x.sp;if(!p||p.length!==61)continue;var a=0,m=0;for(var i=1;i<61;i++)if(p[i]!=null&&p[i-1]!=null){a+=(p[i]-p[i-1])*(p[i]-p[i-1]);m++;}if(m>40){s+=a/m;n++;}}return n>=3?Math.sqrt(s/n/5):null;}
+ /* P(up) every 5s from the engine record: sp[j] = Chainlink minus PTB at 5j s, pp asks = last ask of each 5s step */
+ function path(x,sg){var out=[],d=null,sum=0,n=0;for(var i=0;i<60;i++){var t=5*(i+1),v=x.sp[i+1];if(v!=null)d=+v;if(d==null){out.push(null);continue;}if(t>236&&t<=296){sum+=d;n++;}
+   var rem=Math.max(0,296-t),m=t<=236||!n?d:(sum/n*(60-rem)+d*rem)/60,sd=t<236?sg*Math.sqrt(256-t):sg*Math.sqrt(rem*rem*rem/10800)+1e-9,z=m/sd,pu=Phi(z);
+   var a=px(x.pp.ua&&x.pp.ua[i]),b=px(x.pp.da&&x.pp.da[i]),mid=a!=null&&b!=null?(a+1-b)/2:null,p;
+   if(mid>0.02&&mid<0.98){var k=t<=135?[0.605,0.412,-0.021]:t<=225?[0.645,0.402,-0.036]:[0.527,0.674,-0.006];p=1/(1+Math.exp(-(k[0]*lg(mid)+k[1]*lg(pu)+k[2])));}
+   else p=1/(1+Math.exp(-1.42*Math.max(-4,Math.min(4,z))));out.push({t:t,p:p,d:d,a:a,b:b});}return out;}
+ function r2(v){return v==null?null:Math.round(v*100);}
+ /* every Potential (2) and Confirmed (3) signal against the call made at K seconds:
+    [level, second, lasted s, risk %, $ from PTB, ask, bid, ask 5s later (all of the new side, cents), still on the new side of PTB 30s later, best bid afterwards] */
+ function signals(x,sg,K,P){var c=x.st&&x.st[K];if(!c||c[2]||(c[0]!=='UP'&&c[0]!=='DOWN'))return null;P=P||path(x,sg);var up=c[0]==='UP',s={},open={},out=[],pl=null;
+  for(var i=K/5;i<60;i++){var o=P[i];if(!o)continue;var q=up?1-o.p:o.p;pl=s.l==null?0:s.l;if(o.t<=LAST||s.l>=2)step(s,o.t,q);
+   [2,3].forEach(function(L){if(s.l>=L&&pl<L&&o.t<=LAST){var n=P[i+1]||{},h=P[Math.min(59,i+6)]||o,bb=x.pp[up?'db':'ub']||[],mb=0;for(var j=i+2;j<60;j++)if(bb[j]>mb&&bb[j]<=1)mb=bb[j];
+     var ask=up?o.b:o.a,op=up?o.a:o.b;open[L]=[L,o.t,300-o.t,Math.round(q*100),Math.round(o.d*10)/10,r2(ask),op==null?null:100-r2(op),r2(up?n.b:n.a),(up?h.d<0:h.d>=0)?1:0,r2(mb)];out.push(open[L]);}
+    else if(s.l<L&&open[L]){open[L][2]=o.t-open[L][1];open[L]=null;}});}
+  return out;}
+ /* one stored row per finished window: [window, result up, volatility (0.01 bps per root-second), 0:15 call up, 0:30 call up, 0:15 signals, 0:30 signals]; null when the record is incomplete */
+ function row(x,by){if(!x||x.up==null||!x.sp||x.sp.length!==61||!x.pp||!x.pp.ua||!x.pp.da||!(x.ptb>0))return null;var seen=0;for(var i=0;i<60;i++)if(px(x.pp.ua[i])!=null||px(x.pp.da[i])!=null)seen++;if(seen<20)return null;
+  var sg=sigma(+x.w,by);if(!(sg>0))return null;var P=path(x,sg),a=signals(x,sg,15,P),b=signals(x,sg,30,P),sd=function(K){var c=x.st[K];return c[0]==='UP'?1:0;};if(!a&&!b)return null;
+  return[+x.w,+x.up?1:0,Math.round(sg/x.ptb*1e6),a?sd(15):null,b?sd(30):null,a,b];}
+ return{step:step,row:row,lvl:lvl,v:1};})();
+/* Flip risk box. Follows the call picked with the 0:15 / 0:30 buttons (Streak Watch). Chance = that call loses at settlement.
+   Tested on 68,000 windows: MACD, momentum, order flow, crosses and volatility add nothing once this chance is known, so only the chance and how long it has held are used. */
+(function(){var W=window,D=document,X={k:'',s:{}},LB=['Stable','Elevated risk','Potential flip','Confirmed flip'],CL=['lo','md','pf','hi'];
+ function vis(id){var r=D.getElementById(id);return r&&r.offsetParent?r:null;}
+ function ensure(){var r=vis('v2Ls')||vis('v2Rec');if(!r)return null;var m=D.getElementById('v2FlipM');if(!m||!r.contains(m)){if(m)m.remove();m=D.createElement('div');m.id='v2FlipM';
+   m.innerHTML='<div class="r1"><span class="lb">Flip risk</span><span class="tg"></span><span class="pc"></span></div><div class="br"><i></i></div><div class="r2"></div><div class="r3"></div>';
+   var b=r.querySelector('.v2LcB');if(b)b.parentNode.insertBefore(m,b);else r.appendChild(m);}return m;}
+ function side(st,k){var x=st[k];return x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null;}
+ function calc(){var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,t=now-ws,st=S&&S.win&&(!S.win.w||Math.abs((+S.win.w>1e11?+S.win.w/1000:+S.win.w)-ws)<3)&&S.win.stamps||{},K=W.__gbSKK==='15'?'15':'30',c=null;
+  try{c=W.__gbLeanCalc&&W.__gbLeanCalc();}catch(e){}
+  var call=side(st,K);if(!call&&K==='30'&&t<45&&side(st,'15')){K='15';call=side(st,'15');}
+  var key=ws+'|'+K+'|'+call;if(X.k!==key)X={k:key,s:{},q:null,t0:t};X.K=K;X.call=call;X.t=t;X.ws=ws;
+  if(!call||!c){X.live=!!c;return X;}
+  X.live=true;X.q=c.side===call?1-c.pw:c.pw;X.lead=c.side;X.mkt=c.pm==null?null:call==='UP'?1-c.pm:c.pm;var pl=X.s.l;FlipCore.step(X.s,t,X.q);if(X.s.l!==pl)X.t0=t;
+  var M=null;try{M=W.__gbV2Mx&&W.__gbV2Mx.pill?W.__gbV2Mx.pill():null;}catch(e){}X.macd=M&&M.st>=2?M.risk:null;
+  var ff=D.querySelector('#lsHdr .lsF');X.cross=ff?(ff.textContent||'').replace(/\s*flip.*$/,''):null;return X;}
+ function tick(){var m=null;try{calc();m=ensure();}catch(e){return;}if(!m)return;
+  var l=X.s.l,on=X.call&&X.q!=null&&l!=null,p=function(v){return Math.round(v*100)+'%';},cn=X.K==='15'?'0:15':'0:30',
+   tg=on?LB[l]:'\u2014',pc=on?p(X.q):'',r2=on?(l===3&&X.q>0.5?'Now favours '+(X.call==='UP'?'DOWN':'UP')+' \u00b7 chance the '+cn+' '+X.call+' call loses':'Chance the '+cn+' '+X.call+' call loses'):X.live===false?'waiting for live price\u2026':'waiting for the '+(W.__gbSKK==='15'||X.t<15?'0:15':'0:30')+' call',
+   r3=on?[X.mkt!=null?'Market '+p(X.mkt):null,X.cross?'Crosses PTB '+X.cross:null,X.macd!=null?'MACD side loses '+Math.round(X.macd)+'%':null].filter(Boolean).join(' \u00b7 '):'\u00a0';
+  var key=[tg,pc,r2,r3].join('|');if(m._k===key)return;m._k=key;m.className=on?CL[l]:'';
+  m.title='Stable \u2192 Elevated risk (35%+) \u2192 Potential flip (50%+, the other side is now favoured) \u2192 Confirmed flip (70%+). A step up must hold 5 seconds. It steps down only after 5 seconds at or under 30% (from Elevated) or 45%, so it does not flicker.\n\nIn the test a Confirmed flip was right about 80% of the time and a Potential flip about 60%. Polymarket had already priced both in: this is a warning, not a buy signal.\n\nSmall numbers, each measures something different:\nMarket = Polymarket chance that this call loses.\nCrosses PTB = rough chance BTC changes side of the price to beat, from distance and time only.\nMACD side loses = chance the side both MACDs agree on loses, which may not be the side of the call.';
+  m.querySelector('.tg').textContent=tg;m.querySelector('.pc').textContent=pc;m.querySelector('.br i').style.width=(on?Math.max(2,Math.min(100,X.q*100)):0)+'%';m.querySelector('.r2').textContent=r2;m.querySelector('.r3').textContent=r3;}
+ W.__gbFlip={state:function(){calc();return{window:X.ws,t:X.t,call:X.call,callTime:X.K,level:X.s.l==null?null:X.s.l,label:X.s.l==null?null:LB[X.s.l],since:X.t0,chanceCallLoses:X.q,market:X.mkt,crossesPTB:X.cross,macdSideLoses:X.macd,leader:X.lead};}};
+ setInterval(tick,500);setTimeout(tick,1500);})();
+/* Flip tracker (Records). Replays the same rules over the engine's record of each finished window (Chainlink path + Polymarket quotes every 5s), so every viewer sees the
+   same log and nothing depends on this page being open. Older windows: assets/flip-hist.json, then flips.json from the engine if it exists, then this device's copy. */
+(function(){var W=window,D=document,LSK='gb2.flipLog',BY=new Map(),seen='',boot=0,MINN=30,NL='</td><td';
+ function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function ok(r){return Array.isArray(r)&&r.length===7&&r[0]>0;}
+ function addAll(a,over){(a||[]).forEach(function(r){if(ok(r)&&(over||!BY.has(r[0])))BY.set(r[0],r);});}
+ function pull(u,over){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===FlipCore.v){addAll(j.rows,over);render(true);}}).catch(function(){});}
+ function load(){if(boot)return;boot=1;try{var j=JSON.parse(g(LSK)||'null');if(j&&j.v===FlipCore.v)addAll(j.rows);}catch(e){}
+  pull('v2-jacikyip1h5r/assets/flip-hist.json?v=772',true);try{pull(PV+'flips.json',true);}catch(e){}}
+ function sync(){var S=W.__gbS,R=S&&S.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
+  by.forEach(function(x,w){if(BY.has(w))return;var r=null;try{r=FlipCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}});
+  if(nw){var a=Array.from(BY.values()).sort(function(p,q){return p[0]-q[0];}).slice(-1500);try{localStorage.setItem(LSK,JSON.stringify({v:FlipCore.v,rows:a}));}catch(e){}}}
+ var fee=function(p){return 0.05*p*(1-p);},VL=function(v){return v<VT[0]?0:v<VT[1]?1:2;},VT=[65,95],VN=['Calm','Normal','High'];
+ /* entry = the new side's ask 5s after the signal + 1c slippage + the taker fee; hold = settle at $1 or 0; s85 = resting sell at 85c when it was reached, else settle */
+ function stat(L){var o={n:L.length,ok:0,h:0,left:0,dur:0,m:0,ask:0,net:0,m2:0,n85:0,q:0,q2:0};L.forEach(function(x){var s=x.s;o.ok+=x.win;o.h+=s[8];o.left+=300-s[1];o.dur+=s[2];var a=s[7]/100;if(s[7]>0&&a<=0.97){var c=a+0.01+fee(a);o.m++;o.ask+=a;var h=x.win-c;o.net+=h;o.q+=h*h;if(a<0.84){var e=(s[9]>=85?0.85:x.win)-c;o.m2++;o.n85+=e;o.q2+=e*e;}}});return o;}
+ function pct(a,n){return n?Math.round(a/n*100)+'%':'\u2014';}
+ function money(v,n){return n?(v/n>=0?'+':'\u2212')+Math.abs(v/n*100).toFixed(1)+'\u00a2':'\u2014';}
+ /* coloured only when the average is more than 2 standard errors from zero */function cls(v,n,q){if(n<MINN)return 'mu';var m=v/n,se=Math.sqrt(Math.max(0,q/n-m*m)/n);return Math.abs(m)<2*se?'mu':m>0?'w':'l';}
+ var last='';
+ function render(force){var el=D.getElementById('v2RFTB');if(!el||!el.offsetParent)return;load();sync();var K=W.__gbSKK==='15'?'15':'30',ci=K==='15'?3:4,si=K==='15'?5:6,rg=g('gb2.ftRange');rg=rg==='sess'||rg==='3d'?rg:'all';
+  [].forEach.call(el.parentNode.querySelectorAll('.v2SkSeg button'),function(b){var on=b.getAttribute('data-sk')===K;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  [].forEach.call(D.querySelectorAll('#v2FtR button'),function(b){var on=b.getAttribute('data-ft')===rg;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  var F=W.__gbFtx;if(!F)return;var now=Date.now()/1000,ss=W.__gbSess?W.__gbSess():null,t0=rg==='all'?0:rg==='3d'?now-3*86400:(ss?ss.start:now-6*3600),key=[K,rg,seen,BY.size,Math.floor(t0/300)].join('|');if(!force&&key===last)return;last=key;
+  var R=Array.from(BY.values()).filter(function(r){return r[0]>=t0&&r[si];}).sort(function(a,b){return b[0]-a[0];}),A=[],lost=0,wc=0;
+  R.forEach(function(r){var ls=r[1]!==r[ci]?1:0,c=0;lost+=ls;r[si].forEach(function(s){A.push({w:r[0],up:r[ci],win:ls,s:s,ses:F.sess(r[0]),v:VL(r[2])});if(s[0]===3)c=1;});if(ls&&c)wc++;});
+  if(!R.length){el.innerHTML='<div class="v2Emp">no finished windows with price logs in this range yet</div>';return;}
+  var P=stat(A.filter(function(x){return x.s[0]===2;})),C=stat(A.filter(function(x){return x.s[0]===3;}));
+  var row=function(n,f,t){return '<tr'+(t?' title="'+t+'"':'')+'><td>'+n+'</td><td>'+f(P)+'</td><td>'+f(C)+'</td></tr>';},sm=function(a){return '<small>'+a+'</small>';};
+  var t1='<table class="v2MT"><thead><tr><th>'+(K==='15'?'0:15':'0:30')+' call</th><th>Potential flip</th><th>Confirmed flip</th></tr></thead><tbody>'
+   +row('Signals',function(o){return o.n;})
+   +row('Flip held 30s',function(o){return pct(o.h,o.n)+sm(o.h+' of '+o.n);},'BTC was on the new side of the price to beat 30 seconds after the signal. A short reversal counts here even if it did not last.')
+   +row('Flip lasted to settlement',function(o){return pct(o.ok,o.n)+sm(o.ok+' of '+o.n);},'The new side won the window.')
+   +row('False signals',function(o){return pct(o.n-o.ok,o.n)+sm((o.n-o.ok)+' of '+o.n);},'The original call won after all.')
+   +row('Average time left',function(o){return o.n?F.mss(Math.round(o.left/o.n)):'\u2014';})
+   +row('Average signal length',function(o){return o.n?F.mss(Math.round(o.dur/o.n)):'\u2014';})
+   +row('Average price of the new side',function(o){return o.m?(o.ask/o.m*100).toFixed(0)+'\u00a2':'\u2014';},'Polymarket ask 5 seconds after the signal. If this is close to the settlement rate, the flip was already priced in.')
+   +'<tr title="Simulated: buy one share of the new side 5 seconds after the signal at the real ask, plus 1 cent slippage and the taker fee, then hold."><td>Buy new side, hold \u00b7 net per share</td><td class="'+cls(P.net,P.m,P.q)+'">'+money(P.net,P.m)+'</td><td class="'+cls(C.net,C.m,C.q)+'">'+money(C.net,C.m)+'</td></tr>'
+   +'<tr title="Same entry, sold at 85 cents when a bid reached it, otherwise held. Entries of 84 cents or more are left out."><td>Buy new side, sell at 85\u00a2 \u00b7 net per share</td><td class="'+cls(P.n85,P.m2,P.q2)+'">'+money(P.n85,P.m2)+'</td><td class="'+cls(C.n85,C.m2,C.q2)+'">'+money(C.n85,C.m2)+'</td></tr></tbody></table>';
+  var grp=function(h,L,f){return '<tr><td class="mu" colspan="5">'+h+'</td></tr>'+L.map(function(q){var o=stat(A.filter(function(x){return x.s[0]===3&&f(x)===q[0];}));return '<tr><td>'+q[1]+'</td>'+(o.n<MINN?'<td class="mu">'+o.n+'</td><td class="mu" colspan="3">Insufficient data</td>':'<td>'+o.n+NL+'>'+pct(o.ok,o.n)+NL+'>'+(o.m?(o.ask/o.m*100).toFixed(0)+'\u00a2':'\u2014')+NL+' class="'+cls(o.net,o.m,o.q)+'">'+money(o.net,o.m)+'</td>')+'</tr>';}).join('');};
+  var t2='<table class="v2MT"><thead><tr><th>Confirmed flips by</th><th>n</th><th>Right</th><th>Price</th><th>Net</th></tr></thead><tbody>'+grp('Session',F.ses,function(x){return x.ses;})+grp('Volatility, hour before the window',[[0,VN[0]],[1,VN[1]],[2,VN[2]]],function(x){return x.v;})+'</tbody></table>';
+  var sn={};F.ses.forEach(function(q){sn[q[0]]=q[1];});var c0=function(v){return v==null||v<=0?'\u2014':v+'\u00a2';},yn=function(v){return ' class="'+(v?'w">\u2713':'l">\u2717')+'</td>';};
+  var log=A.slice().sort(function(a,b){return b.w-a.w||b.s[1]-a.s[1];}).slice(0,200).map(function(x){var s=x.s,d=x.up?'\u2191 UP \u2192 \u2193 DOWN':'\u2193 DOWN \u2192 \u2191 UP';
+   return '<tr><td class="mu">'+F.time(x.w)+NL+'>'+F.mss(300-s[1])+NL+' class="c'+s[0]+'">'+(s[0]===3?'Confirmed':'Potential')+NL+'>'+d+NL+'>'+s[3]+'%'+NL+'>'+F.mss(s[2])+NL+'>'+(s[4]>=0?'+$':'\u2212$')+Math.abs(s[4]).toFixed(1)+NL+'>'+c0(s[6])+' / '+c0(s[5])+'</td><td'+yn(s[8])+'<td'+yn(x.win)+'<td class="mu">'+(sn[x.ses]||'')+NL+' class="mu">'+VN[x.v]+'</td></tr>';}).join('');
+  var fd=F.day(R[R.length-1][0]);
+  var top=el.querySelector('.ftL'),sy=top?top.scrollTop:0,sx=top?top.scrollLeft:0;
+  el.innerHTML='<div class="ftG"><div>'+t1+'</div><div>'+t2+'</div></div><div class="ftH">Signal log'+(A.length>200?' \u00b7 latest 200 of '+A.length:' \u00b7 '+A.length)+'</div><div class="ftL"><table class="v2MT"><thead><tr><th>Window</th><th>Left</th><th>Signal</th><th>Call \u2192 flip</th><th>Risk</th><th>Lasted</th><th>From PTB</th><th>Bid / ask</th><th>Held 30s</th><th>Settled</th><th>Session</th><th>Volatility</th></tr></thead><tbody>'+(log||'<tr><td colspan="12" class="mu">no flip signals in this range</td></tr>')+'</tbody></table></div>'
+   +'<div class="v2RN6">'+R.length+' windows since '+fd+' \u00b7 the '+(K==='15'?'0:15':'0:30')+' call lost '+lost+', and '+wc+' of those had a Confirmed flip first \u00b7 same rules as the Flip risk box, checked every 5s, signals in the last 15s not counted \u00b7 net = real Polymarket ask 5s later + 1\u00a2 slippage + fee, grey = too close to zero to tell from luck \u00b7 under '+MINN+' signals = Insufficient data</div>';
+  top=el.querySelector('.ftL');if(top){top.scrollTop=sy;top.scrollLeft=sx;}}
+ D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#v2FtR button');if(b){try{localStorage.setItem('gb2.ftRange',b.getAttribute('data-ft'));}catch(x){}render(true);return;}if(e.target.closest&&e.target.closest('.v2SkSeg button'))setTimeout(function(){render(true);},0);});
+ W.__gbFlipLog={render:render,rows:function(){return Array.from(BY.values());}};setInterval(function(){try{render();}catch(e){}},3000);})();
 </script>
 </body></html>
