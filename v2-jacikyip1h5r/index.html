@@ -1201,7 +1201,7 @@ function vwbBot(px){try{if(!(px>0)||!window.VWB)return null;const L=vwbList(60);
 // added nothing on top of it. Direction: EMAs fully stacked WITH the call = call won ~2 pts less than its move suggests (stretched, snaps back a little);
 // stacked AGAINST = ~1 pt more. On 1,172 real 0:30 calls at the same entry price it showed no clear edge, so it only feeds the shadow side model + Live status.
 const EMA_N=[12,40,50,65,125,150];
-function emaSeries(L){const out=EMA_N.map(()=>[]),E=EMA_N.map(()=>null);for(const c of L){for(let j=0;j<6;j++){const a=2/(EMA_N[j]+1);E[j]=E[j]==null?c.close:E[j]+a*(c.close-E[j]);out[j].push({time:c.time,value:E[j]});}}return out;}
+function emaSeries(L,N=EMA_N){const out=N.map(()=>[]),E=N.map(()=>null);for(const c of L){for(let j=0;j<N.length;j++){const a=2/(N[j]+1);E[j]=E[j]==null?c.close:E[j]+a*(c.close-E[j]);out[j].push({time:c.time,value:E[j]});}}return out;}
 function emaBot(px){try{const L=vwbList(60);if(L.length<160)return null;const last=L[L.length-1];if(Date.now()/1000-last.time>180)return null;const cl=L.slice(0,-1),S=emaSeries(cl.slice(-1000)),p=px>0?px:last.close;
   const e=S.map((s,j)=>{const v=s[s.length-1].value,a=2/(EMA_N[j]+1);return v+a*(p-v);}),up=e.every((v,j)=>!j||e[j-1]>v),dn=e.every((v,j)=>!j||e[j-1]<v);
   return{e,stack:up?1:dn?-1:0,ab:e.reduce((a,v)=>a+(p>v?1:-1),0),p};}catch(e){return null;}}
@@ -1214,8 +1214,9 @@ async function e15Sync(){if(E15.busy)return;E15.busy=1;try{const now=Date.now();
 function e15On(){try{const o=JSON.parse(localStorage.getItem('gb2.settings')||'{}');return !(o.off&&o.off.ema15);}catch(e){return false;}}
 try{if(!localStorage.getItem('gb.ema15Mig')){const mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.ema15=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.ema15Mig','1');}}catch(e){}
 setInterval(()=>{if(e15On()&&!document.hidden)e15Sync();},5000);
-window.__gbEmaData=function(){try{if(e15On()){const L=[...E15.m.values()].sort((a,b)=>a.time-b.time);if(L.length<160||Date.now()/1000-L[L.length-1].time>60)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl),tf:15};}
-  const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-1000);return{N:EMA_N,cl,S:emaSeries(cl),tf:60};}catch(e){return null;}};
+/* t768: the chart passes the lengths of its EMA preset; Live status and the shadow model keep emaBot's six (EMA_N). */
+window.__gbEmaData=function(N=EMA_N){try{if(e15On()){const L=[...E15.m.values()].sort((a,b)=>a.time-b.time);if(L.length<160||Date.now()/1000-L[L.length-1].time>60)return null;const cl=L.slice(0,-1).slice(-1000);return{N,cl,S:emaSeries(cl,N),tf:15};}
+  const L=vwbList(60);if(L.length<160)return null;const cl=L.slice(0,-1).slice(-1000);return{N,cl,S:emaSeries(cl,N),tf:60};}catch(e){return null;}};
 // Part A: the candles the chart shows (+ Binance volume per candle, the Volume toggle's source)
 function vwbChartCandles(){try{const st=chBarStep();let d=[];try{d=cS.data()||[];}catch(e){}
   return d.filter(c=>c&&c.open!=null&&c.high!=null).map(c=>{let v=0;if(st===300){const k=VWBK[300].get(c.time);v=k?k.volume:(BV.k5.get(c.time)||0);}else v=bvSum(c.time,c.time+st);return{time:c.time,high:c.high,low:c.low,close:c.close,volume:v};});}catch(e){return[];}}
@@ -2808,6 +2809,7 @@ function simMk(out,st){if(!CH.sim||!out.length||typeof simTr!=='function')return
 ;(()=>{const G=[];setInterval(()=>{const b=LT.bn.length?LT.bn[LT.bn.length-1]:null,c=LT.cl.length?LT.cl[LT.cl.length-1]:null,n=Date.now();if(!b||!c||n-b[0]>5000||n-c[0]>8000)return;G.push(b[1]-c[1]);if(G.length>60)G.shift();const a=[...G].sort((x,y)=>x-y);LT.gapMed=a[a.length>>1];},1000);})();
 
 // owner t337: Lead (adj.) as a full line through time: Binance per-second closes (BV.c, from the existing trade stream + the kline backfill already fetched) minus the rolling 60s median gap, one point per candle
+window.__gbGap=()=>({med:LT.gapMed,lag:LT.lag});/* t768: rolling 60s median Binance-Chainlink gap + estimated lag, for display */
 function ldPts(out,st,now){const g=LT.gapMed;if(g==null)return[];const o=[];for(const c of out){let v=null;for(let t=Math.min(c.time+st-1,now);t>=c.time;t--){const x=BV.c.get(t);if(x!=null){v=x;break;}}if(v!=null)o.push({time:c.time,value:+(v-g).toFixed(2)});}return o;}
 function ldTick(p){if(!CH.bn||CH.tf==='5m'||!S.chW||LT.gapMed==null)return;const st=S.subSt||1,s0=Math.floor(Date.now()/1000);if(s0<S.chW||s0>S.chW+300)return;try{ldS.update({time:s0-(s0-S.chW)%st,value:+(p-LT.gapMed).toFixed(2)});}catch(e){}}
 
@@ -4758,7 +4760,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['Won ~ / Lost ~','A provisional result shown right after a window ends, before Polymarket confirms it.'],
  ['Whale Tracker','List of Binance trades of $100K+ and liquidations of $66K+, with a pressure meter on top.'],
  ['Whale pressure','Big buys minus big sells in the last 60s, newest weighted most: Buyers pushing, Sellers pushing or Quiet.'],
- ['Backs / Against','Whether whale pressure points the same way as the current lean (Backs) or the other way (Against).'],
+ ['Backs / Opposes','Whether whale pressure points the same way as the current lean (Backs) or the other way (Opposes). Also on the first row of Live status.'],
  ['Squeeze / Flush','A burst of $500K+ liquidations on one side in 30s. Squeeze \u2191 = shorts forced to buy, Flush \u2193 = longs forced to sell.'],
  ['Detach mode','Color scheme that shows Up in blue (or lavender) and Down in grey instead of green and red. Switch in Settings > Display > Colour scheme.'],
  ['Colorblind mode','Colour scheme that shows Up in blue and Down in yellow. Switch in Settings > Display > Colour scheme. Detach and Standard stay as they are when this is off.'],
@@ -4768,7 +4770,7 @@ var NEW=[['Agree / Split','Whether the 15s and 1m MACD lines point the same way 
  ['CALL (THE CALL)','The bot\u2019s UP or DOWN pick for the window, shown big on the Call card and made at 0:30 into the window.'],
  ['Mobile Grid','Phones and narrow screens: every Live window in 2 columns, with the price chart across both. Switch in Settings > Layout.'],
  ['Checkpoint','A call locked at a set time in the window (0:30, 1:00 \u2026 4:30), graded when the window ends. Shown as Window Calls.'],
- ['Streak Watch','Streaks of the 0:30 call: Scalp 75\u00a2 (reached 75\u00a2 after the call), 85\u00a2 rule (reached 85\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
+ ['Streak Watch','Hit rates and streaks of the 0:15 or 0:30 call (pick with the buttons; times are elapsed time in the window): Scalp 75\u00a2 (reached 75\u00a2 after the call), 85\u00a2 rule (reached 85\u00a2) and 99\u00a2 rule (won at settle) \u2014 current, average and longest win and loss runs.'],
  ['Scalp streak','Calls in a row whose side reached 75\u00a2 after the call.'],
  ['Flip','A later call in the same window switched to the other side.'],
  ['Flip record','For each lock time, the share of calls that flipped later in the window.'],
@@ -4865,21 +4867,28 @@ function winOk(o,ws){var w=o&&o.w;if(w==null||!isFinite(+w))return true;w=+w;if(
 function ptbNow(){try{var S=W.__gbS;if(!S)return null;var ws=Math.floor(Date.now()/300000)*300,p=S.win&&S.win.ptb,tmp=false;
  if(!(p>0)||!winOk(S.win,ws)){if(TMP.ws!==ws)TMP={ws:ws,v:null,src:null,n:0};if(TMP.src!=='tw'&&S.cl&&S.cl.get){var tw=clTwD(S,ws);TMP.n=tw.n;if(tw.v!=null){TMP.v=tw.v;TMP.src='tw';}
   else{TMP.v=null;TMP.src=null;var nw=Math.floor(Date.now()/1000);for(var k=ws;k<=nw;k++){var cv=S.cl.get(k);if(cv>0){TMP.v=cv;TMP.src='first';break;}}}}p=TMP.v;tmp=true;}
- if(!(p>0))return null;var bs=(S.bnPx>0&&S.clV>0)?S.bnPx-S.clV:0;if(Math.abs(bs)>500)bs=0;return{v:p,b:p+bs,tmp:tmp};}catch(e){return null;}}
-function auto(orig){var r=orig();if(!r||!r.priceRange)return r;var lo=r.priceRange.minValue,hi=r.priceRange.maxValue;
- if(scale==='window'&&DATA.length){var ws=Math.floor(Date.now()/300000)*300,l2=Infinity,h2=-Infinity;for(var i=DATA.length-1;i>=0&&DATA[i].t+tf>ws;i--){l2=Math.min(l2,DATA[i].l);h2=Math.max(h2,DATA[i].h);}if(h2>=l2){lo=l2;hi=h2;}}
+ /* t768: the shift onto the Binance scale is the same 60s median gap as the "lead-adjusted" price (was the gap of the last tick, which made the line jitter) */
+ if(!(p>0))return null;var gm=W.__gbGap?W.__gbGap().med:null,bs=gm!=null?gm:(S.bnPx>0&&S.clV>0)?S.bnPx-S.clV:0;if(Math.abs(bs)>500)bs=0;return{v:p,b:p+bs,tmp:tmp};}catch(e){return null;}}
+W.__gbPtbNow=ptbNow;
+function auto(orig){var r=orig();if((!r||!r.priceRange)&&scale==='window'&&last)r={priceRange:{minValue:last.c,maxValue:last.c}};if(!r||!r.priceRange)return r;var lo=r.priceRange.minValue,hi=r.priceRange.maxValue;
+ if(scale==='window'&&DATA.length){var ws=Math.floor(Date.now()/300000)*300,l2=Infinity,h2=-Infinity;for(var i=DATA.length-1;i>=0&&DATA[i].t+tf>ws;i--){l2=Math.min(l2,DATA[i].l);h2=Math.max(h2,DATA[i].h);}if(h2>=l2){lo=l2;hi=h2;}
+  if(hi-lo<10){var m0=(hi+lo)/2;lo=m0-5;hi=m0+5;}/* t768: at least $10 tall, so the first seconds of a window are not blown up */}
  if(ptbB!=null){lo=Math.min(lo,ptbB);hi=Math.max(hi,ptbB);}/* t672: the PTB line always stays on the chart (every zoom mode) */
  if(ys>1&&last){var half=Math.max((hi-lo)/2,0.5)/ys;lo=last.c-half;hi=last.c+half;}
  if(hi-lo<0.5){var m=(hi+lo)/2;lo=m-0.25;hi=m+0.25;}return{priceRange:{minValue:lo,maxValue:hi},margins:{above:8,below:8}};}
-var EMS=null,emaK='',emaCol=null;
-/* t750: [colour, width, style] per EMA 12/40/50/65/125/150. Rainbow low->high length (red..violet); 12, 50, 150 bold + full opacity, 40/65/125 faded. Colours are on the Detach pass-list so the scheme keeps them. */
-function EMA_STY(grey){return grey?[['#f4f4f5',2,0],['rgba(212,212,216,.35)',1,0],['#b4b4bc',2,0],['rgba(147,147,156,.35)',1,0],['rgba(113,113,122,.35)',1,2],['#8b8b94',2,0]]
- :[['#ff5a5a',2,0],['rgba(255,159,67,.35)',1,0],['#ffd93d',2,0],['rgba(74,222,128,.35)',1,0],['rgba(56,189,248,.35)',1,0],['#a855f7',2,0]];}
-function emaDraw(a){if(!EMS)return;var ED=W.__gbEmaData&&W.__gbEmaData();if(!a.length||!ED){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
+var EMS=null,sW=null,emaK='',emaCol=null;
+/* t768 (Hudson #3): EMA presets, gb2.emaPre. Display only: Live status and the shadow side model keep the tested 12/40/50/65/125/150 on 1m.
+   Each style = [colour, width, line style], short to long length. Colours are on the Detach pass-list so the scheme keeps them. */
+var EPS={simple:[9,65,150],minimal:[9,150],legacy:[12,40,50,65,125,150]};
+function epre(){var v=g('gb2.emaPre');return EPS[v]?v:'simple';}
+function EMA_STY(grey,pre){if(pre==='legacy')return grey?[['#f4f4f5',2,0],['rgba(212,212,216,.35)',1,0],['#b4b4bc',2,0],['rgba(147,147,156,.35)',1,0],['rgba(113,113,122,.35)',1,2],['#8b8b94',2,0]]
+ :[['#ff5a5a',2,0],['rgba(255,159,67,.35)',1,0],['#ffd93d',2,0],['rgba(74,222,128,.35)',1,0],['rgba(56,189,248,.35)',1,0],['#a855f7',2,0]];
+ var a=grey?[['#f4f4f5',2,0],['#b4b4bc',2,0],['#8b8b94',2,0]]:[['#ff5a5a',2,0],['#ffd93d',2,0],['#a855f7',2,0]];return pre==='minimal'?[a[0],a[2]]:a;}
+function emaDraw(a){if(!EMS)return;var pre=epre(),ED=W.__gbEmaData&&W.__gbEmaData(EPS[pre]);if(!a.length||!ED){if(emaK){emaK='';EMS.forEach(function(x){x.setData([]);});}return;}
  var cl=ED.cl,S=ED.S,t0=a[0].t,tl=a[a.length-1].t,st=Math.max(ED.tf||60,tf),px=a[a.length-1].c;
- var key=tf+'|'+(ED.tf||60)+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
- S.forEach(function(sr,j){var al=2/(ED.N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
-  if(full){var d=sr.filter(function(q){return q.time>=t0&&q.time<tl&&q.time%st===0;});d.push(live);EMS[j].setData(d);}else EMS[j].update(live);});}
+ var key=pre+'|'+tf+'|'+(ED.tf||60)+'|'+t0+'|'+cl[cl.length-1].time;var full=key!==emaK;emaK=key;
+ EMS.forEach(function(ser,j){var sr=S[j];if(!sr){if(full)ser.setData([]);return;}var al=2/(ED.N[j]+1),lv=sr[sr.length-1].value,live={time:tl,value:lv+al*(px-lv)};
+  if(full){var d=sr.filter(function(q){return q.time>=t0&&q.time<tl&&q.time%st===0;});d.push(live);ser.setData(d);}else ser.update(live);});}
 function lineOpt(c,st){return{color:c,lineWidth:1,lineStyle:st,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:function(){return null;}};}
 function colors(){if(!cS)return;var p=pal();cS.applyOptions({upColor:p.up,downColor:p.dnB,borderVisible:true,borderUpColor:p.up,borderDownColor:p.dn,wickUpColor:p.up,wickDownColor:p.dn});
  sU1.applyOptions({color:p.b1});sL1.applyOptions({color:p.b1});sU2.applyOptions({color:p.b2});sL2.applyOptions({color:p.b2});sV.applyOptions({color:p.vw});}
@@ -4887,9 +4896,9 @@ function mk(){card=D.getElementById('ml2Card');if(!card||D.getElementById('v2Px'
  box=D.createElement('div');box.id='v2Px';
  box.innerHTML='<div class="v2PxH"><div class="v2PxA"><b id="v2PxP">\u2014</b><span id="v2PxG" class="v2PxG">\u2014 vs PTB</span></div><span id="v2PxB" class="v2Chip">Bands \u25b2 \u2014 \u25bc \u2014</span><b id="v2PxT" class="v2PxT">\u2014</b><span class="v2PxSp"></span><span class="v2PxCtl">'
   +'<span class="v2Pills" id="v2PxTf">'+TFS.map(function(t){return '<button type="button" data-tf="'+t+'">'+TFN[t]+'</button>';}).join('')+'</span>'
-  +'<span class="v2PxSR"><span class="v2Pills" id="v2PxSc"><button type="button" data-sc="auto" title="fit the visible candles">Auto</button><button type="button" data-sc="ptb" title="always keep the price to beat in range">PTB</button><button type="button" data-sc="window" title="fit the current 5-minute window">Window</button></span>'
+  +'<span class="v2PxSR"><span class="v2Pills" id="v2PxSc"><button type="button" data-sc="auto" title="fit the visible candles">Auto</button><button type="button" data-sc="ptb" title="always keep the price to beat in range">PTB</button><button type="button" data-sc="window" title="show only the current 5-minute window, with empty space for candles still to come">Window</button></span>'
   +'<span class="v2Pills v2PxSt" id="v2PxSt"><button type="button" data-d="-1" aria-label="less vertical stretch">\u2212</button><span class="v2PxYs">\u2195 <b id="v2PxYs">1\u00d7</b></span><button type="button" data-d="1" aria-label="more vertical stretch">+</button></span></span></span></div>'
-  +'<div class="v2PxProg" id="v2PxProg"><i></i></div><div class="v2PxBox" id="v2PxBox"><div id="v2PxC" class="v2PxC"></div><canvas id="v2PxOv" class="v2PxOv"></canvas><div id="v2PxLab" class="v2PxLab"></div><div id="v2PxTags" class="v2PxTags"></div></div><canvas id="v2PxVol" class="v2PxVol"></canvas>';
+  +'<div class="v2PxSrc" id="v2PxSrc"><span class="l"></span><span class="w"></span><span class="e"></span></div><div class="v2PxProg" id="v2PxProg"><i></i></div><div class="v2PxBox" id="v2PxBox"><div id="v2PxC" class="v2PxC"></div><canvas id="v2PxOv" class="v2PxOv"></canvas><div id="v2PxLab" class="v2PxLab"></div><div id="v2PxTags" class="v2PxTags"></div></div><canvas id="v2PxVol" class="v2PxVol"></canvas>';
  var h3=card.querySelector(':scope>h3');if(h3&&h3.nextSibling)card.insertBefore(box,h3.nextSibling);else card.insertBefore(box,card.firstChild);
  /* the MACD tool's own canvas keeps its MACD pane; its price pane is cropped away (the new chart above replaces it). Its 15m picker + VWAP toggle are hidden. */
  var cv=D.getElementById('ml2Cv');if(cv&&!cv.parentElement.classList.contains('v2Crop')){var wr=D.createElement('div');wr.className='v2Crop';cv.parentNode.insertBefore(wr,cv);wr.appendChild(cv);}
@@ -4908,43 +4917,55 @@ function mk(){card=D.getElementById('ml2Card');if(!card||D.getElementById('v2Px'
  ch=LW.createChart(D.getElementById('v2PxC'),{autoSize:true,layout:{background:{type:'solid',color:'#0f0f11'},textColor:'#8b8b94',fontFamily:'Inter, system-ui, sans-serif',fontSize:phone.matches?10:11},
   grid:{vertLines:{color:'#1a1a1e'},horzLines:{color:'#1a1a1e'}},rightPriceScale:{borderColor:'#1f1f23',minimumWidth:phone.matches?52:66,entireTextOnly:true},
   timeScale:{borderColor:'#1f1f23',timeVisible:true,secondsVisible:true,rightOffset:4,tickMarkFormatter:function(t){return (tf<60?fS:fM).format(new Date(t*1000));}},
-  localization:{timeFormatter:function(t){return fS.format(new Date(t*1000));},priceFormatter:function(p){return phone.matches?String(Math.round(p)):n2(p,0);}},crosshair:{mode:0},
+  localization:{timeFormatter:function(t){return fS.format(new Date(t*1000));},priceFormatter:function(p){/* t768: ticks between whole dollars show their cents, so a label always equals its height */var q=Math.abs(p-Math.round(p))<0.005?0:2;return phone.matches?p.toFixed(q):n2(p,q);}},crosshair:{mode:0},
   handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false}});
  sU2=ch.addLineSeries(lineOpt('#a1a1aa',4));sL2=ch.addLineSeries(lineOpt('#a1a1aa',4));sU1=ch.addLineSeries(lineOpt('#a1a1aa',1));sL1=ch.addLineSeries(lineOpt('#a1a1aa',1));sV=ch.addLineSeries(lineOpt('#a1a1aa',2));
- EMS=EMA_STY(false).map(function(c){var o=lineOpt(c[0],c[2]);o.lineWidth=c[1];return ch.addLineSeries(o);});/* t750: EMA ribbon; 12, 50 and 150 bold, the rest faded *//* t750: EMA ribbon */try{if(!localStorage.getItem('gb.emaMig')){var mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.bands=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.emaMig','1');}}catch(e){}/* t750: one-time switch: EMA ribbon on, VWAP bands off (both stay in Settings > Chart) */
+ sW=ch.addLineSeries(lineOpt('rgba(0,0,0,0)',0));/* t768: invisible, holds the time slots for Window mode */EMS=EPS.legacy.map(function(){return ch.addLineSeries(lineOpt('#a1a1aa',0));});/* styled in ui() from the chosen preset */try{if(!localStorage.getItem('gb.emaMig')){var mo=JSON.parse(localStorage.getItem('gb2.settings')||'{}');mo.off=mo.off&&typeof mo.off==='object'?mo.off:{};mo.off.bands=true;localStorage.setItem('gb2.settings',JSON.stringify(mo));localStorage.setItem('gb.emaMig','1');}}catch(e){}/* t750: one-time switch: EMA ribbon on, VWAP bands off (both stay in Settings > Chart) */
  cS=ch.addCandlestickSeries({priceLineVisible:false,lastValueVisible:false,autoscaleInfoProvider:auto});
  colors();new MutationObserver(colors).observe(D.body,{attributes:true,attributeFilter:['class']});
  ch.timeScale().subscribeVisibleLogicalRangeChange(function(){drawOv();});
  phone.addEventListener&&phone.addEventListener('change',function(){try{ch.applyOptions({rightPriceScale:{minimumWidth:phone.matches?52:66}});}catch(e){}});
  return true;}
+/* t768 (Hudson #9): Window mode = the time axis is exactly the current 5-minute window (300 / tf candle slots). sW is an invisible line with one point per slot (real points, because the library refuses to show fewer than 2 bars that have data; 5m gets one extra slot so its single candle sits in the middle), the visible range is
+   set again on every tick, and sideways drag / zoom is off so the view cannot drift. Older candles stay loaded, so EMAs and VWAP still use full history. */
+var winOn=null;
+function winOpts(){var w=scale==='window';if(!ch||winOn===w)return;winOn=w;ch.applyOptions({handleScroll:w?false:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:{time:!w,price:true},axisDoubleClickReset:{time:!w,price:true},mouseWheel:!w,pinch:!w}});}
+function winView(ws){var ts=ch.timeScale(),i=0;while(i<DATA.length&&DATA[i].t<ws)i++;/* bars before the window = index of its first slot */
+ var x=ts.timeToCoordinate(ws),x0=ts.logicalToCoordinate(i),x1=ts.logicalToCoordinate(i+1);if(x!=null&&x0!=null&&x1>x0)i+=Math.round((x-x0)/(x1-x0));/* the time axis can hold a slot that no candle has; trust the axis */var n=300/tf,f=n>1?i:i-0.5,e=n>1?i+n-1:i+0.5,r=ts.getVisibleLogicalRange();
+ if(!r||Math.abs(r.from-f)>0.01||Math.abs(r.to-e)>0.01)ts.setVisibleLogicalRange({from:f,to:e});}
 function syncMl2(){try{var v=tf>=15?tf:15,b=D.querySelector('#ml2Tf button[data-v="'+v+'"]');if(b&&!b.classList.contains('on'))b.click();}catch(e){}}
 function setTf(t,save){if(TFS.indexOf(t)<0)return;tf=t;if(save){syncMl2();s('gb.macdTf',String(tf));}dKey='';DATA=[];
- if(ch){ch.applyOptions({timeScale:{secondsVisible:tf<60}});try{cS.setData([]);[sU1,sL1,sU2,sL2,sV].forEach(function(x){x.setData([]);});}catch(e){}}ui();tick();}
-function setScale(m){scale=m;s('gb2.scale',m);if(m==='auto'){ys=1;s('gb2.ystretch','1');}if(ch)ch.priceScale('right').applyOptions({autoScale:true});ui();tick();}
+ if(ch){ch.applyOptions({timeScale:{secondsVisible:tf<60}});try{cS.setData([]);[sU1,sL1,sU2,sL2,sV,sW].forEach(function(x){x.setData([]);});}catch(e){}}ui();tick();}
+function setScale(m){if((m==='window')!==(scale==='window'))dKey='';scale=m;s('gb2.scale',m);if(m==='auto'){ys=1;s('gb2.ystretch','1');}if(ch)ch.priceScale('right').applyOptions({autoScale:true});ui();tick();}
 function setYs(v,live){ys=v;if(!live)s('gb2.ystretch',String(v));if(ch)ch.priceScale('right').applyOptions({autoScale:true});ui();if(cS&&last)try{cS.update(barOf(last));}catch(e){}drawOv();}
 function ui(){if(!box)return;[].forEach.call(box.querySelectorAll('#v2PxTf button'),function(b){b.classList.toggle('on',+b.getAttribute('data-tf')===tf);});
  [].forEach.call(box.querySelectorAll('#v2PxSc button'),function(b){b.classList.toggle('on',b.getAttribute('data-sc')===scale);});var y=D.getElementById('v2PxYs');if(y)y.textContent=ysTxt(ys);
- var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);if(EMS){var eOn=!o.emas,gr=!!o.emacol;EMS.forEach(function(x){x.applyOptions({visible:eOn});});if(emaCol!==gr){emaCol=gr;var sty=EMA_STY(gr);EMS.forEach(function(x,j){x.applyOptions({color:sty[j][0],lineWidth:sty[j][1],lineStyle:sty[j][2]});});}}
+ var o=offs();box.classList.toggle('offVol',!!o.vol);box.classList.toggle('offBands',!!o.bands);box.classList.toggle('offBand2',!!o.band2);box.classList.toggle('offLabels',!!o.labels);if(EMS){var eOn=!o.emas,gr=!!o.emacol;EMS.forEach(function(x){x.applyOptions({visible:eOn});});var ek=epre()+gr;if(emaCol!==ek){emaCol=ek;var sty=EMA_STY(gr,epre());EMS.forEach(function(x,j){if(sty[j])x.applyOptions({color:sty[j][0],lineWidth:sty[j][1],lineStyle:sty[j][2]});});}}
  box.classList.toggle('offAxis',!!o.axis);box.classList.toggle('offCd',!!o.cd);box.classList.toggle('offProg',!!o.prog);box.classList.toggle('offWhales',!!o.whales);
  if(sU1){var bOn=!o.bands,b2On=bOn&&!o.band2;sU1.applyOptions({visible:bOn});sL1.applyOptions({visible:bOn});sV.applyOptions({visible:bOn});sU2.applyOptions({visible:b2On});sL2.applyOptions({visible:b2On});}}
 function barOf(c){return{time:c.t,open:c.o,high:c.h,low:c.l,close:c.c};}
 function tick(){if(!box||!ch)return;ui();var now=Date.now()/1000;
  var a=build();DATA=a;last=a.length?a[a.length-1]:null;var P=ptbNow();ptbV=P?P.v:null;ptbB=P?P.b:null;ptbT=!!(P&&P.tmp);
- var k=a.length?(tf+'|'+a[0].t+'|'+a.length):'';var bd=a.length?bands(a):null;B1=bd&&bd.r1;B2=bd&&bd.r2;try{emaDraw(a);}catch(e){}
- try{if(k!==dKey){var first=!dKey;cS.setData(a.map(barOf));if(B1){sU1.setData(B1.up);sL1.setData(B1.lo);sV.setData(B1.mid);sU2.setData(B2.up);sL2.setData(B2.lo);}else[sU1,sL1,sU2,sL2,sV].forEach(function(x){x.setData([]);});
-   dKey=k;if(first&&a.length){var n=phone.matches?60:100;ch.timeScale().setVisibleLogicalRange({from:a.length-n,to:a.length+3});}}
-  else if(last){cS.update(barOf(last));if(B1){var i=B1.mid.length-1;sU1.update(B1.up[i]);sL1.update(B1.lo[i]);sV.update(B1.mid[i]);sU2.update(B2.up[i]);sL2.update(B2.lo[i]);}}}catch(e){dKey='';}
+ var wm=scale==='window',ws=Math.floor(now/300)*300;winOpts();var k=a.length?(tf+'|'+a[0].t+'|'+a.length+(wm?'|w'+ws:'')):'';var bd=a.length?bands(a):null;B1=bd&&bd.r1;B2=bd&&bd.r2;try{emaDraw(a);}catch(e){}
+ try{if(k!==dKey){var first=!dKey;cS.setData(a.map(wm&&tf===300?function(c){return c.t<ws?{time:c.t}:barOf(c);}:barOf));var sl=[];if(wm)for(var q=ws;q<ws+300+(tf===300?300:0);q+=tf)sl.push({time:q,value:last.c});sW.setData(sl);if(B1){sU1.setData(B1.up);sL1.setData(B1.lo);sV.setData(B1.mid);sU2.setData(B2.up);sL2.setData(B2.lo);}else[sU1,sL1,sU2,sL2,sV].forEach(function(x){x.setData([]);});
+   dKey=k;if(first&&a.length&&!wm){var n=phone.matches?60:100;ch.timeScale().setVisibleLogicalRange({from:a.length-n,to:a.length+3});}}
+  else if(last){cS.update(barOf(last));if(B1){var i=B1.mid.length-1;sU1.update(B1.up[i]);sL1.update(B1.lo[i]);sV.update(B1.mid[i]);sU2.update(B2.up[i]);sL2.update(B2.lo[i]);}}if(wm&&a.length)winView(ws);}catch(e){dKey='';}
  try{if(ptbB!=null){/* t672: PTB line takes the Up colour while price is above it and the Down colour below it (yellow until there is a price) */
    var pcs=getComputedStyle(D.body),pUp=(pcs.getPropertyValue('--v2uT')||'').trim()||'#60a5fa',pDn=(pcs.getPropertyValue('--v2dT')||'').trim()||'#a1a1aa',pCol=!last?'#eab308':(last.c>=ptbB?pUp:pDn),pW=!!offs().ptbclr,pSt=pW||ptbT?2:0;if(pW)pCol='#f4f4f5';/* t683: Settings > Chart > Coloured PTB line off = white dashed */
    if(!ptbLn)ptbLn=cS.createPriceLine({price:ptbB,color:pCol,lineWidth:2,lineStyle:pSt,axisLabelVisible:false,title:''});else ptbLn.applyOptions({price:ptbB,lineStyle:pSt,color:pCol,lineWidth:2});}else if(ptbLn){cS.removePriceLine(ptbLn);ptbLn=null;}}catch(e){}
  /* header */
  var pe=D.getElementById('v2PxP');pe.textContent=last?'$'+n2(last.c,2):'\u2014';
- var ge=D.getElementById('v2PxG');if(last&&ptbB!=null){var gp=last.c-ptbB;ge.textContent=(gp>=0?'+':'\u2212')+n2(Math.abs(gp),2)+(ptbT?' vs ~PTB':' vs PTB');ge.className='v2PxG '+(gp>=0?'up':'dn');}else{ge.textContent='\u2014 vs PTB';ge.className='v2PxG';}
+ var ge=D.getElementById('v2PxG');if(last&&ptbB!=null){var gp=last.c-ptbB;ge.textContent=(gp>=0?'+':'\u2212')+n2(Math.abs(gp),2)+(ptbT?' to ~PTB line':' to PTB line');ge.className='v2PxG '+(gp>=0?'up':'dn');ge.title='Binance price minus the PTB line as drawn (lead-adjusted distance). The bar at the top shows the Chainlink distance.';}else{ge.textContent='\u2014 vs PTB';ge.className='v2PxG';}
  var be=D.getElementById('v2PxB');if(last&&B1){var i2=B1.mid.length-1,u=B1.up[i2].value,l=B1.lo[i2].value,p=last.c;
    be.textContent='Bands \u25b2 '+(p>u?'over $'+Math.round(p-u):'$'+Math.round(u-p))+' \u25bc '+(p<l?'under $'+Math.round(l-p):'$'+Math.round(p-l));}else be.textContent='Bands \u25b2 \u2014 \u25bc \u2014';
- var ws=Math.floor(now/300)*300,left=ws+300-now;D.getElementById('v2PxT').textContent=mss(left)+' left';
+ var left=ws+300-now;D.getElementById('v2PxT').textContent=mss(left)+' left';
  var pr=D.querySelector('#v2PxProg>i');if(pr)pr.style.width=((now-ws)/300*100).toFixed(2)+'%';
- drawOv();}
+ srcLine(ws,wm);drawOv();}
+/* t768 (Hudson #8): one line that says which price is which. Candles = raw Binance; the PTB is a Chainlink price, moved by the Binance-Chainlink gap so it lines up with the candles. */
+var srcH='';function srcLine(ws,wm){var e=D.getElementById('v2PxSrc');if(!e)return;var o=offs(),ph=phone.matches,d=ptbB!=null?ptbB-ptbV:0,gs=(d>=0?'+':'\u2212')+'$'+n2(Math.abs(d),ph?0:2),
+  l=ptbB==null?'Candles: Binance':ph?'Binance candles \u00b7 PTB '+n2(ptbV,0)+' '+gs+' gap':'Candles: Binance \u00b7 PTB: Chainlink '+n2(ptbV,2)+', drawn '+gs+' to line up with Binance',
+  w=wm?fS.format(new Date(ws*1000))+' \u2013 '+fS.format(new Date((ws+300)*1000)):'',sty=EMA_STY(!!o.emacol,epre()),m=o.emas?'':'EMA '+EPS[epre()].map(function(n,j){return '<i style="color:'+sty[j][0].replace(/,\.35\)/,',.8)')+'">'+n+'</i>';}).join(' ')+(o.ema15?' \u00b7 1m':' \u00b7 15s'),h=l+'|'+w+'|'+m;
+ if(h===srcH)return;srcH=h;var c=e.children;c[0].textContent=l;c[0].title='Candles are Binance BTC/USDT trades. Polymarket settles on Chainlink BTC/USD, which sits a little apart. The PTB line is moved by the 60s median gap so its distance to the candles is right. Its tag shows the real PTB and the Binance price at that height.';c[1].textContent=w;c[2].innerHTML=m;}
 function dpr(c,w,h){var r=Math.min(2,W.devicePixelRatio||1);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}c.style.width=w+'px';c.style.height=h+'px';var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return x;}
 function fmtTag(v){return n2(v,phone.matches?0:2);}
 function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.timeScale(),pw,aw,ph;try{aw=ch.priceScale('right').width();pw=ts.width();ph=D.getElementById('v2PxC').clientHeight-ts.height();}catch(e){return;}if(!(pw>0&&ph>0))return;
@@ -4958,21 +4979,23 @@ function drawOv(){if(!ch||!box||!box.offsetParent)return;var o=offs(),ts=ch.time
  labEl.innerHTML=lh;
  /* right-axis tags: never overlap (sorted by y, pushed apart by tag height + 2px, kept inside the pane) */
  var T=[];if(!o.axis){var i3=B1?B1.mid.length-1:-1;
-  if(last)T.push({k:'last '+(last.c>=last.o?'up':'dn'),v:last.c,h:'<b>'+fmtTag(last.c)+'</b>'+(o.cd?'':'<i>'+mss(tf-(Date.now()/1000%tf))+'</i>')});
-  if(ptbB!=null)T.push(ptbT?{k:'ptb tmp',v:ptbB,h:'<i>~PTB</i><b>'+fmtTag(ptbV)+'</b>',t:'Temporary price to beat until the official one arrives: '+(TMP.src==='tw'?'60s Chainlink average before the window start ('+TMP.n+' prints)':'first Chainlink price of this window (only '+TMP.n+' of 45 prints before the start)')+': '+n2(ptbV,2)}:{k:'ptb'+(offs().ptbclr?' pw':last?(last.c>=ptbB?' pu':' pd'):''),v:ptbB,h:'<b>'+fmtTag(ptbV)+'</b>',t:'PTB '+n2(ptbV,2)});
+  if(last)T.push({k:'last '+(last.c>=last.o?'up':'dn'),v:last.c,h:'<b>'+fmtTag(last.c)+'</b>'+(o.cd?'':'<i>bar '+mss(tf-(Date.now()/1000%tf))+'</i>'),t:'Last Binance price'+(o.cd?'':' \u00b7 time left in this candle')});
+  var bnT='<i>BN '+fmtTag(ptbB)+'</i>';/* t768: official PTB + the Binance price at this height */
+  if(ptbB!=null)T.push(ptbT?{k:'ptb tmp',v:ptbB,h:'<b>~PTB '+fmtTag(ptbV)+'</b>'+bnT,t:'Temporary price to beat until the official one arrives: '+(TMP.src==='tw'?'60s Chainlink average before the window start ('+TMP.n+' prints)':'first Chainlink price of this window (only '+TMP.n+' of 45 prints before the start)')+': '+n2(ptbV,2)}:{k:'ptb'+(offs().ptbclr?' pw':last?(last.c>=ptbB?' pu':' pd'):''),v:ptbB,h:'<b>PTB '+fmtTag(ptbV)+'</b>'+bnT,t:'Price to beat '+n2(ptbV,2)+' (Chainlink) = '+n2(ptbB,2)+' on the Binance scale'});
   if(i3>=0&&!o.bands){T.push({k:'band',v:B1.up[i3].value,h:fmtTag(B1.up[i3].value),t:'Upper band'});T.push({k:'band',v:B1.mid[i3].value,h:fmtTag(B1.mid[i3].value),t:'VWAP'});T.push({k:'band',v:B1.lo[i3].value,h:fmtTag(B1.lo[i3].value),t:'Lower band'});}}
  var hs='';T.forEach(function(q,i){hs+='<div class="v2Tag '+q.k+'" data-i="'+i+'" title="'+(q.t||'Last price')+'">'+q.h+'</div>';});tagsEl.innerHTML=hs;tagsEl.style.width=aw+'px';tagsEl.style.height=ph+'px';
- var els=[].slice.call(tagsEl.children),it=els.map(function(e,i){var hh=e.offsetHeight||16,y=Y(T[i].v);if(y==null)y=0;return{e:e,h:hh,top:Math.max(0,Math.min(ph-hh,y-hh/2))};});
+ var els=[].slice.call(tagsEl.children),it=els.map(function(e,i){var hh=e.offsetHeight||16,y=Y(T[i].v);if(y==null)y=0;var off=y<0?'\u25b2':y>ph?'\u25bc':'';if(off)e.insertAdjacentHTML('afterbegin','<u>'+off+'</u>');/* t768: price is outside the visible range */return{e:e,h:hh,y:y,off:off,top:Math.max(0,Math.min(ph-hh,y-hh/2))};});
  it.sort(function(a,b){return a.top-b.top;});for(var a=1;a<it.length;a++)it[a].top=Math.max(it[a].top,it[a-1].top+it[a-1].h+2);
  if(it.length&&it[it.length-1].top+it[it.length-1].h>ph){it[it.length-1].top=ph-it[it.length-1].h;for(var b=it.length-2;b>=0;b--)it[b].top=Math.min(it[b].top,it[b+1].top-it[b].h-2);}
- it.forEach(function(q){q.e.style.top=Math.round(Math.max(0,q.top))+'px';});
+ /* t768: a tick at the exact price height, so a tag that was pushed aside still points at its true level */
+ it.forEach(function(q){q.e.style.top=Math.round(Math.max(0,q.top))+'px';if(!q.off){var m=D.createElement('s');m.className='v2Tk '+q.e.className.replace('v2Tag ','');m.style.top=Math.round(q.y)+'px';tagsEl.insertBefore(m,tagsEl.firstChild);}});
  /* volume strip: one bar per candle, direction colour at 55% */
  if(!o.vol){var vw=D.getElementById('v2PxC').clientWidth,vh=phone.matches?30:36,vx=dpr(vol,vw,vh),bs=(ts.options().barSpacing||6),bw=Math.max(1,bs*0.7),mx=0,vis=[];var p2=pal();
-  for(var k2=0;k2<DATA.length;k2++){var c=DATA[k2],cx=X(c.t);if(cx==null||cx<-bs||cx>pw+bs)continue;vis.push([cx,c]);if(c.v>mx)mx=c.v;}
+  for(var k2=0;k2<DATA.length;k2++){var c=DATA[k2],cx=scale==='window'&&c.t<Math.floor(Date.now()/300000)*300?null:X(c.t);if(cx==null||cx<-bs||cx>pw+bs)continue;vis.push([cx,c]);if(c.v>mx)mx=c.v;}
   vx.save();vx.beginPath();vx.rect(0,0,pw,vh);vx.clip();vis.forEach(function(q){var c=q[1],hh=mx>0?Math.max(1,c.v/mx*(vh-2)):0;vx.fillStyle=c.c>=c.o?p2.upV:p2.dnV;vx.fillRect(q[0]-bw/2,vh-hh,bw,hh);});vx.restore();}
  try{if(W.__gbWhaleDraw)W.__gbWhaleDraw(X,Y,pw,ph);}catch(e){}}
 function start(){if(started)return;if(!mk()&&!D.getElementById('v2Px'))return;started=1;syncMl2();setTf(tf,false);ui();setInterval(function(){if(!D.hidden)tick();},250);setInterval(function(){if(!D.hidden)drawOv();},250);
- W.__gbV2Px={tick:tick,state:function(){return{tf:tf,scale:scale,ys:ys,n:DATA.length,last:last&&last.c,ptb:ptbV,ptbB:ptbB,ptbTmp:ptbT,ptbSrc:ptbT?TMP.src:'official',ptbN:TMP.n,ptbDash:ptbLn?ptbLn.options().lineStyle:null,bands:!!B1};}};}
+ W.__gbV2Px={tick:tick,state:function(){return{tf:tf,scale:scale,ys:ys,n:DATA.length,last:last&&last.c,ptb:ptbV,ptbB:ptbB,ptbTmp:ptbT,ptbSrc:ptbT?TMP.src:'official',ptbN:TMP.n,ptbDash:ptbLn?ptbLn.options().lineStyle:null,bands:!!B1,ema:epre(),vis:ch.timeScale().getVisibleRange(),logic:ch.timeScale().getVisibleLogicalRange()};}};}
 if(W.__gbS)start();else W.addEventListener('gb2:unlocked',function(){setTimeout(start,50);});
 })();
 </script>
@@ -5453,16 +5476,18 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
   t=t.replace(/\s*(?:with|\u00b7)?\s*\d+s left\b/gi,'').replace(/\s*(?:with|\u00b7|,)?\s*\(?\d+:\d\d left\)?/gi,'').replace(/^\d+s ago:\s*/,'').trim();if(!t||/waiting for live price/i.test(t)&&false)return;
   var lv=e.classList.contains('lv-good')?'good':e.classList.contains('lv-warn')||e.classList.contains('lv-bad')?'warn':'info';
   var kd=/pulled|spoof/i.test(t)?'grey':/\bwall\b|resistance|support/i.test(t)?'half':/burst|spree|aggressive|rush/i.test(t)?'ring':'solid';items.push({t:t,lv:lv,k:kd});});
- /* t748: fixed 5 one-line rows (full text on hover) so the window never grows or shrinks as items come and go */var it5=items.slice(0,5);while(it5.length<5)it5.push(null);var lh=sh+'<ul class="v2LsL v2LsFx">'+it5.map(function(q){return q?'<li class="'+q.lv+'" title="'+esc(q.t)+'"><i class="mk '+q.k+'"></i><span>'+esc(q.t)+'</span></li>':'<li class="emp"><span>&nbsp;</span></li>';}).join('')+'</ul>';
+ /* t748: fixed 5 one-line rows (full text on hover) so the window never grows or shrinks as items come and go */var it5=items.slice(0,5);while(it5.length<5)it5.push(null);
+ /* t768 (Hudson #2): whale direction always on the first row, same numbers as Whale Tracker. Display only. */var wd=null;try{wd=W.__gbWhaleDir&&W.__gbWhaleDir();}catch(e){}
+ var wr=wd?(wd.dir?'<b class="'+(wd.dir>0?'up':'dn')+'">'+wd.lab+'</b>'+(wd.vs?' \u00b7 '+wd.vs:''):'Neutral')+' \u00b7 net '+wd.net:'waiting for trades';
+ var lh=sh+'<ul class="v2LsL v2LsFx"><li class="wh'+(wd&&wd.dir?(wd.dir>0?' up':' dn'):' info')+'" title="Trades of $100K+ and liquidations across exchanges in the last 60s, newest weighted most. Backs / Opposes compares them with the call card lean. Not part of the call."><i class="mk solid"></i><span>Whales: '+wr+'</span></li>'+it5.map(function(q){return q?'<li class="'+q.lv+'" title="'+esc(q.t)+'"><i class="mk '+q.k+'"></i><span>'+esc(q.t)+'</span></li>':'<li class="emp"><span>&nbsp;</span></li>';}).join('')+'</ul>';
  var lb=cLs.querySelector('.v2LcB');if(lb.innerHTML!==lh)lb.innerHTML=lh;ST.ls={side:lsSide,items:items};
  /* --- Record card --- */
  var rc=RC.rec,rh;if(rc&&rc.n){var bx=function(n,v){return '<div><span>'+n+'</span><b>'+pct(v)+'</b><small>'+v.w+'\u2013'+v.l+'</small></div>';},sx=function(n,v,s){return '<div><span>'+n+'</span><b>'+v+'</b><small>'+s+'</small></div>';};
   rh='<div class="v2RG">'+bx('75\u00a2',rc.l75)+bx('85\u00a2',rc.l85)+bx('95\u00a2',rc.l95)+bx('Full',rc.full)+'</div><div class="v2RG">'+sx('Win',rc.win,'now')+sx('Best',rc.best,'longest')+sx('Loss',rc.loss,'now')+sx('Worst',rc.worst,'longest')+'</div>'
    +'<div class="v2RN">'+rc.n+' window'+(rc.n===1?'':'s')+' this '+rc.ses+' session (since '+fSes(rc.since)+') \u00b7 75/85/95\u00a2 = the 0:30 side\u2019s price reached that level after the call \u00b7 Full = won at settlement</div>';}
  else rh='<div class="v2RN">no scored 0:30 calls yet this '+(SNM[curSess().k]||'')+' session (since '+fSes(curSess().start)+')</div>';
- var hs=cRec.querySelector('.v2LcH>span');/* t726: tap the subtitle to switch Streak Watch between the 0:15 and 0:30 calls (saved per device) */if(W.__gbSKK==null){try{W.__gbSKK=localStorage.getItem('gb2.skK')==='15'?'15':'30';}catch(e){W.__gbSKK='30';}}
- if(hs&&!hs.__sk){hs.__sk=1;hs.style.cursor='pointer';hs.title='Tap to switch between the 0:15 and 0:30 call';hs.addEventListener('click',function(){W.__gbSKK=W.__gbSKK==='15'?'30':'15';try{localStorage.setItem('gb2.skK',W.__gbSKK);}catch(e){}var b=cRec.querySelector('.v2RecSK');if(b)b.__sg='';try{render();}catch(e){}});}
- var ht=(W.__gbSKK==='15'?'0:15':'0:30')+' call \u25be \u00b7 '+(SNM[curSess().k]||'')+' session';if(hs&&hs.textContent!==ht)hs.textContent=ht;
+ var hs=cRec.querySelector('.v2LcH>span:not(.v2Seg2)');/* t726, t768: 0:15 / 0:30 buttons in the header pick the call (saved per device) */if(W.__gbSKK==null){try{W.__gbSKK=localStorage.getItem('gb2.skK')==='15'?'15':'30';}catch(e){W.__gbSKK='30';}}
+ var ht=(SNM[curSess().k]||'')+' session';if(hs&&hs.textContent!==ht)hs.textContent=ht;
  var rb2=cRec.querySelector('.v2LcB');if(rb2.innerHTML!==rh)rb2.innerHTML=rh;ST.rec=rc;}
 function start(){if(!mk())return;try{recalc();}catch(e){}tick();setInterval(function(){if(!D.hidden)try{tick();}catch(e){}},500);
  W.__gbV2Live={tick:tick,recalc:recalc,state:function(){return JSON.parse(JSON.stringify(ST));},setPs:setPs,/* t617: Phase 5 Hit rate by time */recOf:recOf,locks:LOCKS.slice(),/* t628 */pm:function(){return JSON.parse(JSON.stringify({up:PMS.up,dn:PMS.dn,hi:PMS.hi,off:PMS.off,writes:PMS.writes}));}};
@@ -5842,14 +5867,14 @@ var TZ=g('btc5m2_tz');if(!TZ||TZ==='browser')TZ=undefined;try{new Intl.DateTimeF
 var fS=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 /* ---------- windows ---------- */
 var META=[['chart','Price chart','Live'],['status','Live status','Live'],['agree','MACD call header','Live'],['m15','MACD 15s','Live'],['m1','MACD 1m','Live'],['call','Call card','Live'],['master','Master Call','Live'],['news','News','Live'],
- ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['lead','Lead-adjusted vs PTB','Live · optional'],['prices','Binance / Chainlink / gap','Live · optional'],['last10','Last 10 windows','Live · optional'],
+ ['locks','Window Calls','Live'],['record','Streak Watch','Live'],['prices','Binance / Chainlink / Gap / PTB','Live · optional'],['last10','Last 10 windows','Live · optional'],
  ['hits','Hit rate by lock time','Live · optional'],['notes','Notes','Live · optional'],['risk','Risk Management','from Test'],['recdet','Records detail','Live · optional'],['flow','Buy vs sell','from L2'],['trades','Whale Tracker','from L2']];
 var IDS=META.map(function(m){return m[0];}),NM={},SRC={};META.forEach(function(m){NM[m[0]]=m[1];SRC[m[0]]=m[2];});
 function defOn(id){return ['chart','status','agree','m15','m1','call','master','locks','news'].indexOf(id)>=0||(id==='record'&&!phone.matches);}
 function readL(){var L=null;try{L=JSON.parse(g('gb2.layout')||'null');}catch(e){L=null;}if(!L||typeof L!=='object')L={};
  var seen={},order=[];(Array.isArray(L.order)?L.order:[]).forEach(function(id){if(NM[id]&&!seen[id]){seen[id]=1;order.push(id);}});
  IDS.forEach(function(id){if(!seen[id])order.push(id);});var mi=order.indexOf('master');if(mi>=0){order.splice(mi,1);order.splice(Math.max(0,order.indexOf('call')),0,'master');}/* t747: Master Call always sits right above the Call card; forward compatible: unknown ids dropped, missing ids appended */
- var on={},so=L.on&&typeof L.on==='object'?L.on:{};IDS.forEach(function(id){on[id]=typeof so[id]==='boolean'?so[id]:defOn(id);});return{order:order,on:on};}
+ var on={},so=L.on&&typeof L.on==='object'?L.on:{};IDS.forEach(function(id){on[id]=typeof so[id]==='boolean'?so[id]:defOn(id);});if(so.lead===true)on.prices=true;/* t768: Lead-adjusted vs PTB now lives in this card */return{order:order,on:on};}
 function saveL(L){s('gb2.layout',JSON.stringify({order:L.order,on:L.on}));}
 /* ---------- settings store ---------- */
 function readS(){try{var o=JSON.parse(g('gb2.settings')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
@@ -5870,9 +5895,9 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
  agreeC=card5('v2Agree','MACD call','15s + 1m \u00b7 6/13/5');agreeC.querySelector('.v2LcB').appendChild($('v2MxHd')||pill);/* t628: MACD call header row */mx.insertBefore(agreeC,mx.firstChild);
  cMx=cell(mx,6,'mx');CELL.agree=CELL.m15=CELL.m1=cMx;
  CELL.status=cell($('v2Ls'),2,'status');CELL.call=cell($('v2Call'),2,'call');CELL.locks=cell($('v2Locks'),2,'locks');CELL.record=cell($('v2Rec'),2,'record');
- cards.lead=card5('v2Lead','Lead-adjusted vs PTB','');cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 gap','live');cards.last10=card5('v2Last10','Last 10 windows','settled');
+ cards.prices=card5('v2Prices','Binance \u00b7 Chainlink \u00b7 Gap','vs PTB');cards.last10=card5('v2Last10','Last 10 windows','settled');
  cards.hits=card5('v2Hits','Hit rate by lock time','today');cards.flow=card5('v2Flow','Buy vs sell','all exchanges \u00b7 taker flow');cards.trades=card5('v2Trades','Whale Tracker','\u2265$100K \u00b7 LIQ \u2265$66K');
- ['lead','prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
+ ['prices','last10','hits','flow','trades'].forEach(function(id){CELL[id]=cell(cards[id],2,id);});hrMount(cards.hits.querySelector('.v2LcB'));CELL.hits.classList.replace('v2C2','v2C6');/* t625: Live Hit rate card spans 6 columns on desktop */
  /* t629: Testing notes (#testCard) and Records detail (the Test > Records detail section) can be added to Live; the real elements are moved in, never copied */
  cards.notes=card5('v2LiveNotes','Notes','this device');cards.recdet=card5('v2LiveRecD','Records detail','calls \u00b7 paper trades \u00b7 sim \u00b7 learning');CELL.notes=cell(cards.notes,g('gb2.notesHalf')==='1'?2:4,'notes');CELL.recdet=cell(cards.recdet,6,'recdet');
  /* t685: Risk Management (Test tab) can be added to Live as a small window; the real card is moved in, never copied */
@@ -5886,7 +5911,7 @@ function build(){R=$('v2LiveR');var px=$('v2Px'),mx=$('v2Mx'),pill=$('v2MxPill')
   lab();hd.appendChild(bt);})();
  return true;}
 function applyLayout(){if(!R)return;var L=readL(),ix=function(id){return L.order.indexOf(id);};
- ['chart','status','call','master','locks','news','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
+ ['chart','status','call','master','locks','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(id){var c=CELL[id];if(!c)return;c.style.order=ix(id);c.classList.toggle('v2Off',!L.on[id]);});
  var ia=ix('agree'),i15=ix('m15'),i1=ix('m1');cMx.style.order=Math.min(ia,i15,i1);agreeC.style.order=ia;P15.style.order=i15;P1m.style.order=i1;
  agreeC.classList.toggle('v2Off',!L.on.agree);P15.classList.toggle('v2Off',!L.on.m15);P1m.classList.toggle('v2Off',!L.on.m1);
  var n=(L.on.m15?1:0)+(L.on.m1?1:0);G2.classList.toggle('one',n===1);G2.classList.toggle('v2Off',n===0);cMx.classList.toggle('v2Off',!L.on.agree&&n===0);
@@ -6001,16 +6026,16 @@ function bx(id){var e=$(id),b=e&&e.querySelector('b'),i=e&&e.querySelector(':sco
 function mn(s){return String(s).replace(/-/g,'\u2212');}
 function kU(v){v=Math.abs(+v||0);return v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);}
 function age(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h';}
-function rLead(){var t=txt($('leadRd')),m=t.match(/(UP|DOWN)\s*([+\-\u2212]?\s*\d+(?:\.\d+)?)\s*bps/i),lag=(t.match(/CL lag\s*~?\s*(\d+(?:\.\d+)?s)/i)||[])[1],tl=(t.match(/time left\s*([\d:]+)/i)||[])[1];
- var S=W.__gbS||{},O=S.lastR&&S.lastR.O>0?+S.lastR.O:win().ptb,bs=null;try{if(typeof lcBasis==='function'){var q=lcBasis();if(q!=null&&isFinite(q))bs=q;}}catch(e){}
- if(bs==null){var gm=(bx('pxGap').i.match(/^([+\-−]?\d+(?:\.\d+)?)\s*bps/)||[])[1];if(gm!=null)bs=parseFloat(gm.replace('−','-'));}/* fall back to the CL proxy vs Polymarket basis from the Gap box */
- var sd=m?m[1].toUpperCase():null,bps=m?parseFloat(m[2].replace(/\s+/g,'').replace('\u2212','-')):null;
- var hd=tl?tl+' left':'';cards.lead.querySelector('.v2LcH>span').textContent=hd;
- put('lead','<div class="v2LdB"><b class="'+cls(sd)+'">'+(sd&&bps!=null?(sd==='UP'?'\u2191 ':'\u2193 ')+sgn(bps,1)+'<small> bps</small>':'\u2014')+'</b><span>'+(sd?'lead-adjusted call vs PTB':'waiting for prices')+'</span></div>'
-  +'<div class="v2LdM">PTB '+(O?O.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2014')+' \u00b7 CL lag '+esc(lag||'\u2014')+' \u00b7 basis '+(bs!=null?sgn(bs,1)+' bps':'\u2014')+'</div>');}
 function tile(lab,v,sub,c,sc){return '<div class="v2PT"><span>'+lab+'</span><b class="'+(c||'')+'">'+esc(v||'\u2014')+'</b><small class="'+(sc||'')+'">'+esc(sub||'\u00a0')+'</small></div>';}
-function rPrices(){var a=bx('pxLd'),c=bx('pxPm'),g=bx('pxGap'),px=/proxy/i.test(txt($('pxPmL')));var cs=/^\+/.test(c.i)?'up':/^[-\u2212]/.test(c.i)?'dn':'';
- put('prices','<div class="v2P3">'+tile('Binance',a.b,a.i?mn(a.i):'')+tile('Chainlink'+(px?' \u00b7 proxy':''),c.b,mn(c.i),'',cs)+tile('Gap',g.b,mn(g.i),g.c==='up'?'up':g.c==='dn'?'dn':'')+'</div>');}
+/* t768 (Hudson #2): Lead-adjusted vs PTB merged in. Every price names its source: raw Binance, lead-adjusted (Binance minus the 60s median gap), Chainlink (or its proxy). */
+function agoS(t){return t>0?Math.max(0,(Date.now()-t)/1000).toFixed(1)+'s':'\u2014';}
+function rPrices(){var S=W.__gbS||{},G=W.__gbGap?W.__gbGap():{},P=W.__gbPtbNow?W.__gbPtbNow():null,bn=S.bnPx>0?+S.bnPx:null,cl=S.clV>0?+S.clV:null,ptb=P?P.v:null,adj=bn!=null&&G.med!=null?bn-G.med:null;
+ var c2=function(v){return v==null?'':v>=0?'up':'dn';},du=function(v){return v==null?'\u2014':(v>=0?'+':'\u2212')+usd(Math.abs(v));},bp=function(v,o){return v==null||!(o>0)?'':sgn(v/o*1e4,1)+' bps';};
+ var gap=bn!=null&&cl!=null?bn-cl:null,ld=adj!=null&&ptb!=null?adj-ptb:null,cd=cl!=null&&ptb!=null?cl-ptb:null,src=S.win&&S.win.ptbSrc,pg=bx('pxGap');
+ put('prices','<div class="v2P3 v2P6">'+tile('Binance',bn!=null?usd(bn):'','raw spot price')+tile('Chainlink'+(S.clFb?' \u00b7 proxy':''),cl!=null?usd(cl):'',cd!=null?bp(cd,ptb)+' vs PTB':'','',c2(cd))
+  +tile('Lead-adjusted',adj!=null?usd(adj):'','Binance \u2212 60s gap')+tile('Gap',du(gap),bp(gap,cl)?bp(gap,cl)+' \u00b7 BN \u2212 CL':'')
+  +tile('PTB',ptb!=null?usd(ptb):'',ptb==null?'':P.tmp?'temporary':src==='poly'?'from Polymarket':'our 60s average')+tile('Lead vs PTB',du(ld),bp(ld,ptb),c2(ld),c2(ld))+'</div>'
+  +'<div class="v2Nt v2PxN"><span>Data age: Binance '+agoS(S.bnT)+' \u00b7 Chainlink '+agoS(S.clRx)+'</span><span>Chainlink trails ~'+(G.lag!=null?(G.lag/1000).toFixed(1)+'s':'\u2014')+'</span>'+(S.clFb&&pg.b?'<span>Proxy vs Polymarket '+esc(mn(pg.b))+'</span>':'')+'</div>');}
 function rLast10(){var a=[].slice.call(D.querySelectorAll('#resRow s'));if(!a.length){put('last10','<div class="v2Emp">waiting for settled windows</div>');return;}
  a=a.slice(-10);var u=0,d=0,h='<div class="v2L10b">';a.forEach(function(e,i){var up=e.classList.contains('u'),dn=e.classList.contains('d');if(up)u++;if(dn)d++;h+='<i class="'+(up?'u':dn?'d':'n')+(i===a.length-1?' nw':'')+'" title="'+esc(e.title||'')+'">'+(up?'\u2191':dn?'\u2193':'\u00b7')+'</i>';});
  put('last10',h+'</div><div class="v2Nt"><span>oldest \u2192 newest</span><span>\u2191 '+u+' \u00b7 \u2193 '+d+'</span></div>');}
@@ -6065,12 +6090,15 @@ function whalePill(net,n){[cards.trades&&cards.trades.querySelector('.v2LcH'),$(
 function whalePill1(hd,net,n){var pl=hd.querySelector('.v2WP');if(!pl){pl=D.createElement('em');pl.className='v2WP';hd.insertBefore(pl,hd.children[1]||null);}
  var p=whalePct(net),up=p>=0.5,pc=Math.round((up?p:1-p)*100),q=n<2||pc<53,t=q?'50%':(up?'\u2191 ':'\u2193 ')+pc+'%',c='v2WP '+(q?'q':up?'up':'dn');
  if(pl.textContent!==t)pl.textContent=t;if(pl.className!==c)pl.className=c;pl.title=q?'Big money is quiet: no lean in the last 60s':'Estimated chance BTC moves '+(up?'up':'down')+' next, from big trades and liquidations across exchanges in the last 60s. Estimate only, not part of the call.';}
-function whale(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a=(now-e.t)/1000;if(!(a>=-2&&a<=60))return;var w=Math.exp(-Math.max(a,0)/30)*(e.liq?1.5:1),v=e.usd*w*(e.side==='BUY'?1:-1);net+=v;gross+=e.usd*w;n++;if(e.liq&&a<=30){if(e.side==='BUY')lb+=e.usd;else ls+=e.usd;}});
+function whaleCalc(now){var net=0,gross=0,n=0,lb=0,ls=0;BT.forEach(function(e){var a=(now-e.t)/1000;if(!(a>=-2&&a<=60))return;var w=Math.exp(-Math.max(a,0)/30)*(e.liq?1.5:1),v=e.usd*w*(e.side==='BUY'?1:-1);net+=v;gross+=e.usd*w;n++;if(e.liq&&a<=30){if(e.side==='BUY')lb+=e.usd;else ls+=e.usd;}});
  var dir=Math.abs(net)<250000||n<2?0:net>0?1:-1,st=Math.min(1,Math.abs(net)/1500000),lean=null;try{var L=W.__gbLean&&W.__gbLean.calc();if(L&&L.str)lean=L.side;}catch(e){}
- try{whalePill(net,n);}catch(e){}
  var burst=lb>=500000&&lb>=ls*2?'sq':ls>=500000&&ls>=lb*2?'fl':null;
- var lab=dir>0?'Buyers pushing':dir<0?'Sellers pushing':'Quiet',cls=dir>0?'up':dir<0?'dn':'q',vs='';
- if(dir&&lean)vs='<span class="v2WTv '+((dir>0)===(lean==='UP')?'ok':'no')+'">'+((dir>0)===(lean==='UP')?'Backs ':'Against ')+lean+'</span>';
+ var lab=dir>0?'Buyers pushing':dir<0?'Sellers pushing':'Quiet',cls=dir>0?'up':dir<0?'dn':'q',vs=dir&&lean?((dir>0)===(lean==='UP')?'Backs ':'Opposes ')+lean:'';
+ return{net:net,n:n,dir:dir,st:st,lb:lb,ls:ls,burst:burst,lab:lab,cls:cls,vs:vs,ok:/^B/.test(vs)};}
+W.__gbWhaleDir=function(){btHook();var c=whaleCalc(Date.now());return{dir:c.dir,lab:c.lab,vs:c.vs,net:(c.net>=0?'+':'\u2212')+kU(c.net)};};/* t768: Live status row */
+function whale(now){var c=whaleCalc(now),net=c.net,n=c.n,dir=c.dir,st=c.st,lb=c.lb,ls=c.ls,burst=c.burst,lab=c.lab,cls=c.cls,vs='';
+ try{whalePill(net,n);}catch(e){}
+ if(c.vs)vs='<span class="v2WTv '+(c.ok?'ok':'no')+'">'+c.vs+'</span>';
  var bz=burst?'<span class="v2WTz '+(burst==='sq'?'up':'dn')+'">'+(burst==='sq'?'Squeeze \u2191 ':'Flush \u2193 ')+kU(burst==='sq'?lb:ls)+'</span>':'';
  return '<div class="v2WT" title="Big trades + liquidations in the last 60s, newest weighted most. Display only, not part of the call.">'+
   '<div class="v2WTr"><b class="'+cls+'">'+lab+'</b>'+bz+vs+'</div>'+
@@ -6112,7 +6140,7 @@ function provRows(S,by){var out=[],now=Date.now()/1000;try{(S.pend||[]).forEach(
 var RM6={k:'',t:0,by:null};
 function rowMap6(){var S=W.__gbS||{},k=(S.pmRev||0)+'|'+(S.pvRec&&S.pvRec.updatedMs||0)+'|'+(S.log?S.log.length:0)+'|'+(HIST?HIST.length:0);if(RM6.by&&RM6.k===k&&Date.now()-RM6.t<400)return RM6.by;
  var by=typeof mergeRecMap==='function'?mergeRecMap():new Map();provRows(S,by).forEach(function(r){var ex=by.get(+r.w);if(!ex){by.set(+r.w,r);return;}/* t707 (Claude, Dec 16): the result row exists but has no call stamps yet: add the live stamps, keep its official result */ex.st=Object.assign({},r.st||{},ex.st||{});if(ex.up==null&&r.up!=null){ex.up=r.up;ex.prov=r.prov;}});RM6={k:k,t:Date.now(),by:by};return by;}
-function recRows6(){var by=rowMap6(),skip=[],out=[];by.forEach(function(x,w){if(!x||x.up==null)return;var a=x.st&&x.st['30'];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:+w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=!!(typeof wonCall==='function'&&wonCall(a,x.up)),mx=typeof histReach==='function'?histReach(x,'30',sd).mx:null;
+function recRows6(K){K=K||'30';var by=rowMap6(),skip=[],out=[];by.forEach(function(x,w){if(!x||x.up==null)return;var a=x.st&&x.st[K];if(!a||a[2]||!(a[0]==='UP'||a[0]==='DOWN')){skip.push({w:+w,up:+x.up,nc:1,prov:x.prov?1:0});return;}var sd=a[0],full=!!(typeof wonCall==='function'&&wonCall(a,x.up)),mx=typeof histReach==='function'?histReach(x,K,sd).mx:null;
   if(frz6(x))mx=null;var en=Array.isArray(a[13])&&a[13][0]!=null?+a[13][0]:(a[14]&&a[14].a!=null?+a[14].a:null);
   out.push({w:+w,sd:sd,full:full,mx:mx,en:en>0&&en<=1?en:null,prov:x.prov?1:0});});
  out.sort(function(a,b){return a.w-b.w;});skip.sort(function(a,b){return a.w-b.w;});out.skip=skip;return out;}
@@ -6132,14 +6160,21 @@ function stk6(b){var runs=[],cur=null,n=0;b.forEach(function(v){if(v===cur)n++;e
  return{cur:cur===null?null:{w:cur,n:n},aw:av(W1),al:av(L1),bw:mxr(W1),bl:mxr(L1)};}
 var HR6=[[0,2],[2,4],[4,6],[6,8],[8,10],[10,12],[12,14],[14,16],[16,18],[18,20],[20,22],[22,24]];
 function pc6(o){return o&&o.n?Math.round(o.w/o.n*100)+'%':'\u2014';}
+/* t768 (Hudson #1): Streak Watch call time, shared by the Live card and the Records card: gb2.skK = '15' | '30' (default) */
+function skk(){if(W.__gbSKK==null)W.__gbSKK=g('gb2.skK')==='15'?'15':'30';return W.__gbSKK;}
+function skSeg(hd,ref){var e=D.createElement('span');e.className='v2Seg2 v2SkSeg';e.setAttribute('role','group');e.setAttribute('aria-label','Call time (elapsed time in the window)');e.innerHTML='<button type="button" data-sk="15">0:15</button><button type="button" data-sk="30">0:30</button>';hd.insertBefore(e,ref);skSync();}
+function skSync(){[].forEach.call(D.querySelectorAll('.v2SkSeg button'),function(b){var on=b.getAttribute('data-sk')===skk();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.v2SkSeg button');if(!b)return;W.__gbSKK=b.getAttribute('data-sk');s('gb2.skK',W.__gbSKK);skSync();var l=D.querySelector('#v2Rec .v2RecSK');if(l)l.__sg='';render();rRec(true);});
+/* hit rate per strategy: [75c, 85c, won at settle] as "71%" over "44-18" */
+function skHits(rows){return [75,85,99].map(function(L){var w=0,n=0;rows.forEach(function(r){var h=L===99?!!r.full:W.__gbHit(r,L);if(h==null)return;n++;if(h)w++;});return n?Math.round(w/n*100)+'%<small>'+w+'\u2013'+(n-w)+'</small>':'\u2014';});}
 function rNew6(rows,AW,set){
  /* Streak counter: Scalp = the 0:30 call reached 75c after the call; 99c rule = won at settlement. Same range as the page filter. */
  var sc=stk6(rows.map(function(r){return window.__gbHit(r,75);}).filter(function(v){return v!=null;})),s85=stk6(rows.map(function(r){return window.__gbHit(r,85);}).filter(function(v){return v!=null;})),fw=stk6(rows.map(function(r){return !!r.full;}));/* t681: + 85c rule */
  var row0=function(lab,k){var c=k.cur,cv=c?(c.w?'W ':'L ')+c.n:'\u2014';return '<div class="v2SKr"><span class="v2SKl">'+lab+'</span><div class="v2SR4 st"><div><span>Current</span><b class="'+(c?(c.w?'up':'dn'):'')+'">'+cv+'</b><small>'+(c?(c.w?'wins':'losses')+' in a row':'\u00a0')+'</small></div><div><span>Average</span><b>'+(k.aw?k.aw.toFixed(1):'\u2014')+' / '+(k.al?k.al.toFixed(1):'\u2014')+'</b><small>win / loss</small></div><div><span>Longest win</span><b class="up">'+k.bw+'</b><small>in a row</small></div><div><span>Longest loss</span><b class="dn">'+k.bl+'</b><small>in a row</small></div></div></div>';};
  /* t660: Call-log style list: one row per measure, Scalp 75c and 99c rule side by side */
  var cur=function(k){var c=k.cur;return c?'<i class="'+(c.w?'w':'l')+'">'+(c.w?'W ':'L ')+c.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
- var RW=[['Current streak',cur(sc),cur(s85),cur(fw)],['Average win streak',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Average loss streak',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win streak','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss streak','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
- set('v2RStkB','<div class="v2RL7 c4 h"><span></span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('')+'<div class="v2RN6">Scalp = the 0:30 call reached 75\u00a2 after the call \u00b7 85\u00a2 rule = reached 85\u00a2 \u00b7 99\u00a2 rule = won at settlement</div>');
+ var RW=[['Hit rate'].concat(skHits(rows)),['Current streak',cur(sc),cur(s85),cur(fw)],['Average win streak',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Average loss streak',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win streak','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss streak','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
+ set('v2RStkB','<div class="v2RL7 c4 h"><span>'+rows.length+' call'+(rows.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('')+'<div class="v2RN6">Scalp = the '+(skk()==='15'?'0:15':'0:30')+' call reached 75\u00a2 after the call \u00b7 85\u00a2 rule = reached 85\u00a2 \u00b7 99\u00a2 rule = won at settlement</div>');
  /* Best time per market: over ALL saved windows, the 1- or 2-hour block (your time zone) inside each session with the best and steadiest 0:30 result
     at 85c (score = lower 90% bound of the hit rate, needs 20+ calls on 3+ days), then that block's 0:30 / 1:30 / 3:00 hit rates at the Hit rate goal. */
  var G=+(g('gb2.hitGoal')||85);if([75,85,99].indexOf(G)<0)G=85;var fH=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}),fh=function(h){h=(h+24)%24;return (h%12||12)+(h<12?'a':'p');};
@@ -6164,7 +6199,7 @@ function rNew6(rows,AW,set){
  set('v2RFlipB',fh6);}
 function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=recRange(),sig=(W.__gbS&&W.__gbS.pmRev||0)+'|'+((W.__gbS&&W.__gbS.pvRec&&W.__gbS.pvRec.updatedMs)||0)+'|'+Math.floor((Date.now()/1000-12)/300)+'|'+((W.__gbS&&W.__gbS.log&&W.__gbS.log.length)||0);if(!force&&rg===RR.k&&RR.sig===sig&&Date.now()-RR.t<15000)return;/* t713: rebuild on new data or ~12s after a close, else every 15s (was every 3s) */RR.k=rg;RR.sig=sig;RR.t=Date.now();
  [].forEach.call(el.querySelectorAll('#v2RecR button'),function(b){var on=b.getAttribute('data-r')===rg;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
- var now=Date.now()/1000,today=fDay.format(new Date()),ss0=W.__gbSess?W.__gbSess():null,cm0=ss0?ss0.start:now-6*3600,rows=recRows6().filter(function(r){return rg==='all'||(rg==='7d'?r.w>=now-7*86400:r.w>=cm0);});/* t659: 'today' = Current Market (session) */
+ var now=Date.now()/1000,today=fDay.format(new Date()),ss0=W.__gbSess?W.__gbSess():null,cm0=ss0?ss0.start:now-6*3600,inR=function(r){return rg==='all'||(rg==='7d'?r.w>=now-7*86400:r.w>=cm0);},rows=recRows6().filter(inR);/* t659: 'today' = Current Market (session) */
  var lv=function(L,arr){var w=0,n=0;arr.forEach(function(r){var h=window.__gbHit(r,L*100);if(h==null)return;n++;if(h)w++;});return{w:w,n:n};},fl=function(arr){var w=0;arr.forEach(function(r){if(r.full)w++;});return{w:w,n:arr.length};};
  var cw=0,cl=0,bw=0,bl=0;rows.forEach(function(r){var h85=window.__gbHit(r,85);if(h85==null)return;if(h85){cw++;cl=0;}else{cl++;cw=0;}if(cw>bw)bw=cw;if(cl>bl)bl=cl;});
  var sk85=stk6(rows.map(function(r){return window.__gbHit(r,85);}).filter(function(v){return v!=null;})),aw85=sk85.aw;
@@ -6180,7 +6215,7 @@ function rRec(force){var el=$('v2RecT');if(!vis(el))return;histLoad();var rg=rec
  var ch=lg.length?'<div class="v2CLr v2CLh"><span class="tm"></span><b></b><span class="en"></span><span class="v2D4 v2Gl v2GlH"><i title="reached 75\u00a2">75\u00a2</i><i title="reached 85\u00a2">85\u00a2</i><i title="reached 95\u00a2">95\u00a2</i><i title="won at settlement">Full</i><i class="fp" title="a later call in this window switched to the other side">Flip</i></span><span class="res"></span></div>'+lg.map(function(r){var d=new Date(r.w*1000);if(r.nc)return '<div class="v2CLr nc"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b>\u2014</b><span class="en">no call</span><span class="v2D4"></span><span class="res" title="no 0:30 call this window \u00b7 not counted in the stats">'+(r.up===1?'\u2191 Up':'\u2193 Down')+(r.prov?' ~':'')+'</span></div>';return '<div class="v2CLr'+(r.prov?' pv':'')+'"><span class="tm">'+(rg==='today'?'':fMd.format(d)+' ')+fTm.format(d)+'</span><b class="'+(r.sd==='UP'?'up':'dn')+'">'+(r.sd==='UP'?'\u2191':'\u2193')+'</b><span class="en">'+(r.en!=null?Math.round(r.en*100)+'\u00a2':'\u2014')+'</span><span class="v2D4 v2Gl">'+(function(){var x=BYW6.get(r.w),f=x&&st6(x,'30'),c=function(L){var h=window.__gbHit(r,L),ab=r.en!=null&&r.en+1e-9>=L/100;return '<i class="'+(h==null?'u':h?'y':'n')+'" title="'+L+'\u00a2 sell rule \u00b7 '+(r.mx==null?'no price after the call':ab?'entered at '+Math.round(r.en*100)+'\u00a2, at or above '+L+'\u00a2 \u00b7 not counted':h?'reached':'not reached')+'"></i>';};return c(75)+c(85)+c(95)+'<i class="'+(r.full?'y':'n')+'" title="Full win \u00b7 '+(r.full?'won at settlement':'lost at settlement')+'"></i>'+'<i class="fp'+(f&&f.flip?' on':'')+'" title="'+(f&&f.flip?'Flipped: a later call in this window switched to the other side':'No flip: later calls stayed on this side')+'"></i>';})()+'</span><span class="res '+(r.full?'w':'l')+'"'+(r.prov?' title="just ended \u00b7 scored from the live Chainlink feed \u00b7 confirmed when Polymarket\'s result is saved"':'')+'>'+(r.full?'Won':(function(){var g=[95,85,75].filter(function(L){return window.__gbHit(r,L)===true;})[0];return g?'Lost \u00b7 hit '+g+'\u00a2':'Lost';})())+(r.prov?' ~':'')+'</span></div>';}).join(''):'<div class="v2Emp">'+(rg==='today'?'no scored 0:30 calls this '+(ss0?ss0.name+' session':'market session')+' yet':'no scored 0:30 calls in this range yet')+'</div>';
  var set=function(id,h){var b=$(id);if(b&&b.innerHTML!==h)b.innerHTML=h;};set('v2RSellB',sh);set('v2RMktB',mt);set('v2RLogB',ch);try{$('v2RLogB').style.setProperty('--clT',rg==='today'?'64px':'104px');}catch(e){}
  var ls=$('v2RLog')&&$('v2RLog').querySelector('.v2TcH>span');if(ls)ls.textContent=lg.length?lg.length+(rows.length>300?' of '+rows.length:'')+' call'+(lg.length===1?'':'s'):'';
- try{rNew6(rows,AW6,set);}catch(e){}
+ try{rNew6(skk()==='15'?recRows6('15').filter(inR):rows,AW6,set);}catch(e){}
  RR.st={range:rg,n:rows.length,rec:R5,streak:{win:cw,best:bw,loss:cl,worst:bl}};}
 /* ---------- mount the tab cards ---------- */
 function tc(id,title,sub,bid){var e=D.createElement('section');e.className='v2Tc';e.id=id;e.innerHTML='<div class="v2TcH"><b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span></div><div class="v2TcB"'+(bid?' id="'+bid+'"':'')+'></div>';return e;}
@@ -6196,7 +6231,7 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  /* t656 (Claude, Dec 15): Records = one 2-column grid: Sell rules | Streak counter, Market table | Best time per market, Flip record (full width), Call log last (full width). */
  var rg6=rc.querySelector('.v2RecG');rg6.innerHTML='';
  /* t659: 0:30 sell rules card removed; rows = Market table | Best time, Streak counter | Flip record, then the Call log */
- rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);rg6.appendChild(tc('v2RStk','Streak Watch','0:30 call','v2RStkB'));
+ rg6.appendChild(tc('v2RMkt','Market table','winrate by session','v2RMktB'));var bt6=tc('v2RBest','Best time per market','','v2RBestB');bt6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2BtR" role="group" aria-label="Best time range"><button type="button" data-b="3d">3 days</button><button type="button" data-b="1m">1 month</button><button type="button" data-b="all">All</button></span>');rg6.appendChild(bt6);var sk6=tc('v2RStk','Streak Watch','','v2RStkB');skSeg(sk6.querySelector('.v2TcH'),null);rg6.appendChild(sk6);
  var fl6=tc('v2RFlip','Flip record','','v2RFlipB');fl6.querySelector('.v2TcH').insertAdjacentHTML('beforeend','<span class="v2Seg2" id="v2FlR" role="group" aria-label="Flip range"><button type="button" data-f="sess">Session</button><button type="button" data-f="3d">3 days</button><button type="button" data-f="all">All</button></span>');rg6.appendChild(fl6);
  var lg6=tc('v2RLog','Call log','','v2RLogB');lg6.classList.add('v2Wide');rg6.appendChild(lg6);
  rc.addEventListener('click',function(e){var fb=e.target.closest('#v2FlR button');if(!fb)return;s('gb2.flipRange',fb.getAttribute('data-f'));rRec(true);});
@@ -6207,14 +6242,14 @@ function p6Mount(){var wrap=D.querySelector('.wrap');if(!wrap||$('v2L2T'))return
  if(old&&rd){var sb=rd.querySelector('.v2SecB');var nt=sb.querySelector('.v2note2');if(nt)nt.textContent='The old Records card and its sub-tabs (moved here from the Records tab in Phase 6).';sb.insertBefore(old,nt?nt.nextSibling:sb.firstChild);}
  cards.trades.querySelector('.v2LcH>span').textContent='\u2265$100K \u00b7 LIQ \u2265$66K';
  btHook();setTimeout(okxConn,1500);setTimeout(bnfConn,2500);setTimeout(byConn,3000);setTimeout(cbConn,3500);}
-var RND={lead:rLead,prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
+var RND={prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 /* t665 (Claude, Dec 15): the Live 'Sell rules + streaks' window now shows only the Streak counter for the CURRENT market session
    (same rules as Records: Scalp 75c = 0:30 call reached 75c after the call, 99c rule = won at settlement). The old card body is hidden, not removed. */
-function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb)hb.textContent='Streak Watch';}
- var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600;/* t713 (Claude, Dec 16, performance): streaks only change when a window's result or call data arrives. Recompute on new data, every 3s in the first 90s after a close, else every 15s (was twice a second). Display only. */{var GS=W.__gbS||{},nS=Date.now()/1000,sinceC=nS-Math.floor(nS/300)*300,sg=[t0,GS.pmRev||0,(GS.pvRec&&GS.pvRec.updatedMs)||0,(GS.log&&GS.log.length)||0,(GS.pend&&GS.pend.length)||0,Math.floor(nS/300),sinceC<90?Math.floor(nS/3):Math.floor(nS/15),W.__gbSKK||'30'].join('|');if(bd.__sg===sg&&bd.childElementCount)return;bd.__sg=sg;}var A=allWin6().filter(function(x){return +x.w>=t0;}),R30=[];var SKK=W.__gbSKK==='15'?'15':'30';A.forEach(function(x){var r=st6(x,SKK);if(r)R30.push(r);});
+function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb){hb.textContent='Streak Watch';skSeg(hb.parentNode,hb.nextSibling);}}
+ var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600;/* t713 (Claude, Dec 16, performance): streaks only change when a window's result or call data arrives. Recompute on new data, every 3s in the first 90s after a close, else every 15s (was twice a second). Display only. */{var GS=W.__gbS||{},nS=Date.now()/1000,sinceC=nS-Math.floor(nS/300)*300,sg=[t0,GS.pmRev||0,(GS.pvRec&&GS.pvRec.updatedMs)||0,(GS.log&&GS.log.length)||0,(GS.pend&&GS.pend.length)||0,Math.floor(nS/300),sinceC<90?Math.floor(nS/3):Math.floor(nS/15),skk()].join('|');if(bd.__sg===sg&&bd.childElementCount)return;bd.__sg=sg;}var R30=[],RAll=[],SKK=skk();allWin6().forEach(function(x){var r=st6(x,SKK);if(!r)return;RAll.push(r);if(+x.w>=t0)R30.push(r);});
  var sc=stk6(R30.map(function(r){return window.__gbHit(r,75);}).filter(function(v){return v!=null;})),s85=stk6(R30.map(function(r){return window.__gbHit(r,85);}).filter(function(v){return v!=null;})),fw=stk6(R30.map(function(r){return !!r.full;}));
  var cur=function(k){var q=k.cur;return q?'<i class="'+(q.w?'w':'l')+'">'+(q.w?'W ':'L ')+q.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
- var RW=[['Current',cur(sc),cur(s85),cur(fw)],['Avg win',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
+ var RW=[['Hit rate<small>this session</small>'].concat(skHits(R30)),['Hit rate<small>all '+RAll.length+' saved calls</small>'].concat(skHits(RAll)),['Current',cur(sc),cur(s85),cur(fw)],['Avg win',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
  var h='<div class="v2RL7 c4 h"><span>'+R30.length+' call'+(R30.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('');
  /* t679: market run-over. The streaks above run from when the first market opened; these keep the first market, the overlap and the market it ran into apart */
  var ch=(ss&&ss.chain)||[];if(ch.length){var AW=allWin6(),nowS=Date.now()/1000;h+='<div class="v2MC"><div class="v2MCh">Market run-over</div>'+ch.map(function(c){var e=c.e||nowS+1,R=[];AW.forEach(function(x){var w=+x.w;if(w>=c.s&&w<e){var r=st6(x,SKK);if(r)R.push(r);}});
@@ -6239,7 +6274,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  var w=D.createElement('div');w.className='v2S5';w.id='v2S5';
  w.innerHTML='<nav class="v2S5Nav" role="tablist" aria-label="Settings categories">'+CATS.map(function(c){return '<button type="button" role="tab" data-cat="'+c+'">'+c+'</button>';}).join('')+'</nav><div class="v2S5B">'
   +'<section class="v2S5Cat" data-cat="Layout"><h4>Grid</h4><div class="v2S5R"><div class="nm"><b>Mobile Grid</b><small>Phones and narrow screens: every window in 2 columns, going down the page. The price chart stays full width.</small></div><button type="button" class="v2Sw" role="switch" aria-checked="false" data-mg="1" aria-label="Mobile Grid"></button></div><h4>Live windows \u00b7 this device</h4><div id="v2S5Lay"></div></section>'
-  +'<section class="v2S5Cat" data-cat="Chart"><h4>Price chart</h4>'+CH.map(row).join('')+'<h5 class="v2S5Sub">Indicators</h5>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>EMA ribbon</b><small>Floor\u2019s EMAs 12 / 40 / 50 / 65 / 125 / 150. Rainbow by length: 12 red, 40 orange, 50 yellow, 65 green, 125 blue, 150 violet.</small>'+'<div class="v2S5Opt"><span title="Chart only: Live status and the bot keep the tested 1-minute EMAs">'+sw('ema15','15s candles')+'15s candles <em>(off = 1m)</em></span><span>'+sw('emacol','Colors')+'Colors <em>(off = greys)</em></span></div></div>'+sw('emas','EMA ribbon')+'</div>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>VWAP bands</b><small>Rolling VWAP line with \u00b11\u03c3 bands on the chart.</small><div class="v2S5Opt"><span>'+sw('band2','2nd band')+'2nd band <em>(\u00b12\u03c3)</em></span><span>'+sw('labels','Labels')+'Labels</span></div></div>'+sw('bands','VWAP bands')+'</div></section>'
+  +'<section class="v2S5Cat" data-cat="Chart"><h4>Price chart</h4>'+CH.map(row).join('')+'<h5 class="v2S5Sub">Indicators</h5>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>EMA ribbon</b><small>Chart only. Simplified 9 / 65 / 150, Minimal 9 / 150, Legacy 12 / 40 / 50 / 65 / 125 / 150. Calls and Live status keep their own EMAs whatever you pick.</small><div class="v2Seg2 v2EmaP" role="group" aria-label="EMA preset"><button type="button" data-ep="simple">Simplified</button><button type="button" data-ep="minimal">Minimal</button><button type="button" data-ep="legacy">Legacy</button></div>'+'<div class="v2S5Opt"><span title="Chart only: Live status and the bot keep the tested 1-minute EMAs">'+sw('ema15','15s candles')+'15s candles <em>(off = 1m)</em></span><span>'+sw('emacol','Colors')+'Colors <em>(off = greys)</em></span></div></div>'+sw('emas','EMA ribbon')+'</div>'+'<div class="v2S5R v2S5Ema"><div class="nm"><b>VWAP bands</b><small>Rolling VWAP line with \u00b11\u03c3 bands on the chart.</small><div class="v2S5Opt"><span>'+sw('band2','2nd band')+'2nd band <em>(\u00b12\u03c3)</em></span><span>'+sw('labels','Labels')+'Labels</span></div></div>'+sw('bands','VWAP bands')+'</div></section>'
   +'<section class="v2S5Cat" data-cat="MACD"><h4>MACD 15s + 1m</h4><div class="v2S5R"><div class="nm"><b>Preset</b><small>Standard 12/26/9: slower, fewer false flips. Fast 6/13/5: quicker, noisier.</small></div><span id="v2S5Ps"></span></div>'+MX.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="Live"><h4>Live cards</h4>'+LV.map(row).join('')+'</section>'
   +'<section class="v2S5Cat" data-cat="Display"><h4>Display</h4>'
@@ -6255,7 +6290,7 @@ function buildSet(){st=$('v2Set');var pn=st&&st.querySelector('.v2Pn');if(!pn||$
  var ps=$('v2SetMx');if(ps)$('v2S5Ps').appendChild(ps);var tz=$('v2SetTz');if(tz)$('v2S5Tz').appendChild(tz);var out=$('v2Out');if(out)$('v2S5Out').appendChild(out);
  if(old)old.classList.add('gbHidden');
  nav.addEventListener('click',function(e){var b=e.target.closest('button[data-cat]');if(b)show(b.getAttribute('data-cat'));});
- w.addEventListener('click',function(e){var mgb=e.target.closest('.v2Sw[data-mg]');if(mgb){s('gb2.mgrid',g('gb2.mgrid')==='1'?'0':'1');syncSet();try{W.__gbFx.apply();}catch(e3){}applyLayout();return;}/* t767 */var b=e.target.closest('.v2Sw[data-k]');if(b){setOff(b.getAttribute('data-k'),b.getAttribute('aria-checked')==='true');return;}
+ w.addEventListener('click',function(e){var ep=e.target.closest('.v2EmaP button');if(ep){s('gb2.emaPre',ep.getAttribute('data-ep'));syncSet();tickAll();return;}/* t768 */var mgb=e.target.closest('.v2Sw[data-mg]');if(mgb){s('gb2.mgrid',g('gb2.mgrid')==='1'?'0':'1');syncSet();try{W.__gbFx.apply();}catch(e3){}applyLayout();return;}/* t767 */var b=e.target.closest('.v2Sw[data-k]');if(b){setOff(b.getAttribute('data-k'),b.getAttribute('aria-checked')==='true');return;}
   var schB=e.target.closest('#v2S5Sch button');if(schB){if(W.__gbV2Scheme)W.__gbV2Scheme(schB.getAttribute('data-s'));syncSet();setTimeout(tickAll,30);return;}
   var mv=e.target.closest('.v2Mv button');if(mv){var L=readL(),id=mv.getAttribute('data-id'),i=L.order.indexOf(id),j=i+(mv.getAttribute('data-d')==='up'?-1:1);
    if(i>=0&&j>=0&&j<L.order.length){L.order[i]=L.order[j];L.order[j]=id;saveL(L);applyLayout();drawLay();var nb=$('v2S5Lay').querySelector('.v2Mv button[data-id="'+id+'"][data-d="'+mv.getAttribute('data-d')+'"]');if(nb&&!nb.disabled)try{nb.focus();}catch(e2){}}return;}
@@ -6267,7 +6302,7 @@ function drawLay(){var el=$('v2S5Lay');if(!el)return;var L=readL(),n=L.order.len
   +'<div class="nm"><b>'+esc(NM[id])+'</b><span class="v2Src">'+esc(SRC[id])+'</span></div><button type="button" class="v2Sw" role="switch" data-lid="'+id+'" aria-checked="'+on+'" aria-label="Show '+esc(NM[id])+'"></button></div>';}).join('');}
 function show(c){if(CATS.indexOf(c)<0)c='Layout';cur=c;if(!nav)return;[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-cat')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
  [].forEach.call(bd.querySelectorAll('.v2S5Cat'),function(s2){if(s2.getAttribute('data-cat')===c)s2.removeAttribute('hidden');else s2.setAttribute('hidden','');});try{bd.scrollTop=0;}catch(e){}}
-function syncSet(){if(!bd)return;var o=offs();var mgq=bd.querySelector('.v2Sw[data-mg]');if(mgq)mgq.setAttribute('aria-checked',String(g('gb2.mgrid')==='1'));[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
+function syncSet(){if(!bd)return;var o=offs(),ev=g('gb2.emaPre');if(ev!=='minimal'&&ev!=='legacy')ev='simple';[].forEach.call(bd.querySelectorAll('.v2EmaP button'),function(b){var on=b.getAttribute('data-ep')===ev;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var mgq=bd.querySelector('.v2Sw[data-mg]');if(mgq)mgq.setAttribute('aria-checked',String(g('gb2.mgrid')==='1'));[].forEach.call(bd.querySelectorAll('.v2Sw[data-k]'),function(b){b.setAttribute('aria-checked',String(!o[b.getAttribute('data-k')]));});
  var cb=B.classList.contains('colorblind'),fl=cb&&B.classList.contains('floor'),det=B.classList.contains('detach')&&!cb,mode=fl?'floor':cb?'colorblind':det?'detach':'standard';[].forEach.call(D.querySelectorAll('#v2S5Sch button'),function(b){var on=b.getAttribute('data-s')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});var pv=$('v2S5Pv');if(pv){var i=pv.children,u=fl?'#a78bfa':cb?'#3b82f6':det?gbU('u'):'#22c55e',dn=fl?'#f87171':cb?'#eab308':det?'#a1a1aa':'#ef4444';i[0].style.background=u;i[1].style.background=dn;pv.title=fl?'lavender \u2191 \u00b7 light red \u2193':cb?'blue \u2191 \u00b7 yellow \u2193':det?(gbLav()?'lavender':'blue')+' \u2191 \u00b7 grey \u2193':'green \u2191 \u00b7 red \u2193';}
  var me=$('v2S5Me');if(me)me.textContent=g('discordName')||'\u2014';}
 /* ---------- start ---------- */
@@ -6384,7 +6419,7 @@ var G=[
  ['Quick read','Check price vs the PTB line, then the Call card, then the MACD pill. Agree in the call direction = strongest.'],
  ['Display only','The page never trades for you.']]],
 ['Live tab',[
- ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Pick 1s–5m and Auto / PTB / Window zoom. Whale bubbles (Settings, Chart) mark 500ms buy and sell buckets of $100k, $1M and $10M or more. The corner shows this window’s net whale flow. Display only.'],
+ ['Price chart','Candles with VWAP bands. The PTB line always stays on screen and turns the Up colour when price is above it, the Down colour below. Its tag shows the real PTB and, under it, the Binance price at that height (BN). Pick 1s–5m and Auto / PTB / Window; Window shows only the current 5 minutes. Whale bubbles (Settings, Chart) mark 500ms buy and sell buckets of $100k, $1M and $10M or more. The corner shows this window’s net whale flow. Display only.'],
  ['Live status','What price is doing right now, in plain words.'],
  ['MACD call header','Agree = 15s and 1m MACD match (stronger), Split = they don’t. Risk meter = chance it fails. Arrow collapses the charts.'],
  ['MACD Spike','⚡ chip = scalp entry: price, target (+50%) and live gain. Sell at the target, or when it turns to Exit.'],
@@ -6736,7 +6771,7 @@ html body.v2 .v2RkN{margin-top:8px;font-size:10.5px;color:#52525b}
    top and bottom edges), then the wide windows (Hit rate, Records detail). SIDE column (1/4): Live status, Call card, Window Calls.
    Turning windows on/off or reordering only reflows inside these places, so nothing overlaps or leaves holes. Display only. */
 (function(){var W=window,D=document,MQ=W.matchMedia('(min-width:1101px)'),ON=false;
-var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['news','hits','recdet'],SMALL=['record','lead','prices','last10','flow','trades','notes','risk'];
+var SIDE=['status','master','call','locks'],TOP=['chart','mx'],WIDE=['news','hits','recdet'],SMALL=['record','prices','last10','flow','trades','notes','risk'];
 function c(id){return D.getElementById('v2Cell_'+id);}
 /* t767 (Claude, Dec 23): Mobile Grid (Settings > Layout, gb2.mgrid): phones and narrow screens show every window in 2 columns; the price chart and the MACD call strip span both. */
 function ph(){return !!(W.__gbView&&W.__gbView.isPhone&&W.__gbView.isPhone());}
@@ -6794,7 +6829,7 @@ function apply(){var R=D.getElementById('v2LiveR');if(!R||!c('chart'))return;var
   [].forEach.call(G.children,function(e){var v=String(SP.get(e)||1);if(e.getAttribute('data-fxs')!==v)e.setAttribute('data-fxs',v);});
   if(!ON){ON=true;R.classList.add('v2Fx');}}
  else if(ON){ON=false;SIG='';D.body.classList.remove('gbMG');R.classList.remove('v2Fx');R.classList.remove('v2FxS');['v2LayM','v2LayS'].forEach(function(id){var box=D.getElementById(id);if(!box)return;[].slice.call(box.querySelectorAll('.v2Cell')).forEach(function(e){R.appendChild(e);});});
-  ['chart','mx','status','call','master','locks','news','record','lead','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
+  ['chart','mx','status','call','master','locks','news','record','prices','last10','hits','notes','risk','recdet','flow','trades'].forEach(function(k){var e=c(k);if(e)R.appendChild(e);});
   ['v2LayM','v2LayS'].forEach(function(id){var b=D.getElementById(id);if(b&&b.parentNode)b.parentNode.removeChild(b);});try{W.dispatchEvent(new Event('resize'));}catch(e){}}}
 W.__gbFx={apply:apply,on:function(){return ON;}};
 setInterval(function(){if(!D.hidden)try{apply();}catch(e){}},700);try{MQ.addEventListener('change',apply);}catch(e){}})();
@@ -7954,4 +7989,45 @@ html body.v2 #v2Agree .v2MxHd>#v2MxCh{padding:0!important}
 html body.v2 #v2Agree .v2MxHd>.v2MxRk:not(.low):not(.medium):not(.high),html body.v2 #v2Agree .v2MxHd>.v2MxMv.mv_na{opacity:.55}
 @media (max-width:700.98px){html body.v2 #v2Agree .v2MxHd{grid-template-columns:repeat(3,minmax(0,1fr))}html body.v2 #v2Agree .v2MxHd>#v2MxCh{width:auto}}
 </style>
+<style>/* t768 (Claude, Dec 24): Hudson's Batch 1 display updates */
+html body.v2 #v2Stk{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:7px 10px;margin-top:4px;background:#0f0f11;border:1px solid #1f1f23;font:600 13px/1.2 Inter,sans-serif;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body.v2 #v2Stk>span{color:#a1a1aa}
+html body.v2.detach #v2PxTags .v2Tag.last,html body.v2.detach #v2PxTags .v2Tag.last *{color:#fff!important}
+html body.v2 #v2Stk b{color:#f4f4f5;font-weight:700;font-size:16px;margin-left:5px}
+html body.v2 #v2Stk small{font-size:11px;font-weight:500;color:#8b8b94;margin-left:5px}
+html body.v2 #v2Stk .d b{margin-left:0}html body.v2 #v2Stk.up .d b{color:var(--v2uT,#60a5fa)}html body.v2 #v2Stk.dn .d b{color:var(--v2dT,#a1a1aa)}
+html body.v2 #v2Stk .t{margin-left:auto}html body.v2 #v2Stk .t b{margin-left:0}
+html body.v2 #v2Stk.old .p b,html body.v2 #v2Stk.old .d b{color:#eab308}
+html.gbDeskPhone body.v2 #v2Stk{font-size:16px}html.gbDeskPhone body.v2 #v2Stk b{font-size:21px}html.gbDeskPhone body.v2 #v2Stk small{font-size:14px}
+@media (max-width:700.98px){html body.v2 #v2Stk{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 10px;padding:6px 8px;font-size:12px}html body.v2 #v2Stk b{font-size:15px}html body.v2 #v2Stk .m,html body.v2 #v2Stk .t{justify-self:end;margin-left:0}}
+html body.v2.gb-gated #v2Stk{display:none}
+html body.v2 .v2PxSrc{display:flex;gap:12px;font:500 11px/1.3 Inter,sans-serif;color:#8b8b94;margin:-2px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.v2 .v2PxSrc .l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}html body.v2 .v2PxSrc .w{color:#d4d4d8}html body.v2 .v2PxSrc i{font-style:normal;font-weight:700}
+html body.v2 .v2Tag.ptb i{display:block;font-style:normal;font-size:9.5px;line-height:11px;font-weight:600;opacity:.8}html body.v2 .v2Tag u{text-decoration:none;font-size:8px;margin-right:2px}
+html body.v2 .v2Tk{position:absolute;left:-5px;width:7px;height:2px;margin-top:-1px;background:#71717a}
+html body.v2 .v2Tk.last.up{background:var(--upF)}html body.v2 .v2Tk.last.dn{background:var(--dnF)}html body.v2 .v2Tk.ptb{background:#eab308}html body.v2 .v2Tk.ptb.pu{background:var(--v2uT)}html body.v2 .v2Tk.ptb.pd{background:var(--v2dT)}html body.v2 .v2Tk.ptb.pw{background:#f4f4f5}
+html body.v2 #v2LiveR .v2P3.v2P6{grid-template-columns:repeat(2,minmax(0,1fr))}html body.v2 #v2LiveR #v2Prices>.v2LcB{max-height:none}
+html body.v2 .v2PxN{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:8px}
+html body.v2 #v2Ls li.wh .mk{--c:#a1a1aa}html body.v2 #v2Ls li.wh.up .mk{--c:var(--v2uT)}html body.v2 #v2Ls li.wh b.up{color:var(--v2uT)}html body.v2 #v2Ls li.wh b.dn{color:var(--v2dT)}
+@media (max-width:700px){html body.v2 #v2LiveR #v2Ls>.v2LcB{max-height:200px}}
+html body.v2 .v2SkSeg{padding:2px}html body.v2 .v2SkSeg button{padding:5px 10px}
+html body.v2 #v2Rec .v2LcH>.v2SkSeg{margin:0 auto 0 10px}html body.v2 #v2RStk .v2TcH>.v2SkSeg{margin-left:auto}
+html body.v2 .v2RL7.c4 small{display:block;font:500 10.5px/1.2 Inter,sans-serif;color:#8b8b94;margin-top:2px}
+html body.v2 .v2EmaP{margin-top:8px}
+</style>
+<script>
+/* t768 (Hudson #10): bar that stays at the top on every tab: Chainlink BTC price, PTB, signed distance, time left in the 5-minute window. Lives inside the sticky header.
+   Both prices are on the settlement scale (Chainlink, or the page's Chainlink proxy), so the distance matches Polymarket's. Display only. */
+(function(){var W=window,D=document,e=null,K='';
+function f(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function tick(){if(D.hidden)return;var S=W.__gbS,h=D.querySelector('.wrap>header');if(!S||!h||!W.__gbPtbNow)return;
+ if(!e){e=D.createElement('div');e.id='v2Stk';e.innerHTML='<span class="p">BTC<b></b><small></small></span><span class="m"><i style="font-style:normal"></i><b></b></span><span class="d"><b></b><small></small></span><span class="t" title="Time left in this 5-minute window (the chart tag shows the candle countdown)"><b></b><small>remaining</small></span>';h.appendChild(e);}
+ /* phone layout: the logo row scrolls away and only this bar stays, so the header does not eat the screen */var tp=D.body.classList.contains('gb2-phone')?-e.offsetTop+'px':'';if(h.style.top!==tp)h.style.top=tp;
+ var now=Date.now(),left=Math.max(0,Math.floor(300-now/1000%300)),P=W.__gbPtbNow(),cl=S.clV>0?+S.clV:null,p=P?P.v:null,age=S.clRx?(now-S.clRx)/1000:null,old=cl!=null&&age>10,d=cl!=null&&p!=null?Math.round((cl-p)*100)/100:null;
+ var T=[cl==null?'\u2014':f(cl),cl==null?'waiting':old?'stale '+Math.floor(age)+'s':S.clFb?'Chainlink proxy':'Chainlink',P&&P.tmp?'~PTB':'PTB',p==null?'\u2014':f(p),d==null?'\u2014':(d>0?'+':d<0?'\u2212':'')+f(Math.abs(d)),d==null?'':d>0?'above PTB':d<0?'below PTB':'at PTB',String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')],k=T.join('|');
+ if(k===K)return;K=k;e.className=(d>0?'up':d<0?'dn':'')+(old?' old':'');var q=function(s,v){var x=e.querySelector(s);if(x.textContent!==v)x.textContent=v;};
+ q('.p b',T[0]);q('.p small',T[1]);q('.m i',T[2]);q('.m b',T[3]);q('.d b',T[4]);q('.d small',T[5]);q('.t b',T[6]);
+ e.querySelector('.p').title=S.clFb?'Live estimate of the Chainlink price from Coinbase. Polymarket settles on Chainlink\u2019s 60-second average.':'Chainlink BTC/USD. Polymarket settles on its 60-second average.';}
+setInterval(function(){try{tick();}catch(x){}},150);})();
+</script>
 </body></html>
