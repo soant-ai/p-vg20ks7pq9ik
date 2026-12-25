@@ -1993,7 +1993,7 @@ function oracleGap(X,nowSec){if(!S.bnPx||Date.now()-S.bnT>5000||!X)return null;c
 // "Price topics moved to PolyBolt" (CLOB + Chainlink Data Streams keys, which this box does not have). price-history is 1-minute
 // and does not match the TWAP. Lag is estimated by cross-correlating official closes vs our 60s TWAP (1s bins, ±24s).
 const PMCL_CANDLES='https://polymarket.com/api/chainlink-candles?symbol=BTC&interval=5m&limit=30&twapEnabled=true&twapLookbackSeconds=60';
-function pmClUrls(){const u=[];try{if(typeof location!=='undefined'&&location.origin&&!/github\.io$/i.test(location.host||''))u.push(location.origin+'/pmcl');}catch(e){}u.push('https://greedbotbtcadmin.anthonysoth12.workers.dev/pmcl',PMCL_CANDLES);return u;}
+function pmClUrls(){const u=[];try{if(typeof location!=='undefined'&&location.origin&&!/github\.io$/i.test(location.host||''))u.push(location.origin+'/pmcl');}catch(e){}u.push('https://greedbotbtcadmin-v2preview.anthonysoth12.workers.dev/pmcl'/* t775: test page asks the preview admin, so test traffic does not count on the live one */,PMCL_CANDLES);return u;}
 S.pmCl=S.pmCl||new Map();S.pmClH=[];S.pmGap=null;
 function pmClPut(close,w,rx){if(!(close>0))return;const t=Math.floor((rx||Date.now())/1000);S.pmClV=close;S.pmClW=w||S.pmClW;S.pmClRx=rx||Date.now();S.pmClT=t;S.pmClOk=1;S.pmCl.set(t,close);const cut=t-600;for(const k of S.pmCl.keys())if(k<cut)S.pmCl.delete(k);}
 function pmLagEst(){const now=Math.floor(Date.now()/1000),span=180;const o=[],p=[];let last=null;
@@ -2017,8 +2017,12 @@ async function pmClPoll(){if(S.pmClBusy||(typeof document!=='undefined'&&documen
  finally{S.pmClBusy=0;}}
 /* t773 (Claude, Dec 24): this check feeds only the "GAP vs PM" reading, but it ran every 2.5s on every open page (1,440 Worker requests an hour each) and used up
    Cloudflare's daily free limit. Now it runs every 5s, and only while that reading is on the screen. */
-function pmClSeen(){if(typeof document==='undefined')return true;return ['v2Prices','pxGap'].some(id=>{const e=document.getElementById(id);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});}
-let pmClAt=0;setInterval(()=>{if(Date.now()-pmClAt<5000||document.hidden||!pmClSeen())return;pmClAt=Date.now();pmClPoll().catch(()=>{S.pmClBusy=0;});},500);
+/* t775 (Claude, Dec 25): a card folded down to its header does not count as on screen, and the number is fetched at once when the tab or the card comes back. */
+function pmClSeen(){if(typeof document==='undefined')return true;return ['#v2Prices>.v2LcB','#pxGap>b'].some(q=>{const e=document.querySelector(q);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.height>0&&r.bottom>0&&r.top<innerHeight;});}
+let pmClAt=0,pmClOn=false,pmClSoon=0;
+function pmClTick(){const on=!document.hidden&&pmClSeen(),back=on&&!pmClOn;pmClOn=on;if(!on||Date.now()-pmClAt<(back?1000:5000))return;pmClAt=Date.now();pmClPoll().catch(()=>{S.pmClBusy=0;});}
+function pmClWake(){if(pmClSoon)return;pmClSoon=setTimeout(()=>{pmClSoon=0;pmClTick();},60);}
+setInterval(pmClTick,500);addEventListener('scroll',pmClWake,{passive:true,capture:true});addEventListener('click',pmClWake);addEventListener('visibilitychange',pmClTick);
 // ---------- per-window state ----------
 function newWin(w){const prev=S.win;S.W=w;
  const pre=S.pre&&S.pre.forW===w?S.pre:null;
