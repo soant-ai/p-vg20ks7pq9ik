@@ -1099,6 +1099,7 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
           .catch(function(){ applyGate(null, true); return null; });
       } catch (e) { applyGate(null, true); return Promise.resolve(null); }
     }
+    W.__gbPing = function(){ return send("ping"); };   /* t774: LiveHub asks for a login check right after a kick */
     /* Sign out on this device: clears the name, the gate timezone pick and the disclaimer ack, tells the admin panel, then reloads to a locked gate */
     W.__gbV2SignOut = function(){
       lsDel("discordName"); lsDel("gb2.tzPicked"); lsDel("gb2.ack");
@@ -2985,9 +2986,9 @@ const ENG_RAW='https://raw.githubusercontent.com/soant-ai/'+SRV_REPO+'/refs/head
  upper and lower case in the account / repo name as the same place but caches them apart, so a random mix gives every try a fresh, real answer.
  (?t= and %XX letters were tested in a browser and do NOT get past that memory.) */
 const engU=f=>ENG_RAW.replace('soant-ai/'+SRV_REPO,x=>x.replace(/[a-z]/g,c=>Math.random()<0.5?c.toUpperCase():c))+f+'.json?t='+Date.now();window.__gbEngU=engU;
-async function engFetch(){const lhB=lhOk()?4:0; /* t765: calls come from LiveHub; if one has not arrived 4s after GitHub would normally have it, read it from GitHub (before: never while the socket was open) */S.engMs=S.engMs||{};const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
+async function engFetch(){const lhB=lhOk()&&!lhMiss?4:0; /* t765: calls come from LiveHub; if one has not arrived 4s after GitHub would normally have it, read it from GitHub (before: never while the socket was open) */S.engMs=S.engMs||{};const R=S.lastR,win=S.win;if(!R||!win)return;const W=win.w,el=R.el;S.engTry=S.engTry||{};S.engOk=S.engOk||{};
  for(const[k,t0]of STAMPS){const t=k==='PRE'?0:t0,id=W+'-'+k,eK=EARLY_KS.has(k),hv=win.stamps[k];if(S.engOk[id]||(k==='PRE'&&hv)||el<t+lhB+(eK?1.5:8)/* t725: early calls polled from 1.5s even when the live stream is up, so the official call shows within seconds */||(el>t+150&&(hv||!eK)))continue;/* t735: a phone/desktop opened late in the window still fetches the engine's 0:15-2:30 calls it missed */ /* PRE: fetched from the engine when this browser was not open at T-5s */if(S.engTry[id]&&Date.now()-S.engTry[id]<(hv&&!eK?8000:eK&&el<t+20?900:el>t+150||(S.engMs[id]||0)>=20?15000:3000))continue;S.engTry[id]=Date.now();
-  try{const r=await fetch(engU(id),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok){S.engMs[id]=(S.engMs[id]||0)+1;/* t765: a call the engine never publishes is asked for less often */continue;}const x=await r.json();if(!(x&&x.w===W&&x.side))continue;S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
+  try{const r=await fetch(engU(id),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok){S.engMs[id]=(S.engMs[id]||0)+1;/* t765: a call the engine never publishes is asked for less often */continue;}const x=await r.json();if(!(x&&x.w===W&&stOk(x)))continue;if(lhB&&k!=='PRE'&&!hv&&el<t+30)lhMiss=1;/* t774: the hub is open but this call did not come through it: stop waiting for it */S.engOk[id]=1;S.engLastMs=Date.now();if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;
    engApply(win,k,x,eK);}catch(e){}}}
 function engApply(win,k,x,eK){/* t725 (Claude, Dec 17): owner: every device must show the SAME early call. For 0:30-2:30 the engine's stamp is the official call:
  it replaces this browser's own stamp (made from this device's feed, which can land on the other side in a close window) and becomes the frozen side.
@@ -3007,18 +3008,40 @@ function sseConnect(topic){return;/* t749 (Claude, Dec 19): ntfy fully removed (
 
 /* ===== STAGE 3 TEST: LiveHub socket (greedbot-livehub-test). Engine calls, lock strip stamps, paper trades and think arrive as pushes (<1s).
    Same objects the silent stream carried; applied through the same engApply/pvLive paths. Reconnect 1s,2s,5s,10s; full state is resent on every connect. */
-var LH_URL='wss://greedbot-livehub-test.anthonysoth12.workers.dev/live',lhWs=null,lhBack=1000,lhT=0;
+var LH_URL='wss://greedbot-livehub-test.anthonysoth12.workers.dev/live',lhWs=null,lhT=0;
+/* t774 (Claude, Dec 25, LiveHub break test): what changed in this block
+   - an open socket that went silent (phone slept, network changed) is replaced; before, it stayed dead until a reload
+   - retries slow down 1s, 2s, 5s, 10s, 30s, 60s with a random spread, and restart at 1s only after a connection that lasted 30s (each try is a Cloudflare request)
+   - a hidden tab does not keep retrying a token that was turned away; it waits for a new one
+   - a kick asks the login at once, and a page that is not banned may come back a minute later
+   - calls are checked before they are shown; calls for a window the page has not opened yet are kept until it opens
+   - replayed state after a reconnect no longer counts as a fresh sign of life from the engine */
+var lhMiss=0,lhN=0,lhUp=0,lhTm=0,lhAt=0,lhTok='',lhWait=0,lhKick=0,lhQ={};
+const stOk=x=>!!x&&(x.side==='UP'||x.side==='DOWN')&&(x.p==null||(typeof x.p==='number'&&x.p>=0&&x.p<=1));
 function lhOk(){return !!(lhWs&&lhWs.readyState===1&&Date.now()-lhT<75000);}
-function engMsg(x,rx){S.sseLat=S.sseLat||[];if(x&&(x.k&&x.w||x.bot||x.strat))S.engLastMs=rx;if(x&&x.bot&&x.tr){pvLive(x);return;}if(x&&x.strat){(S.stratLive=S.stratLive||[]).push(x);if(S.stratLive.length>20)S.stratLive.shift();try{renderStrats();}catch(e){}return;}if(!x||!x.k||!x.side)return;const win=S.win;if(!win||x.w!==win.w)return;
- if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;if(x.ems){S.sseLat.push(rx-x.ems);if(S.sseLat.length>50)S.sseLat.shift();}
- S.engLastMs=rx;engApply(win,x.k,x,EARLY_KS.has(x.k));S.sseN=(S.sseN||0)+1;if(!document.hidden){try{render();}catch(e){}}}
-function lhApply(set,rx,ems){for(const k in set){const v=set[k];if(!v||typeof v!=='object')continue;try{if(k==='think'){S.engTh=v;S.thT=Date.now();continue;}if(k==='bot'||k==='strat'){engMsg(v,rx);continue;}const m=/^s:(\d+)-(\w+)$/.exec(k);if(!m)continue;const x=Object.assign({},v,{w:+m[1],k:m[2]});if(ems&&!x.ems)x.ems=ems;engMsg(x,rx);}catch(e){}}}
-function lhConnect(){if(!window.__gbLT)return setTimeout(lhConnect,1000);try{lhWs=new WebSocket(LH_URL+'?t='+encodeURIComponent(window.__gbLT));}catch(e){return setTimeout(lhConnect,lhBack);}
- lhWs.onopen=function(){lhT=Date.now();lhBack=1000;};
- lhWs.onmessage=function(e){const rx=Date.now();lhT=rx;let j;try{j=JSON.parse(e.data);}catch(x){return;}if(j.t==='full')lhApply(j.s||{},rx,0);else if(j.t==='d')lhApply(j.d||{},rx,j.ems);};
- lhWs.onclose=function(ev){if(ev.code===4003)return; /* revoked */ setTimeout(lhConnect,lhBack);lhBack=lhBack<2000?2000:lhBack<5000?5000:10000;};
- lhWs.onerror=function(){try{lhWs.close();}catch(x){}};}
+function engMsg(x,rx,live){S.sseLat=S.sseLat||[];if(live&&x&&(x.k&&x.w||x.bot||x.strat))S.engLastMs=rx;if(x&&x.bot&&x.tr){pvLive(x);return;}
+ if(x&&x.strat){const L=S.stratLive=S.stratLive||[];if(!L.some(y=>y.id===x.id&&y.w===x.w))L.push(x);if(L.length>20)L.shift();try{renderStrats();}catch(e){}return;}
+ if(!x||!x.k||!stOk(x)||!STAMPS.some(s=>s[0]===x.k))return;const win=S.win;
+ if(!win||x.w!==win.w){if(x.w*1000>Date.now()-300000&&x.w*1000<Date.now()+600000&&Object.keys(lhQ).length<40)lhQ[x.w+'-'+x.k]=x;return;}
+ if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;if(live&&x.ems){S.sseLat.push(rx-x.ems);if(S.sseLat.length>50)S.sseLat.shift();}
+ if(live)lhMiss=0;engApply(win,x.k,x,EARLY_KS.has(x.k));S.sseN=(S.sseN||0)+1;if(!document.hidden){try{render();}catch(e){}}}
+function lhFlush(){const win=S.win;if(!win)return;S.engOk=S.engOk||{};for(const id in lhQ){const x=lhQ[id];if(x.w>win.w)continue;delete lhQ[id];if(x.w===win.w)try{engMsg(x,Date.now(),0);}catch(e){}}}
+function lhApply(set,rx,ems){if(!set||typeof set!=='object')return;const live=!!ems;for(const k in set){const v=set[k];if(!v||typeof v!=='object')continue;try{if(k==='think'){S.engTh=v;S.thT=Date.now();continue;}if(k==='bot'||k==='strat'){engMsg(v,rx,live);continue;}const m=/^s:(\d+)-(\w+)$/.exec(k);if(!m)continue;const x=Object.assign({},v,{w:+m[1],k:m[2]});if(ems&&!x.ems)x.ems=ems;engMsg(x,rx,live);}catch(e){}}}
+function lhLater(){const base=[1000,2000,5000,10000,30000,60000][Math.min(lhN,5)];lhN++;lhWait=1;clearTimeout(lhTm);lhTm=setTimeout(lhConnect,base*(0.7+Math.random()*0.9));}
+function lhDrop(){const w=lhWs;lhWs=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close();}catch(e){}}if(lhUp&&Date.now()-lhUp>30000)lhN=0;lhUp=0;lhLater();}
+function lhConnect(){clearTimeout(lhTm);if(!LH_URL)return;const tk=window.__gbLT;if(!tk){lhTm=setTimeout(lhConnect,1000);return;}
+ if(document.hidden&&lhN>2&&tk===lhTok){lhWait=1;lhTm=setTimeout(lhConnect,60000);return;} /* hidden: no retry until a new token (the page asks for one when it is shown again) */
+ lhWait=0;lhTok=tk;lhAt=Date.now();let ws;try{ws=new WebSocket(LH_URL+'?t='+encodeURIComponent(tk));}catch(e){return lhLater();}lhWs=ws;
+ ws.onopen=function(){lhT=lhUp=Date.now();};
+ ws.onmessage=function(e){const rx=Date.now();lhT=rx;let j;try{j=JSON.parse(e.data);}catch(x){return;}if(!j||typeof j!=='object')return;if(j.t==='full')lhApply(j.s,rx,0);else if(j.t==='d')lhApply(j.d,rx,j.ems||rx);};
+ ws.onclose=function(ev){if(ev.code===4003){lhWs=null;lhUp=0;try{window.__gbPing&&window.__gbPing();}catch(e){}if(++lhKick<=3){lhN=5;lhLater();}return;} /* kicked: the login answers now whether this device is banned */ lhDrop();};
+ ws.onerror=function(){try{ws.close();}catch(x){}};}
 setInterval(function(){try{if(lhWs&&lhWs.readyState===1)lhWs.send('ping');}catch(e){}},30000);
+setInterval(function(){lhFlush();const now=Date.now();
+ if(lhWs&&lhWs.readyState===1&&now-lhT>70000)lhDrop(); /* two pings unanswered: dead */
+ else if(lhWs&&lhWs.readyState===0&&now-lhAt>15000)lhDrop(); /* never finished connecting */
+ else if(lhWait&&!lhKick&&window.__gbLT!==lhTok&&now-lhAt>10000)lhConnect(); /* new token: try it now */},500);
+document.addEventListener('visibilitychange',function(){if(document.hidden||!lhWs||lhWs.readyState!==1||Date.now()-lhT<5000)return;const w=lhWs,t0=Date.now();try{w.send('ping');}catch(e){}setTimeout(function(){if(lhWs===w&&lhT<t0)lhDrop();},4000);}); /* back from sleep: no answer in 4s = dead */
 lhConnect();
 setInterval(()=>engFetch(),1000);setInterval(()=>liveLockPoll(),1500);setInterval(()=>liveLoad(),30000);
 // owner t313: backfill the current window's Chainlink ticks from the engine (pushed with each checkpoint) when this page missed the window start
