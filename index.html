@@ -1058,10 +1058,24 @@ html body.detach.detach #strip .bx .sd.up{color:var(--gbT,#60a5fa)!important}htm
       try { var u = navigator.userAgentData; if (!u) return undefined;
         return { platform: u.platform || "", mobile: !!u.mobile, brands: (u.brands || []).map(function(b){ return b.brand; }).join(", ") }; } catch (e) { return undefined; }
     }
+    /* t767c (Claude, Dec 25): every /b beacon says if the tab is showing (vis) and how many seconds ago the person last touched the page (ia, 0 on load).
+       The admin counts someone as active only when vis is 1 and ia is 120 or less. */
+    var actAt = Date.now(), mvX = null, mvY = null;
+    function act(e){
+      if (e && e.isTrusted === false) return;
+      if (e && e.type === "mousemove") {   /* browsers also send mousemove when the page changes under a still mouse */
+        var same = e.screenX === mvX && e.screenY === mvY, first = mvX === null; mvX = e.screenX; mvY = e.screenY;
+        if (same || first) return;
+      }
+      var n = Date.now(); if (n - actAt >= 1000 || n < actAt) actAt = n;
+    }
+    ["pointerdown", "keydown", "wheel", "touchstart", "mousemove"].forEach(function(t){ W.addEventListener(t, act, { passive: true, capture: true }); });
+    W.addEventListener("scroll", act, { passive: true });   /* page scroll only: charts and lists scroll by themselves */
     function payload(kind, extra){
       var tz = devTz();
       var dn = lsGet("discordName");
       var o = { deviceId: id, page: location.pathname, kind: kind, ts: Date.now(), tz: tz,
+        vis: (kind !== "close" && D.visibilityState === "visible") ? 1 : 0, ia: Math.max(0, Math.floor((Date.now() - actAt) / 1000)),
         screen: (screen.width + "x" + screen.height + "@" + (Math.round((W.devicePixelRatio || 1) * 100) / 100) + " vp" + innerWidth + "x" + innerHeight).slice(0, 40),
         discordName: dn || undefined, adminTeam: isTeamOpt() || undefined, hints: hints() };
       if (tzOK()) o.tzPick = String(lsGet("btc5m2_tz")).slice(0, 64);           /* v2: timezone chosen at the gate (tz stays the device's own zone) */
