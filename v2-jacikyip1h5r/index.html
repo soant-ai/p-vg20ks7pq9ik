@@ -2025,7 +2025,7 @@ function pmGapNow(){const off=S.pmClV,rx=S.pmClRx,now=Date.now();
  S.pmGap={ok:1,ours,off,d,bps,lag,r:null,sign:lag==null?0:lag>0.4?1:lag<-0.4?-1:0,avg,maxA,maxB,n,rx,how:'xcorr',bnd:S.pmBnd};return S.pmGap;}
 async function pmClPoll(){if(S.pmClBusy||(typeof document!=='undefined'&&document.hidden))return;S.pmClBusy=1;
  const tryOne=async u=>{const r=await fetch(u,{cache:'no-store',mode:'cors',signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error(r.status);const j=await r.json();
-  const c=(j&&j.close>0)?j:(j&&Array.isArray(j.candles)&&j.candles.length?j.candles[j.candles.length-1]:null);if(c&&+c.close>0){pmClPut(+c.close,+(c.time||c.w)||0,Date.now());S.pmClSrc=u;return 1;}throw new Error('empty');};
+  const c=(j&&j.close>0)?j:(j&&Array.isArray(j.candles)&&j.candles.length?j.candles[j.candles.length-1]:null);if(c&&+c.close>0){if(pmHubOk()){S.pmClSrc=u;return 1;}/* t776: a LiveHub price came in while this was loading */pmClPut(+c.close,+(c.time||c.w)||0,Date.now());S.pmClSrc=u;return 1;}throw new Error('empty');};
  try{let ok=0;const list=pmClUrls();if(S.pmClSrc){const i=list.indexOf(S.pmClSrc);if(i>0){list.splice(i,1);list.unshift(S.pmClSrc);}}
   for(const u of list){try{if(await tryOne(u)){ok=1;break;}}catch(e){}}if(!ok&&S.pmClRx&&Date.now()-S.pmClRx>15000)S.pmClOk=0;try{pmGapNow();}catch(e){}}
  finally{S.pmClBusy=0;}}
@@ -2034,7 +2034,22 @@ async function pmClPoll(){if(S.pmClBusy||(typeof document!=='undefined'&&documen
 /* t775 (Claude, Dec 25): a card folded down to its header does not count as on screen, and the number is fetched at once when the tab or the card comes back. */
 function pmClSeen(){if(typeof document==='undefined')return true;return ['#v2Prices>.v2LcB','#pxGap>b'].some(q=>{const e=document.querySelector(q);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.height>0&&r.bottom>0&&r.top<innerHeight;});}
 let pmClAt=0,pmClOn=false,pmClSoon=0;
-function pmClTick(){const on=!document.hidden&&pmClSeen(),back=on&&!pmClOn;pmClOn=on;if(!on||Date.now()-pmClAt<(back?1000:5000))return;pmClAt=Date.now();pmClPoll().catch(()=>{S.pmClBusy=0;});}
+/* t776 (Claude, Dec 25): the price comes from LiveHub (message key pmcl). /pmcl is asked only while the card is on screen and the hub is closed or its price is older than 10s.
+   The page tells the hub "px1" when the card comes on screen (again after a reconnect) and "px0" when it goes away, so the hub can stay quiet when nobody looks.
+   Age: rx is the server's clock and this device's clock can be off, so a price is compared with the quickest recent delivery, never with this clock alone.
+   A price is not a sign of life from the engine: it does not touch the call checks. */
+let pmHubAt=0,pmHubRx=0,pmPxOff=0;const pmHubLag=[];
+function pmHubOk(){return !!(lhWs&&lhWs.readyState===1&&Date.now()-pmHubAt<10000);}
+function pmHubPut(v,sentMs){if(!v||v.ok===false||typeof v.close!=='number'||!(v.close>0)||!isFinite(v.close)||typeof v.rx!=='number'||!(v.rx>0))return;
+ if(v.rx<pmHubRx&&pmHubRx-v.rx<60000)return; /* older than the one shown */
+ const now=Date.now(),lag=now-v.rx;let age=sentMs>0?Math.max(0,sentMs-v.rx):0;
+ if(sentMs>0){pmHubLag.push(now-sentMs);if(pmHubLag.length>60)pmHubLag.shift();}
+ if(pmHubLag.length)age=Math.max(age,lag-Math.min(...pmHubLag));else return; /* no way to tell its age: leave it to /pmcl */
+ if(age>=10000)return;pmHubRx=v.rx;pmHubAt=now-age;pmClPut(v.close,+v.w||0,pmHubAt);if(pmClOn)try{pmGapNow();}catch(e){}}
+function pmPxSay(on){const w=lhWs;if(on)pmPxOff=0;if(!w||w.readyState!==1||!!w.gbPx===on)return;
+ if(!on&&!document.hidden){if(!pmPxOff)pmPxOff=Date.now();if(Date.now()-pmPxOff<3000)return;} /* scrolling past: wait 3s before "px0" */
+ try{w.send(on?'px1':'px0');w.gbPx=on;}catch(e){}}
+function pmClTick(){const on=!document.hidden&&pmClSeen(),back=on&&!pmClOn;pmClOn=on;pmPxSay(on);if(!on||pmHubOk()||Date.now()-pmClAt<(back?1000:5000))return;pmClAt=Date.now();pmClPoll().catch(()=>{S.pmClBusy=0;});}
 function pmClWake(){if(pmClSoon)return;pmClSoon=setTimeout(()=>{pmClSoon=0;pmClTick();},60);}
 setInterval(pmClTick,500);addEventListener('scroll',pmClWake,{passive:true,capture:true});addEventListener('click',pmClWake);addEventListener('visibilitychange',pmClTick);
 // ---------- per-window state ----------
@@ -3044,14 +3059,16 @@ function engMsg(x,rx,live){S.sseLat=S.sseLat||[];if(live&&x&&(x.k&&x.w||x.bot||x
  if(Array.isArray(x.clb)&&x.clb.length>=3&&S.clB.length<3){S.clB=x.clb;clbSet();}delete x.clb;if(live&&x.ems){S.sseLat.push(rx-x.ems);if(S.sseLat.length>50)S.sseLat.shift();}
  if(live)lhMiss=0;engApply(win,x.k,x,EARLY_KS.has(x.k));S.sseN=(S.sseN||0)+1;if(!document.hidden){try{render();}catch(e){}}}
 function lhFlush(){const win=S.win;if(!win)return;S.engOk=S.engOk||{};for(const id in lhQ){const x=lhQ[id];if(x.w>win.w)continue;delete lhQ[id];if(x.w===win.w)try{engMsg(x,Date.now(),0);}catch(e){}}}
-function lhApply(set,rx,ems){if(!set||typeof set!=='object')return;const live=!!ems;for(const k in set){const v=set[k];if(!v||typeof v!=='object')continue;try{if(k==='think'){S.engTh=v;S.thT=Date.now();continue;}if(k==='bot'||k==='strat'){engMsg(v,rx,live);continue;}const m=/^s:(\d+)-(\w+)$/.exec(k);if(!m)continue;const x=Object.assign({},v,{w:+m[1],k:m[2]});if(ems&&!x.ems)x.ems=ems;engMsg(x,rx,live);}catch(e){}}}
+function lhApply(set,rx,ems){if(!set||typeof set!=='object')return;const live=!!ems;for(const k in set){const v=set[k];if(!v||typeof v!=='object')continue;try{if(k==='pmcl')continue;if(k==='think'){S.engTh=v;S.thT=Date.now();continue;}if(k==='bot'||k==='strat'){engMsg(v,rx,live);continue;}const m=/^s:(\d+)-(\w+)$/.exec(k);if(!m)continue;const x=Object.assign({},v,{w:+m[1],k:m[2]});if(ems&&!x.ems)x.ems=ems;engMsg(x,rx,live);}catch(e){}}}
 function lhLater(){const base=[1000,2000,5000,10000,30000,60000][Math.min(lhN,5)];lhN++;lhWait=1;clearTimeout(lhTm);lhTm=setTimeout(lhConnect,base*(0.7+Math.random()*0.9));}
 function lhDrop(){const w=lhWs;lhWs=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close();}catch(e){}}if(lhUp&&Date.now()-lhUp>30000)lhN=0;lhUp=0;lhLater();}
 function lhConnect(){clearTimeout(lhTm);if(!LH_URL)return;const tk=window.__gbLT;if(!tk){lhTm=setTimeout(lhConnect,1000);return;}
  if(document.hidden&&lhN>2&&tk===lhTok){lhWait=1;lhTm=setTimeout(lhConnect,60000);return;} /* hidden: no retry until a new token (the page asks for one when it is shown again) */
  lhWait=0;lhTok=tk;lhAt=Date.now();let ws;try{ws=new WebSocket(LH_URL+'?t='+encodeURIComponent(tk));}catch(e){return lhLater();}lhWs=ws;
- ws.onopen=function(){lhT=lhUp=Date.now();};
- ws.onmessage=function(e){const rx=Date.now();lhT=rx;let j;try{j=JSON.parse(e.data);}catch(x){return;}if(!j||typeof j!=='object')return;if(j.t==='full')lhApply(j.s,rx,0);else if(j.t==='d')lhApply(j.d,rx,j.ems||rx);};
+ ws.onopen=function(){lhT=lhUp=Date.now();pmClTick();};
+ ws.onmessage=function(e){const rx=Date.now();let j;try{j=JSON.parse(e.data);}catch(x){lhT=rx;return;}if(!j||typeof j!=='object'){lhT=rx;return;}
+  const set=j.t==='full'?j.s:j.t==='d'?j.d:null;if(set&&typeof set==='object'&&set.pmcl){try{pmHubPut(set.pmcl,typeof j.ms==='number'?j.ms:0);}catch(x){}if(j.t==='d'&&Object.keys(set).length===1)return;/* t776: only a price: says nothing about calls */}lhT=rx;
+  if(j.t==='full')lhApply(j.s,rx,0);else if(j.t==='d')lhApply(j.d,rx,j.ems||rx);};
  ws.onclose=function(ev){if(ev.code===4003){lhWs=null;lhUp=0;try{window.__gbPing&&window.__gbPing();}catch(e){}if(++lhKick<=3){lhN=5;lhLater();}return;} /* kicked: the login answers now whether this device is banned */ lhDrop();};
  ws.onerror=function(){try{ws.close();}catch(x){}};}
 setInterval(function(){try{if(lhWs&&lhWs.readyState===1)lhWs.send('ping');}catch(e){}},30000);
