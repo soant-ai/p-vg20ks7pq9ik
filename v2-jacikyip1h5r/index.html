@@ -8272,7 +8272,7 @@ var FlipCore=(function(){
  function addAll(a,over){(a||[]).forEach(function(r){if(ok(r)&&(over||!BY.has(r[0])))BY.set(r[0],r);});}
  function pull(u,over){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===FlipCore.v){addAll(j.rows,over);render(true);}}).catch(function(){});}
  function load(){if(boot)return;boot=1;try{var j=JSON.parse(g(LSK)||'null');if(j&&j.v===FlipCore.v)addAll(j.rows);}catch(e){}
-  pull('v2-jacikyip1h5r/assets/flip-hist.json?v=772',true);try{pull(PV+'flips.json',true);}catch(e){}}
+  pull('v2-jacikyip1h5r/assets/flip-hist.json?v=772',true);try{pull('r-7ea9e45d6688c6aa/preview/flips.json',true)/* t781: PV is not visible here, so the engine's log was never read */;}catch(e){}}
  function sync(){var S=W.__gbS,R=S&&S.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
   by.forEach(function(x,w){if(BY.has(w))return;var r=null;try{r=FlipCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}});
   if(nw){var a=Array.from(BY.values()).sort(function(p,q){return p[0]-q[0];}).slice(-1500);try{localStorage.setItem(LSK,JSON.stringify({v:FlipCore.v,rows:a}));}catch(e){}}}
@@ -8383,7 +8383,8 @@ var CbCore=(function(){
  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
  function addAll(a,over){(a||[]).forEach(function(r){if(Array.isArray(r)&&r.length===6&&r[0]>0&&(over||!BY.has(r[0])))BY.set(r[0],r);});}
  function load(){if(boot)return;boot=1;try{var j=JSON.parse(g(LSK)||'null');if(j&&j.v===CbCore.v)addAll(j.rows);}catch(e){}
-  fetch('v2-jacikyip1h5r/assets/comeback-hist.json?v=780',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});}
+  fetch('v2-jacikyip1h5r/assets/comeback-hist.json?v=780',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});
+  /* t781: the engine's permanent log, once it exists */try{fetch('r-7ea9e45d6688c6aa/preview/comeback.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});}catch(e){}}
  function sync(){var S=W.__gbS,R=S&&S.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
   by.forEach(function(x,w){if(BY.has(w))return;var r=null;try{r=CbCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}});
   if(nw){var a=Array.from(BY.values()).sort(function(p,q){return p[0]-q[0];}).slice(-800);try{localStorage.setItem(LSK,JSON.stringify({v:CbCore.v,rows:a}));}catch(e){}}}
