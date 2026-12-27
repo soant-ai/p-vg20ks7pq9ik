@@ -6318,6 +6318,7 @@ var RND={prices:rPrices,last10:rLast10,hits:rHits,flow:rFlow,trades:rTrades};
 function rLiveStk(){var c=$('v2Rec');if(!c||!c.offsetParent)return;var bd=c.querySelector('.v2RecSK');if(!bd){bd=D.createElement('div');bd.className='v2LcB v2RecSK';c.appendChild(bd);c.classList.add('v2SKon');var hb=c.querySelector('.v2LcH>b');if(hb){hb.textContent='Streak Watch';skSeg(hb.parentNode,hb.nextSibling);}}
  var ss=W.__gbSess?W.__gbSess():null,t0=ss?ss.start:Date.now()/1000-6*3600;/* t713 (Claude, Dec 16, performance): streaks only change when a window's result or call data arrives. Recompute on new data, every 3s in the first 90s after a close, else every 15s (was twice a second). Display only. */{var GS=W.__gbS||{},nS=Date.now()/1000,sinceC=nS-Math.floor(nS/300)*300,sg=[t0,GS.pmRev||0,(GS.pvRec&&GS.pvRec.updatedMs)||0,(GS.log&&GS.log.length)||0,(GS.pend&&GS.pend.length)||0,Math.floor(nS/300),sinceC<90?Math.floor(nS/3):Math.floor(nS/15),skk()].join('|');if(bd.__sg===sg&&bd.childElementCount)return;bd.__sg=sg;}var R30=[],RAll=[],SKK=skk();allWin6().forEach(function(x){var r=st6(x,SKK);if(!r)return;RAll.push(r);if(+x.w>=t0)R30.push(r);});
  var sc=stk6(R30.map(function(r){return window.__gbHit(r,75);}).filter(function(v){return v!=null;})),s85=stk6(R30.map(function(r){return window.__gbHit(r,85);}).filter(function(v){return v!=null;})),fw=stk6(R30.map(function(r){return !!r.full;}));
+ W.__gbStk={n:R30.length,g:[['75\u00a2',sc,R30.map(function(r){return window.__gbHit(r,75);})],['85\u00a2',s85,R30.map(function(r){return window.__gbHit(r,85);})],['99\u00a2',fw,R30.map(function(r){return !!r.full;})]].map(function(q){var v=q[2].filter(function(x){return x!=null;});return{n:q[0],cur:q[1].cur,bw:q[1].bw,bl:q[1].bl,hit:v.length?v.filter(Boolean).length/v.length:null,last:v.slice(-10)};})};
  var cur=function(k){var q=k.cur;return q?'<i class="'+(q.w?'w':'l')+'">'+(q.w?'W ':'L ')+q.n+'</i>':'<i>\u2014</i>';},f1=function(v){return v?v.toFixed(1):'\u2014';};
  var RW=[['Hit rate<small>this session</small>'].concat(skHits(R30)),['Hit rate<small>all '+RAll.length+' saved calls</small>'].concat(skHits(RAll)),['Current',cur(sc),cur(s85),cur(fw)],['Avg win',f1(sc.aw),f1(s85.aw),f1(fw.aw)],['Avg loss',f1(sc.al),f1(s85.al),f1(fw.al)],['Longest win','<b class="up">'+sc.bw+'</b>','<b class="up">'+s85.bw+'</b>','<b class="up">'+fw.bw+'</b>'],['Longest loss','<b class="dn">'+sc.bl+'</b>','<b class="dn">'+s85.bl+'</b>','<b class="dn">'+fw.bl+'</b>']];
  var h='<div class="v2RL7 c4 h"><span>'+R30.length+' call'+(R30.length===1?'':'s')+'</span><span>Scalp 75\u00a2</span><span>85\u00a2 rule</span><span>99\u00a2 rule</span></div>'+RW.map(function(r){return '<div class="v2RL7 c4"><span>'+r[0]+'</span><span>'+r[1]+'</span><span>'+r[2]+'</span><span>'+r[3]+'</span></div>';}).join('');
@@ -8442,7 +8443,7 @@ html body.v2 #gbNow.warn{border-left-color:#eab308}html body.v2 #gbNow.warn .h{c
 @keyframes gbNowF{0%,40%,80%{background:#14532d}20%,60%,100%{background:#0f0f11}}html body.v2 #gbNow.fl{animation:gbNowF 2.4s linear 1}
 @media (prefers-reduced-motion:reduce){html body.v2 #gbNow.fl{animation:none;background:#14532d}}
 html body.v2 #v2FlipM,html body.v2 #v2CbM{display:none}
-html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR .v2Cell:not(#v2Cell_call){display:none!important}
+html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR .v2Cell:not(#v2Cell_call):not(#v2Cell_record){display:none!important}
 html body.v2.gbTrade[data-v2tab="Live"] footer{display:none!important}
 @media (max-width:700.98px){html body.v2 #gbNow .f{flex-direction:column;gap:8px}html body.v2 #gbNow .fg,html body.v2 #gbNow .fa{gap:8px}html body.v2 #gbNow button{height:44px;padding:0 4px;flex:1 1 0;min-width:0;font-size:13px}html body.v2 #gbNow .x{grid-template-columns:minmax(0,1fr)}}
 html body.v2 #gbRecS{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 2px}html body.v2 #gbRecS button{flex:0 0 auto}
@@ -8460,6 +8461,14 @@ html body.v2 #gbNow .m.lo .br i{background:var(--v2u,#3b82f6)}html body.v2 #gbNo
 @media (max-width:700.98px){html body.v2 #gbRecS{display:grid;grid-template-columns:repeat(5,auto)}html body.v2 #gbRecS button{height:40px;padding:0 4px;touch-action:manipulation}}
 html body.v2 #v2RTG td.mu,html body.v2 #v2RTG .mu{color:#8b8b94;font-weight:500}html body.v2 #v2RTG .ftH{font:600 11.5px/1 Inter,sans-serif;color:#a1a1aa;margin:14px 0 6px}
 html body.v2 #v2RTG .ftL{max-height:260px;overflow:auto;border:1px solid #1a1a1e;-webkit-overflow-scrolling:touch}html body.v2 #v2RTG .ftL table{min-width:560px}html body.v2 #v2RTG .ftL th{position:sticky;top:0;background:#0f0f11}html body.v2 #v2RTG .ftL th,html body.v2 #v2RTG .ftL td{padding:6px 8px!important;text-align:left;font-size:11.5px!important}
+html body.v2 #gbStk{display:none}html body.v2.gbTrade[data-v2tab="Live"] #v2Cell_record{order:-1!important;grid-row:auto!important;grid-column:1/-1!important}html body.v2.gbTrade[data-v2tab="Live"] #v2Cell_call{grid-column:1/-1!important;grid-row:auto!important}
+html body.v2.gbTrade #v2Rec>.v2LcB,html body.v2.gbTrade #v2Rec>.v2SkCd{display:none!important}html body.v2.gbTrade #v2Rec>.v2LcH{margin:0 0 8px!important}html body.v2.gbTrade #gbStk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body.v2.gbTrade #v2LiveR #v2Rec{height:auto!important;min-height:0!important}
+html body.v2 #gbStk>div{background:#111114;border:1px solid #1f1f24;padding:8px 9px;min-width:0}html body.v2 #gbStk span{display:flex;justify-content:space-between;font:600 11.5px/1 Inter,sans-serif;color:#a1a1aa}html body.v2 #gbStk span b{color:#d4d4d8;font-weight:600}html body.v2 #gbStk em{font-style:normal}
+html body.v2 #gbStk strong{display:block;font:800 20px/1 Inter,sans-serif;margin:8px 0;color:#a1a1aa}html body.v2 #gbStk strong.w{color:var(--v2uT,#60a5fa)}html body.v2 #gbStk strong.l{color:#f87171}
+html body.v2 #gbStk i{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;height:8px}html body.v2 #gbStk u{background:#3b1f22;border:1px solid #7f3b3b;box-sizing:border-box}html body.v2 #gbStk u.w{background:var(--v2u,#3b82f6);border-color:var(--v2u,#3b82f6)}
+html body.v2 #gbStk small{display:block;margin-top:7px;font:500 10.5px/1 Inter,sans-serif;color:#8b8b94}html body.v2 #gbStk p{grid-column:1/-1;margin:0;font:500 12px/1.4 Inter,sans-serif;color:#8b8b94}
+html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR #v2Cell_record,html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR #v2Rec{display:block!important}
+@media (max-width:700.98px){html body.v2.gbTrade[data-v2tab="Live"] .wrap>header>*:not(#v2Stk){display:none!important}html body.v2.gbTrade[data-v2tab="Live"] .wrap>header{top:0!important}html body.v2.gbTrade #gbNow .g:not(:empty){margin-bottom:7px}html body.v2.gbTrade #v2Rec .v2LcH{min-height:0}}
 </style>
 <script>
 /* Lab tags core v1 (Claude, Dec 27). The same rules on the page and in build-cut-hist.mjs.
@@ -8506,7 +8515,7 @@ var LabCore=(function(){
    if(C.run===undefined||C.run===null){try{C.run=W.__gbRunRel?W.__gbRunRel(F.window,F.call):null;}catch(e){C.run=null;}}run=C.run;
    if(lx&&lx.f10!=null&&lx.f60!=null&&a>0&&a<=0.80){var fl=lx.f10*d>0&&lx.f60*d>0;
     if(run===-1&&fl)o.push(['str','Stronger call','Room to grow, and order flow agrees. In the test these 0:30 calls hit 85 cents 84% of the time against 79% for all. That is a better hit rate, not proven profit.']);
-    else if(run===1&&!fl&&v.G!==75&&!v.at&&v.hit==null&&!(W.__gbCb.mem().hit||{})[75])o.push(['t75','Take 75\u00a2, 85\u00a2 is less likely','Already ran, and order flow does not agree. In the test these 0:30 calls still hit 75 cents 86% of the time, but 85 cents only 75%. This has faded since Dec 21, so it is on trial.']);}}
+    else if(run===1&&!fl&&C.at==null&&v.G!==75&&!v.at&&v.hit==null&&!(W.__gbCb.mem().hit||{})[75])o.push(['t75','Take 75\u00a2, 85\u00a2 is less likely','Already ran, and order flow does not agree. In the test these 0:30 calls still hit 75 cents 86% of the time, but 85 cents only 75%. This has faded since Dec 21, so it is on trial.']);}}
   return o;}
  function view(){var o=null;try{o=W.__gbCb&&W.__gbCb.calc();}catch(e){}if(!o)return null;var F=o.F,G=goal(),M=W.__gbCb.mem(),cn=F.callTime==='15'?'0:15':'0:30',b=o.b,v={F:F,G:G,b:b,cls:'',h:'',d:'\u00a0',side:F.call,cn:cn};
   if(!F.call){v.h=F.t<31?'Waiting for the '+(W.__gbSKK==='15'||F.t<15?'0:15':'0:30')+' call':W.performance.now()<20000?'Loading the call\u2026':'No call this window';return v;}
@@ -8520,7 +8529,11 @@ var LabCore=(function(){
   else if(lv===1){v.cls='warn';v.h='Call is under pressure';}
   else{v.cls='good';v.h='Call is holding';}
   return v;}
- function tick(){if(!mount()||D.hidden)return;var v=view();if(!v)return;var k=v.F.window+'|'+v.F.callTime+'|'+v.F.call+'|'+v.G;
+ /* Trade mode: short Streak Watch. Same numbers and same 0:15 / 0:30 buttons as the full one */
+ function streak(){if(!B.classList.contains('gbTrade'))return;var c=D.getElementById('v2Rec'),q=W.__gbStk;if(!c)return;var m=D.getElementById('gbStk');if(!m||m.parentNode!==c){if(m)m.remove();m=D.createElement('div');m.id='gbStk';c.appendChild(m);}
+  var h=!q?'<p>Loading streaks\u2026</p>':!q.n?'<p>No finished calls in this session yet</p>':q.g.map(function(x){var r=x.cur;return '<div title="Oldest to newest, left to right"><span><b>'+x.n+'</b><em>'+(x.hit==null?'\u2014':Math.round(100*x.hit)+'%')+'</em></span><strong class="'+(r?r.w?'w':'l':'')+'">'+(r?(r.w?'W ':'L ')+r.n:'\u2014')+'</strong><i>'+x.last.map(function(v){return '<u class="'+(v?'w':'l')+'"></u>';}).join('')+'</i><small>Worst L '+x.bl+'</small></div>';}).join('');
+  if(m._h!==h){m._h=h;m.innerHTML=h;}}
+ function tick(){if(!mount()||D.hidden)return;streak();var v=view();if(!v)return;var k=v.F.window+'|'+v.F.callTime+'|'+v.F.call+'|'+v.G;
   /* alert once per window, and only when the goal is reached while you are watching: not when the page opens on a goal already hit */
   if(A.k!==k){A.k=k;A.done=v.at||v.hit!=null;}else if(v.at&&!A.done){A.done=true;E.classList.remove('fl');void E.offsetWidth;E.classList.add('fl');beep();setTimeout(function(){E.classList.remove('fl');},2500);}
   if(!E.offsetParent)return;mirror();var tg=tags(v),key=[v.cls,v.side,v.cn,v.h,v.d,v.b,v.G,tg.map(function(q){return q[1];}).join()].join('|');if(key===last)return;last=key;
