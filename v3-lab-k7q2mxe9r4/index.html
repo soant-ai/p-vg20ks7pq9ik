@@ -8357,14 +8357,14 @@ var CbCore=(function(){
  /* dips of the call made at K seconds, 5s samples: [kind, second, chance the call wins %, bid, bid 5s later, best bid before, best bid after (cents)].
     kind 1-3 = first time the bid is at or under 50 / 35 / 20 cents after being 10+ cents higher; 75 / 85 = first pullback of 10+ cents after hitting that goal */
  function dips(x,P,K){var s=x.st&&x.st[K];if(!s||s[2]||(s[0]!=='UP'&&s[0]!=='DOWN'))return null;var up=s[0]==='UP',B=x.pp[up?'ub':'db']||[],pk=0,done={},out=[];
-  for(var i=K/5;i<LAST/5;i++){var b=px(B[i]),o=P[i];if(b==null||!o)continue;var v=Math.round(b*100),add=function(k){if(done[k])return;done[k]=1;var a=0;for(var j=i+1;j<59;j++){var q=px(B[j]);if(q!=null&&q>a)a=q;}out.push([k,o.t,Math.round((up?o.p:1-o.p)*100),v,c(px(B[i+1])),pk,c(a)]);};
+  for(var i=K/5;i<LAST/5;i++){var b=px(B[i]),o=P[i];if(b==null||!o)continue;var v=Math.round(b*100),add=function(k){if(done[k])return;done[k]=1;var a=0;for(var j=i+1;j<59;j++){var q=px(B[j]);if(q!=null&&q>a)a=q;}out.push([k,o.t,Math.round((up?o.p:1-o.p)*100),v,c(LabCore.fair(px(B[i+1]),px((x.pp[up?'da':'ua']||[])[i+1]),px((x.pp[up?'ua':'da']||[])[i+1]))),pk,c(a)]);};
    for(var n=2;n>=0;n--)if(v<=LV[n]&&pk>=LV[n]+10){add(n+1);while(n>0)done[n--]=1;}/* a straight drop past several levels is logged once, at the deepest */GL.forEach(function(G){if(pk>=G&&v<=G-10)add(G);});if(v>pk)pk=v;}
   return out;}
  /* one stored row per finished window: [window, result up, 0:15 call up, 0:30 call up, 0:15 dips, 0:30 dips] */
  function row(x,by){if(!x||x.up==null||!x.sp||x.sp.length!==61||!x.pp||!x.pp.ub||!x.pp.db||!(x.ptb>0))return null;var n=0;for(var i=0;i<60;i++)if(px(x.pp.ub[i])!=null||px(x.pp.db[i])!=null)n++;if(n<30)return null;
   var sg=FlipCore.sigma(+x.w,by);if(!(sg>0))return null;var P=FlipCore.path(x,sg),a=dips(x,P,15),b=dips(x,P,30);if(!a&&!b)return null;
   return[+x.w,+x.up?1:0,a?(x.st['15'][0]==='UP'?1:0):null,b?(x.st['30'][0]==='UP'?1:0):null,a,b];}
- return{ch:ch,row:row,v:1};})();
+ return{ch:ch,row:row,v:2};})();
 /* Comeback box (Live). Same call as the Flip risk box, goal = the 75 / 85 / 99 cent goal picked on the page. Uses prices the page already has: no extra requests. */
 (function(){var W=window,D=document,M={k:'',pk:0,hit:{}},TG=['Very unlikely','Unlikely','Toss-up','Likely'],CL=['hi','pf','md','lo'];
  function goal(){var v=null;try{v=localStorage.getItem('gb2.hitGoal');}catch(e){}return v==='75'||v==='99'?+v:85;}W.__gbCbGoal=goal;
@@ -8390,17 +8390,17 @@ var CbCore=(function(){
   m.querySelector('.tg').textContent=tg;m.querySelector('.pc').textContent=pc;m.querySelector('.br i').style.width=Math.max(0,Math.min(100,w))+'%';m.querySelector('.r2').textContent=r2;m.querySelector('.r3').textContent=r3;}
  W.__gbCb={calc:calc,mem:function(){return M;}};setInterval(tick,500);setTimeout(tick,1600);})();
 /* Comeback tracker (Records). Every dip of the 0:15 / 0:30 call in each finished window, from the engine's 5s price log, and what happened next. */
-(function(){var W=window,D=document,LSK='gb2.cbLog',BY=new Map(),seen='',boot=0,MINN=30,NL='</td><td',last='';
+(function(){var W=window,D=document,LSK='gb2.cbLog2',BY=new Map(),seen='',boot=0,MINN=30,NL='</td><td',last='';
  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
  function addAll(a,over){(a||[]).forEach(function(r){if(Array.isArray(r)&&r.length===6&&r[0]>0&&(over||!BY.has(r[0])))BY.set(r[0],r);});}
  function load(){if(boot)return;boot=1;try{var j=JSON.parse(g(LSK)||'null');if(j&&j.v===CbCore.v)addAll(j.rows);}catch(e){}
-  fetch('v2-jacikyip1h5r/assets/comeback-hist.json?v=780',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});
+  fetch('v3-lab-k7q2mxe9r4/cb-hist.json?v=2',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});
   /* t781: the engine's permanent log, once it exists */try{fetch('r-7ea9e45d6688c6aa/preview/comeback.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===CbCore.v){addAll(j.rows,true);render(true);}}).catch(function(){});}catch(e){}}
  function sync(){var S=W.__gbS,R=S&&S.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
   by.forEach(function(x,w){if(BY.has(w))return;var r=null;try{r=CbCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}});
   if(nw){var a=Array.from(BY.values()).sort(function(p,q){return p[0]-q[0];}).slice(-800);try{localStorage.setItem(LSK,JSON.stringify({v:CbCore.v,rows:a}));}catch(e){}}}
  function pct(a,n){return n?Math.round(a/n*100)+'%':'\u2014';}
- /* wait = sold at the goal if the bid got there, else settled at $1 or 0. sell = the bid 5s after the dip, minus the taker fee */
+ /* wait = sold at the goal if the bid got there, else settled at $1 or 0. sell = a price you could really get 5s after the dip, minus the taker fee */
  function stat(L){var o={n:L.length,said:0,back:0,win:0,m:0,d:0,q:0};L.forEach(function(x){o.said+=x.c;o.back+=x.back;o.win+=x.win;var b=x.s[4]/100;if(b>0){var e=(x.back&&x.G<99?x.G/100:x.win)-(b-0.05*b*(1-b));o.m++;o.d+=e;o.q+=e*e;}});return o;}
  function net(o){if(o.m<MINN)return ' class="mu">\u2014</td>';var v=o.d/o.m,se=Math.sqrt(Math.max(0,o.q/o.m-v*v)/o.m);return ' class="'+(Math.abs(v)<2*se?'mu':v>0?'w':'l')+'">'+(v>=0?'+':'\u2212')+Math.abs(v*100).toFixed(1)+'\u00a2</td>';}
  function render(force){var el=D.getElementById('v2RCBB');if(!el||!el.offsetParent)return;load();sync();var K=W.__gbSKK==='15'?'15':'30',ci=K==='15'?2:3,si=K==='15'?4:5,G=W.__gbCbGoal(),rg=g('gb2.cbRange');rg=rg==='sess'||rg==='3d'?rg:'all';
@@ -8471,13 +8471,15 @@ html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR #v2Cell_record,html body.v2.gbT
 @media (max-width:700.98px){html body.v2.gbTrade[data-v2tab="Live"] .wrap>header>*:not(#v2Stk){display:none!important}html body.v2.gbTrade[data-v2tab="Live"] .wrap>header{top:0!important}html body.v2.gbTrade #gbNow .g:not(:empty){margin-bottom:7px}html body.v2.gbTrade #v2Rec .v2LcH{min-height:0}}
 </style>
 <script>
-/* Lab tags core v1 (Claude, Dec 27). The same rules on the page and in build-cut-hist.mjs.
+/* Lab tags core v2 (Claude, Dec 27). The same rules on the page and in build-cut-hist.mjs.
    One stored row per finished window: [window, result up, 0:15 trade, 0:30 trade]; a trade is null or
-   [call up, ask cents 10s after the call, second the cut-loss line was hit (0 = never), bid 5s later, best bid before the cut, best bid in the whole window after the call] */
+   [call up, ask cents 10s after the call, second the cut-loss line was hit (0 = never), fair sell price 5s later, best bid before the cut, best bid in the whole window after the call] */
 var LabCore=(function(){
  function px(v){return v!=null&&v>0&&v<1?+v:null;}
+ /* the 5s log keeps the HIGHEST bid of each step, fine for "did it reach the goal" but too high for a sale. A sale is priced at 1 minus the other side's last ask, never above the bid or the ask */
+ function fair(b,o,a){var m=[b,o==null?null:1-o,a==null?null:a-0.001].filter(function(v){return v!=null&&v>0;});return m.length?Math.min.apply(null,m):null;}
  function trade(x,P,K){var c=x.st&&x.st[K];if(!c||c[2]||(c[0]!=='UP'&&c[0]!=='DOWN'))return null;var up=c[0]==='UP',B=x.pp[up?'ub':'db']||[],a=px((x.pp[up?'ua':'da']||[])[K/5+1]),s={},cut=0,cb=0,bf=0,al=0;if(a==null)return null;
-  for(var i=K/5;i<59;i++){var o=P[i],b=px(B[i]),n=px(B[i+1]);if(i>K/5+1&&b!=null){if(b>al)al=b;if(!cut&&b>bf)bf=b;}
+  for(var i=K/5;i<59;i++){var o=P[i],b=px(B[i]),n=fair(px(B[i+1]),px((x.pp[up?'da':'ua']||[])[i+1]),px((x.pp[up?'ua':'da']||[])[i+1]));if(i>K/5+1&&b!=null){if(b>al)al=b;if(!cut&&b>bf)bf=b;}
    if(o&&o.t<=285){FlipCore.step(s,o.t,up?1-o.p:o.p);if(!cut&&s.l>=2&&n!=null){cut=o.t;cb=n;}}}
   var r=function(v){return Math.round(v*100);};return[up?1:0,r(a),cut,r(cb),r(bf),r(al)];}
  function row(x,by){if(!x||x.up==null||!x.sp||x.sp.length!==61||!x.pp||!x.pp.ub||!x.pp.db||!x.pp.ua||!x.pp.da||!(x.ptb>0))return null;var n=0;for(var i=0;i<60;i++)if(px(x.pp.ub[i])!=null||px(x.pp.db[i])!=null)n++;if(n<30)return null;
@@ -8486,7 +8488,7 @@ var LabCore=(function(){
  /* result of one trade in cents per share with goal G (99 = hold to the end), without and with the cut-loss exit; null = bought too close to the goal */
  function pay(r,t,G){var a=t[1]/100;if(t[1]>G-2)return null;var win=r[1]===t[0]?1:0,c=a+0.01+fee(a),g=G<99,hit=g?t[5]>=G:win===1,end=hit?(g?G/100:1):win,was=g&&t[4]>=G,cut=t[2]>0&&!was,b=t[3]/100;
   return{hit:hit,plain:100*(end-c),cut:cut,hit2:cut?false:hit,safe:100*((cut?b-fee(b):end)-c)};}
- return{row:row,pay:pay,v:1};})();
+ return{row:row,pay:pay,fair:fair,v:2};})();
 /* Now card (Live). One line from what the page already works out: the followed call, its bid, Flip risk and Comeback. Display only, no requests. */
 (function(){var W=window,D=document,B=D.body,E=null,A={k:'',hit:{},ac:null},last='';
  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function s(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -8510,11 +8512,12 @@ var LabCore=(function(){
  /* Tags. Cut-loss line = Flip risk 50%+ held 5s before the goal was hit, latched for the window. Stronger call / Take 75 = 0:30 calls bought at 80c or less only */
  var C={k:''};function tags(v){var F=v.F,o=[],k=F.window+'|'+F.callTime+'|'+F.call;if(C.k!==k)C={k:k,at:null,late:F.t>+F.callTime+15};if(!F.call||F.t>299)return o;
   if(C.at==null&&F.level>=2&&F.t<=285&&v.hit==null&&!v.at&&v.b!=null){C.at=F.t;C.b=v.b;C.nt=C.late&&W.performance.now()<25000;}
-  if(C.at!=null)o.push(['cut',C.nt?'Cut-loss line is crossed':'Cut-loss line hit at '+ms(C.at)+' \u00b7 bid was '+Math.round(C.b*100)+'\u00a2','Flip risk reached 50% and held 5 seconds before your goal was hit. In the test, getting out here cut the average loss from about 70 to 27 cents and left profit about the same, but about half of these calls would still have hit the goal later. See Tag records.']);
+  if(C.at!=null)o.push(['cut',C.nt?'Cut-loss line is crossed':'Cut-loss line hit at '+ms(C.at)+' \u00b7 bid was '+Math.round(C.b*100)+'\u00a2','Flip risk reached 50% and held 5 seconds before your goal was hit. In the test, getting out here cut the average loss from about 63 to 24 cents, but it also cost about 1 cent a share overall, because about half of these calls would still have hit the goal later. It limits bad losses, it does not add profit. '+(run===-1&&fl?'On Stronger calls like this one, cutting cost more: about 5 cents a share. ':'')+'See Tag records.']);
   if(F.callTime==='30'){var S=W.__gbS,y=S&&S.win&&S.win.stamps&&S.win.stamps['30'],lx=y&&y.lx,d=F.call==='UP'?1:-1,a=lx&&+(d>0?lx.aU:lx.aD),run=null;
    if(C.run===undefined||C.run===null){try{C.run=W.__gbRunRel?W.__gbRunRel(F.window,F.call):null;}catch(e){C.run=null;}}run=C.run;
    if(lx&&lx.f10!=null&&lx.f60!=null&&a>0&&a<=0.80){var fl=lx.f10*d>0&&lx.f60*d>0;
-    if(run===-1&&fl)o.push(['str','Stronger call','Room to grow, and order flow agrees. In the test these 0:30 calls hit 85 cents 84% of the time against 79% for all. That is a better hit rate, not proven profit.']);
+    if(run===-1&&fl)o.push(['str','Stronger call','Room to grow, and order flow agrees. In the test, 0:30 calls like this bought at 61 to 80 cents hit 85 cents 84% of the time against 79% for all. That is a better hit rate, not proven profit.']);
+    else if(run===1&&!fl&&C.at==null&&a<0.60)o.push(['t75','Weaker call','Already ran, order flow does not agree, and it was bought under 60 cents. In the test these 0:30 calls hit 75 cents 64% of the time against 69% for all calls bought under 60, and lost about 8 cents a share.']);
     else if(run===1&&!fl&&C.at==null&&v.G!==75&&!v.at&&v.hit==null&&!(W.__gbCb.mem().hit||{})[75])o.push(['t75','Take 75\u00a2, 85\u00a2 is less likely','Already ran, and order flow does not agree. In the test these 0:30 calls still hit 75 cents 86% of the time, but 85 cents only 75%. This has faded since Dec 21, so it is on trial.']);}}
   return o;}
  function view(){var o=null;try{o=W.__gbCb&&W.__gbCb.calc();}catch(e){}if(!o)return null;var F=o.F,G=goal(),M=W.__gbCb.mem(),cn=F.callTime==='15'?'0:15':'0:30',b=o.b,v={F:F,G:G,b:b,cls:'',h:'',d:'\u00a0',side:F.call,cn:cn};
@@ -8549,7 +8552,7 @@ var LabCore=(function(){
   var v=g('gb2.recSec');sec(SC.some(function(q){return q[0]===v;})?v:'today');}
  setInterval(recM,1000);setTimeout(recM,1500);})();
 /* Tag records (Records > Trackers): how each Now card tag has done, on your sell goals, at real Polymarket prices */
-(function(){var W=window,D=document,BY=new Map(),ST=[],TO=0,EX={},boot=0,seen='',last='',LK='gb2.cutLog',HIST='v3-lab-k7q2mxe9r4/cut-hist.json?v=1',GS=[75,85,95];
+(function(){var W=window,D=document,BY=new Map(),ST=[],TO=0,EX={},boot=0,seen='',last='',LK='gb2.cutLog',HIST='v3-lab-k7q2mxe9r4/cut-hist.json?v=2',GS=[75,85,95];
  function add(a){(a||[]).forEach(function(r){if(Array.isArray(r)&&r.length===4&&r[0]>0)BY.set(r[0],r);});}
  function load(){if(boot)return;boot=1;try{var j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.v===LabCore.v)add(j.rows);}catch(e){}
   fetch(HIST).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===LabCore.v){add(j.rows);render(true);}}).catch(function(){});
@@ -8564,11 +8567,11 @@ var LabCore=(function(){
   if(!R.length)h+='<div class="v2Emp">loading\u2026</div>';else{
    h+='<table class="v2MT"><thead><tr><th>Sell goal</th><th>n</th><th>Goal hit</th><th>Average loss</th><th>Lost 40\u00a2+</th><th>Net</th></tr></thead><tbody>'+GS.map(function(G){var L=R.map(function(r){return LabCore.pay(r,r[K],G);}).filter(Boolean),n=L.length,cnt=function(f){return L.filter(f).length;},ls=function(q){return Math.abs(avg(L.map(function(x){return x[q];}).filter(function(v){return v<0;}))).toFixed(0)+'\u00a2';};
      return '<tr><td>'+G+'\u00a2 \u00b7 no cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit;}),n)+'</td><td>'+ls('plain')+'</td><td>'+pc(cnt(function(x){return x.plain<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.plain;})))+'</td></tr><tr><td>'+G+'\u00a2 \u00b7 cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit2;}),n)+'</td><td>'+ls('safe')+'</td><td>'+pc(cnt(function(x){return x.safe<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.safe;})))+'</td></tr>';}).join('')+'</tbody></table>';}
-  var A=ST.concat(Object.keys(EX).map(function(k){return EX[k];})),Q={all:[],str:[],t75:[]};A.forEach(function(r){var c=r.c[1];if(!c||c.en>0.80||c.en<0.61||r.run==null)return;var run=r.run*c.d;Q.all.push(c);if(run===-1&&c.f===1)Q.str.push(c);else if(run===1&&c.f!==1&&c.f!==9)Q.t75.push(c);});
+  var A=ST.concat(Object.keys(EX).map(function(k){return EX[k];})),Q={all:[],str:[],t75:[],wk:[]};A.forEach(function(r){var c=r.c[1];if(!c||c.en>0.80||c.en<0.50||r.run==null)return;var run=r.run*c.d;Q.all.push(c);if(run===-1&&c.f===1)Q.str.push(c);else if(run===1&&c.f!==1&&c.f!==9)(c.en<0.60?Q.wk:Q.t75).push(c);});
   var line=function(n,L){return '<tr><td>'+n+'</td><td>'+L.length+'</td>'+[1,2,3].map(function(g){var M=L.filter(function(c){return c.en<[0,0.735,0.835,0.935][g];});return '<td>'+pc(M.filter(function(c){return c.rc>=g;}).length,M.length)+'</td>';}).join('')+'</tr>';};
-  h+='<div class="ftH">Call tags \u00b7 0:30 calls bought at 61\u201380\u00a2</div>'+(Q.all.length?'<table class="v2MT"><thead><tr><th>Tag</th><th>n</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th></tr></thead><tbody>'+line('All calls',Q.all)+line('Stronger call',Q.str)+line('Take 75\u00a2',Q.t75)+'</tbody></table>':'<div class="v2Emp">loading\u2026</div>');
+  h+='<div class="ftH">Call tags \u00b7 0:30 calls bought at 50\u201380\u00a2</div>'+(Q.all.length?'<table class="v2MT"><thead><tr><th>Tag</th><th>n</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th></tr></thead><tbody>'+line('All calls',Q.all)+line('Stronger call',Q.str)+line('All at 60\u00a2 and up',Q.all.filter(function(c){return c.en>=0.60;}))+line('Take 75\u00a2',Q.t75)+line('All under 60\u00a2',Q.all.filter(function(c){return c.en<0.60;}))+line('Weaker call',Q.wk)+'</tbody></table>':'<div class="v2Emp">loading\u2026</div>');
   if(R.length)h+='<div class="ftH">Latest cuts \u00b7 85\u00a2 goal</div><div class="ftL"><table class="v2MT"><thead><tr><th>Window</th><th>Call</th><th>Paid</th><th>Cut at</th><th>Out at</th><th>Best bid later or before</th><th>Settled</th></tr></thead><tbody>'+R.filter(function(r){var p=LabCore.pay(r,r[K],85);return p&&p.cut;}).slice(0,100).map(function(r){var t=r[K];return '<tr><td class="mu">'+F.time(r[0])+'</td><td>'+(t[0]?'\u2191 UP':'\u2193 DOWN')+'</td><td>'+t[1]+'\u00a2</td><td>'+F.mss(t[2])+'</td><td>'+t[3]+'\u00a2</td><td>'+t[5]+'\u00a2'+(t[5]>=85?' \u00b7 hit goal':'')+'</td><td>'+(r[1]===t[0]?'Won':'Lost')+'</td></tr>';}).join('')+'</tbody></table></div>';
-  h+='<div class="v2RN6">Real Polymarket prices, 1\u00a2 slippage and fees included'+(R.length?' \u00b7 cut-loss windows since '+F.day(R[R.length-1][0]):'')+'. Cut = sold at the bid 5 seconds after Flip risk held 50%. Under about 200 calls, treat it as a hint.</div>';el.innerHTML=h;}
+  h+='<div class="v2RN6">Real Polymarket prices, 1\u00a2 slippage and fees included'+(R.length?' \u00b7 cut-loss windows since '+F.day(R[R.length-1][0]):'')+'. Cut = sold 5 seconds after Flip risk held 50%, at a price you could really get. Under about 200 calls, treat it as a hint.</div>';el.innerHTML=h;}
  D.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.v2SkSeg button'))setTimeout(function(){render(true);},0);});
  W.__gbTagLog={render:render};setInterval(function(){try{render();}catch(e){}},3000);})();
 </script>
