@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>/* lab: when the phone's storage for this site is full, small settings are kept for this tab instead of being lost (buttons went dead) */
+(function(){try{var P=Storage.prototype,S=P.setItem,G=P.getItem,R=P.removeItem,L=localStorage,X=sessionStorage,M={},pre='gbfb.';for(var i=0;i<X.length;i++){var k=X.key(i);if(k.indexOf(pre)===0)M[k.slice(5)]=G.call(X,k);}
+P.setItem=function(k,v){if(this!==L)return S.call(this,k,v);try{S.call(L,k,v);if(k in M){delete M[k];R.call(X,pre+k);}}catch(e){v=String(v);if(v.length>2000)throw e;M[k]=v;try{S.call(X,pre+k,v);}catch(z){}}};
+P.getItem=function(k){return this===L&&Object.prototype.hasOwnProperty.call(M,k)?M[k]:G.call(this,k);};
+P.removeItem=function(k){if(this===L&&k in M){delete M[k];R.call(X,pre+k);}return R.call(this,k);};}catch(e){}})();
+</script>
 <script>/* lab (Claude, Dec 27): skip writes that would not change anything */(function(){var d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');if(!d||!d.set)return;Object.defineProperty(Node.prototype,'textContent',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(this.nodeType===1){var c=this.firstChild;if(c&&c===this.lastChild&&c.nodeType===3&&c.data===(v==null?'':String(v))&&c.data!=='')return;}d.set.call(this,v);}});
 window.__gbSetH=function(e,h){if(e.__h===h&&e.firstChild&&e.firstChild===e.__hf)return;e.innerHTML=h;e.__h=h;e.__hf=e.firstChild;};})();</script>
 <script>
@@ -8428,39 +8434,82 @@ html body.v2 #gbNow .c.up{background:var(--v2uS,#172554);color:var(--v2uT,#60a5f
 html body.v2 #gbNow .h{font:700 16px/1.2 Inter,sans-serif;color:#f4f4f5;flex:1 1 auto;min-width:0}
 html body.v2 #gbNow .b{font:800 18px/1 Inter,sans-serif;color:#f4f4f5;white-space:nowrap}html body.v2 #gbNow .b small{font:500 10.5px/1 Inter,sans-serif;color:#8b8b94;margin-right:5px}
 html body.v2 #gbNow .d{font:500 12px/1.35 Inter,sans-serif;color:#a1a1aa;margin:6px 0 9px;min-height:17px}
-html body.v2 #gbNow .f{display:flex;gap:6px;flex-wrap:wrap}
+html body.v2 #gbNow .f{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}html body.v2 #gbNow .fg,html body.v2 #gbNow .fa{display:flex;gap:6px}
 html body.v2 #gbNow button{font:600 12px/1 Inter,sans-serif;color:#a1a1aa;background:#16161a;border:1px solid #2a2a30;border-radius:0;padding:0 10px;height:30px;cursor:pointer;white-space:nowrap}
-html body.v2 #gbNow button.on{color:#f4f4f5;background:#2a2a30}html body.v2 #gbNow .sp{flex:1 1 auto}
+html body.v2 #gbNow button.on{color:#f4f4f5;background:#2a2a30}
 html body.v2 #gbNow.good{border-left-color:var(--v2u,#3b82f6)}html body.v2 #gbNow.goal{border-left-color:#22c55e}html body.v2 #gbNow.goal .h{color:#4ade80}
 html body.v2 #gbNow.warn{border-left-color:#eab308}html body.v2 #gbNow.warn .h{color:#facc15}html body.v2 #gbNow.bad{border-left-color:#f87171}html body.v2 #gbNow.bad .h{color:#f87171}
 @keyframes gbNowF{0%,40%,80%{background:#14532d}20%,60%,100%{background:#0f0f11}}html body.v2 #gbNow.fl{animation:gbNowF 2.4s linear 1}
 @media (prefers-reduced-motion:reduce){html body.v2 #gbNow.fl{animation:none;background:#14532d}}
-html body.v2:not(.gbDet) #v2FlipM,html body.v2:not(.gbDet) #v2CbM{display:none}
+html body.v2 #v2FlipM,html body.v2 #v2CbM{display:none}
 html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR .v2Cell:not(#v2Cell_call){display:none!important}
 html body.v2.gbTrade[data-v2tab="Live"] footer{display:none!important}
-@media (max-width:700.98px){html body.v2 #gbNow button{height:36px;padding:0 6px;flex:1 1 auto}html body.v2 #gbNow .f{gap:5px;flex-wrap:nowrap}html body.v2 #gbNow .sp{display:none}}
+@media (max-width:700.98px){html body.v2 #gbNow .f{flex-direction:column;gap:8px}html body.v2 #gbNow .fg,html body.v2 #gbNow .fa{gap:8px}html body.v2 #gbNow button{height:44px;padding:0 4px;flex:1 1 0;min-width:0;font-size:13px}html body.v2 #gbNow .x{grid-template-columns:minmax(0,1fr)}}
 html body.v2 #gbRecS{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 2px}html body.v2 #gbRecS button{flex:0 0 auto}
-html body.v2 #v2RecT[data-sec="today"] .v2RecG>.v2Tc:not(#v2RMkt):not(#v2RLog),html body.v2 #v2RecT[data-sec="streaks"] .v2RecG>.v2Tc:not(#v2RStk):not(#v2RFlip),html body.v2 #v2RecT[data-sec="best"] .v2RecG>.v2Tc:not(#v2RBest),html body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc:not(#v2RFT):not(#v2RCB){display:none!important}
+html body.v2 #v2RecT[data-sec="today"] .v2RecG>.v2Tc:not(#v2RMkt):not(#v2RLog),html body.v2 #v2RecT[data-sec="streaks"] .v2RecG>.v2Tc:not(#v2RStk):not(#v2RFlip),html body.v2 #v2RecT[data-sec="best"] .v2RecG>.v2Tc:not(#v2RBest),html body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc:not(#v2RFT):not(#v2RCB):not(#v2RTG){display:none!important}
 html body.v2 #v2RecT[data-sec="today"] #v2RMkt,html body.v2 #v2RecT[data-sec="best"] #v2RBest{grid-column:1/-1}
 @media (min-width:701px){html body.v2[data-v2tab="Live"] .wrap>#gbNow{grid-column:1/-1!important;grid-row:2!important}html body.v2.v2p5[data-v2tab="Live"] .wrap>#gbNow+#v2LiveR{grid-row:3!important}}
+html body.v2 #gbNow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html body.v2 #gbNow button:active{background:#3a3a42;color:#fff}
+html body.v2 #gbNow .g{display:flex;gap:6px;flex-wrap:wrap}html body.v2 #gbNow .g:not(:empty){margin:0 0 9px}html body.v2 #gbNow .g span{font:600 11.5px/1.2 Inter,sans-serif;padding:5px 8px;border:1px solid #2a2a30;background:#16161a;color:#d4d4d8}
+html body.v2 #gbNow .g .cut{background:#3b1414;border-color:#5b2020;color:#fca5a5}html body.v2 #gbNow .g .str{background:var(--v2uS,#172554);border-color:var(--v2u,#3b82f6);color:var(--v2uT,#60a5fa)}html body.v2 #gbNow .g .t75{background:#3a2f0b;border-color:#5a4910;color:#facc15}
+html body.v2 #gbNow .x{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}html body.v2.gbDet #gbNow .x{display:grid}@media (max-width:700.98px){html body.v2 #gbNow .x{grid-template-columns:minmax(0,1fr)}}
+html body.v2 #gbNow .m{padding:8px 10px;background:#111114;border:1px solid #1f1f24;min-width:0}html body.v2 #gbNow .m .r1{display:flex;align-items:center;gap:8px;height:20px;white-space:nowrap}html body.v2 #gbNow .m .lb{font:600 11.5px/1 Inter,sans-serif;color:#d4d4d8}html body.v2 #gbNow .m .pc{font:800 15px/1 Inter,sans-serif;margin-left:auto;color:#f4f4f5}
+html body.v2 #gbNow .m .tg{font:600 10px/1 Inter,sans-serif;padding:3px 6px;background:#1d1d22;color:#a1a1aa}html body.v2 #gbNow .m .br{height:4px;background:#1d1d22;margin:5px 0 7px;overflow:hidden}html body.v2 #gbNow .m .br i{display:block;height:100%;background:#71717a}
+html body.v2 #gbNow .m .r2,html body.v2 #gbNow .m .r3{font:500 11px/1.25 Inter,sans-serif;color:#a1a1aa}html body.v2 #gbNow .m .r3{color:#8b8b94;margin-top:4px}
+html body.v2 #gbNow .m.lo .br i{background:var(--v2u,#3b82f6)}html body.v2 #gbNow .m.md .br i{background:#eab308}html body.v2 #gbNow .m.pf .br i{background:#fb923c}html body.v2 #gbNow .m.hi .br i{background:#f87171}html body.v2 #gbNow .m.lo .tg{color:var(--v2uT,#60a5fa)}html body.v2 #gbNow .m.md .tg{color:#facc15}html body.v2 #gbNow .m.pf .tg{color:#fb923c}html body.v2 #gbNow .m.hi .tg{color:#f87171}
+@media (max-width:700.98px){html body.v2 #gbRecS{display:grid;grid-template-columns:repeat(5,auto)}html body.v2 #gbRecS button{height:40px;padding:0 4px;touch-action:manipulation}}
+html body.v2 #v2RTG td.mu,html body.v2 #v2RTG .mu{color:#8b8b94;font-weight:500}html body.v2 #v2RTG .ftH{font:600 11.5px/1 Inter,sans-serif;color:#a1a1aa;margin:14px 0 6px}
+html body.v2 #v2RTG .ftL{max-height:260px;overflow:auto;border:1px solid #1a1a1e;-webkit-overflow-scrolling:touch}html body.v2 #v2RTG .ftL table{min-width:560px}html body.v2 #v2RTG .ftL th{position:sticky;top:0;background:#0f0f11}html body.v2 #v2RTG .ftL th,html body.v2 #v2RTG .ftL td{padding:6px 8px!important;text-align:left;font-size:11.5px!important}
 </style>
 <script>
+/* Lab tags core v1 (Claude, Dec 27). The same rules on the page and in build-cut-hist.mjs.
+   One stored row per finished window: [window, result up, 0:15 trade, 0:30 trade]; a trade is null or
+   [call up, ask cents 10s after the call, second the cut-loss line was hit (0 = never), bid 5s later, best bid before the cut, best bid in the whole window after the call] */
+var LabCore=(function(){
+ function px(v){return v!=null&&v>0&&v<1?+v:null;}
+ function trade(x,P,K){var c=x.st&&x.st[K];if(!c||c[2]||(c[0]!=='UP'&&c[0]!=='DOWN'))return null;var up=c[0]==='UP',B=x.pp[up?'ub':'db']||[],a=px((x.pp[up?'ua':'da']||[])[K/5+1]),s={},cut=0,cb=0,bf=0,al=0;if(a==null)return null;
+  for(var i=K/5;i<59;i++){var o=P[i],b=px(B[i]),n=px(B[i+1]);if(i>K/5+1&&b!=null){if(b>al)al=b;if(!cut&&b>bf)bf=b;}
+   if(o&&o.t<=285){FlipCore.step(s,o.t,up?1-o.p:o.p);if(!cut&&s.l>=2&&n!=null){cut=o.t;cb=n;}}}
+  var r=function(v){return Math.round(v*100);};return[up?1:0,r(a),cut,r(cb),r(bf),r(al)];}
+ function row(x,by){if(!x||x.up==null||!x.sp||x.sp.length!==61||!x.pp||!x.pp.ub||!x.pp.db||!x.pp.ua||!x.pp.da||!(x.ptb>0))return null;var n=0;for(var i=0;i<60;i++)if(px(x.pp.ub[i])!=null||px(x.pp.db[i])!=null)n++;if(n<30)return null;
+  var sg=FlipCore.sigma(+x.w,by);if(!(sg>0))return null;var P=FlipCore.path(x,sg),a=trade(x,P,15),b=trade(x,P,30);return a||b?[+x.w,+x.up?1:0,a,b]:null;}
+ function fee(p){return 0.05*p*(1-p);}
+ /* result of one trade in cents per share with goal G (99 = hold to the end), without and with the cut-loss exit; null = bought too close to the goal */
+ function pay(r,t,G){var a=t[1]/100;if(t[1]>G-2)return null;var win=r[1]===t[0]?1:0,c=a+0.01+fee(a),g=G<99,hit=g?t[5]>=G:win===1,end=hit?(g?G/100:1):win,was=g&&t[4]>=G,cut=t[2]>0&&!was,b=t[3]/100;
+  return{hit:hit,plain:100*(end-c),cut:cut,hit2:cut?false:hit,safe:100*((cut?b-fee(b):end)-c)};}
+ return{row:row,pay:pay,v:1};})();
 /* Now card (Live). One line from what the page already works out: the followed call, its bid, Flip risk and Comeback. Display only, no requests. */
 (function(){var W=window,D=document,B=D.body,E=null,A={k:'',hit:{},ac:null},last='';
  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function s(k,v){try{localStorage.setItem(k,v);}catch(e){}}
  function goal(){return W.__gbCbGoal?W.__gbCbGoal():85;}function ms(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}function pc(v){return Math.round(v*100)+'%';}
  function mount(){var L=D.getElementById('v2LiveR');if(!L||!L.parentNode)return null;if(!E){E=D.createElement('section');E.id='gbNow';E.setAttribute('aria-label','Now');
-   E.innerHTML='<div class="a"><span class="c"></span><span class="h" role="status"></span><span class="b"></span></div><div class="d"></div><div class="f"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">Hold</button><span class="sp"></span><button type="button" class="t" data-nx="det" title="Show the Flip risk and Comeback boxes in Live status">Details</button><button type="button" class="t" data-nx="snd" title="Beep when the bid reaches your goal. The page has to be open. On an iPhone the silent switch can mute it.">Sound</button><button type="button" class="t" data-nx="trade" title="Show only the price bar, this card and the call">Trade</button></div>';
-   E.addEventListener('click',click);flags();}
+   E.innerHTML='<div class="a"><span class="c"></span><span class="h" role="status"></span><span class="b"></span></div><div class="d"></div><div class="g"></div><div class="f"><div class="fg" role="group" aria-label="Sell goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">Hold</button></div><div class="fa"><button type="button" class="t" data-nx="det">Details</button><button type="button" class="t" data-nx="snd" title="Beep when the bid reaches your goal. The page has to be open. On an iPhone the silent switch can mute it.">Sound</button><button type="button" class="t" data-nx="trade" title="Show only the price bar, this card and the call">Trade</button></div></div><div class="x"><div class="m"></div><div class="m"></div></div>';
+   E.addEventListener('click',click);
+   /* act on the finger lifting: iPhones can drop the click that follows a tap while the page is changing under it */
+   var T0=null;E.addEventListener('touchstart',function(e){var b=e.target.closest('button'),p=e.touches[0];T0=b&&e.touches.length===1?{b:b,x:p.clientX,y:p.clientY}:null;},{passive:true});
+   E.addEventListener('touchend',function(e){var o=T0,p=e.changedTouches[0];T0=null;if(!o||!p||Math.abs(p.clientX-o.x)>12||Math.abs(p.clientY-o.y)>12)return;if(e.cancelable)e.preventDefault();click({target:o.b});});
+   E.addEventListener('touchcancel',function(){T0=null;});flags();}
   if(E.nextSibling!==L)L.parentNode.insertBefore(E,L);var or=getComputedStyle(L).order;if(E.style.order!==or)E.style.order=or;return E;}
- function flags(){B.classList.toggle('gbDet',g('gb2.nowDet')==='1');B.classList.toggle('gbTrade',g('gb2.trade')==='1');[['det','gb2.nowDet'],['snd','gb2.nowSnd'],['trade','gb2.trade']].forEach(function(q){var b=E.querySelector('[data-nx="'+q[0]+'"]'),on=g(q[1])==='1';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
+ function flags(){B.classList.toggle('gbDet',g('gb2.nowDet')==='1');B.classList.toggle('gbTrade',g('gb2.trade')==='1');[['det','gb2.nowDet'],['snd','gb2.nowSnd'],['trade','gb2.trade']].forEach(function(q){var b=E.querySelector('[data-nx="'+q[0]+'"]'),on=g(q[1])==='1';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent={det:on?'Hide details':'Details',snd:on?'Sound on':'Sound',trade:on?'Exit trade':'Trade'}[q[0]];});}
  function audio(){try{var C=W.AudioContext||W.webkitAudioContext;if(!A.ac&&C)A.ac=new C();if(A.ac&&A.ac.state!=='running')A.ac.resume();}catch(e){}}
  function beep(){if(g('gb2.nowSnd')!=='1'||!A.ac)return;try{[0,0.18].forEach(function(d,i){var o=A.ac.createOscillator(),v=A.ac.createGain(),t=A.ac.currentTime+d;o.frequency.value=i?1175:880;v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(0.25,t+0.02);v.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(v);v.connect(A.ac.destination);o.start(t);o.stop(t+0.17);});}catch(e){}}
  D.addEventListener('pointerdown',function(){if(g('gb2.nowSnd')==='1')audio();},{passive:true});
  function click(e){var b=e.target.closest('button');if(!b)return;var x=b.getAttribute('data-nx');if(b.hasAttribute('data-g')){s('gb2.hitGoal',b.getAttribute('data-g'));A.k='';}
   else{var k={det:'gb2.nowDet',snd:'gb2.nowSnd',trade:'gb2.trade'}[x],on=g(k)!=='1';s(k,on?'1':'0');flags();if(x==='snd'&&on){audio();setTimeout(beep,60);}if(x==='trade'){try{W.dispatchEvent(new Event('resize'));}catch(z){}W.scrollTo(0,0);}}tick();}
+ /* Details: the Flip risk and Comeback boxes, shown right here instead of far down the page */
+ function mirror(){var on=B.classList.contains('gbDet'),x=E.querySelector('.x');if(!on)return;['v2FlipM','v2CbM'].forEach(function(id,i){var f=D.getElementById(id),m=x.children[i];if(!f)return;var h=f.innerHTML;if(m._h===h&&m._c===f.className)return;m._h=h;m._c=f.className;m.className='m '+f.className;m.innerHTML=h;});}
+ /* Tags. Cut-loss line = Flip risk 50%+ held 5s before the goal was hit, latched for the window. Stronger call / Take 75 = 0:30 calls bought at 80c or less only */
+ var C={k:''};function tags(v){var F=v.F,o=[],k=F.window+'|'+F.callTime+'|'+F.call;if(C.k!==k)C={k:k,at:null,late:F.t>+F.callTime+15};if(!F.call||F.t>299)return o;
+  if(C.at==null&&F.level>=2&&F.t<=285&&v.hit==null&&!v.at&&v.b!=null){C.at=F.t;C.b=v.b;C.nt=C.late&&W.performance.now()<25000;}
+  if(C.at!=null)o.push(['cut',C.nt?'Cut-loss line is crossed':'Cut-loss line hit at '+ms(C.at)+' \u00b7 bid was '+Math.round(C.b*100)+'\u00a2','Flip risk reached 50% and held 5 seconds before your goal was hit. In the test, getting out here cut the average loss from about 70 to 27 cents and left profit about the same, but about half of these calls would still have hit the goal later. See Tag records.']);
+  if(F.callTime==='30'){var S=W.__gbS,y=S&&S.win&&S.win.stamps&&S.win.stamps['30'],lx=y&&y.lx,d=F.call==='UP'?1:-1,a=lx&&+(d>0?lx.aU:lx.aD),run=null;
+   if(C.run===undefined||C.run===null){try{C.run=W.__gbRunRel?W.__gbRunRel(F.window,F.call):null;}catch(e){C.run=null;}}run=C.run;
+   if(lx&&lx.f10!=null&&lx.f60!=null&&a>0&&a<=0.80){var fl=lx.f10*d>0&&lx.f60*d>0;
+    if(run===-1&&fl)o.push(['str','Stronger call','Room to grow, and order flow agrees. In the test these 0:30 calls hit 85 cents 84% of the time against 79% for all. That is a better hit rate, not proven profit.']);
+    else if(run===1&&!fl&&v.G!==75&&!v.at&&v.hit==null&&!(W.__gbCb.mem().hit||{})[75])o.push(['t75','Take 75\u00a2, 85\u00a2 is less likely','Already ran, and order flow does not agree. In the test these 0:30 calls still hit 75 cents 86% of the time, but 85 cents only 75%. This has faded since Dec 21, so it is on trial.']);}}
+  return o;}
  function view(){var o=null;try{o=W.__gbCb&&W.__gbCb.calc();}catch(e){}if(!o)return null;var F=o.F,G=goal(),M=W.__gbCb.mem(),cn=F.callTime==='15'?'0:15':'0:30',b=o.b,v={F:F,G:G,b:b,cls:'',h:'',d:'\u00a0',side:F.call,cn:cn};
-  if(!F.call){v.h=F.t<31?'Waiting for the '+(W.__gbSKK==='15'||F.t<15?'0:15':'0:30')+' call':'No call this window';return v;}
+  if(!F.call){v.h=F.t<31?'Waiting for the '+(W.__gbSKK==='15'||F.t<15?'0:15':'0:30')+' call':W.performance.now()<20000?'Loading the call\u2026':'No call this window';return v;}
   if(o.p==null){v.h='Waiting for live price';return v;}
   var hit=G<99?M.hit[G]:null,at=G<99&&b!=null&&b*100>=G-1e-6,c=CbCore.ch(o.p,F.t,G),win=pc(o.p),fl='Flip risk '+pc(1-o.p),cb=G<99?(hit!=null?pc(c)+' to hit '+G+'\u00a2 again':pc(c)+' to reach '+G+'\u00a2'):win+' to win',lv=o.p<=0.15?3:F.level||0;v.at=at;v.hit=hit;v.d=cb+' \u00b7 '+fl;
   if(at){v.cls='goal';v.h=G+'\u00a2 goal is on the bid';v.d='First hit at '+ms(hit!=null?hit:F.t)+' \u00b7 '+fl;}
@@ -8474,17 +8523,40 @@ html body.v2 #v2RecT[data-sec="today"] #v2RMkt,html body.v2 #v2RecT[data-sec="be
  function tick(){if(!mount()||D.hidden)return;var v=view();if(!v)return;var k=v.F.window+'|'+v.F.callTime+'|'+v.F.call+'|'+v.G;
   /* alert once per window, and only when the goal is reached while you are watching: not when the page opens on a goal already hit */
   if(A.k!==k){A.k=k;A.done=v.at||v.hit!=null;}else if(v.at&&!A.done){A.done=true;E.classList.remove('fl');void E.offsetWidth;E.classList.add('fl');beep();setTimeout(function(){E.classList.remove('fl');},2500);}
-  if(!E.offsetParent)return;var key=[v.cls,v.side,v.cn,v.h,v.d,v.b,v.G].join('|');if(key===last)return;last=key;
+  if(!E.offsetParent)return;mirror();var tg=tags(v),key=[v.cls,v.side,v.cn,v.h,v.d,v.b,v.G,tg.map(function(q){return q[1];}).join()].join('|');if(key===last)return;last=key;
   var fl=E.classList.contains('fl');E.className=v.cls+(fl?' fl':'');var c=E.querySelector('.c');c.className='c '+(v.side==='UP'?'up':v.side==='DOWN'?'dn':'');c.textContent=v.side?(v.side==='UP'?'\u2191 UP ':'\u2193 DOWN ')+v.cn:'\u2014';
-  E.querySelector('.h').textContent=v.h;E.querySelector('.d').textContent=v.d;E.querySelector('.b').innerHTML=v.side&&v.b!=null?'<small>bid</small>'+Math.round(v.b*100)+'\u00a2':'';
+  E.querySelector('.g').innerHTML=tg.map(function(q){return '<span class="'+q[0]+'" title="'+q[2]+'">'+q[1]+'</span>';}).join('');E.querySelector('.h').textContent=v.h;E.querySelector('.d').textContent=v.d;E.querySelector('.b').innerHTML=v.side&&v.b!=null?'<small>bid</small>'+Math.round(v.b*100)+'\u00a2':'';
   [].forEach.call(E.querySelectorAll('[data-g]'),function(b){var on=+b.getAttribute('data-g')===v.G;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
- W.__gbNow={view:view,tick:tick,alert:function(){return A;}};setInterval(function(){try{tick();}catch(e){}},500);setTimeout(function(){try{tick();}catch(e){}},1200);
+ W.__gbNow={view:view,tick:tick,tags:tags,alert:function(){return A;}};setInterval(function(){try{tick();}catch(e){}},500);setTimeout(function(){try{tick();}catch(e){}},1200);
  /* Records in sections. Hidden trackers do no work */
  var SC=[['today','Today'],['streaks','Streaks'],['best','Best times'],['track','Trackers'],['all','All']];
  function sec(v){var R=D.getElementById('v2RecT');if(!R)return;R.setAttribute('data-sec',v);[].forEach.call(R.querySelectorAll('#gbRecS button'),function(b){var on=b.getAttribute('data-rs')===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
  function recM(){var R=D.getElementById('v2RecT'),h=R&&R.querySelector('.v2RecH');if(!h||D.getElementById('gbRecS'))return;var n=D.createElement('div');n.id='gbRecS';n.className='v2Seg2';n.setAttribute('role','group');n.setAttribute('aria-label','Records section');n.innerHTML=SC.map(function(q){return '<button type="button" data-rs="'+q[0]+'">'+q[1]+'</button>';}).join('');h.parentNode.insertBefore(n,h.nextSibling);
-  n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;s('gb2.recSec',b.getAttribute('data-rs'));sec(b.getAttribute('data-rs'));try{W.__gbFlipLog.render(true);W.__gbCbLog.render(true);}catch(x){}});
+  n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;s('gb2.recSec',b.getAttribute('data-rs'));sec(b.getAttribute('data-rs'));try{W.__gbFlipLog.render(true);W.__gbCbLog.render(true);W.__gbTagLog.render(true);}catch(x){}});
   var v=g('gb2.recSec');sec(SC.some(function(q){return q[0]===v;})?v:'today');}
  setInterval(recM,1000);setTimeout(recM,1500);})();
+/* Tag records (Records > Trackers): how each Now card tag has done, on your sell goals, at real Polymarket prices */
+(function(){var W=window,D=document,BY=new Map(),ST=[],TO=0,EX={},boot=0,seen='',last='',LK='gb2.cutLog',HIST='v3-lab-k7q2mxe9r4/cut-hist.json?v=1',GS=[75,85,95];
+ function add(a){(a||[]).forEach(function(r){if(Array.isArray(r)&&r.length===4&&r[0]>0)BY.set(r[0],r);});}
+ function load(){if(boot)return;boot=1;try{var j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.v===LabCore.v)add(j.rows);}catch(e){}
+  fetch(HIST).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.v===LabCore.v){add(j.rows);render(true);}}).catch(function(){});
+  fetch('v2-jacikyip1h5r/assets/strat.txt?v=771').then(function(r){return r.ok?r.text():'';}).then(function(t){ST=t.trim().split('\n').map(W.__gbSI.parse).filter(Boolean);TO=ST.length?ST[ST.length-1].w:0;(localStorage.getItem('gb2.siRows')||'').split('\n').forEach(function(s){var p=W.__gbSI.parse(s);if(p&&p.w>TO)EX[p.w]=p;});seen='';render(true);}).catch(function(){});}
+ function sync(){var R=W.__gbS&&W.__gbS.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0,lim=Date.now()/1000-1200;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
+  by.forEach(function(x,w){if(!BY.has(w)){var r=null;try{r=LabCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}}if(TO&&w>TO&&w<lim&&!EX[w]&&x.up!=null&&!x.prov&&x.st){try{var p=W.__gbSI.parse(W.__gbSI.line({w:w,up:+x.up,st:x.st})||'');if(p)EX[w]=p;}catch(e){}}});
+  if(nw)try{localStorage.setItem(LK,JSON.stringify({v:LabCore.v,rows:Array.from(BY.values()).sort(function(a,b){return a[0]-b[0];}).slice(-400)}));}catch(e){}}
+ function mk(){var a=D.getElementById('v2RCB');if(!a||D.getElementById('v2RTG'))return;var n=D.createElement('div');n.className=a.className;n.id='v2RTG';n.innerHTML='<div class="v2TcH"><b>Tag records</b><span>how each Now card tag has done</span></div><div class="v2TcB" id="v2RTGB"></div>';a.parentNode.insertBefore(n,a);}
+ function pc(a,n){return n?Math.round(100*a/n)+'%':'\u2014';}function c1(v){return(v>=0?'+':'\u2212')+Math.abs(v).toFixed(1)+'\u00a2';}function avg(a){return a.length?a.reduce(function(s,v){return s+v;},0)/a.length:0;}
+ function render(force){mk();var el=D.getElementById('v2RTGB');if(!el||!el.offsetParent)return;load();sync();var F=W.__gbFtx,K=W.__gbSKK==='15'?2:3,key=[seen,BY.size,ST.length,Object.keys(EX).length,K].join('|');if(!F||(!force&&key===last))return;last=key;
+  var R=Array.from(BY.values()).filter(function(r){return r[K]&&r[K][1]>=61&&r[K][1]<=80;}).sort(function(a,b){return b[0]-a[0];}),h='<div class="ftH">Cut-loss line \u00b7 '+(K===2?'0:15':'0:30')+' calls bought at 61\u201380\u00a2</div>';
+  if(!R.length)h+='<div class="v2Emp">loading\u2026</div>';else{
+   h+='<table class="v2MT"><thead><tr><th>Sell goal</th><th>n</th><th>Goal hit</th><th>Average loss</th><th>Lost 40\u00a2+</th><th>Net</th></tr></thead><tbody>'+GS.map(function(G){var L=R.map(function(r){return LabCore.pay(r,r[K],G);}).filter(Boolean),n=L.length,cnt=function(f){return L.filter(f).length;},ls=function(q){return Math.abs(avg(L.map(function(x){return x[q];}).filter(function(v){return v<0;}))).toFixed(0)+'\u00a2';};
+     return '<tr><td>'+G+'\u00a2 \u00b7 no cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit;}),n)+'</td><td>'+ls('plain')+'</td><td>'+pc(cnt(function(x){return x.plain<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.plain;})))+'</td></tr><tr><td>'+G+'\u00a2 \u00b7 cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit2;}),n)+'</td><td>'+ls('safe')+'</td><td>'+pc(cnt(function(x){return x.safe<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.safe;})))+'</td></tr>';}).join('')+'</tbody></table>';}
+  var A=ST.concat(Object.keys(EX).map(function(k){return EX[k];})),Q={all:[],str:[],t75:[]};A.forEach(function(r){var c=r.c[1];if(!c||c.en>0.80||c.en<0.61||r.run==null)return;var run=r.run*c.d;Q.all.push(c);if(run===-1&&c.f===1)Q.str.push(c);else if(run===1&&c.f!==1&&c.f!==9)Q.t75.push(c);});
+  var line=function(n,L){return '<tr><td>'+n+'</td><td>'+L.length+'</td>'+[1,2,3].map(function(g){var M=L.filter(function(c){return c.en<[0,0.735,0.835,0.935][g];});return '<td>'+pc(M.filter(function(c){return c.rc>=g;}).length,M.length)+'</td>';}).join('')+'</tr>';};
+  h+='<div class="ftH">Call tags \u00b7 0:30 calls bought at 61\u201380\u00a2</div>'+(Q.all.length?'<table class="v2MT"><thead><tr><th>Tag</th><th>n</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th></tr></thead><tbody>'+line('All calls',Q.all)+line('Stronger call',Q.str)+line('Take 75\u00a2',Q.t75)+'</tbody></table>':'<div class="v2Emp">loading\u2026</div>');
+  if(R.length)h+='<div class="ftH">Latest cuts \u00b7 85\u00a2 goal</div><div class="ftL"><table class="v2MT"><thead><tr><th>Window</th><th>Call</th><th>Paid</th><th>Cut at</th><th>Out at</th><th>Best bid later or before</th><th>Settled</th></tr></thead><tbody>'+R.filter(function(r){var p=LabCore.pay(r,r[K],85);return p&&p.cut;}).slice(0,100).map(function(r){var t=r[K];return '<tr><td class="mu">'+F.time(r[0])+'</td><td>'+(t[0]?'\u2191 UP':'\u2193 DOWN')+'</td><td>'+t[1]+'\u00a2</td><td>'+F.mss(t[2])+'</td><td>'+t[3]+'\u00a2</td><td>'+t[5]+'\u00a2'+(t[5]>=85?' \u00b7 hit goal':'')+'</td><td>'+(r[1]===t[0]?'Won':'Lost')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  h+='<div class="v2RN6">Real Polymarket prices, 1\u00a2 slippage and fees included'+(R.length?' \u00b7 cut-loss windows since '+F.day(R[R.length-1][0]):'')+'. Cut = sold at the bid 5 seconds after Flip risk held 50%. Under about 200 calls, treat it as a hint.</div>';el.innerHTML=h;}
+ D.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.v2SkSeg button'))setTimeout(function(){render(true);},0);});
+ W.__gbTagLog={render:render};setInterval(function(){try{render();}catch(e){}},3000);})();
 </script>
 </body></html>
