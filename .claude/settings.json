@@ -1,0 +1,20 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail", "ref": "c01848810e995f356b91dfcf5d1d24fa8c5dda67" } },
+    "heydamir": { "source": { "source": "github", "repo": "heydamir/unslop", "ref": "86c7e48a902b3ebab404a79489efdf16ae068773" } },
+    "egm": { "source": { "source": "github", "repo": "google/elephant-goldfish-model", "ref": "b60338cdfbccfd2783ada25473513f3b2a20ac5f" } },
+    "claude-plugins-official": { "source": { "source": "github", "repo": "anthropics/claude-plugins-official" } }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "unslop@heydamir": true,
+    "egm@egm": true,
+    "chrome-devtools-mcp@claude-plugins-official": true,
+    "cloudflare@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true
+  },
+  "env": {
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1",
+    "ENABLE_CODE_SECURITY_REVIEW": "0"
+  }
+}
