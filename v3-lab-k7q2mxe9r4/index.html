@@ -5448,10 +5448,12 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  function split30(x,side){if(!x)return null;var up=side==='UP',v=[x.pu0,x.pl,x.p3].filter(function(p){return p!=null&&isFinite(p);});if(v.length<3)return null;return v.some(function(p){return (p>=0.5)!==up;});}
  var SPLIT_TIP='Do the bot\u2019s 3 models (main, lead-price, v3) all point the same way as this call? Real Polymarket results Dec 2026: all agree = 67% won, reached 75/85/95\u00a2 78/73/68%; split = 49% won, 61/55/48% (also worse at the same ask, in both halves). Provisional: about 200-330 split calls so far.';
  var RCH=[[0.55,59,53,48,52],[0.60,70,62,57,54],[0.65,82,74,66,65],[0.70,86,79,73,71],[0.75,90,80,72,69],[0.80,null,84,78,76],[0.85,null,91,82,80],[1.01,null,null,91,91]];/* t718: full-window best bid (engine lx.mx, to 4:58), 2,099 real 0:30 calls */
+ try{W.__gbRCH=RCH;}catch(e){}
+ function newO(a,g){var v=W.LabCore?W.LabCore.odds(a,g):null;return '<u>'+(v==null?'\u00a0':'new '+Math.round(100*v)+'%')+'</u>';}
  function reach30(a){if(a==null||!(a>0))return '';var r=null;for(var i=0;i<RCH.length;i++)if(a<RCH[i][0]){r=RCH[i];break;}if(!r)return '';var p=[],T='Real 0:30 calls bought at this ask (5\u00a2 band, 2,099 engine windows Dec 2026): how often the call side\u2019s best bid later reached this sell price before the close.';
   if(r[1]!=null&&a<0.75)p.push(['75\u00a2',r[1],T]);if(r[2]!=null&&a<0.85)p.push(['85\u00a2',r[2],T]);if(r[3]!=null&&a<0.95)p.push(['95\u00a2',r[3],T]);p.push(['Win',r[4],'How often 0:30 calls at this ask won at settlement (held to $1).']);
   var tg=null;p.forEach(function(q,i){if(tg==null&&q[0]!=='Win'&&q[1]>=75)tg=i;});/* t736: first goal at 75%+ = the team rule's sell target */
-  return p.map(function(q,i){return '<span class="'+boxCls(q[1],i===tg)+'" title="'+q[2]+(i===tg?' Team rule: lowest sell goal at 75%+.':'')+'"><i>'+q[0]+'</i><b>'+q[1]+'%</b></span>';}).join('');}
+  return p.map(function(q,i){return '<span class="'+boxCls(q[1],i===tg)+'" title="'+q[2]+(i===tg?' Team rule: lowest sell goal at 75%+.':'')+(q[0]==='Win'?'':' Small number = new odds on trial: the middle price divided by the sell goal. It has no jumps between price steps. Records > Trackers scores both.')+'"><i>'+q[0]+'</i><b>'+q[1]+'%</b>'+newO(a,parseInt(q[0],10))+'</span>';}).join('');}
  function boxCls(v,t){return 'v2Rp'+(v>=75?' g75':'')+(v<60?' lo':'')+(t?' tgt':'');}
  /* t726: sell-price odds for calls with no saved table yet (0:15): built live from the engine record + this device, refreshed every 5 min.
     Same rules as the 0:30 table: 5c entry band, best bid after the call reaching 75/85/95c, won at settle. A band shows once it has 25+ calls. */
@@ -5480,8 +5482,8 @@ function tick(){if(!R)return;home();var o=offs(),S=W.__gbS,now=Date.now()/1000,w
  function reachLive(k,a){if(a==null||!(a>0))return '';var c=reachTab(k),bi=0;for(;bi<RCH.length;bi++)if(a<RCH[bi][0])break;var o=c.b[bi];
   if(!o||o.n<25)return '<span class="v2Rp" style="grid-column:1/-1" title="Odds appear once 25+ '+(k==='15'?'0:15':k)+' calls at this entry price have results. Calls so far (all prices): '+c.n+'"><i>Sell-price odds: collecting</i><b>'+(o?o.n:0)+'/25</b></span>';
   var T='Real '+(k==='15'?'0:15':k)+' calls bought at this ask (5\u00a2 band, '+o.n+' calls so far): how often the best bid later reached this sell price.',p=[];
-  var tg=0;[['75\u00a2',0.75,0],['85\u00a2',0.85,1],['95\u00a2',0.95,2]].forEach(function(q){if(a<q[1]&&o.d[q[2]]>=10){var v=Math.round(100*o.h[q[2]]/o.d[q[2]]),t=!tg&&v>=75;if(t)tg=1;p.push('<span class="'+boxCls(v,t)+'" title="'+T+'"><i>'+q[0]+'</i><b>'+v+'%</b></span>');}});
-  var wv=Math.round(100*o.w/o.n);p.push('<span class="'+boxCls(wv,false)+'" title="How often these calls won at settlement."><i>Win</i><b>'+wv+'%</b></span>');return p.join('');}
+  var tg=0;[['75\u00a2',0.75,0],['85\u00a2',0.85,1],['95\u00a2',0.95,2]].forEach(function(q){if(a<q[1]&&o.d[q[2]]>=10){var v=Math.round(100*o.h[q[2]]/o.d[q[2]]),t=!tg&&v>=75;if(t)tg=1;p.push('<span class="'+boxCls(v,t)+'" title="'+T+' Small number = new odds on trial: the middle price divided by the sell goal. It has no jumps between price steps. Records > Trackers scores both."><i>'+q[0]+'</i><b>'+v+'%</b>'+newO(a,Math.round(q[1]*100))+'</span>');}});
+  var wv=Math.round(100*o.w/o.n);p.push('<span class="'+boxCls(wv,false)+'" title="How often these calls won at settlement."><i>Win</i><b>'+wv+'%</b>'+newO(null)+'</span>');return p.join('');}
  /* --- Call card (0:30 call) --- */
  if(!R.offsetParent){ST.hidden=true;return;}ST.hidden=false;
  /* t617: follow every fired 30s lock (0:30-4:30): the latest lock with a recorded call this window */var cT=30;for(var ci=LKS().length-1;ci>=0;ci--){if(LKS()[ci]<=el&&stamps[String(LKS()[ci])]){cT=LKS()[ci];break;}}var x=stamps[String(cT)],side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,ask=x&&x.mf&&x.mf.a!=null?x.mf.a:(x&&x.ask!=null?x.ask:null);
@@ -8447,7 +8449,7 @@ html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR .v2Cell:not(#v2Cell_call):not(#
 html body.v2.gbTrade[data-v2tab="Live"] footer{display:none!important}
 @media (max-width:700.98px){html body.v2 #gbNow .f{flex-direction:column;gap:8px}html body.v2 #gbNow .fg,html body.v2 #gbNow .fa{gap:8px}html body.v2 #gbNow button{height:44px;padding:0 4px;flex:1 1 0;min-width:0;font-size:13px}html body.v2 #gbNow .x{grid-template-columns:minmax(0,1fr)}}
 html body.v2 #gbRecS{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 2px}html body.v2 #gbRecS button{flex:0 0 auto}
-html body.v2 #v2RecT[data-sec="today"] .v2RecG>.v2Tc:not(#v2RMkt):not(#v2RLog),html body.v2 #v2RecT[data-sec="streaks"] .v2RecG>.v2Tc:not(#v2RStk):not(#v2RFlip),html body.v2 #v2RecT[data-sec="best"] .v2RecG>.v2Tc:not(#v2RBest),html body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc:not(#v2RFT):not(#v2RCB):not(#v2RTG){display:none!important}
+html body.v2 #v2RecT[data-sec="today"] .v2RecG>.v2Tc:not(#v2RMkt):not(#v2RLog),html body.v2 #v2RecT[data-sec="streaks"] .v2RecG>.v2Tc:not(#v2RStk):not(#v2RFlip),html body.v2 #v2RecT[data-sec="best"] .v2RecG>.v2Tc:not(#v2RBest),html body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc:not(#v2RFT):not(#v2RCB):not(#v2RTG):not(#v2ROD){display:none!important}
 html body.v2 #v2RecT[data-sec="today"] #v2RMkt,html body.v2 #v2RecT[data-sec="best"] #v2RBest{grid-column:1/-1}
 @media (min-width:701px){html body.v2[data-v2tab="Live"] .wrap>#gbNow{grid-column:1/-1!important;grid-row:2!important}html body.v2.v2p5[data-v2tab="Live"] .wrap>#gbNow+#v2LiveR{grid-row:3!important}}
 html body.v2 #gbNow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html body.v2 #gbNow button:active{background:#3a3a42;color:#fff}
@@ -8469,6 +8471,18 @@ html body.v2 #gbStk i{display:grid;grid-template-columns:repeat(10,minmax(0,1fr)
 html body.v2 #gbStk small{display:block;margin-top:7px;font:500 10.5px/1 Inter,sans-serif;color:#8b8b94}html body.v2 #gbStk p{grid-column:1/-1;margin:0;font:500 12px/1.4 Inter,sans-serif;color:#8b8b94}
 html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR #v2Cell_record,html body.v2.gbTrade[data-v2tab="Live"] #v2LiveR #v2Rec{display:block!important}
 @media (max-width:700.98px){html body.v2.gbTrade[data-v2tab="Live"] .wrap>header>*:not(#v2Stk){display:none!important}html body.v2.gbTrade[data-v2tab="Live"] .wrap>header{top:0!important}html body.v2.gbTrade #gbNow .g:not(:empty){margin-bottom:7px}html body.v2.gbTrade #v2Rec .v2LcH{min-height:0}}
+
+/* lab 5: price line, new odds, tap-to-read */
+html body.v2 #gbNow .d{margin-bottom:4px}html body.v2 #gbNow .s{display:flex;justify-content:space-between;align-items:center;gap:8px;height:20px;margin:0 0 9px;font:500 11.5px/1 Inter,sans-serif;color:#8b8b94;white-space:nowrap;overflow:hidden}
+html body.v2 #gbNow .s span{cursor:help;padding:4px 0}html body.v2 #gbNow .s .mv{min-width:0;overflow:hidden;text-overflow:ellipsis}html body.v2 #gbNow .s .mv.up,html body.v2 #gbNow .s .mv.dn{font-weight:600;color:#e4e4e7;background:#1d1d22;padding:4px 7px}
+html body.v2 #gbNow .s .ft{margin-left:auto;flex:0 0 auto}html body.v2 #gbNow .s .ft.old{margin-left:0;font-weight:700;color:#facc15}html body.v2.gbOld #gbNow .b,html body.v2.gbOld #v2Call .nw{opacity:.4}
+html body.v2 #v2Call .v2C30 .rw>span.v2Rp u{font:600 10px/1 Inter,sans-serif;text-decoration:none;color:#a1a1aa;white-space:nowrap}
+html body.v2 #v2Call #v2C15.v2C30{height:97px!important}html body.v2 #v2Call #v2C30.v2C30{height:120px!important}
+html body.v2 #gbNow .g span{cursor:help;-webkit-tap-highlight-color:transparent}
+#gbTip{position:fixed;z-index:99999;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));max-height:60vh;overflow:auto;box-sizing:border-box;padding:12px 14px 14px;background:#18181b;border:1px solid #3f3f46;border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.6);font-family:Inter,sans-serif}
+#gbTip[hidden]{display:none}#gbTip .k{display:flex;justify-content:space-between;align-items:center;gap:12px}#gbTip b{font:700 14px/1.3 Inter,sans-serif;color:#f4f4f5}#gbTip p{margin:6px 0 0;font:400 13.5px/1.5 Inter,sans-serif;color:#d4d4d8}
+#gbTip button{flex:0 0 auto;height:44px;padding:0 14px;border:1px solid #3f3f46;border-radius:0;background:#27272a;color:#f4f4f5;font:600 13px/1 Inter,sans-serif;touch-action:manipulation}
+html body.v2 #v2ROD .ftH{font:600 11.5px/1 Inter,sans-serif;color:#a1a1aa;margin:14px 0 6px}
 </style>
 <script>
 /* Lab tags core v2 (Claude, Dec 27). The same rules on the page and in build-cut-hist.mjs.
@@ -8488,13 +8502,50 @@ var LabCore=(function(){
  /* result of one trade in cents per share with goal G (99 = hold to the end), without and with the cut-loss exit; null = bought too close to the goal */
  function pay(r,t,G){var a=t[1]/100;if(t[1]>G-2)return null;var win=r[1]===t[0]?1:0,c=a+0.01+fee(a),g=G<99,hit=g?t[5]>=G:win===1,end=hit?(g?G/100:1):win,was=g&&t[4]>=G,cut=t[2]>0&&!was,b=t[3]/100;
   return{hit:hit,plain:100*(end-c),cut:cut,hit2:cut?false:hit,safe:100*((cut?b-fee(b):end)-c)};}
- return{row:row,pay:pay,fair:fair,v:2};})();
+ /* sell-goal odds on trial: middle price / goal (ask minus half a cent of spread) */
+ function odds(a,G){return a>0&&a<G/100-0.005?Math.min(0.99,(a-0.005)/(G/100)):null;}
+ return{row:row,pay:pay,fair:fair,odds:odds,v:2};})();
+/* Lab 5 (Claude, Dec 27): price age, "price moved" since the call, and tap-to-read explanations. Display only, no requests. */
+(function(){var W=window,D=document,MV={k:'',on:false},TIP=null,T0=null,skip=0;
+ function el(){return Date.now()/1000%300;}
+ /* age in seconds of the newest Polymarket quote for this window (socket or 2s poll) and of the BTC price; null = none yet */
+ function ages(){var S=W.__gbS,PM=W.__gbPM,WS=W.__gbPMWS,n=Date.now(),t=0;if(!S)return null;var w=S.W,o=PM&&PM.ev&&PM.ev[w],mk=(o&&o.mk)||(WS&&WS.nx&&WS.nx.w===+w&&WS.nx.mk);
+  if(mk&&WS&&WS.q)[mk.up,mk.dn].forEach(function(id){var q=WS.q[id];if(q&&q.t>t&&(q.a!=null||q.b!=null))t=q.t;});if(PM&&PM.px&&PM.px.w===w&&PM.px.t>t)t=PM.px.t;
+  return{pm:t?(n-t)/1000:null,btc:S.clRx?(n-S.clRx)/1000:null};}
+ /* null = prices are fine. Quiet for the first seconds of a window and of a page load, when nothing has had time to arrive */
+ function old(){var a=(W.__gbAges||ages)();if(!a)return null;var e=el(),boot=W.performance.now()<15000,p=a.pm==null?(e>8&&!boot?99:0):a.pm,b=a.btc==null?(boot?0:99):a.btc,x=p>=4&&!(e<8&&p>e),y=b>=5;if(!x&&!y)return null;
+  var s=Math.floor(Math.max(x?p:0,y?b:0));return{pm:x,btc:y,s:s,txt:(x&&y?'Polymarket and BTC prices':x?'Polymarket price':'BTC price')+(s>=99?' not coming in':' '+s+'s old')};}
+ W.__gbOld=old;
+ var OT='The page has not received a new price for a few seconds, so the numbers on screen can be behind the market. This happens after your phone was locked or the connection dropped. It clears by itself when fresh prices arrive.',
+  LT='Fresh prices are arriving from Polymarket and the BTC feed. This turns into a warning when either one stops for about 4 to 5 seconds.',
+  MT='How far the ask has moved since the call was made. Shown as moved when the gap is 3 cents or more, for the first 2 minutes. In the test, 0:30 calls bought 30 seconds late after the ask had risen 3 cents or more lost about 5 to 7 cents a share, and hit 75 cents 81% of the time where the price implied 86%. After a drop of 3 cents or more the loss was about 1 to 3 cents. The 0:15 call did not show this. Information only, not a price to buy at.';
+ function call(F){try{var x=W.__gbS.win.stamps[F.callTime],a=x&&(x.mf&&x.mf.a!=null?+x.mf.a:x.ask!=null?+x.ask:null);return a>0&&a<1?a:null;}catch(e){return null;}}
+ function c(v){return Math.round(v*100);}
+ function moved(F){if(!F||!F.call)return{t:'',c:''};var a=call(F),q=null,k=F.window+'|'+F.callTime+'|'+F.call;if(a==null)return{t:'',c:''};try{q=W.__gbV2PMQ(F.call);}catch(e){}var n=q&&q.a>0&&q.a<1?+q.a:null;
+  if(MV.k!==k)MV={k:k,on:false};if(n==null)return{t:'Called at '+c(a)+'\u00a2',c:''};var d=c(n)-c(a),m=Math.abs(d);MV.on=F.t-F.callTime<=120&&(m>=3||(MV.on&&m>=2));
+  return MV.on?{t:'Price moved '+(d>0?'+':'\u2212')+m+'\u00a2 \u00b7 '+c(a)+' \u2192 '+c(n)+'\u00a2',c:d>0?'up':'dn'}:{t:'Called at '+c(a)+'\u00a2 \u00b7 ask now '+c(n)+'\u00a2',c:''};}
+ W.__gbLine=function(E,F){var s=E.querySelector('.s');if(!s)return;var o=old(),m=o?{t:'',c:''}:moved(F),l=s.children[0],r=s.children[1];
+  D.body.classList.toggle('gbOld',!!o);var lc='mv '+m.c,rt=o?'\u26a0 '+o.txt:el()<8&&!m.t?'':'Prices live',rc=o?'ft old':'ft';
+  if(l.textContent!==m.t)l.textContent=m.t;if(l.className!==lc)l.className=lc;if(l.title!==MT)l.title=MT;if(r.textContent!==rt)r.textContent=rt;if(r.className!==rc)r.className=rc;var tt=o?OT:LT;if(r.title!==tt)r.title=tt;};
+ /* Explanations used to need a mouse. Now a tap on any tag, odds box or status line opens them */
+ var SEL='#gbNow [title],#v2LiveR em[title],#v2LiveR span[title],#v2LiveR .nw[title],#v2LiveR li[title]';
+ function find(t){if(!t||!t.closest||t.closest('button,a,input,select,textarea,label,summary,canvas,[role="button"],#gbTip'))return null;var e=t.closest(SEL);return e&&e.title&&getComputedStyle(e).cursor!=='pointer'?e:null;}
+ function close(){if(TIP&&!TIP.hidden){TIP.hidden=true;return true;}return false;}
+ function name(e){if(e.matches('.v2Rp')){var i=e.querySelector('i');return(i&&i.textContent==='Win'?'Win chance':(i?i.textContent:'')+' sell goal');}if(e.matches('.nw'))return'Odds if you get in now';if(e.closest('#gbStk'))return'Streaks';return e.textContent.trim().replace(/\s+/g,' ').slice(0,70);}
+ function open(n,t){if(!TIP){TIP=D.createElement('div');TIP.id='gbTip';TIP.setAttribute('role','dialog');TIP.setAttribute('aria-label','Explanation');TIP.innerHTML='<div class="k"><b></b><button type="button" aria-label="Close">Close</button></div><p></p>';D.body.appendChild(TIP);}
+  TIP.querySelector('b').textContent=n;TIP.querySelector('p').textContent=t;TIP.hidden=false;TIP.scrollTop=0;}
+ D.addEventListener('touchstart',function(e){var p=e.touches[0],h=e.touches.length===1?find(e.target):null;T0={x:p.clientX,y:p.clientY,h:h?[name(h),h.title]:null,inn:!!(TIP&&TIP.contains(e.target)),n:e.touches.length};},{passive:true});
+ D.addEventListener('touchend',function(e){var o=T0,p=e.changedTouches[0];T0=null;if(!o||o.n!==1||Math.abs(p.clientX-o.x)>12||Math.abs(p.clientY-o.y)>12)return;
+  if(o.inn){if(e.target.closest('button')){if(e.cancelable)e.preventDefault();close();}skip=Date.now();return;}if(o.h){skip=Date.now();if(e.cancelable)e.preventDefault();open(o.h[0],o.h[1]);}else if(close())skip=Date.now();},{passive:false});
+ D.addEventListener('click',function(e){if(Date.now()-skip<700)return;if(TIP&&TIP.contains(e.target)){if(e.target.closest('button'))close();return;}var h=find(e.target);if(h)open(name(h),h.title);else close();});
+ D.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
 /* Now card (Live). One line from what the page already works out: the followed call, its bid, Flip risk and Comeback. Display only, no requests. */
 (function(){var W=window,D=document,B=D.body,E=null,A={k:'',hit:{},ac:null},last='';
  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}function s(k,v){try{localStorage.setItem(k,v);}catch(e){}}
  function goal(){return W.__gbCbGoal?W.__gbCbGoal():85;}function ms(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}function pc(v){return Math.round(v*100)+'%';}
  function mount(){var L=D.getElementById('v2LiveR');if(!L||!L.parentNode)return null;if(!E){E=D.createElement('section');E.id='gbNow';E.setAttribute('aria-label','Now');
-   E.innerHTML='<div class="a"><span class="c"></span><span class="h" role="status"></span><span class="b"></span></div><div class="d"></div><div class="g"></div><div class="f"><div class="fg" role="group" aria-label="Sell goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">Hold</button></div><div class="fa"><button type="button" class="t" data-nx="det">Details</button><button type="button" class="t" data-nx="snd" title="Beep when the bid reaches your goal. The page has to be open. On an iPhone the silent switch can mute it.">Sound</button><button type="button" class="t" data-nx="trade" title="Show only the price bar, this card and the call">Trade</button></div></div><div class="x"><div class="m"></div><div class="m"></div></div>';
+   E.innerHTML='<div class="a"><span class="c"></span><span class="h" role="status"></span><span class="b"></span></div><div class="d"></div><div class="s"><span class="mv"></span><span class="ft"></span></div><div class="g"></div><div class="f"><div class="fg" role="group" aria-label="Sell goal"><button type="button" data-g="75">75\u00a2</button><button type="button" data-g="85">85\u00a2</button><button type="button" data-g="99">Hold</button></div><div class="fa"><button type="button" class="t" data-nx="det">Details</button><button type="button" class="t" data-nx="snd" title="Beep when the bid reaches your goal. The page has to be open. On an iPhone the silent switch can mute it.">Sound</button><button type="button" class="t" data-nx="trade" title="Show only the price bar, this card and the call">Trade</button></div></div><div class="x"><div class="m"></div><div class="m"></div></div>';
    E.addEventListener('click',click);
    /* act on the finger lifting: iPhones can drop the click that follows a tap while the page is changing under it */
    var T0=null;E.addEventListener('touchstart',function(e){var b=e.target.closest('button'),p=e.touches[0];T0=b&&e.touches.length===1?{b:b,x:p.clientX,y:p.clientY}:null;},{passive:true});
@@ -8511,7 +8562,7 @@ var LabCore=(function(){
  function mirror(){var on=B.classList.contains('gbDet'),x=E.querySelector('.x');if(!on)return;['v2FlipM','v2CbM'].forEach(function(id,i){var f=D.getElementById(id),m=x.children[i];if(!f)return;var h=f.innerHTML;if(m._h===h&&m._c===f.className)return;m._h=h;m._c=f.className;m.className='m '+f.className;m.innerHTML=h;});}
  /* Tags. Cut-loss line = Flip risk 50%+ held 5s before the goal was hit, latched for the window. Stronger call / Take 75 = 0:30 calls bought at 80c or less only */
  var C={k:''};function tags(v){var F=v.F,o=[],k=F.window+'|'+F.callTime+'|'+F.call;if(C.k!==k)C={k:k,at:null,late:F.t>+F.callTime+15};if(!F.call||F.t>299)return o;
-  if(C.at==null&&F.level>=2&&F.t<=285&&v.hit==null&&!v.at&&v.b!=null){C.at=F.t;C.b=v.b;C.nt=C.late&&W.performance.now()<25000;}
+  if(C.at==null&&!v.old&&F.level>=2&&F.t<=285&&v.hit==null&&!v.at&&v.b!=null){C.at=F.t;C.b=v.b;C.nt=C.late&&W.performance.now()<25000;}
   if(C.at!=null)o.push(['cut',C.nt?'Cut-loss line is crossed':'Cut-loss line hit at '+ms(C.at)+' \u00b7 bid was '+Math.round(C.b*100)+'\u00a2','Flip risk reached 50% and held 5 seconds before your goal was hit. In the test, getting out here cut the average loss from about 70 to 31 cents (0:30 calls bought at 61 to 80 cents, 85 cent goal), but it also cost about 1 cent a share overall, because about half of these calls would still have hit the goal later. It limits bad losses, it does not add profit. '+(C.str?'On Stronger calls like this one, cutting cost more: about 5 cents a share. ':'')+'See Tag records.']);
   if(F.callTime==='30'){var S=W.__gbS,y=S&&S.win&&S.win.stamps&&S.win.stamps['30'],lx=y&&y.lx,d=F.call==='UP'?1:-1,a=lx&&+(d>0?lx.aU:lx.aD),run=null;
    if(C.run===undefined||C.run===null){try{C.run=W.__gbRunRel?W.__gbRunRel(F.window,F.call):null;}catch(e){C.run=null;}}run=C.run;
@@ -8523,8 +8574,9 @@ var LabCore=(function(){
  function view(){var o=null;try{o=W.__gbCb&&W.__gbCb.calc();}catch(e){}if(!o)return null;var F=o.F,G=goal(),M=W.__gbCb.mem(),cn=F.callTime==='15'?'0:15':'0:30',b=o.b,v={F:F,G:G,b:b,cls:'',h:'',d:'\u00a0',side:F.call,cn:cn};
   if(!F.call){v.h=F.t<31?'Waiting for the '+(W.__gbSKK==='15'||F.t<15?'0:15':'0:30')+' call':W.performance.now()<20000?'Loading the call\u2026':'No call this window';return v;}
   if(o.p==null){v.h='Waiting for live price';return v;}
-  var hit=G<99?M.hit[G]:null,at=G<99&&b!=null&&b*100>=G-1e-6,c=CbCore.ch(o.p,F.t,G),win=pc(o.p),fl='Flip risk '+pc(1-o.p),cb=G<99?(hit!=null?pc(c)+' to hit '+G+'\u00a2 again':pc(c)+' to reach '+G+'\u00a2'):win+' to win',lv=o.p<=0.15?3:F.level||0;v.at=at;v.hit=hit;v.d=cb+' \u00b7 '+fl;
-  if(at){v.cls='goal';v.h=G+'\u00a2 goal is on the bid';v.d='First hit at '+ms(hit!=null?hit:F.t)+' \u00b7 '+fl;}
+  var hit=G<99?M.hit[G]:null,ol=W.__gbOld?W.__gbOld():null,at=G<99&&b!=null&&b*100>=G-1e-6&&!(ol&&ol.pm),c=CbCore.ch(o.p,F.t,G),win=pc(o.p),fl='Flip risk '+pc(1-o.p),cb=G<99?(hit!=null?pc(c)+' to hit '+G+'\u00a2 again':pc(c)+' to reach '+G+'\u00a2'):win+' to win',lv=o.p<=0.15?3:F.level||0;v.at=at;v.hit=hit;v.d=cb+' \u00b7 '+fl;
+  if(ol&&!at){v.cls='warn';v.h='Prices are old, wait';v.old=1;}
+  else if(at){v.cls='goal';v.h=G+'\u00a2 goal is on the bid';v.d='First hit at '+ms(hit!=null?hit:F.t)+' \u00b7 '+fl;}
   else if(F.t>285){v.h='Window closing';v.d=win+' to win';}
   else if(lv>=3){v.cls='bad';v.h=hit!=null?'Goal was hit, now flipped':'Call has flipped';}
   else if(hit!=null){v.cls='warn';v.h='Goal hit at '+ms(hit)+', pulling back';}
@@ -8539,7 +8591,7 @@ var LabCore=(function(){
  function tick(){if(!mount()||D.hidden)return;streak();var v=view();if(!v)return;var k=v.F.window+'|'+v.F.callTime+'|'+v.F.call+'|'+v.G;
   /* alert once per window, and only when the goal is reached while you are watching: not when the page opens on a goal already hit */
   if(A.k!==k){A.k=k;A.done=v.at||v.hit!=null;}else if(v.at&&!A.done){A.done=true;E.classList.remove('fl');void E.offsetWidth;E.classList.add('fl');beep();setTimeout(function(){E.classList.remove('fl');},2500);}
-  if(!E.offsetParent)return;mirror();var tg=tags(v),key=[v.cls,v.side,v.cn,v.h,v.d,v.b,v.G,tg.map(function(q){return q[1];}).join()].join('|');if(key===last)return;last=key;
+  if(!E.offsetParent)return;mirror();if(W.__gbLine)W.__gbLine(E,v.F);var tg=tags(v),key=[v.cls,v.side,v.cn,v.h,v.d,v.b,v.G,tg.map(function(q){return q[1];}).join()].join('|');if(key===last)return;last=key;
   var fl=E.classList.contains('fl');E.className=v.cls+(fl?' fl':'');var c=E.querySelector('.c');c.className='c '+(v.side==='UP'?'up':v.side==='DOWN'?'dn':'');c.textContent=v.side?(v.side==='UP'?'\u2191 UP ':'\u2193 DOWN ')+v.cn:'\u2014';
   E.querySelector('.g').innerHTML=tg.map(function(q){return '<span class="'+q[0]+'" title="'+q[2]+'">'+q[1]+'</span>';}).join('');E.querySelector('.h').textContent=v.h;E.querySelector('.d').textContent=v.d;E.querySelector('.b').innerHTML=v.side&&v.b!=null?'<small>bid</small>'+Math.round(v.b*100)+'\u00a2':'';
   [].forEach.call(E.querySelectorAll('[data-g]'),function(b){var on=+b.getAttribute('data-g')===v.G;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
@@ -8560,19 +8612,25 @@ var LabCore=(function(){
  function sync(){var R=W.__gbS&&W.__gbS.pvRec,k=R&&R.updatedMs;if(!k||seen===k)return;seen=k;var by=new Map(),nw=0,lim=Date.now()/1000-1200;(R.windows||[]).forEach(function(x){by.set(+x.w,x);});
   by.forEach(function(x,w){if(!BY.has(w)){var r=null;try{r=LabCore.row(x,by);}catch(e){}if(r){BY.set(w,r);nw++;}}if(TO&&w>TO&&w<lim&&!EX[w]&&x.up!=null&&!x.prov&&x.st){try{var p=W.__gbSI.parse(W.__gbSI.line({w:w,up:+x.up,st:x.st})||'');if(p)EX[w]=p;}catch(e){}}});
   if(nw)try{localStorage.setItem(LK,JSON.stringify({v:LabCore.v,rows:Array.from(BY.values()).sort(function(a,b){return a[0]-b[0];}).slice(-400)}));}catch(e){}}
- function mk(){var a=D.getElementById('v2RCB');if(!a||D.getElementById('v2RTG'))return;var n=D.createElement('div');n.className=a.className;n.id='v2RTG';n.innerHTML='<div class="v2TcH"><b>Tag records</b><span>how each Now card tag has done</span></div><div class="v2TcB" id="v2RTGB"></div>';a.parentNode.insertBefore(n,a);}
+ function mk(){var a=D.getElementById('v2RCB');if(!a||D.getElementById('v2RTG'))return;var n=D.createElement('div');n.className=a.className;n.id='v2RTG';n.innerHTML='<div class="v2TcH"><b>Tag records</b><span>how each Now card tag has done</span></div><div class="v2TcB" id="v2RTGB"></div>';a.parentNode.insertBefore(n,a);var o=D.createElement('div');o.className=a.className;o.id='v2ROD';o.innerHTML='<div class="v2TcH"><b>Sell-goal odds: old vs new</b><span>0:30 calls \u00b7 which one is closer</span></div><div class="v2TcB" id="v2RODB"></div>';a.parentNode.insertBefore(o,n);}
+ /* old = the page's fixed 5c table, new = middle price / goal. Miss = average gap between the odds shown and what really happened, per 5c of ask, weighted by calls */
+ function score(A,from){var T=W.__gbRCH||[];return GS.map(function(G,gi){var B={},n=0,o=0,w=0,h=0;A.forEach(function(r){var c=r.c[1];if(r.w<from||!c||c.en<0.5||c.en>=0.94)return;var nw=LabCore.odds(c.en,G),od=null;for(var i=0;i<T.length;i++)if(c.en<T[i][0]){od=T[i][gi+1];break;}if(nw==null||od==null)return;var k=Math.floor(c.en*20+1e-9),b=B[k]||(B[k]=[0,0,0,0]),x=c.rc>=gi+1?1:0;b[0]++;b[1]+=od/100;b[2]+=nw;b[3]+=x;n++;o+=od/100;w+=nw;h+=x;});
+  var mo=0,mn=0;Object.keys(B).forEach(function(k){var b=B[k];mo+=Math.abs(b[1]-b[3]);mn+=Math.abs(b[2]-b[3]);});return{G:G,n:n,old:n?o/n:0,nw:n?w/n:0,hit:n?h/n:0,mo:n?100*mo/n:0,mn:n?100*mn/n:0};});}
+ function oddsCard(A){var e=D.getElementById('v2RODB');if(!e)return;var h='';[['Since Dec 17, after the old odds were made',1797494400],['Side-by-side trial, since Dec 27',1798358400]].forEach(function(q){var R=score(A,q[1]);h+='<div class="ftH">'+q[0]+'</div>'+(R[0].n?'<table class="v2MT"><thead><tr><th>Goal</th><th>Calls</th><th>Old said</th><th>New said</th><th>Really hit</th><th>Old miss</th><th>New miss</th></tr></thead><tbody>'+R.map(function(x){return '<tr><td>'+x.G+'\u00a2</td><td>'+x.n+'</td><td>'+Math.round(100*x.old)+'%</td><td>'+Math.round(100*x.nw)+'%</td><td>'+Math.round(100*x.hit)+'%</td><td>'+(x.mo<x.mn?'<b>'+x.mo.toFixed(1)+'</b>':x.mo.toFixed(1))+'</td><td>'+(x.mn<x.mo?'<b>'+x.mn.toFixed(1)+'</b>':x.mn.toFixed(1))+'</td></tr>';}).join('')+'</tbody></table>':'<div class="v2Emp">'+(A.length?'no finished calls yet':'loading\u2026')+'</div>');});
+  h+='<div class="v2RN6">Miss = how many points off, on average, across 5\u00a2 price steps. Lower is better. With few calls, both misses look big. A better number here means more honest odds, not more profit.</div>';if(e._h!==h){e._h=h;e.innerHTML=h;}}
+
  function pc(a,n){return n?Math.round(100*a/n)+'%':'\u2014';}function c1(v){return(v>=0?'+':'\u2212')+Math.abs(v).toFixed(1)+'\u00a2';}function avg(a){return a.length?a.reduce(function(s,v){return s+v;},0)/a.length:0;}
  function render(force){mk();var el=D.getElementById('v2RTGB');if(!el||!el.offsetParent)return;load();sync();var F=W.__gbFtx,K=W.__gbSKK==='15'?2:3,key=[seen,BY.size,ST.length,Object.keys(EX).length,K].join('|');if(!F||(!force&&key===last))return;last=key;
   var R=Array.from(BY.values()).filter(function(r){return r[K]&&r[K][1]>=61&&r[K][1]<=80;}).sort(function(a,b){return b[0]-a[0];}),h='<div class="ftH">Cut-loss line \u00b7 '+(K===2?'0:15':'0:30')+' calls bought at 61\u201380\u00a2</div>';
   if(!R.length)h+='<div class="v2Emp">loading\u2026</div>';else{
    h+='<table class="v2MT"><thead><tr><th>Sell goal</th><th>n</th><th>Goal hit</th><th>Average loss</th><th>Lost 40\u00a2+</th><th>Net</th></tr></thead><tbody>'+GS.map(function(G){var L=R.map(function(r){return LabCore.pay(r,r[K],G);}).filter(Boolean),n=L.length,cnt=function(f){return L.filter(f).length;},ls=function(q){return Math.abs(avg(L.map(function(x){return x[q];}).filter(function(v){return v<0;}))).toFixed(0)+'\u00a2';};
      return '<tr><td>'+G+'\u00a2 \u00b7 no cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit;}),n)+'</td><td>'+ls('plain')+'</td><td>'+pc(cnt(function(x){return x.plain<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.plain;})))+'</td></tr><tr><td>'+G+'\u00a2 \u00b7 cut</td><td>'+n+'</td><td>'+pc(cnt(function(x){return x.hit2;}),n)+'</td><td>'+ls('safe')+'</td><td>'+pc(cnt(function(x){return x.safe<-40;}),n)+'</td><td>'+c1(avg(L.map(function(x){return x.safe;})))+'</td></tr>';}).join('')+'</tbody></table>';}
-  var A=ST.concat(Object.keys(EX).map(function(k){return EX[k];})),Q={all:[],str:[],t75:[],wk:[]};A.forEach(function(r){var c=r.c[1];if(!c||c.en>0.80||c.en<0.50||r.run==null)return;var run=r.run*c.d;Q.all.push(c);if(run===-1&&c.f===1)Q.str.push(c);else if(run===1&&c.f!==1&&c.f!==9)(c.en<0.60?Q.wk:Q.t75).push(c);});
+  var A=ST.concat(Object.keys(EX).map(function(k){return EX[k];}));oddsCard(A);var Q={all:[],str:[],t75:[],wk:[]};A.forEach(function(r){var c=r.c[1];if(!c||c.en>0.80||c.en<0.50||r.run==null)return;var run=r.run*c.d;Q.all.push(c);if(run===-1&&c.f===1)Q.str.push(c);else if(run===1&&c.f!==1&&c.f!==9)(c.en<0.60?Q.wk:Q.t75).push(c);});
   var line=function(n,L){return '<tr><td>'+n+'</td><td>'+L.length+'</td>'+[1,2,3].map(function(g){var M=L.filter(function(c){return c.en<[0,0.735,0.835,0.935][g];});return '<td>'+pc(M.filter(function(c){return c.rc>=g;}).length,M.length)+'</td>';}).join('')+'</tr>';};
   h+='<div class="ftH">Call tags \u00b7 0:30 calls bought at 50\u201380\u00a2</div>'+(Q.all.length?'<table class="v2MT"><thead><tr><th>Tag</th><th>n</th><th>75\u00a2</th><th>85\u00a2</th><th>95\u00a2</th></tr></thead><tbody>'+line('All calls',Q.all)+line('Stronger call',Q.str)+line('All at 60\u00a2 and up',Q.all.filter(function(c){return c.en>=0.60;}))+line('Take 75\u00a2',Q.t75)+line('All under 60\u00a2',Q.all.filter(function(c){return c.en<0.60;}))+line('Weaker call',Q.wk)+'</tbody></table>':'<div class="v2Emp">loading\u2026</div>');
   if(R.length)h+='<div class="ftH">Latest cuts \u00b7 85\u00a2 goal</div><div class="ftL"><table class="v2MT"><thead><tr><th>Window</th><th>Call</th><th>Paid</th><th>Cut at</th><th>Out at</th><th>Best bid later or before</th><th>Settled</th></tr></thead><tbody>'+R.filter(function(r){var p=LabCore.pay(r,r[K],85);return p&&p.cut;}).slice(0,100).map(function(r){var t=r[K];return '<tr><td class="mu">'+F.time(r[0])+'</td><td>'+(t[0]?'\u2191 UP':'\u2193 DOWN')+'</td><td>'+t[1]+'\u00a2</td><td>'+F.mss(t[2])+'</td><td>'+t[3]+'\u00a2</td><td>'+t[5]+'\u00a2'+(t[5]>=85?' \u00b7 hit goal':'')+'</td><td>'+(r[1]===t[0]?'Won':'Lost')+'</td></tr>';}).join('')+'</tbody></table></div>';
   h+='<div class="v2RN6">Real Polymarket prices, 1\u00a2 slippage and fees included'+(R.length?' \u00b7 cut-loss windows since '+F.day(R[R.length-1][0]):'')+'. Cut = sold 5 seconds after Flip risk held 50%, at a price you could really get. Under about 200 calls, treat it as a hint.</div>';el.innerHTML=h;}
  D.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.v2SkSeg button'))setTimeout(function(){render(true);},0);});
- W.__gbTagLog={render:render};setInterval(function(){try{render();}catch(e){}},3000);})();
+ W.__gbTagLog={render:render,score:function(f){return score(ST.concat(Object.keys(EX).map(function(k){return EX[k];})),f);}};setInterval(function(){try{render();}catch(e){}},3000);})();
 </script>
 </body></html>
