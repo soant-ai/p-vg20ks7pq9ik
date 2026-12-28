@@ -8418,7 +8418,7 @@ var TradeCore=(function(){var fee=StratCore.fee,px=StratCore.px;
 html body.v2 #v2Hdr,html body.v2 #v2Bar,html body.v2 .wrap>header .hr{display:none!important}
 html body.v2.l2on .wrap{position:fixed!important;left:-10000px!important;top:0;width:100vw;height:100vh;overflow:hidden!important;opacity:0;pointer-events:none;visibility:visible}
 html body.v2.l2on #v2LiveR :is(#v2Cell_chart,#v2Cell_mx,#v2Cell_record,#v2Cell_status,#v2Cell_master,#v2Cell_call,#v2Cell_locks,#v2Cell_sesin,#v2Cell_news).v2Off.v2Off{display:block!important}
-html body.v2 #v2Wx:not([hidden]){z-index:60}
+html body.v2 #v2Wx:not([hidden]){z-index:60}html body.v2{box-sizing:border-box}
 html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]::after{content:'Tools';font-size:13px}
 :is(html,#a#b#c#d#e#f#g#h#i#j) body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc#v2RFM{display:block!important}html body.v2 #v2RFM .v2MT+.v2MT{margin-top:14px}html body.v2 #v2RFM .v2FMn{margin-top:12px;font:400 12.5px/1.5 Inter,sans-serif;color:#a1a1aa}
 :is(html,#a#b#c#d#e) body.v2 :is(*,#v2Set *){border-radius:0!important}:is(html,#a#b#c#d#e) body.v2 *::before,:is(html,#a#b#c#d#e) body.v2 *::after{border-radius:0!important}
@@ -8453,7 +8453,7 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
   const kd = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
   const nice = s => s === 'UP' ? 'Up' : s === 'DOWN' ? 'Down' : s || '', sd = s => s === 'UP' ? 1 : s === 'DOWN' ? -1 : 0, cl = d => d > 0 ? 'u' : d < 0 ? 'd' : '';
   const sv = p => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${p}</svg>`;
-  const I = { snd: sv('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'), mut: sv('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'), menu: sv('<path d="M4 8h16M4 16h16"/>'), flat: sv('<path d="M6 12h12"/>'), plus: sv('<path d="M6 12h12M12 6v12"/>'), up: sv('<path d="M12 19V5M5 12l7-7 7 7"/>'), dn: sv('<path d="M12 5v14M5 12l7 7 7-7"/>'), x: sv('<path d="M6 6l12 12M18 6L6 18"/>'), tools: sv('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>') };
+  const I = { bell: sv('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>'), snd: sv('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'), mut: sv('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'), menu: sv('<path d="M4 8h16M4 16h16"/>'), flat: sv('<path d="M6 12h12"/>'), plus: sv('<path d="M6 12h12M12 6v12"/>'), up: sv('<path d="M12 19V5M5 12l7-7 7 7"/>'), dn: sv('<path d="M12 5v14M5 12l7 7 7-7"/>'), x: sv('<path d="M6 6l12 12M18 6L6 18"/>'), tools: sv('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>') };
   const ar = d => d > 0 ? I.up : d < 0 ? I.dn : I.flat;
   /* write only what changed, so a tap never lands on a node that was just replaced */
   const put = (el, html) => { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } };
@@ -8668,7 +8668,7 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
     nt: { html: '<div class="np8"><div class="nr"><input data-rec="trkW" inputmode="numeric" maxlength="5" aria-label="Wins"><span>–</span><input data-rec="trkL" inputmode="numeric" maxlength="5" aria-label="Losses"><b></b><button data-press="trkWin" class="u">Win</button><button data-press="trkLoss" class="d">Loss</button><button data-press="trkUndo">Undo</button><button data-press="trkRst">Reset</button></div><textarea data-rec="trkNotes" rows="5" placeholder="Notes for this device" aria-label="Notes"></textarea></div>', draw(e) {
       e.querySelectorAll('[data-rec]').forEach(x => { const o = D.getElementById(x.dataset.rec); if (o && sh.activeElement !== x && x.value !== o.value) x.value = o.value; }); const p = tx($('#trkPct')), b = e.querySelector('b'); put(b, esc(p)); b.className = hc(parseFloat(p));
     } },
-    of(m) { const f = flows().find(x => x.n === '30s'), l = last(W.innerWidth >= 1300 && isOn('nt') && isOn('sw') ? 18 : 12, 1e3); /* longer beside Streak watch with the notes under it */ return `<div class="f1"><h3 class="${f.p >= 53 ? 'u' : f.p != null && f.p <= 47 ? 'd' : ''}">${f.p == null ? 'Waiting' : f.p >= 53 ? 'Buyers ' + f.p + '%' : f.p <= 47 ? 'Sellers ' + (100 - f.p) + '%' : 'Balanced'}</h3><p><span>30 seconds, all exchanges</span></p></div>${chips(m)}<ol class="tm">${l.map(z => `<li class="${z.b ? 'b' : 's'}${z.v >= 5e4 ? ' wh' : ''}"><em>${z.b ? '' : kd(z.v)}</em><i><u style="width:${z.b ? 0 : len(z.v)}%"></u></i><time>${short(z.ex)}</time><i><u style="width:${z.b ? len(z.v) : 0}%"></u></i><em>${z.b ? kd(z.v) : ''}</em></li>`).join('')}</ol>${l.length ? '' : wait('Waiting for orders')}<button class="bt" data-col>Open the full order column</button>`; },
+    of(m) { const f = flows().find(x => x.n === '30s'), l = last(vw() >= 1300 && isOn('nt') && isOn('sw') ? 18 : 12, 1e3); /* longer beside Streak watch with the notes under it */ return `<div class="f1"><h3 class="${f.p >= 53 ? 'u' : f.p != null && f.p <= 47 ? 'd' : ''}">${f.p == null ? 'Waiting' : f.p >= 53 ? 'Buyers ' + f.p + '%' : f.p <= 47 ? 'Sellers ' + (100 - f.p) + '%' : 'Balanced'}</h3><p><span>30 seconds, all exchanges</span></p></div>${chips(m)}<ol class="tm">${l.map(z => `<li class="${z.b ? 'b' : 's'}${z.v >= 5e4 ? ' wh' : ''}"><em>${z.b ? '' : kd(z.v)}</em><i><u style="width:${z.b ? 0 : len(z.v)}%"></u></i><time>${short(z.ex)}</time><i><u style="width:${z.b ? len(z.v) : 0}%"></u></i><em>${z.b ? kd(z.v) : ''}</em></li>`).join('')}</ol>${l.length ? '' : wait('Waiting for orders')}<button class="bt" data-col>Open the full order column</button>`; },
     wt(m) { const w = m.wh, l = last(6, 5e4); return `<div class="f1"><h3 class="${cl(w.net)}">${w.net ? (w.net > 0 ? 'Buying ' : 'Selling ') + kd(Math.abs(w.net)) : 'Quiet'}</h3><p><span>net this window, ${w.n || 0} burst${w.n === 1 ? '' : 's'} of $100K+</span></p></div>${chips(m)}<ol class="w8">${l.map(z => `<li class="${z.b ? 'b' : 's'}">${ar(z.b ? 1 : -1)}<em>${kd(z.v)}</em><span>${(EX.find(x => x[0] === z.ex) || [, , z.ex])[2]}${z.liq ? ', liquidation' : ''}</span><time>${age(z)}</time></li>`).join('') || '<li class="no">No order over $50K in 10 minutes</li>'}</ol>`; },
     wc(m) { let nx = 0; const T = {}; (m.V.tiles || []).forEach(x => { const r = /^(\d+)-(\d+)/.exec(x.rec || ''); T[x.t] = { r: r && +r[1] + +r[2] ? r : null, weak: !off().dim && !x.pass && !!x.rec }; }); return `<ol>${CK.filter(k => !(k > 210 && tryy(() => W.gbHideLate(), false))).map(k => { const s = m.st[k], t = T[mm(k)] || {}, next = !s && k > m.t && !nx++; return `<li class="${k === m.fol ? 'me' : ''} ${s ? '' : 'off'}${t.weak && k !== m.fol ? ' wk' : ''}"><span>${mm(k)}</span><b class="${s ? cl(sd(s.side)) : ''}">${s ? ar(sd(s.side)) + cT(s.a) : next ? Math.ceil(k - m.t) + 's' : I.flat}</b><em class="${t.r ? hc(Math.round(100 * t.r[1] / (+t.r[1] + +t.r[2]))) : ''}">${t.r ? Math.round(100 * t.r[1] / (+t.r[1] + +t.r[2])) + '%' : '—'}</em><small>${t.r ? t.r[1] + '–' + t.r[2] : ''}</small></li>`; }).join('')}</ol>`; },
     ls(m) { const LV = { good: 'gd', bad: 'bad', warn: 'wn' }; return `<ul>${((m.V.ls && m.V.ls.items) || []).slice(0, 5).map(x => { const p = String(x.t).split(' · '); return `<li><i class="${LV[x.lv] || ''}"></i><span class="${{ good: 'gd', bad: 'bad', warn: 'qb' }[x.lv] || ''}">${esc(p[0])}</span><em>${esc(p.slice(1).join(', '))}</em></li>`; }).join('')}${$$('#v2Ls li.wh').map(e => `<li><i></i><span class="${/buy/i.test(tx(e)) ? 'u' : /sell/i.test(tx(e)) ? 'd' : ''}">${esc(tx(e).split(' · ')[0])}</span><em>${esc(tx(e).split(' · ').slice(1).join(', '))}</em></li>`).join('')}</ul>`; },
@@ -8753,6 +8753,7 @@ td.l,td b.l{color:var(--t2)}
 .three{grid-template-columns:1.1fr 1fr 1.1fr}
 .hd{padding:0 24px;height:64px}
 }
+.trade .chart{display:none!important}
 .vd{font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}
 }
@@ -8830,6 +8831,7 @@ td.l,td b.l{color:var(--t2)}
 .q [data-b=hd] h1 svg{width:22px;height:22px}
 .q dd{font-size:16px;line-height:22px}
 }
+.trade.q :is([data-b=sg],[data-b=nw]){display:none}
 .fu h2 span{color:var(--t2)}
 .fu [data-b=px]{grid-area:px}
 .fu [data-b=ch]{grid-area:ch}
@@ -8899,6 +8901,7 @@ td.l,td b.l{color:var(--t2)}
 .fu [data-b=ne] li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;font-size:14px;line-height:21px}
 .fu [data-b=ne] li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu [data-b=ne] :is(time,em){color:var(--t2);font-size:13px}
+.trade.fu :is([data-b=ch],[data-b=mc],[data-b=ls],[data-b=fl],[data-b=bk],[data-b=sk],[data-b=ss],[data-b=ne],[data-b=st]){display:none}
 @media(min-width:1000px){.fu [data-b=px] b{font-size:22px;line-height:28px}
 .fu [data-b=ch] .tfs{position:absolute;right:0;top:-8px;z-index:1}
 }
@@ -8935,6 +8938,8 @@ td.l,td b.l{color:var(--t2)}
 .tk .cols,.tk .col{display:contents}
 .tk .t[hidden],.tk .col[hidden]{display:none}
 .tk .t{min-width:0}
+.tk .vw{position:relative;overflow:hidden}
+.tk .vw canvas{height:100%;touch-action:pan-y}
 .lg6{display:flex;gap:14px;font-size:13px;line-height:18px;color:var(--t2);margin-top:4px;flex-wrap:wrap}
 .lg6 span{display:flex;align-items:center;gap:5px}
 .lg6 i{width:12px;height:2px;border-radius:1px}
@@ -9004,6 +9009,7 @@ td.l,td b.l{color:var(--t2)}
 .ted .sw i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:9px;background:#85858f;transition:transform .2s}
 .ted .sw[aria-checked=true] i{background:#e4e4e7}
 .ted .sw[aria-checked=true] i::after{transform:translateX(18px);background:#101013}
+.tk.trade [data-b]:not([data-b=pr],[data-b=cc],[data-b=hero],[data-b=ch],[data-b=mm]){display:none}
 @media(max-width:999px){.tk .hd{padding:0 8px 0 16px}
 .tk .mn{margin:0}
 }
@@ -9038,6 +9044,8 @@ td.l,td b.l{color:var(--t2)}
 @media(min-width:1000px){.bd{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .bd{overflow:hidden}
+.tk .l2 [data-b]{grid-area:auto;padding:0;border:0}
+.tk .l2 h2{color:#a8a8b0;font-size:14px;margin-bottom:8px}
 .tk .bd,.tk [data-b=pr]{min-width:0}
 .tk [data-b=wc] li{grid-template-columns:31px minmax(0,1fr) 30px 42px}
 @media(min-width:1000px){.tk .col [data-b=pr] dl{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 12px}
@@ -9280,7 +9288,9 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 @media(min-width:1000px){.tk.tk .cols.cols :is([data-b=ma],[data-b=wc],[data-b=fl],[data-b=l10]):not([hidden]){align-self:start}}
 .dr.dr.dr.dr :is(*,*::before,*::after){border-radius:0!important}.dr.dr.dr.dr *::before,.dr.dr.dr.dr *::after{border-radius:0!important}.dr.dr.dr.dr.dr [data-b=ls] li>i,.dr.dr.dr.dr.dr .ck li::before{border-radius:50%!important}.logo img{background:#0c1d45}
 .dr.dr.dr.dr :is([data-b=pr] b,.n8 .mc b,.o8 td b,.o8 td .hi,.ud b,[data-b=sw] .rn,.fx){border-top-width:0;border-bottom-width:0}.dr.dr.dr.dr .k8 button{background:none;box-shadow:inset 1px 0 #26262c,inset -1px 0 #26262c}.dr.dr.dr.dr .k8 button[aria-pressed=true]{box-shadow:inset 1px 0 #6b6b75,inset -1px 0 #6b6b75}
-</style><div class="dr q fu tk d46 r8"><header class="hd"><b class="logo"><img src="v2-jacikyip1h5r/assets/wordmark.png" alt="GreedBot" width="130" height="26"><small>Lab 2</small><small class="pb">Published Dec 27</small></b><nav class="tabs" aria-label="Pages">${TB.map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</nav><p class="mood"></p><button class="sn" data-sounds></button><button class="tl" data-tools aria-label="Add or remove tools">${I.tools}<span>Tools</span></button><button class="mn" data-menu aria-label="Menu">${I.menu}</button></header><main data-v="live">${sec('pr')}${sec('cc')}<div class="cols">${COLS.map((c, i) => `<div class="col" style="flex:${FL[i]} 1 0">${c.map(sec).join('')}</div>`).join('')}</div><button class="addt" data-tools>${I.tools}Add, remove or reorder tools</button></main></div>`;
+.bl{width:40px;height:44px;display:grid;place-items:center;color:#c8c8ce}.bl[aria-pressed=true]{color:var(--uT);background:#18181b}.bh{position:fixed;z-index:12;display:flex;flex-direction:column;background:#0c0c0e;border:0 solid #26262c;border-width:0 1px}.bh[hidden]{display:none}@media(max-width:999px){.bh{border-width:1px 0}}.bt{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 12px}.r8.r8 .bt h2{margin:0;font-size:14px;font-weight:500;color:#e4e4e7}.bt button{width:40px;height:40px;display:grid;place-items:center;color:var(--t2)}.bs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 12px}.bs h3{position:sticky;top:0;margin:0;padding:8px 0 4px;background:#0c0c0e;border-bottom:1px solid #1c1c21;font:500 13px/18px Geist,sans-serif;color:#a1a1aa}.be{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;gap:8px;padding:7px 0;font-size:14px;line-height:19px}.be time{font-size:13px;color:var(--t2)}.be p,.be b,.be span,.be em{display:block;margin:0;font-style:normal}.be b{font-weight:500}.be span,.be em{font-size:13px;color:#a1a1aa}.be i{color:var(--uT)}.be.no i,.be.no em{color:#85858f}.be b.u{color:var(--uT)}.be b.d{color:var(--dT)}.dr.dr .tabs{margin:var(--dm)}
+.tabs button{white-space:nowrap}@container(min-width:900px) and (max-width:1240px){.r8.r8 .mood span:last-child:not(:first-child),.hd .tl span{display:none}}@container(max-width:430px){.r8.r8 .hd :is(.bl,.sn,.tl,.mn){width:33px}}@container(max-width:640px){.r8.r8 .hd :is(.sn,.tl,.mn){margin-left:-7px}}
+</style><div class="dr q fu tk d46 r8"><header class="hd"><b class="logo"><img src="v2-jacikyip1h5r/assets/wordmark.png" alt="GreedBot" width="130" height="26"><small>Lab 2</small><small class="pb">Published Dec 27</small></b><nav class="tabs" aria-label="Pages">${TB.map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</nav><p class="mood"></p><button class="bl" data-bell aria-label="Sound history">${I.bell}</button><button class="sn" data-sounds></button><button class="tl" data-tools aria-label="Add or remove tools">${I.tools}<span>Tools</span></button><button class="mn" data-menu aria-label="Menu">${I.menu}</button></header><main data-v="live">${sec('pr')}${sec('cc')}<div class="cols">${COLS.map((c, i) => `<div class="col" style="flex:${FL[i]} 1 0">${c.map(sec).join('')}</div>`).join('')}</div><button class="addt" data-tools>${I.tools}Add, remove or reorder tools</button></main><aside class="bh" aria-label="Sound history" hidden></aside></div>`;
   const root = sh.querySelector('.dr'), $s = s => sh.querySelector(s), live = () => (D.body.dataset.v2tab || 'Live') === 'Live';
   function place() { const o = order(); $$('[data-b]', root).forEach(e => { e.style.order = o.indexOf(e.dataset.b); e.hidden = !isOn(e.dataset.b); }); const C = $$('.col', root); C.forEach(c => c.hidden = ![...c.children].some(e => !e.hidden)); rows(C, o); wide = 0; }
   /* desktop: tools side by side share one grid row, so they start and end on the same line. --g: spot with three columns, --o and --s: turn and width with two */
@@ -9320,7 +9330,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   const wake = () => { try { const C = W.AudioContext || W.webkitAudioContext; if (!AC && C) { AC = new C(); mix = AC.createDynamicsCompressor(); mix.connect(AC.destination); AC.onstatechange = spk; } if (AC && AC.state !== 'running') AC.resume().then(spk, () => {}); } catch (e) { } };
   /* v = { d: 1 Up, -1 Down; n: rings or taps; usd }. A more important sound cuts off a lesser one, a lesser one waits for the next time */
   function sound(k, v = {}, test) {
-    if (!test && (U.mute || !sOn(k))) return false; const rank = SN.find(x => x[0] === k)[4], T = Date.now(); if (!test && now1 && T < now1.end && rank < now1.rank) return false; if (!AC || AC.state !== 'running') { heard.push([k, v, 'blocked']); return false; }
+    if (!test && U.mute) return 'Muted'; const rank = SN.find(x => x[0] === k)[4], T = Date.now(); if (!test && now1 && T < now1.end && rank < now1.rank) return 'Another sound was playing'; if (!AC || AC.state !== 'running') { heard.push([k, v, 'blocked']); return 'Page not tapped yet'; }
     if (now1 && T < now1.end && (test || rank > now1.rank)) { const g = now1.bus.gain; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(0, AC.currentTime, .02); }
     const t0 = AC.currentTime + (now1 && T < now1.end && !test && rank === now1.rank ? (now1.end - T) / 1000 : .02), bus = AC.createGain(); bus.gain.value = Math.pow(sVol(k) / 70, 1.5); bus.connect(mix); let end = 0;
     const env = (at, len, vol, a = .005) => { const g = AC.createGain(), t = t0 + at; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(bus); end = Math.max(end, at + len); return g; };
@@ -9338,7 +9348,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
       left() { tone(1900, 0, .035, .3, 'square', 1500); tone(1400, .5, .035, .3, 'square', 1100); },
       take() { [523, 659, 880].forEach((f, i) => tone(f, i * .09, .28, .3, 'triangle')); },
     })[k]();
-    const T1 = T + (t0 - AC.currentTime + Math.min(end, k === 'goal' ? .24 * (v.n || 1) + .4 : end)) * 1000; now1 = { rank, bus, end: T1 }; heard.push([k, v, 'played']); if (heard.length > 60) heard.shift(); return true;
+    const T1 = T + (t0 - AC.currentTime + Math.min(end, k === 'goal' ? .24 * (v.n || 1) + .4 : end)) * 1000; now1 = { rank, bus, end: T1 }; heard.push([k, v, 'played']); if (heard.length > 60) heard.shift(); return sVol(k) ? '' : 'Volume at 0';
   }
   /* listens for changes only: what is already true when the page opens, or when you switch the call or goal, stays quiet */
   let H = null; const born = Date.now();
@@ -9347,21 +9357,37 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
     const old = !!tryy(() => W.__gbOld()), sk = $$('#gbSC .r strong')[[75, 85, 99].indexOf(m.goal)], sc = tx(sk), id = m.sk + '|' + m.goal, a4 = P.st === 4 ? Math.sign(P.side) : 0, ek = sp && sp.state === 'set' ? sp.side + sp.e : '';
     if (first || fresh) H = { w: m.w, c: {}, g: {}, f: {}, a4: H ? H.a4 : a4, ek: H ? H.ek : ek, sc: H ? H.sc : {}, side: H ? H.side : 0, tape: H ? H.tape : Date.now(), wt: H ? H.wt : 0, old: H ? H.old : old, left: first && el >= 270, xt: H ? H.xt : 0 };
     const q = []; [15, 30].forEach(k => {
-      const s = m.st[k]; if (!s) return; /* a call made before the page opened: its data can load a moment later, still quiet */ const pre = first || m.w + k < born / 1000; if (!H.c[k] && pre && bid(s) == null) return; if (!H.c[k]) { H.c[k] = 1; if (!pre && el < k + 40) q.push(['call', { d: sd(s.side), n: k === 15 ? 1 : 2 }]); if (pre) G.forEach(g => { if (Math.max(win.pk[k] || 0, bid(s) || 0) * 100 >= g - 1e-6) H.g[k + '|' + g] = 1; }); }
+      const s = m.st[k]; if (!s) return; /* a call made before the page opened: its data can load a moment later, still quiet */ const pre = first || m.w + k < born / 1000; if (!H.c[k] && pre && bid(s) == null) return; if (!H.c[k]) { H.c[k] = 1; if (!pre && el < k + 40) q.push(['call', { d: sd(s.side), n: k === 15 ? 1 : 2, h: `${mm(k)} call ${nice(s.side)}`, y: s.a != null ? `Price ${cT(s.a)}` : 'No price yet' }]); if (pre) G.forEach(g => { if (Math.max(win.pk[k] || 0, bid(s) || 0) * 100 >= g - 1e-6) H.g[k + '|' + g] = 1; }); }
       const b = bid(s), hit = b == null || old ? [] : G.filter(g => b * 100 >= g - 1e-6 && !H.g[k + '|' + g]); hit.forEach(g => H.g[k + '|' + g] = 1);
       /* a goal at or under the price of the call was never a goal for it */
-      const n = hit.filter(g => !(s.a * 100 >= g - 1e-6)).pop(); if (n) q.push(['goal', { n: G.indexOf(n) + 1, k, g: n }]);
-      const L = m.F.chanceCallLoses, r = L == null || !m.F.call ? null : m.F.call === s.side ? L : 1 - L; if (k === m.fol && r != null && !old) { const x = H.f[k]; if (r >= .5 && x !== 1) { H.f[k] = 1; if (x === 0 && el < 285 && !H.g[k + '|' + (m.goal === 99 ? 95 : m.goal)]) q.push(['flip', {}]); } else if (r < .42) H.f[k] = 0; }
+      const n = hit.filter(g => !(s.a * 100 >= g - 1e-6)).pop(); if (n) q.push(['goal', { n: G.indexOf(n) + 1, k, g: n, d: sd(s.side), h: `${n}¢ goal hit`, y: `${mm(k)} call ${nice(s.side)}, sells at ${cT(b)}${s.a != null ? `, call was ${cT(s.a)}` : ''}` }]);
+      const L = m.F.chanceCallLoses, r = L == null || !m.F.call ? null : m.F.call === s.side ? L : 1 - L; if (k === m.fol && r != null && !old) { const x = H.f[k]; if (r >= .5 && x !== 1) { H.f[k] = 1; if (x === 0 && el < 285 && !H.g[k + '|' + (m.goal === 99 ? 95 : m.goal)]) q.push(['flip', { h: 'Flip risk hit 50%', y: `${mm(k)} call ${nice(s.side)}, risk now ${pc(r)}` }]); } else if (r < .42) H.f[k] = 0; }
     });
-    if (old !== H.old && Date.now() - born > 2e4) { if (old) { H.oldN = (H.oldN || 0) + 1; if (H.oldN > 3) { H.old = true; q.push(['old', {}]); } } else { H.old = false; H.oldN = 0; } } else if (!old) H.oldN = 0;
-    if (a4 !== H.a4) { H.a4 = a4; if (a4 && !first) q.push(['macd', { d: a4 }]); }
-    if (ek !== H.ek) { H.ek = ek; if (ek && !first) q.push(['spike', { d: sd(sp.side) }]); }
-    let big = null; for (let i = TAPE.length - 1; i >= 0 && TAPE[i].t > H.tape - 3e3; i--) { const z = TAPE[i]; if (z.v >= 5e5 && !z.heard && U.ex[z.ex] !== false && (!big || z.v > big.v)) big = z; z.heard = 1; } H.tape = Date.now(); if (big && Date.now() - H.wt > 1e4) { H.wt = Date.now(); q.push(['whale', { usd: big.v }]); }
-    const side = m.gap == null || old ? 0 : Math.sign(m.gap); if (side && side !== H.side) { if (H.side && !fresh && !first && !m.tmp && Date.now() - H.xt > 2e3) { H.xt = Date.now(); q.push(['cross', { d: side }]); } H.side = side; }
-    if (el >= 270 && !H.left) { H.left = true; if (el < 280) q.push(['left', {}]); }
-    if (/TAKE|SKIP/.test(sc)) { if (H.sc[id] === 'SKIP' && sc === 'TAKE') q.push(['take', {}]); H.sc = { [id]: sc }; }
-    /* the most important one that is switched on plays */
-    const top = q.filter(x => !U.mute && sOn(x[0])).sort((a, b) => SN.find(x => x[0] === b[0])[4] - SN.find(x => x[0] === a[0])[4] || (b[1].n || 0) - (a[1].n || 0))[0]; if (top) sound(...top);
+    if (old !== H.old && Date.now() - born > 2e4) { if (old) { H.oldN = (H.oldN || 0) + 1; if (H.oldN > 3) { H.old = true; q.push(['old', { h: 'Prices stopped updating', y: 'Do not trade on the numbers until they move again' }]); } } else { H.old = false; H.oldN = 0; } } else if (!old) H.oldN = 0;
+    if (a4 !== H.a4) { H.a4 = a4; if (a4 && !first) q.push(['macd', { d: a4, h: `MACD Agree ${a4 > 0 ? 'Up' : 'Down'}`, y: '15s and 1m point the same way' }]); }
+    if (ek !== H.ek) { H.ek = ek; if (ek && !first) q.push(['spike', { d: sd(sp.side), h: `Spike call ${nice(sp.side)}`, y: `Price ${cT(sp.e)}, sell target ${cT(sp.tp)}` }]); }
+    let big = null; for (let i = TAPE.length - 1; i >= 0 && TAPE[i].t > H.tape - 3e3; i--) { const z = TAPE[i]; if (z.v >= 5e5 && !z.heard && U.ex[z.ex] !== false && (!big || z.v > big.v)) big = z; z.heard = 1; } H.tape = Date.now(); if (big && Date.now() - H.wt > 1e4) { H.wt = Date.now(); q.push(['whale', { usd: big.v, d: big.b ? 1 : -1, h: `Whale ${big.liq ? 'liquidation, ' : ''}${big.b ? 'buy' : 'sell'} ${kd(big.v)}`, y: (EX.find(x => x[0] === big.ex) || [])[2] || big.ex }]); }
+    const side = m.gap == null || old ? 0 : Math.sign(m.gap); if (side && side !== H.side) { if (H.side && !fresh && !first && !m.tmp && Date.now() - H.xt > 2e3) { H.xt = Date.now(); q.push(['cross', { d: side, h: `Crossed ${side > 0 ? 'above' : 'below'} the price to beat`, y: `${sgn(m.gap)} from it` }]); } H.side = side; }
+    if (el >= 270 && !H.left) { H.left = true; if (el < 280) q.push(['left', { h: '30 seconds left', y: m.gap == null ? '' : `${m.gap >= 0 ? 'Up' : 'Down'} is ahead by ${usd(Math.abs(m.gap))}` }]); }
+    if (/TAKE|SKIP/.test(sc)) { if (H.sc[id] === 'SKIP' && sc === 'TAKE') q.push(['take', { h: 'Streak call now Take', y: `${mm(m.sk)} call, ${m.goal === 99 ? 'hold' : m.goal + '¢ goal'}` }]); H.sc = { [id]: sc }; }
+    /* the most important one that is switched on plays, all of them go in the history */
+    q.filter(x => sOn(x[0])).sort((a, b) => SN.find(x => x[0] === b[0])[4] - SN.find(x => x[0] === a[0])[4] || (b[1].n || 0) - (a[1].n || 0)).forEach(([k, v], i) => { HL.unshift([Date.now(), m.w, v.h, v.y, v.d || 0, i ? 'Another sound played' : sound(k, v)]); HL.length = Math.min(HL.length, 300); try { localStorage.setItem('gb2.l2hist', JSON.stringify(HL)); } catch (e) { } bell(); });
+  }
+  /* sound history: [time, window, what, why, direction, why it was not heard]. Newest first, kept on this device */
+  const HL = (() => { const a = tryy(() => JSON.parse(get('gb2.l2hist'))); return Array.isArray(a) ? a.filter(x => Array.isArray(x) && x[0] > 0 && x[1] > 0).slice(0, 300) : []; })(), hm = (t, o) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...o });
+  function bell() {
+    const e = $s('.bh'), b = $s('[data-bell]'); e.hidden = !U.bell; b.setAttribute('aria-pressed', !!U.bell); if (!U.bell) return; let w = 0;
+    put(e, `<div class="bt"><h2>Sound history</h2><button data-bell aria-label="Close sound history">${I.x}</button></div><div class="bs" tabindex="0">${HL.map(x => (x[1] === w ? '' : `<h3>${hm((w = x[1]) * 1e3).replace(/ [AP]M/, '')} to ${hm((w + 300) * 1e3)}</h3>`) + `<div class="be${x[5] ? ' no' : ''}"><time>${hm(x[0], { second: '2-digit' }).replace(/ [AP]M/, '')}</time><p><b class="${cl(x[4])}">${esc(x[2])}</b><span>${esc(x[3])}</span>${x[5] ? `<em>Not heard: ${esc(x[5])}</em>` : ''}</p><i title="${x[5] ? 'Not heard' : 'Played'}">${x[5] ? I.mut : I.snd}</i></div>`).join('') || '<p class="nt">No sounds yet. Each one shows here with its time and reason. Sounds you switched off are not listed.</p>'}</div>`);
+  }
+  /* the history takes the Level 2 column's spot, or sits beside it when that is open. On a wide screen the page makes room for every open column: its width rules move by the room taken */
+  let room = 0, MQ = null; const vw = () => W.innerWidth - room;
+  function dock() {
+    const o = $('#v2Wx'), l2 = $('#v2L2c'), oo = !!o && !o.hidden, lo = !!l2 && !l2.hidden, at = get('gb2.wxDock'), bot = at === 'bottom', side = at === 'left' || bot ? 'R' : 'L', wide = W.innerWidth >= 1000, e = $s('.bh'), s = D.body.style, z = +root.style.zoom || 1, low = oo && bot ? o.offsetHeight : 0;
+    const w = { L: 0, R: 0 }; if (wide) { if (oo && !bot) w[side === 'L' ? 'R' : 'L'] += 232; if (lo) w[side] += 232; } const beside = w[side]; if (wide && U.bell) w[side] += 288; if (W.innerWidth - w.L - w.R < 480) w.L = w.R = 0;
+    if (w.L + w.R !== room) { room = w.L + w.R; if (!MQ) { MQ = []; const f = l => [...l].forEach(r => { if (r.media) MQ.push([r.media, r.media.mediaText]); if (r.cssRules) f(r.cssRules); }); f($s('style').sheet.cssRules); } MQ.forEach(([q, t]) => { q.mediaText = t.replace(/(\d+)px/g, (a, n) => n >= 700 ? +n + room + 'px' : a); }); place(); again(); }
+    s.paddingLeft = w.L ? w.L + 'px' : ''; s.paddingRight = w.R ? w.R + 'px' : ''; root.style.setProperty('--dm', wide && vw() < 1000 ? `0 ${w.R}px ${low}px ${w.L}px` : '0'); /* keeps the bottom tabs clear of the columns */
+    e.style.cssText = wide ? `top:0;bottom:${low}px;width:288px;${side === 'L' ? 'left' : 'right'}:${beside}px` : `left:0;right:0;height:${Math.round(W.innerHeight * .36 / z)}px;bottom:calc(66px + env(safe-area-inset-bottom) + ${low / z}px)`;
+    const h = !wide && U.bell ? e.offsetHeight * z + 70 * z : 0; host.style.paddingBottom = h && live() ? h - 70 * z + 'px' : ''; if (o) o.style.bottom = h && !bot ? h + 'px' : ''; if (l2) l2.style.bottom = h ? h + low + 'px' : '';
   }
   function spk() { const b = $s('[data-sounds]'), run = AC && AC.state === 'running', st = U.mute ? 'muted' : run ? 'on' : 'tap'; if (b._s !== st) { b._s = st; b.innerHTML = st === 'on' ? I.snd : I.mut; b.setAttribute('aria-label', st === 'on' ? 'Sounds are on' : st === 'muted' ? 'Sounds are muted' : 'Sounds: tap the page once to turn them on'); b.title = b.getAttribute('aria-label'); b.className = 'sn ' + st; } const n = box && box.querySelector('.sh'); if (n) n.hidden = run; }
   const sounds = f => { dlg(`<div role="dialog" aria-modal="true" aria-label="Sounds"><div class="eh"><h2>Sounds</h2><button data-mute aria-pressed="${!!U.mute}">${U.mute ? 'Unmute all' : 'Mute all'}</button><button data-x aria-label="Close">${I.x}</button></div><p class="nt sh">Tap anywhere once to turn sound on.</p><ul class="sl${U.mute ? ' off' : ''}">${SN.map(([k, n, h]) => `<li class="${sOn(k) ? '' : 'off'}"><button class="sw" role="switch" aria-checked="${sOn(k)}" data-snd="${k}"><span>${n}<small>${h}</small></span><i></i></button><div><input type="range" min="0" max="100" step="5" value="${sVol(k)}" data-vol="${k}" aria-label="Volume, ${n}"><button data-try="${k}">Test</button></div></li>`).join('')}</ul><p class="nt">Rising notes mean Up, falling notes mean Down. Keep this page open and on screen. A locked iPhone stops the sound, and its silent switch can mute it.</p></div>`, 'ted'); spk(); const b = box.querySelector(f || '[data-x]'); b.focus(); };
@@ -9370,7 +9396,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   const menu = () => { dlg(`<div role="dialog" aria-modal="true" aria-label="Menu"><button class="cx" data-x aria-label="Close">${I.x}</button><button data-sounds>Sounds<span>${U.mute ? 'Muted' : SN.filter(x => sOn(x[0])).length + ' on'}</span></button>${out() < 1.2 ? '' : `<button data-sz>Text size<span>${sz()}</span></button>`}<button data-go="#v2SetB">Settings<span>colors, chart, sign out</span></button><button data-go="#v2DictB">Dictionary</button><button data-go="#v2GuideB">Guide</button>${W.matchMedia('(max-width:700px)').matches || off().test ? '' : '<button data-tab="Test">Notes, risk log and system</button>'}</div>`, 'sheet'); box.querySelector('[data-x]').focus(); };
   function act(e) {
     const b = e.target.closest('button'); if (!b) { if (e.target === box) shut(); return; } let d = b.dataset;
-    if ('x' in d) return shut(); if ('tools' in d) return tools(); if ('menu' in d) return menu(); if ('sounds' in d) return sounds(); if ('mute' in d) { U.mute = !U.mute; save(); return sounds('[data-mute]'); } if (d.snd) { U.sn[d.snd] = sOn(d.snd) ? 0 : 1; save(); return sounds(`[data-snd=${d.snd}]`); } if (d.try) { wake(); return AC && AC.state !== 'running' ? void AC.resume().then(() => tryIt(d.try), () => {}) : tryIt(d.try); } if ('col' in d) return void tryy(() => W.__gbWx.open());
+    if ('x' in d) return shut(); if ('tools' in d) return tools(); if ('menu' in d) return menu(); if ('bell' in d) { U.bell = !U.bell; save(); bell(); dock(); if (!U.bell) $s('.hd [data-bell]').focus(); return; } if ('sounds' in d) return sounds(); if ('mute' in d) { U.mute = !U.mute; save(); return sounds('[data-mute]'); } if (d.snd) { U.sn[d.snd] = sOn(d.snd) ? 0 : 1; save(); return sounds(`[data-snd=${d.snd}]`); } if (d.try) { wake(); return AC && AC.state !== 'running' ? void AC.resume().then(() => tryIt(d.try), () => {}) : tryIt(d.try); } if ('col' in d) return void tryy(() => { W.__gbWx.open(); dock(); });
     if (d.a) { if (d.a === 'r') { U.on = {}; delete U.ord; } else if (d.a === 'on') U.on[d.k] = !isOn(d.k); else { const l = order(), i = l.indexOf(d.k), j = i + (d.a === 'up' ? -1 : 1); if (l[j]) { [l[i], l[j]] = [l[j], l[i]]; U.ord = l; } } save(); place(); draw(); return tools(`[data-k="${d.k}"][data-a="${d.a}"]`); }
     if ('sz' in d) { U.sz = SZ[(SZ.indexOf(sz()) + 1) % 3]; save(); size(); draw(); return menu(); }
     if (d.go) { press(d.go); if (d.go === '#v2SetB') press('#v2S5 .v2S5Nav [data-cat=Chart]'); from = null; return shut(); }
@@ -9409,7 +9435,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
     e.lastElementChild.innerHTML = tb('Time', FM.T.map(mm), T) + tb('Flip chance shown', ['Under 5%', '5 to 14%', '15 to 29%', '30 to 49%', '50% and up'], Q) + `<div class="v2FMn">Buying the flip side when our chance beat its price by 5¢ or more, filled 5 seconds later and held to the end: ${g[0]} buys, ${g[1] < 0 ? '−' : '+'}${Math.abs(av / 10).toFixed(1)}¢ a share after fees, give or take ${(2 * se / 10).toFixed(1)}¢${Math.abs(av) < 2 * se ? ', so not proven' : ''}. Real Polymarket prices, ${(FM0.n + nw).toLocaleString('en-US')} windows since Dec 18, ${nw} new on this device. Market = Polymarket’s flip price; a dash means it had no price in over 10% of those checks.</div>`;
   }
   setInterval(() => tryy(flipCard), 2000);
-  setInterval(draw, 500); setInterval(() => { try { hear(read()); } catch (x) { if (!bad.hear) { bad.hear = 1; console.warn('Lab 2:', 'sounds', x); } } }, 400); D.addEventListener('visibilitychange', draw); W.addEventListener('resize', () => { size(); draw(); }); if (D.fonts) D.fonts.ready.then(draw);
+  bell(); dock(); setInterval(() => { tryy(dock); draw(); }, 500); setInterval(() => { try { hear(read()); } catch (x) { if (!bad.hear) { bad.hear = 1; console.warn('Lab 2:', 'sounds', x); } } }, 400); D.addEventListener('visibilitychange', draw); W.addEventListener('resize', () => { size(); draw(); }); if (D.fonts) D.fonts.ready.then(draw);
   W.__gbLab2 = { heard, read, call, draw, view: () => ({ ...V }) };
 })();
 </script>
