@@ -8419,13 +8419,17 @@ html body.v2 #v2Hdr,html body.v2 #v2Bar,html body.v2 .wrap>header .hr{display:no
 html body.v2.l2on .wrap{position:fixed!important;left:-10000px!important;top:0;width:100vw;height:100vh;overflow:hidden!important;opacity:0;pointer-events:none;visibility:visible}
 html body.v2.l2on #v2LiveR :is(#v2Cell_chart,#v2Cell_mx,#v2Cell_record,#v2Cell_status,#v2Cell_master,#v2Cell_call,#v2Cell_locks,#v2Cell_sesin,#v2Cell_news).v2Off.v2Off{display:block!important}
 html body.v2 #v2Wx:not([hidden]){z-index:60}
-html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]::after{content:'Tools';font-size:13px}</style>
+html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]::after{content:'Tools';font-size:13px}
+:is(html,#a#b#c#d#e#f#g#h#i#j) body.v2 #v2RecT[data-sec="track"] .v2RecG>.v2Tc#v2RFM{display:block!important}html body.v2 #v2RFM .v2MT+.v2MT{margin-top:14px}html body.v2 #v2RFM .v2FMn{margin-top:12px;font:400 12.5px/1.5 Inter,sans-serif;color:#a1a1aa}
+:is(html,#a#b#c#d#e) body.v2 :is(*,#v2Set *){border-radius:0!important}:is(html,#a#b#c#d#e) body.v2 *::before,:is(html,#a#b#c#d#e) body.v2 *::after{border-radius:0!important}</style>
 <script>
 /* GreedBot Lab 2 (Claude, Dec 27 2026): the Feed layout. Display only.
    The lab page underneath keeps running unchanged and still does every calculation; on the Live tab it stays rendered off screen,
    and this script reads its values twice a second. No requests, sockets or call logic of its own. Level 2, Records, Test, Dictionary, Guide and Settings are the page's own. */
 (function () {
   'use strict';
+  /* square corners everywhere, drawn boxes included */
+  try { CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); }; } catch (e) { }
   const W = window, D = document, KEY = 'gb2.lab2', $ = s => D.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const tryy = (f, d = null) => { try { const v = f(); return v === undefined ? d : v; } catch (e) { return d; } };
@@ -8479,6 +8483,27 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
     [15, 30].forEach(k => { const s = st[k]; if (!s) return; const see = (b, at) => { if (!(b > 0 && b < 1)) return; win.pk[k] = Math.max(win.pk[k] || 0, b); const h = win.hit[k] = win.hit[k] || {}; [75, 85].forEach(g => { if (b * 100 >= g - 1e-6 && h[g] == null) h[g] = at; }); }; if (!win.seen[k]) { win.seen[k] = 1; CK.forEach(c => { if (c >= k && c <= t && st[c]) see(+st[c].lx[s.side === 'UP' ? 'bU' : 'bD'], c); }); } see((s.side === 'UP' ? m.up : m.dn).b, t); });
     track(m); return m;
   }
+
+  /* ---------- flip meter ----------
+     The result is the average price from 3:56 to 4:56, so in that minute part of it is already locked in and the rest has to make up for it.
+     need() = dollars the price has to move from here and hold on average, g = dollars from the price to beat now, L = average of the locked part, nl = seconds locked */
+  const FM = {
+    T: [60, 120, 180, 240, 270], need: (g, L, nl) => nl <= 0 ? -g : nl >= 60 ? null : -nl * L / (60 - nl) - g,
+    /* one finished window at five times: [time, chance of a flip, Polymarket's chance, flipped, net of buying the flip side 5 s later when the chance beat the price by 5¢+] */
+    row(x, by) {
+      const sg = FlipCore.sigma(+x.w, by); if (!(sg > 0) || !x.pp || !Array.isArray(x.sp) || x.sp.length !== 61 || (x.up !== 0 && x.up !== 1)) return null; const P = FlipCore.path(x, sg), fee = p => .05 * p * (1 - p);
+      const o = FM.T.map(t => { const i = t / 5 - 1, a = P[i], b = P[i + 1] || {}; if (!a || a.d == null) return null; const k = x.sp.slice(48, i + 2).filter(v => v != null), nl = Math.max(0, t - 236), L = k.length ? k.reduce((p, q) => p + q, 0) / k.length : 0, up = (nl * L + (60 - nl) * a.d) >= 0, q = up ? 1 - a.p : a.p, y = up !== (x.up === 1) ? 1 : 0, ask = up ? a.b : a.a, k5 = up ? b.b : b.a, mid = a.a != null && a.b != null ? (a.a + 1 - a.b) / 2 : null;
+        return [t, Math.round(q * 1e3), mid == null ? null : Math.round((up ? 1 - mid : mid) * 1e3), y, ask != null && k5 != null && k5 < .97 && q - ask - fee(ask) > .05 ? Math.round((y - k5 - fee(k5)) * 1e3) : null]; }).filter(Boolean); return o.length ? o : null;
+    },
+  };
+  function flip(m) {
+    if (m.gap == null || m.t >= 296) return null; const cl0 = m.S.cl, nl = Math.max(0, Math.min(60, Math.floor(m.t) - 236)); let s = 0, n = 0; if (nl && cl0 && cl0.get) for (let k = m.w + 236; k < m.w + 236 + nl; k++) { const v = cl0.get(k); if (v > 0) { s += v - m.ptb; n++; } }
+    const okL = !nl || n >= nl * .75, L = n ? s / n : 0, up = nl * L + (60 - nl) * m.gap >= 0, to = up ? 'DOWN' : 'UP', C = tryy(() => W.__gbLeanCalc()), F = m.F;
+    const q = F.call && F.chanceCallLoses != null ? F.call === to ? 1 - F.chanceCallLoses : F.chanceCallLoses : C ? C.side === to ? C.pw : 1 - C.pw : null, z = up ? m.dn : m.up;
+    return { to, nl, need: okL ? FM.need(m.gap, L, nl) : null, left: nl ? 60 - nl : 236 - m.t, q, pm: z.a && z.b ? (z.a + z.b) / 2 : null, mine: F.call === to };
+  }
+  const flipHtml = m => { const f = flip(m), P = v => v == null ? '—' : v < .01 ? '<1%' : v > .99 ? '>99%' : Math.round(v * 100) + '%', c = f ? cl(sd(f.to)) : '', amt = v => v == null ? '—' : (v >= 0 ? '+' : '−') + usd(Math.abs(v), Math.abs(v) < 100 ? 2 : 0), p = f && f.q != null ? Math.round(f.q * 100) : null;
+    return `<dl class="fx" role="group" aria-label="What it takes to flip">${[[f ? f.nl ? 'Avg to flip ' + nice(f.to) : 'To flip ' + nice(f.to) : 'To flip', amt(f && f.need), c], [f && f.nl ? 'For the next' : 'Within', f ? mm(Math.ceil(f.left)) : '—'], ['Flip chance', P(f && f.q), p == null ? '' : f.mine ? hc(p) : rk(p)], f && f.nl ? ['Locked in', pc(f.nl / 60)] : ['Polymarket', P(f && f.pm)]].map(cell).join('')}</dl>`; };
 
   /* what just happened: changes are noted as they appear, price crossings and calls come from the page's own history of this window */
   function track(m) {
@@ -8570,9 +8595,9 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
     l.forEach((q, i) => { if (q.v < top * .1) return; const r = 4 + 8 * Math.sqrt(q.v / top), s = q.b ? 1 : -1, y = q.y + s * (r + 4); x.beginPath(); x.arc(q.x, y, r, 0, 7); x.fillStyle = q.b ? cu : cd; x.globalAlpha = .38; x.fill(); x.globalAlpha = 1; x.strokeStyle = x.fillStyle; x.lineWidth = 1.5; x.stroke();
       const ty = y + s * (r + 9), tw = 44; if (i > 5 || used.length > 2 || q.x < 22 || q.x > w - 22 || ty < 7 || ty > h - 7 || used.some(u => Math.abs(u[0] - q.x) < tw && Math.abs(u[1] - ty) < 15)) return; used.push([q.x, ty]); x.textAlign = 'center'; x.strokeStyle = '#070707'; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeText(kd(q.v), q.x, ty); x.fillStyle = '#e4e4e7'; x.fillText(kd(q.v), q.x, ty); x.textAlign = 'left'; });
   }
-  function mchart(cv, tf, P) { if (!cv.clientWidth) return; const [x, wd, H] = fit(cv), [cu, cd] = col(), O = off(), w = O.vals ? wd : wd - 46, n = Math.min(60, Math.floor(w / 5)), a = macd(tf).slice(-n); if (!a.length) return; const mx = Math.max(...a.map(k => Math.max(Math.abs(k.m), Math.abs(k.s), Math.abs(k.h)))) || 1, X = i => (i + .5) * w / n, Y = v => H / 2 - v / mx * (H / 2 - 3), z = a[a.length - 1];
+  function mchart(cv, tf, P) { if (!cv.clientWidth) return; const [x, wd, H] = fit(cv), [cu, cd] = col(), O = off(), w = O.vals ? wd : wd - 46, n = Math.min(60, Math.floor(w / 5)), a = macd(tf).slice(-n); if (!a.length) return; const mx = Math.max(...a.map(k => Math.max(Math.abs(k.m), Math.abs(k.s), Math.abs(k.h)))) || 1, X = i => (i + .5) * w / n, Y = v => H / 2 - v / mx * (H / 2 - 3), z = a[a.length - 1], bw = Math.min(7, w / n - 1), bk = Math.max(1, .7 * mx / (Math.max(...a.map(k => Math.abs(k.h))) || mx)); /* bars have their own scale: the tallest fills 70% of its half */
     if (P.st === 4 && !O.agree) { const i = a.length - 1 - (Date.now() / 1000 - P.since) / tf; if (i > 0) { x.strokeStyle = '#a1a1aa'; x.lineWidth = 1; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(X(i), 0); x.lineTo(X(i), H); x.stroke(); x.setLineDash([]); } }
-    a.forEach((k, i) => { x.fillStyle = k.h >= 0 ? cu : cd; x.globalAlpha = i && Math.abs(k.h) < Math.abs(a[i - 1].h) ? .4 : .8; x.beginPath(); x.roundRect(X(i) - 1.5, Math.min(Y(0), Y(k.h)), 3, Math.max(1, Math.abs(Y(k.h) - Y(0))), 1.5); x.fill(); }); x.globalAlpha = 1; for (const [k, c] of [['s', '#5c5c66'], ['m', '#c8c8ce']]) { x.beginPath(); a.forEach((v, i) => x.lineTo(X(i), Y(v[k]))); x.strokeStyle = c; x.lineWidth = 1.25; x.lineJoin = 'round'; x.stroke(); }
+    a.forEach((k, i) => { x.fillStyle = k.h >= 0 ? cu : cd; x.globalAlpha = i && Math.abs(k.h) < Math.abs(a[i - 1].h) ? .4 : .8; x.fillRect(X(i) - bw / 2, Math.min(Y(0), Y(k.h * bk)), bw, Math.max(1, Math.abs(Y(k.h * bk) - Y(0)))); }); x.globalAlpha = 1; for (const [k, c] of [['s', '#5c5c66'], ['m', '#c8c8ce']]) { x.beginPath(); a.forEach((v, i) => x.lineTo(X(i), Y(v[k]))); x.strokeStyle = c; x.lineWidth = 1.25; x.lineJoin = 'round'; x.stroke(); }
     if (!O.vals) { x.font = '400 11px Geist,sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'right'; [[z.m, '#e4e4e7'], [z.s, '#85858f'], [z.h, z.h >= 0 ? cu : cd]].forEach(([v, c], i) => { x.fillStyle = c; x.fillText((v < 0 ? '−' : '+') + Math.abs(v).toFixed(1), wd, 8 + i * (H - 16) / 2); }); x.textAlign = 'left'; } }
 
   /* ---------- tools ---------- */
@@ -8605,7 +8630,7 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
   const tbl = (t, on) => t ? `<table>${$$('tr', t).map(r => `<tr class="${esc(r.className)}">${[...r.children].map((c, i) => { const b = c.querySelector('b'), s = c.querySelector('small'), v = b ? tx(b) : tx(c.firstChild), pct = /^(\d+)%/.exec(v); return `<${c.tagName === 'TH' || !i ? 'th' : 'td'}${c.colSpan > 1 ? ` colspan="${c.colSpan}"` : ''} class="${on === i ? 'on' : ''} ${i ? pct ? hc(+pct[1]) : sg(v) : ''}">${esc(b ? v : v.replace(' / hold', '').replace(/^Insufficient.*/, 'Too few'))}${s ? `<small class="${sg(tx(s).replace(/^[▲▼]\s*/, ''))}">${esc(tx(s))}</small>` : ''}</${c.tagName === 'TH' || !i ? 'th' : 'td'}>`; }).join('')}</tr>`).join('')}</table>` : '<p class="nt">Loading</p>';
   const VW = [['auto', 'Auto'], ['ptb', 'Beat'], ['win', 'Window']], wait = t => `<p class="nt">${t}</p>`;
   const B = {
-    pr(m) { const old = (t, s) => t > 0 && m.now - t / 1000 > s ? `<em class="old"> ${Math.min(999, Math.floor(m.now - t / 1000))}s old</em>` : '', g = m.bn != null && m.px != null ? m.bn - m.px : null; return `<dl>${[['Binance' + old(m.S.bnT, 10), usd(m.bn)], [(m.S.clFb ? 'Chainlink proxy' : 'Chainlink') + old(m.S.clRx, 10), usd(m.px)], ['Binance gap', sgn(g), cl(g)], [m.tmp ? 'To beat (temp)' : 'To beat', usd(m.ptb)], [m.gap >= 0 ? 'Above' : 'Below', sgn(m.gap), cl(m.gap)], ['Time left', mm(300 - m.t)]].map(cell).join('')}</dl>`; },
+    pr(m) { const old = (t, s) => t > 0 && m.now - t / 1000 > s ? `<em class="old"> ${Math.min(999, Math.floor(m.now - t / 1000))}s old</em>` : '', g = m.bn != null && m.px != null ? m.bn - m.px : null; return `<dl>${[['Binance' + old(m.S.bnT, 10), usd(m.bn)], [(m.S.clFb ? 'Chainlink proxy' : 'Chainlink') + old(m.S.clRx, 10), usd(m.px)], ['Binance gap', sgn(g), cl(g)], [m.tmp ? 'To beat (temp)' : 'To beat', usd(m.ptb)], [m.gap >= 0 ? 'Above' : 'Below', sgn(m.gap), cl(m.gap)], ['Time left', mm(300 - m.t)]].map(cell).join('')}</dl>${flipHtml(m)}`; },
     cc: { html: '<p class="wn8" role="status" hidden></p><div class="c8"><div class="k8" role="group" aria-label="Call to follow"><button data-call="15"></button><button data-call="30"></button></div><div class="p8"><p class="ud"></p><div class="c3" role="group" aria-label="Sell goal"><button data-goal="75"></button><button data-goal="85"></button><button data-goal="99"></button></div></div><div class="o8"></div><div class="n8"></div></div>', draw(e, m) {
       const [ww, c8] = e.children, [kk, pp, oo, nn] = c8.children, C = [call(m, 15), call(m, 30)], c = C[m.fol === 15 ? 0 : 1], vd = verdict(m), lk = CK.filter(k => m.st[k]).pop(), r = (n, v, k = '') => `<div><dt>${n}</dt><dd class="${k}"><b>${v}</b></dd></div>`;
       pp.firstElementChild.hidden = !!off().pmpx; ww.hidden = !m.warn; put(ww, esc(m.warn)); C.forEach((x, i) => { const b = kk.children[i]; b.setAttribute('aria-pressed', x.k === m.fol); put(b, panel(x, m)); });
@@ -8636,10 +8661,10 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
       put(e.lastElementChild, `<table class="${two ? 'bo' : ''}"><thead>${head}${row(two ? '' : esc(R[0][0][0]) + (R[0][0][1] ? ` <small>${esc(R[0][0][1])}</small>` : ''), [...K.flatMap(() => ['75¢', '85¢', 'Hold'])]).replace(/td/g, 'th')}</thead><tbody>${row('Streak call', all(g => { const x = wt ? null : StkCore.say(g, g.cnt); return x ? `<b class="${x.take ? 'gd' : 'bad'}">${x.take ? 'Take' : 'Skip'}</b><small>${x.pc}%</small>` : wt ? 'Wait' : '—'; }), 'st')}${R.slice(1).map((r, y) => { const n = r[0], rn = n[2], t = n[0] in N ? N[n[0]] || (n[1].charAt(0).toUpperCase() + n[1].slice(1)).replace(' calls', '') : n[0]; return (rn && !hd++ ? `<tr class="ro"><th colspan="${K.length * 3 + 1}">Market run-over</th></tr>` : '') + row(esc(two ? t.replace(/ \d+/, '') : t) + (rn && n[1] ? `<small>${esc(n[1].replace(' · ', ', '))}</small>` : ''), T.flatMap(q => (q[y + 1] || [0, ['—', ''], ['—', ''], ['—', '']]).slice(1, 4).map(val)), rn ? 'rr' : /saved|^last/.test(n[1]) ? 'st' : / win$/.test(t) ? 'wr' : / loss$/.test(t) ? 'lr' : ''); }).join('')}${row('Last ten', all(x => `<span class="l10" role="img" aria-label="Last ten calls, newest last: ${x.last.map(v => v ? 'won' : 'lost').join(', ')}">${x.last.map(v => `<i class="${v ? 'w' : ''}"></i>`).join('')}</span>`), 'lt')}</tbody></table>`);
     } },
     /* the page's own win/loss counter and notes, so what is saved on this device shows here too */
-    nt: { html: '<div class="nr"><input data-rec="trkW" inputmode="numeric" maxlength="5" aria-label="Wins"><span>–</span><input data-rec="trkL" inputmode="numeric" maxlength="5" aria-label="Losses"><b></b><button data-press="trkWin" class="u">Win</button><button data-press="trkLoss" class="d">Loss</button><button data-press="trkUndo">Undo</button><button data-press="trkRst">Reset</button></div><textarea data-rec="trkNotes" rows="6" placeholder="Notes for this device" aria-label="Notes"></textarea>', draw(e) {
+    nt: { html: '<div class="np8"><div class="nr"><input data-rec="trkW" inputmode="numeric" maxlength="5" aria-label="Wins"><span>–</span><input data-rec="trkL" inputmode="numeric" maxlength="5" aria-label="Losses"><b></b><button data-press="trkWin" class="u">Win</button><button data-press="trkLoss" class="d">Loss</button><button data-press="trkUndo">Undo</button><button data-press="trkRst">Reset</button></div><textarea data-rec="trkNotes" rows="5" placeholder="Notes for this device" aria-label="Notes"></textarea></div>', draw(e) {
       e.querySelectorAll('[data-rec]').forEach(x => { const o = D.getElementById(x.dataset.rec); if (o && sh.activeElement !== x && x.value !== o.value) x.value = o.value; }); const p = tx($('#trkPct')), b = e.querySelector('b'); put(b, esc(p)); b.className = hc(parseFloat(p));
     } },
-    of(m) { const f = flows().find(x => x.n === '30s'), l = last(12, 1e3); return `<div class="f1"><h3 class="${f.p >= 53 ? 'u' : f.p != null && f.p <= 47 ? 'd' : ''}">${f.p == null ? 'Waiting' : f.p >= 53 ? 'Buyers ' + f.p + '%' : f.p <= 47 ? 'Sellers ' + (100 - f.p) + '%' : 'Balanced'}</h3><p><span>30 seconds, all exchanges</span></p></div>${chips(m)}<ol class="tm">${l.map(z => `<li class="${z.b ? 'b' : 's'}${z.v >= 5e4 ? ' wh' : ''}"><em>${z.b ? '' : kd(z.v)}</em><i><u style="width:${z.b ? 0 : len(z.v)}%"></u></i><time>${short(z.ex)}</time><i><u style="width:${z.b ? len(z.v) : 0}%"></u></i><em>${z.b ? kd(z.v) : ''}</em></li>`).join('')}</ol>${l.length ? '' : wait('Waiting for orders')}<button class="bt" data-col>Open the full order column</button>`; },
+    of(m) { const f = flows().find(x => x.n === '30s'), l = last(W.innerWidth >= 1300 && isOn('nt') && isOn('sw') ? 18 : 12, 1e3); /* longer beside Streak watch with the notes under it */ return `<div class="f1"><h3 class="${f.p >= 53 ? 'u' : f.p != null && f.p <= 47 ? 'd' : ''}">${f.p == null ? 'Waiting' : f.p >= 53 ? 'Buyers ' + f.p + '%' : f.p <= 47 ? 'Sellers ' + (100 - f.p) + '%' : 'Balanced'}</h3><p><span>30 seconds, all exchanges</span></p></div>${chips(m)}<ol class="tm">${l.map(z => `<li class="${z.b ? 'b' : 's'}${z.v >= 5e4 ? ' wh' : ''}"><em>${z.b ? '' : kd(z.v)}</em><i><u style="width:${z.b ? 0 : len(z.v)}%"></u></i><time>${short(z.ex)}</time><i><u style="width:${z.b ? len(z.v) : 0}%"></u></i><em>${z.b ? kd(z.v) : ''}</em></li>`).join('')}</ol>${l.length ? '' : wait('Waiting for orders')}<button class="bt" data-col>Open the full order column</button>`; },
     wt(m) { const w = m.wh, l = last(6, 5e4); return `<div class="f1"><h3 class="${cl(w.net)}">${w.net ? (w.net > 0 ? 'Buying ' : 'Selling ') + kd(Math.abs(w.net)) : 'Quiet'}</h3><p><span>net this window, ${w.n || 0} burst${w.n === 1 ? '' : 's'} of $100K+</span></p></div>${chips(m)}<ol class="w8">${l.map(z => `<li class="${z.b ? 'b' : 's'}">${ar(z.b ? 1 : -1)}<em>${kd(z.v)}</em><span>${(EX.find(x => x[0] === z.ex) || [, , z.ex])[2]}${z.liq ? ', liquidation' : ''}</span><time>${age(z)}</time></li>`).join('') || '<li class="no">No order over $50K in 10 minutes</li>'}</ol>`; },
     wc(m) { let nx = 0; const T = {}; (m.V.tiles || []).forEach(x => { const r = /^(\d+)-(\d+)/.exec(x.rec || ''); T[x.t] = { r: r && +r[1] + +r[2] ? r : null, weak: !off().dim && !x.pass && !!x.rec }; }); return `<ol>${CK.filter(k => !(k > 210 && tryy(() => W.gbHideLate(), false))).map(k => { const s = m.st[k], t = T[mm(k)] || {}, next = !s && k > m.t && !nx++; return `<li class="${k === m.fol ? 'me' : ''} ${s ? '' : 'off'}${t.weak && k !== m.fol ? ' wk' : ''}"><span>${mm(k)}</span><b class="${s ? cl(sd(s.side)) : ''}">${s ? ar(sd(s.side)) + cT(s.a) : next ? Math.ceil(k - m.t) + 's' : I.flat}</b><em class="${t.r ? hc(Math.round(100 * t.r[1] / (+t.r[1] + +t.r[2]))) : ''}">${t.r ? Math.round(100 * t.r[1] / (+t.r[1] + +t.r[2])) + '%' : '—'}</em><small>${t.r ? t.r[1] + '–' + t.r[2] : ''}</small></li>`; }).join('')}</ol>`; },
     ls(m) { const LV = { good: 'gd', bad: 'bad', warn: 'wn' }; return `<ul>${((m.V.ls && m.V.ls.items) || []).slice(0, 5).map(x => { const p = String(x.t).split(' · '); return `<li><i class="${LV[x.lv] || ''}"></i><span class="${{ good: 'gd', bad: 'bad', warn: 'qb' }[x.lv] || ''}">${esc(p[0])}</span><em>${esc(p.slice(1).join(', '))}</em></li>`; }).join('')}${$$('#v2Ls li.wh').map(e => `<li><i></i><span class="${/buy/i.test(tx(e)) ? 'u' : /sell/i.test(tx(e)) ? 'd' : ''}">${esc(tx(e).split(' · ')[0])}</span><em>${esc(tx(e).split(' · ').slice(1).join(', '))}</em></li>`).join('')}</ul>`; },
@@ -8655,10 +8680,10 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
       return `<dl>${t.map(([a, b]) => cell([N[a] || esc(a), esc(a === 'Next big event' ? b.split(' · ').pop() : b.split(' · ')[0]), a === 'Fear & Greed' ? (parseFloat(b) >= 55 ? 'q3' : parseFloat(b) <= 45 ? 'q1' : '') : /24h|funding/i.test(a) ? sg(/^\d/.test(b) && parseFloat(b) > 0 ? '+' : b) : ''])).join('')}</dl><ul class="ev">${$$('#v2NwCal li').slice(0, 3).map(e => li(e)).join('')}</ul><ul>${$$('#v2NwHl li').slice(0, 6).map(e => li(e, 1)).join('')}</ul><p class="nt">${esc(tx($('#v2NwShock')).split(' · ')[0])}</p>`; },
     l10() { const a = $$('#resRow s').slice(-10); return a.length ? `<p class="rs" role="img" aria-label="Last ten windows, newest last">${a.map(e => { const d = e.classList.contains('u') ? 1 : e.classList.contains('d') ? -1 : 0; return `<i class="${cl(d)}">${ar(d)}</i>`; }).join('')}</p>` : wait('Waiting for settled windows'); },
   };
-  const N = { pr: 'Prices and gaps', cc: 'Call card', hero: 'What just happened', ch: 'Price chart, EMA and VWAP', ma: 'Master call', wc: 'Window calls', fl: 'Bought and sold', mm: 'MACD and spike calls', wt: 'Whale tracker', sw: 'Streak watch', of: 'Order flow', ls: 'Live status', ss: 'Session insights', ne: 'News', l10: 'Last ten windows', nt: 'Notes and win/loss record' }, SUB = { ch: 'drag, pinch, double tap to reset', hero: 'newest first', of: '$1K and up', wt: '$50K and up', wc: 'hit rate for your goal, won–lost', ss: 'hit rate, profit per share', nt: 'saved on this device' };
-  const KS = Object.keys(N), COLS = [['hero', 'ls', 'ne'], ['ch', 'mm', 'of', 'ss'], ['ma', 'wc', 'fl', 'wt', 'sw', 'l10', 'nt']], FL = [1.05, 1.6, 1.15], isOn = k => k in U.on ? !!U.on[k] : !['l10', 'nt'].includes(k);
+  const N = { pr: 'Prices and gaps', cc: 'Call card', hero: 'What just happened', ch: 'Price chart, EMA and VWAP', ma: 'Master call', wc: 'Window calls', fl: 'Bought and sold', mm: 'MACD and spike calls', wt: 'Whale tracker', sw: 'Streak watch', nt: 'Notes and record', of: 'Order flow', ls: 'Live status', ss: 'Session insights', ne: 'News', l10: 'Last ten windows' }, SUB = { ch: 'drag, pinch, double tap to reset', hero: 'newest first', of: '$1K and up', wt: '$50K and up', wc: 'hit rate for your goal, won–lost', ss: 'hit rate, profit per share', nt: 'saved on this device' };
+  const KS = Object.keys(N), COLS = [['hero', 'ls', 'ne'], ['ch', 'mm', 'of', 'ss'], ['ma', 'wc', 'fl', 'wt', 'sw', 'nt', 'l10']], FL = [1.05, 1.6, 1.15], isOn = k => k in U.on ? !!U.on[k] : !['l10', 'nt'].includes(k);
   /* Dec 27: the short tools take order flow's old place, order flow goes under Streak watch. Once for a saved order too */
-  if (Array.isArray(U.ord) && !U.ofl) { const o = U.ord.filter(k => !['ma', 'wc', 'fl', 'of'].includes(k)), i = U.ord.indexOf('of'), at = i < 0 ? o.length : U.ord.slice(0, i).filter(k => o.includes(k)).length; o.splice(at, 0, 'ma', 'wc', 'fl'); o.splice(Math.max(at + 3, o.indexOf('sw') + 1), 0, 'of'); U.ord = o; } if (!U.ofl) { U.ofl = 1; save(); }
+  if (Array.isArray(U.ord) && !U.ofl) { const o = U.ord.filter(k => !['ma', 'wc', 'fl', 'of'].includes(k)), i = U.ord.indexOf('of'), at = i < 0 ? o.length : U.ord.slice(0, i).filter(k => o.includes(k)).length; o.splice(at, 0, 'ma', 'wc', 'fl'); o.splice(Math.max(at + 3, o.indexOf('sw') + 1), 0, 'of'); U.ord = o; } if (Array.isArray(U.ord) && !(U.ofl > 1) && U.ord.includes('nt')) { U.ord = U.ord.filter(k => k !== 'nt'); U.ord.splice(U.ord.indexOf('sw') + 1, 0, 'nt'); } if (!(U.ofl > 1)) { U.ofl = 2; save(); }
   const order = () => { const o = (Array.isArray(U.ord) ? U.ord : []).filter(k => KS.includes(k)); return [...o, ...KS.filter(k => !o.includes(k))]; };
 
   /* ---------- page ---------- */
@@ -8812,6 +8837,7 @@ td.l,td b.l{color:var(--t2)}
 .fu [data-b=ss]{grid-area:ss}
 .fu [data-b=ne]{grid-area:ne}
 .fu [data-b=fl]{grid-area:fl}
+.fu [data-b=bk]{grid-area:bk}
 .fu small{font-size:13px;color:var(--t2)}
 .fu b{font-weight:500}
 .fu .wn{color:#eab308}
@@ -8856,9 +8882,14 @@ td.l,td b.l{color:var(--t2)}
 .fu [data-b=ls] em{grid-column:2;color:var(--t2);font-size:13px;line-height:17px}
 .fu [data-b=fl] li{display:grid;grid-template-columns:30px 50px 1fr 50px;gap:8px;align-items:center;font-size:14px;line-height:22px}
 .fu [data-b=fl] li span{color:var(--t2)}
-.fu [data-b=fl] i{height:5px;border-radius:3px;overflow:hidden;background:var(--dT);opacity:.75}
+.fu [data-b=fl] i,.fu [data-b=bk] i{height:5px;border-radius:3px;overflow:hidden;background:var(--dT);opacity:.75}
 .fu u{display:block;height:100%;background:var(--uT)}
 .fu [data-b=fl] li em:last-child{text-align:right}
+.fu [data-b=bk] li{display:grid;grid-template-columns:82px 1fr 48px;gap:8px;align-items:center;font-size:13px;line-height:18px}
+.fu [data-b=bk] em{text-align:right;color:var(--t2)}
+.fu [data-b=bk] i{background:none}
+.fu [data-b=bk] .a u{background:var(--dT)}
+.fu [data-b=bk] li.b:not(.b~.b){margin-top:4px}
 .fu [data-b=ne] dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .fu [data-b=ne] ul{margin-top:8px}
 .fu [data-b=ne] li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;font-size:14px;line-height:21px}
@@ -8954,6 +8985,7 @@ td.l,td b.l{color:var(--t2)}
 .tp .wh::before{opacity:.36}
 .tp .wh em{font-size:17px;font-weight:500}
 .tp .no{display:block;color:var(--t2);padding:0;font-size:13px}
+.tk [data-b=bk] li{line-height:22px}
 .ted{position:fixed;inset:0;z-index:40;background:rgba(7,7,7,.55);display:flex;align-items:flex-end}
 .ted>div{width:100%;max-height:78svh;overflow:auto;background:#101013;border-radius:20px 20px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom));color:#c8c8ce;font:400 15px/20px Geist,sans-serif}
 .eh{display:flex;align-items:center;position:sticky;top:-8px;background:#101013;padding:4px 0;z-index:1}
@@ -8981,6 +9013,9 @@ td.l,td b.l{color:var(--t2)}
 .ted{justify-content:flex-end;align-items:stretch}
 .ted>div{width:380px;max-height:none;border-radius:20px 0 0 20px}
 }
+.bd{display:grid;gap:4px;padding:10px;border-radius:14px;background:linear-gradient(#131316,#0b0b0d);margin:0 -8px}
+@media(min-width:1000px){.bd{grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:6px 36px;padding:20px 24px;margin:0;border-radius:18px}
+}
 .ck .ln{color:var(--t2)}
 .ck b{font-weight:500}
 .ck b.u{color:var(--uT)}
@@ -8996,7 +9031,10 @@ td.l,td b.l{color:var(--t2)}
 .lg6 span{gap:4px}
 .lg6 i{width:8px}
 }
-.tk [data-b=pr]{min-width:0}
+@media(min-width:1000px){.bd{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.bd{overflow:hidden}
+.tk .bd,.tk [data-b=pr]{min-width:0}
 .tk [data-b=wc] li{grid-template-columns:31px minmax(0,1fr) 30px 42px}
 @media(min-width:1000px){.tk .col [data-b=pr] dl{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 12px}
 .tk .col [data-b=pr] dd{font-size:16px;line-height:22px}
@@ -9218,7 +9256,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 .cols [data-b=ls] ul{height:100%;align-content:start}
 .r8 .cols [data-b=wc] ol{max-width:none;gap:0 clamp(12px,1.4vw,36px);grid-template-columns:repeat(2,max-content);justify-content:start}.r8 .cols [data-b=wc] li{grid-template-columns:34px 52px 38px 36px;gap:4px;line-height:24px}
 .cols [data-b=fl] ul{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(14px,1.4vw,28px)}
-.cols [data-b=nt]>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 36px;align-items:start}.cols [data-b=nt] textarea{margin:0;min-height:88px}
+.tk.tk .cols.cols{grid-template-rows:var(--gr)}.tk.tk .cols.cols [data-b=nt]{min-height:0!important}.cols [data-b=nt]>div{display:flex}.np8{flex:1;display:flex;flex-direction:column}.r8.r8 [data-b=nt] textarea{flex:1;min-height:92px;resize:none}
 .cols [data-b=ss]>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.2fr);grid-template-rows:auto auto 1fr auto;gap:0 40px;align-items:start}.cols [data-b=ss]>div>:nth-child(1){grid-area:1/1}.cols [data-b=ss]>div>:nth-child(2){grid-area:2/1;grid-template-columns:1fr}.cols [data-b=ss]>div>:nth-child(3){grid-area:1/2/4/3}.cols [data-b=ss]>div>:nth-child(4){grid-area:1/3;margin:0 0 4px}.cols [data-b=ss]>div>:nth-child(5){grid-area:2/3/4/4;max-height:none;height:0;min-height:100%}.cols [data-b=ss]>div>:nth-child(6){grid-area:4/1/5/4}}
 @media(min-width:1000px) and (max-width:1299px){.tk.tk .cols.cols{grid-template-columns:1fr 1fr}.tk.tk .cols.cols .t:not([hidden]){grid-area:auto/span var(--s);order:var(--o)!important}}
 
@@ -9228,23 +9266,26 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 .r8.r8.r8 :is(.q3,.gd){color:var(--good)}.r8.r8.r8 .q2{color:color-mix(in srgb,var(--good) 62%,#a1a1aa)}.r8.r8.r8 .q1{color:var(--dT)}.r8.r8.r8 .bad{color:var(--bad)}.r8.r8.r8 .qb{color:color-mix(in srgb,var(--bad) 70%,#71717a)}.r8.r8.r8 .u{color:var(--uT)}.r8.r8.r8 .d{color:var(--dT)}
 .k8 .l u{background:currentColor}.k8 .l i{color:#3f3f46}.r8 .ck .y{color:var(--good)}.r8 [data-b=sw] .rt{font-weight:inherit}.r8 [data-b=sw] .wr td{color:color-mix(in srgb,var(--good) 62%,#a1a1aa)}.r8 [data-b=sw] .wr td.on,.r8 [data-b=sw] .rn.W{color:var(--good)}.r8 [data-b=sw] .lr td{color:var(--dT)}.r8 [data-b=sw] .rn.L{color:var(--bad)}
 .r8 :is(.tm,.w8) .b em{color:var(--uT)}.r8 :is(.tm,.w8) .s em{color:var(--dT)}
+.r8.r8 [data-b=pr] .fx{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 10px;margin-top:10px;padding:7px 11px;border:1px solid #26262c;border-radius:12px}.r8.r8 [data-b=pr] .fx b{margin:0;padding:0;border:0}.fx :is(dt,dd){white-space:nowrap}@media(min-width:1000px){.r8 [data-b=pr]>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 34px}.r8.r8 [data-b=pr] .fx{margin:0;gap:0 24px;padding:4px 14px}}
 
 .r8 .sn{width:40px;height:44px;display:grid;place-items:center;color:#c8c8ce}.r8 .sn.muted{color:#6b6b75}.r8 .sn.tap{color:var(--uT)}
 .ted .sl li{grid-template-columns:1fr;padding:4px 0}.ted .sl .sw{height:auto;min-height:44px;text-align:left}.ted .sl small{display:block;font-size:13px;line-height:17px;color:#85858f}.ted .sl .sw i{flex:none}.ted .sl li>div{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:center;padding:0 0 0 10px}.ted .sl [data-try]{height:36px;border-radius:9px;background:#1c1c20;color:#e4e4e7;font-size:14px}.ted .sl.off{opacity:.45}.ted .sl .off input{opacity:.45}
 .sl input{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0}.sl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3f3f46}.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:10px;background:var(--uT)}.sl input::-moz-range-track{height:4px;border-radius:2px;background:#3f3f46}.sl input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:10px;background:var(--uT)}
-.nr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.nr input{width:58px;height:40px;border:0;border-radius:9px;background:#16161a;color:#f4f4f5;font:500 17px/1 Geist,sans-serif;text-align:center}.nr b{min-width:44px;font-weight:500}.nr button{height:40px;padding:0 12px;border-radius:9px;background:#16161a;font-size:14px;color:var(--t2)}[data-b=nt] textarea{display:block;box-sizing:border-box;width:100%;min-height:120px;margin-top:8px;padding:10px 12px;border:0;border-radius:9px;background:#101013;color:#e4e4e7;font:400 16px/23px Geist,sans-serif;resize:vertical}
+.np8{border:1px solid #26262c;background:#0c0c0e}.nr{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 6px;border-bottom:1px solid #1c1c21}.nr input{width:40px;height:34px;padding:0;border:0;background:none;color:#f4f4f5;font:500 17px/1 Geist,sans-serif;text-align:center}.nr input:focus-visible{outline:1px solid var(--tx);outline-offset:-2px}.nr span{color:var(--t2)}.nr b{min-width:42px;margin:0 auto 0 6px;font-weight:500}.nr button{height:34px;padding:0 8px;background:none;font-size:14px;color:var(--t2)}.nr button.u{color:var(--uT)}.nr button.d{color:var(--bad)}@media(hover:hover){.nr button:hover{background:#1c1c20}}@media(max-width:999px){.nr input,.nr button{height:44px}}[data-b=nt] textarea{display:block;box-sizing:border-box;width:100%;min-height:120px;padding:9px 12px;border:0;background:none;color:#e4e4e7;font:400 16px/22px Geist,sans-serif;resize:vertical}
 .r8 [data-b=sw] .bo th:first-child{width:22%;white-space:nowrap}.r8.r8 [data-b=sw] .bo :is(td,th){font-size:13px}.r8.r8 [data-b=sw] .bo td small{display:block;margin:0;font-size:11px;line-height:14px;letter-spacing:-.02em}.r8 [data-b=sw] .bo th{vertical-align:top;white-space:normal}.r8 [data-b=sw] .bo .g2{padding-left:8px}.r8 [data-b=sw] .bo .g3 th{color:#e4e4e7;text-align:right}.r8 [data-b=sw] .bo .l10{gap:1px}.r8 [data-b=sw] .bo .l10 i{max-width:3px}.r8 [data-b=sw] .bo .rn{padding:0 3px;margin-right:0}
-.tk.tk .cols.cols :is([data-b=ma],[data-b=wc],[data-b=fl],[data-b=l10]):not([hidden]){align-self:start}
+@media(min-width:1000px){.tk.tk .cols.cols :is([data-b=ma],[data-b=wc],[data-b=fl],[data-b=l10]):not([hidden]){align-self:start}}
+.dr.dr.dr.dr :is(*,*::before,*::after){border-radius:0!important}.dr.dr.dr.dr *::before,.dr.dr.dr.dr *::after{border-radius:0!important}.dr.dr.dr.dr.dr [data-b=ls] li>i,.dr.dr.dr.dr.dr .ck li::before{border-radius:50%!important}.logo img{background:#0c1d45}
 </style><div class="dr q fu tk d46 r8"><header class="hd"><b class="logo"><img src="v2-jacikyip1h5r/assets/wordmark.png" alt="GreedBot" width="130" height="26"><small>Lab 2</small><small class="pb">Published Dec 27</small></b><nav class="tabs" aria-label="Pages">${TB.map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</nav><p class="mood"></p><button class="sn" data-sounds></button><button class="tl" data-tools aria-label="Add or remove tools">${I.tools}<span>Tools</span></button><button class="mn" data-menu aria-label="Menu">${I.menu}</button></header><main data-v="live">${sec('pr')}${sec('cc')}<div class="cols">${COLS.map((c, i) => `<div class="col" style="flex:${FL[i]} 1 0">${c.map(sec).join('')}</div>`).join('')}</div><button class="addt" data-tools>${I.tools}Add, remove or reorder tools</button></main></div>`;
   const root = sh.querySelector('.dr'), $s = s => sh.querySelector(s), live = () => (D.body.dataset.v2tab || 'Live') === 'Live';
   function place() { const o = order(); $$('[data-b]', root).forEach(e => { e.style.order = o.indexOf(e.dataset.b); e.hidden = !isOn(e.dataset.b); }); const C = $$('.col', root); C.forEach(c => c.hidden = ![...c.children].some(e => !e.hidden)); rows(C, o); wide = 0; }
   /* desktop: tools side by side share one grid row, so they start and end on the same line. --g: spot with three columns, --o and --s: turn and width with two */
   function rows(C, o) {
-    const ST = ['wc', 'ma', 'fl', 'l10'], FU = ['nt', 'ss'], k = e => e.dataset.b, all = $$('.col>[data-b]', root).filter(e => !e.hidden).sort((a, b) => o.indexOf(k(a)) - o.indexOf(k(b))), set = (e, a, b) => e.style.setProperty(a, b);
-    /* the short tools share one spot in the right column, notes and session insights take a full row at the bottom */
-    const V = C.map((c, i) => { const q = []; let s; all.forEach(e => { if (FU.includes(k(e))) return; if (ST.includes(k(e))) { if (i !== C.length - 1) return; if (s) s.push(e); else q.push(s = [e]); } else if (c.contains(e)) q.push([e]); }); return { f: FL[i], q }; }).filter(x => x.q.length), n = Math.max(0, ...V.map(x => x.q.length)), H = [], at = r => 1 + H.slice(0, r).reduce((a, b) => a + b, 0);
+    const ST = ['wc', 'ma', 'fl', 'l10'], FU = ['ss'], k = e => e.dataset.b, all = $$('.col>[data-b]', root).filter(e => !e.hidden).sort((a, b) => o.indexOf(k(a)) - o.indexOf(k(b))), set = (e, a, b) => e.style.setProperty(a, b);
+    /* the short tools share one spot in the right column, notes fill what is left under Streak watch, session insights takes a full row at the bottom */
+    const V = C.map((c, i) => { const q = []; let s; all.forEach(e => { if (FU.includes(k(e))) return; if (ST.includes(k(e))) { if (i !== C.length - 1) return; if (s) s.push(e); else q.push(s = [e]); } else if (c.contains(e) && k(e) !== 'nt') q.push([e]); }); const nt = all.find(e => k(e) === 'nt' && c.contains(e)); if (nt) { const g = q.find(p => k(p[0]) === 'sw'); g ? g.push(nt) : q.push([nt]); } return { f: FL[i], q }; }).filter(x => x.q.length), n = Math.max(0, ...V.map(x => x.q.length)), H = [], at = r => 1 + H.slice(0, r).reduce((a, b) => a + b, 0);
     for (let r = 0; r < n; r++) H.push(Math.max(1, ...V.map(x => (x.q[r] || []).length)));
     $s('.cols').style.setProperty('--gc', V.map(x => `minmax(0,${x.f}fr)`).join(' ') || '1fr');
+    const G = Array(at(n) - 1).fill('auto'); V.forEach(x => x.q.forEach((q, r) => { const y = q.findIndex(e => k(e) === 'nt'); if (y > 0) G[at(r) + y - 1] = '1fr'; })); $s('.cols').style.setProperty('--gr', G.join(' ') || 'auto');
     V.forEach((x, i) => x.q.forEach((q, r) => { const end = at(r === x.q.length - 1 ? n : r + 1); q.forEach((e, y) => set(e, '--g', `${at(r) + y} / ${i + 1} / ${y === q.length - 1 ? end : at(r) + y + 1} / ${i + 2}`)); }));
     const F = all.filter(e => FU.includes(k(e))); F.forEach((e, i) => set(e, '--g', `${at(n) + i} / 1 / ${at(n) + i + 1} / -1`));
     const two = [], ma = all.filter(e => k(e) === 'ma'), big = [...ma, ...F]; for (let r = 0; r < n; r++) [1, 0, 2].forEach(i => V[i] && V[i].q[r] && two.push(...V[i].q[r].filter(e => !big.includes(e)))); [...two.slice(0, 2), ...ma, ...two.slice(2), ...F].forEach((e, i) => { set(e, '--o', i); set(e, '--s', big.includes(e) || (e === two[two.length - 1] && two.length % 2) ? 2 : 1); });
@@ -9350,6 +9391,19 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   D.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#v2Set button'); if (!t) return; if (t.dataset.cat === 'Layout' && e.isTrusted) { e.stopPropagation(); press('#v2Set .v2Done'); from = null; tools(); } else setTimeout(tab, 60); }, true);
   D.body.insertBefore(host, $('.wrap')); place(); size(); grab($s('[data-b=ch] canvas')); tab();
   new MutationObserver(tab).observe(D.body, { attributes: true, attributeFilter: ['data-v2tab'] });
+  /* flip meter record, Records > Trackers. FM0 = 2,010 windows of real prices, Dec 18 to 27, scored with FM.row; newer windows are added from the page's record and kept on this device */
+  const FM0 = /*FM0*/{"w":1798419300,"n":2010,"t":[[2010,637204,2000,642680,639,3,140,730522],[2010,512651,1980,515230,509,21,-149,2446399],[2010,366599,1797,366870,370,56,2743,4434365],[2010,174580,1026,177848,146,101,-4268,3085508],[2010,60977,324,54365,44,68,3801,5550817]],"q":[[3814,45888,1010,39043,31,0,0,0],[1578,148004,1483,138920,114,146,404,3029746],[1889,424165,1882,424730,414,76,1463,8619279],[2519,998116,2502,1002715,1010,27,400,4598586],[250,135838,250,151585,139,0,0,0]]}; let fmK = '';
+  function flipCard() {
+    if (D.body.dataset.v2tab !== 'Records') return; const by = tryy(() => W.mergeRecMap()), at = $('#v2RCB'); if (!by || !at) return; let e = $('#v2RFM');
+    if (!e) { e = D.createElement('div'); e.className = at.className; e.id = 'v2RFM'; e.innerHTML = '<div class="v2TcH"><b>Flip meter</b><span>said vs really flipped</span></div><div class="v2TcB"></div>'; at.parentNode.insertBefore(e, at); fmK = ''; }
+    const key = by.size + '|' + Math.floor(Date.now() / 3e5); if (key === fmK) return; fmK = key; const R = tryy(() => JSON.parse(get('gb2.flipM'))) || {};
+    by.forEach((x, w) => { if (w > FM0.w && !R[w]) { const r = tryy(() => FM.row(x, by)); if (r) R[w] = r; } }); const ws = Object.keys(R).sort(); ws.slice(0, -1500).forEach(w => delete R[w]); try { localStorage.setItem('gb2.flipM', JSON.stringify(R)); } catch (x) { }
+    const add = (o, r) => { o[0]++; o[1] += r[1]; if (r[2] != null) { o[2]++; o[3] += r[2]; } o[4] += r[3]; if (r[4] != null) { o[5]++; o[6] += r[4]; o[7] += r[4] * r[4]; } }, T = FM0.t.map(a => a.slice()), Q = FM0.q.map(a => a.slice()), bd = q => q < 50 ? 0 : q < 150 ? 1 : q < 300 ? 2 : q < 500 ? 3 : 4; let nw = 0;
+    ws.forEach(w => { if (!R[w]) return; nw++; R[w].forEach(r => { add(T[FM.T.indexOf(r[0])], r); add(Q[bd(r[1])], r); }); });
+    const p = (a, n) => n ? Math.round(a / n / 10) + '%' : '—', tb = (h, L, A) => `<table class="v2MT"><thead><tr><th>${h}</th><th>Checks</th><th>We said</th><th>Market</th><th>Flipped</th></tr></thead><tbody>${A.map((o, i) => `<tr><td>${L[i]}</td><td>${o[0].toLocaleString('en-US')}</td><td>${p(o[1], o[0])}</td><td>${o[2] < .9 * o[0] ? '—' : p(o[3], o[2])}</td><td>${p(o[4] * 1e3, o[0])}</td></tr>`).join('')}</tbody></table>`, g = T.reduce((s, o) => [s[0] + o[5], s[1] + o[6], s[2] + o[7]], [0, 0, 0]), av = g[1] / Math.max(1, g[0]), se = Math.sqrt(Math.max(0, g[2] / Math.max(1, g[0]) - av * av) / Math.max(1, g[0]));
+    e.lastElementChild.innerHTML = tb('Time', FM.T.map(mm), T) + tb('Flip chance shown', ['Under 5%', '5 to 14%', '15 to 29%', '30 to 49%', '50% and up'], Q) + `<div class="v2FMn">Buying the flip side when our chance beat its price by 5¢ or more, filled 5 seconds later and held to the end: ${g[0]} buys, ${g[1] < 0 ? '−' : '+'}${Math.abs(av / 10).toFixed(1)}¢ a share after fees, give or take ${(2 * se / 10).toFixed(1)}¢${Math.abs(av) < 2 * se ? ', so not proven' : ''}. Real Polymarket prices, ${(FM0.n + nw).toLocaleString('en-US')} windows since Dec 18, ${nw} new on this device. Market = Polymarket’s flip price; a dash means it had no price in over 10% of those checks.</div>`;
+  }
+  setInterval(() => tryy(flipCard), 2000);
   setInterval(draw, 500); setInterval(() => { try { hear(read()); } catch (x) { if (!bad.hear) { bad.hear = 1; console.warn('Lab 2:', 'sounds', x); } } }, 400); D.addEventListener('visibilitychange', draw); W.addEventListener('resize', () => { size(); draw(); }); if (D.fonts) D.fonts.ready.then(draw);
   W.__gbLab2 = { heard, read, call, draw, view: () => ({ ...V }) };
 })();
