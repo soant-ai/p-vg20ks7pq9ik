@@ -7326,7 +7326,8 @@ html body.v2 #v2MC .t.ev{color:#facc15;text-transform:none;letter-spacing:0;over
  function mm(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
  function ensure(){var h=D.querySelector('#v2Master>.v2LcB');if(!h||!h.offsetParent)return null;var m=D.getElementById('v2MC');if(!m||m.parentNode!==h){if(m)m.remove();m=D.createElement('div');m.id='v2MC';h.appendChild(m);}return m;}
  function row(a,el){var L=W.__gbLATE;if(!L||a==null)return null;var tk=String(Math.min(240,Math.max(60,Math.round(el/30)*30))),bi=Math.min(19,Math.floor(a/0.05+1e-9)),L0=L[tk],r=L0&&L0[bi];
-  if(!r&&L0&&a<0.95)for(var d=1;d<4&&!r;d++)r=L0[bi-d]||L0[bi+d]||null;return r||null;}
+  if(!r&&L0&&a<0.95)for(var d=1;d<4&&!r;d++)r=L0[bi-d]||L0[bi+d]||null;
+  /* Lab 2: goals from the price, the same numbers as the Chance table; Win stays from the table */return r&&W.CbCore?[r[0]].concat([75,85,95].map(function(g){return a<g/100-0.005?Math.round(100*CbCore.ch(a-0.005,el,g)):null;}),r[4]):r||null;}
  function tick(){var m=ensure();if(!m)return;var S=W.__gbS,now=Date.now()/1000,ws=Math.floor(now/300)*300,el=now-ws,st=S&&S.win&&S.win.stamps||{},x=st['30'];
   var side=x&&!x.dash&&(x.side==='UP'||x.side==='DOWN')?x.side:null,en=x&&x.mf&&x.mf.a!=null?+x.mf.a:null;
   if(M.w!==ws){M={w:ws,lo:null,hit:null,vd:''};if(side)['30','60','90','120','150','180','210','240','270'].forEach(function(k){var y=st[k],lx=y&&y.lx,v=lx&&(side==='UP'?lx.bU:lx.bD);if(v!=null&&+k<=el){if(M.lo==null||v<M.lo)M.lo=+v;if(M.hit==null&&v>=0.85)M.hit=+k;}});}
@@ -8573,9 +8574,11 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
 
   /* ---------- tools ---------- */
   /* one call with today's numbers. The page scores the call you follow; a call on the other side has the opposite chance */
+  /* the one sell-goal chance used all over Lab 2: middle price divided by the goal, a little less after 3:00 (the page's own late discount). Beat the saved tables and the Comeback model on real Polymarket prices since Dec 17 */
+  const chNow = (q, g, t) => { const a = q.a || (q.b ? q.b + .01 : null); return a ? tryy(() => CbCore.ch(a - .005, t, g)) : null; };
   function call(m, k) {
     const s = m.st[k]; if (!s) return { k, wait: k - m.t }; const F = m.F, up = s.side === 'UP', q = up ? m.up : m.dn, lose = F.chanceCallLoses == null || !F.call ? null : F.call === s.side ? F.chanceCallLoses : 1 - F.chanceCallLoses, h = win.hit[k] || {}, o = v => v == null ? null : F.call === s.side ? v : 1 - v;
-    return { k, d: up ? 1 : -1, n: nice(s.side), a: s.a, pl: s.a && q.b != null ? Math.round((q.b - s.a) * 100) : null, bid: q.b, flip: lose == null ? null : Math.round(lose * 100), ch: g => lose == null ? null : tryy(() => CbCore.ch(1 - lose, m.t, g)), hit: h, pk: win.pk[k], mk: o(F.market), x: F.crossesPTB, tag: $$(`#v2C${k} .hd em`).map(e => tx(e).replace(/^[^\w]+/, '')) };
+    return { k, d: up ? 1 : -1, n: nice(s.side), a: s.a, pl: s.a && q.b != null ? Math.round((q.b - s.a) * 100) : null, bid: q.b, flip: lose == null ? null : Math.round(lose * 100), ch: g => g < 99 ? chNow(q, g, m.t) : lose == null ? null : 1 - lose, hit: h, pk: win.pk[k], mk: o(F.market), x: F.crossesPTB, tag: $$(`#v2C${k} .hd em`).map(e => tx(e).replace(/^[^\w]+/, '')) };
   }
   const line = (n, v, k) => `<span class="l"><span>${n}</span><b class="${v == null ? '' : k}">${v == null ? '—' : v + '%'}</b><i><u class="${k}" style="width:${v || 0}%"></u></i></span>`, lvl = c => c >= .6 ? 'Likely' : c >= .4 ? 'Toss-up' : c >= .15 ? 'Unlikely' : 'Very unlikely';
   function panel(c, m) {
@@ -8583,13 +8586,14 @@ html body.v2 #v2S5 .v2S5Nav [data-cat=Layout]{font-size:0}html body.v2 #v2S5 .v2
     const g = m.goal, h = c.hit[g], q = c.ch(g), at = g < 99 && c.bid != null && c.bid * 100 >= g - 1e-6;
     return `<span class="h"><em>${mm(c.k)} call</em><small>${cT(c.a)}</small></span><strong class="${cl(c.d)}">${ar(c.d)}${c.n}<b class="${c.pl < 0 ? 'bad' : 'gd'}">${c.pl == null ? '' : (c.pl < 0 ? '−' : '+') + Math.abs(c.pl) + '¢'}</b></strong>${line('Flip risk', c.flip, rk(c.flip))}${line(g === 99 ? 'Wins' : at ? `At ${g}¢ now` : h != null ? 'Again' : 'Comeback', at ? 100 : q == null ? null : Math.round(q * 100), at ? 'q3' : q == null ? '' : hc(Math.round(q * 100)))}<small class="tg">${h != null ? `Hit ${g}¢ at ${mm(h)}` : c.tag.map(esc).join(', ') || ' '}</small>`;
   }
-  /* 0:15, 0:30 and now, always three rows: the page's own odds for each goal. The goal you follow is outlined, 75% and up is highlighted */
+  /* 0:15, 0:30 and now, always three rows: goals from the price, Win from the page's real results. The goal you follow is outlined, 75% and up is highlighted */
   function odds(m) {
     const K = ['75¢', '85¢', '95¢', 'Win'], on = m.goal === 99 ? 'Win' : m.goal + '¢', gd = k => k === on ? 'on' : ''; let near = '';
     const r = (n, v, c) => `<tr class="${c ? 'nw' : ''}"><th>${n}</th>${K.map(k => { const x = v[k]; return `<td class="${gd(k)}">${x ? `<b class="${hc(parseFloat(x[0]))}${parseFloat(x[0]) >= 75 ? ' hi' : ''}">${esc(x[0])}</b>` : '—'}</td>`; }).join('')}</tr>`;
-    const calls = [15, 30].map(k => { const v = {}, s = m.st[k]; if (s) $$(`#v2C${k} .v2Rp`).forEach(e => { const g = tx(e.querySelector('i')); if (!K.includes(g)) return; v[g] = [tx(e.querySelector('b'))]; if (e.dataset.near) near = `${mm(k)} uses calls at ${e.dataset.near}`; }); return r(`${mm(k)}${s ? ' ' + cT(s.a) : ''}`, v, k === m.fol); });
-    const nw = $('#v2C30 .nw'), nv = {}; $$('.np', nw || D.createElement('i')).forEach(e => nv[tx(e.querySelector('i'))] = [tx(e.querySelector('b'))]);
-    return `<table><thead><tr><th>Chance</th>${K.map(k => `<th class="${gd(k)}">${k}</th>`).join('')}</tr></thead><tbody>${calls.join('')}${r('Now ' + esc((/@ (.*)$/.exec(tx(nw && nw.querySelector('.lb'))) || [])[1] || ''), nv, 1)}</tbody></table><p class="nt">${esc(near) || '&nbsp;'}</p>`;
+    const goals = (v, f) => [75, 85, 95].forEach(g => { const p = f(g); if (p != null) v[g + '¢'] = [Math.round(100 * p) + '%']; });
+    const calls = [15, 30].map(k => { const v = {}, s = m.st[k]; if (s) $$(`#v2C${k} .v2Rp`).forEach(e => { if (tx(e.querySelector('i')) !== 'Win') return; v.Win = [tx(e.querySelector('b'))]; if (e.dataset.near) near = `${mm(k)} Win uses calls at ${e.dataset.near}`; }); if (s) goals(v, g => LabCore.odds(s.a, g)); return r(`${mm(k)}${s ? ' ' + cT(s.a) : ''}`, v, k === m.fol); });
+    const s3 = m.st[30], qn = s3 && m.t >= 31 ? s3.side === 'UP' ? m.up : m.dn : {}, nv = {}; if (qn.a) { $$('#v2C30 .nw .np').forEach(e => { if (tx(e.querySelector('i')) === 'Win') nv.Win = [tx(e.querySelector('b'))]; }); goals(nv, g => qn.a < g / 100 - .005 ? chNow(qn, g, m.t) : null); }
+    return `<table><thead><tr><th>Chance</th>${K.map(k => `<th class="${gd(k)}">${k}</th>`).join('')}</tr></thead><tbody>${calls.join('')}${r('Now' + (qn.a ? ' ' + cT(qn.a) : ''), nv, 1)}</tbody></table><p class="nt">${esc(near) || '&nbsp;'}</p>`;
   }
   function verdict(m) { if (m.done) return ['Goal hit', 'gd']; if (m.cut && m.F.chanceCallLoses >= .5) return ['Cut line', 'bad']; if (/holding/i.test(m.head) && !/^take/i.test(m.verdict)) return ['Holding', '']; const t = /^waiting/i.test(m.verdict) ? 'Wait' : m.verdict || '—'; return [t, /^take/i.test(t) ? 'gd' : /skip|late|cut|out|no/i.test(t) ? 'bad' : '']; }
   const flows = () => { const F = W.__gbALLF || [], now = Date.now(); return [[15, '15s'], [30, '30s'], [60, '1m'], [120, '2m']].map(([s, n]) => { let b = 0, q = 0, i = F.length; while (i-- && F[i]) { const z = F[i]; if (z.t < now - s * 1000) { if (z.t < now - s * 1000 - 5000) break; continue; } z.buy ? b += z.q * z.p : q += z.q * z.p; } return { n, b, s: q, p: b + q ? Math.round(b / (b + q) * 100) : null }; }); };
