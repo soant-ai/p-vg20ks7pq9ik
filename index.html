@@ -1,5 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>/* Back from another app (Dec 29): a phone pauses the page and its connections die silently, but prices that were already waiting still arrive and look new. After a pause, drop those and reconnect everything at once, even if the page is not told yet that it is on screen again */
+(function(){var W=window,D=document,O=W.WebSocket,L=new Set(),beat=Date.now(),hid=D.hidden,late=0;if(!O)return;
+function chk(){var n=Date.now();var g=n-beat;if(g>(hid?3000:10000))late=late||beat;beat=n;hid=D.hidden;if(late&&(!hid||g>5000)){var t=late;late=0;wake(t);}}
+function wake(t){var a=[...L];L.clear();a.forEach(function(s){s._old=1;});try{W.__gbWake&&W.__gbWake(t);}catch(e){}
+ a.forEach(function(s){var f=s.onclose;s.onopen=s.onmessage=s.onerror=s.onclose=null;try{s.close();}catch(e){}if(f)try{f.call(s,{code:1006,reason:'',wasClean:false});}catch(e){}});}
+W.WebSocket=class extends O{constructor(u,p){if(p===undefined)super(u);else super(u,p);L.add(this);
+ this.addEventListener('message',function(e){chk();if(this._old)e.stopImmediatePropagation();});this.addEventListener('close',function(e){L.delete(this);chk();if(this._old)e.stopImmediatePropagation();});}};
+setInterval(chk,250);D.addEventListener('visibilitychange',chk);W.addEventListener('pageshow',chk);})();</script>
 <script>/* lab: when the phone's storage for this site is full, small settings are kept for this tab instead of being lost (buttons went dead) */
 (function(){try{var P=Storage.prototype,S=P.setItem,G=P.getItem,R=P.removeItem,L=localStorage,X=sessionStorage,M={},pre='gbfb.';for(var i=0;i<X.length;i++){var k=X.key(i);if(k.indexOf(pre)===0)M[k.slice(5)]=G.call(X,k);}
 P.setItem=function(k,v){if(this!==L)return S.call(this,k,v);try{S.call(L,k,v);if(k in M){delete M[k];R.call(X,pre+k);}}catch(e){v=String(v);if(v.length>2000)throw e;M[k]=v;try{S.call(X,pre+k,v);}catch(z){}}};
@@ -1637,11 +1645,11 @@ function onTrade(tms,p,q,side){if(!(p>0))return;if(p*q>=SIGN_CEX_USD)signCex('Co
  b.high=Math.max(b.high,p);b.low=Math.min(b.low,p);b.close=p;b.volume+=q;
  if(S.clMoved||!S.clRx||Date.now()-S.clRx>5000){S.clFb=1;clPut(tms,S.clBb?p*(1-S.clBb/1e4):p);}}
 const F={cb:{tries:0,last:0,open:false},kr:{tries:0,last:0,open:false}};const backoff=f=>Math.min(30000,1000*2**f.tries)+Math.random()*500;
-function cbConnect(){const f=F.cb;let ws;try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');}catch(e){return setTimeout(cbConnect,backoff(f));}f.t0=Date.now();
+function cbConnect(){const f=F.cb;if(wsUp(f.ws))return;let ws;try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');}catch(e){return setTimeout(cbConnect,backoff(f));}f.t0=Date.now();
  ws.onopen=()=>{f.open=true;f.tries=0;f.last=Date.now();ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['matches','heartbeat']}));};
  ws.onmessage=e=>{f.last=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.type==='match')onTrade(Date.parse(m.time),+m.price,+m.size,m.side==='sell'?1:-1);};
  ws.onclose=()=>{f.open=false;f.tries++;setTimeout(cbConnect,backoff(f));};ws.onerror=()=>{try{ws.close();}catch(x){}};f.ws=ws;}
-function krConnect(){const f=F.kr;let ws;try{ws=new WebSocket('wss://ws.kraken.com/v2');}catch(e){return setTimeout(krConnect,backoff(f));}f.t0=Date.now();
+function krConnect(){const f=F.kr;if(wsUp(f.ws))return;let ws;try{ws=new WebSocket('wss://ws.kraken.com/v2');}catch(e){return setTimeout(krConnect,backoff(f));}f.t0=Date.now();
  ws.onopen=()=>{f.open=true;f.tries=0;f.last=Date.now();ws.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:['BTC/USD']}}));ws.send(JSON.stringify({method:'subscribe',params:{channel:'book',symbol:['BTC/USD'],depth:10}}));};
  ws.onmessage=e=>{f.last=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(!m.data)return;
   if(m.channel==='trade'&&!cbLive())for(const t of m.data)onTrade(Date.parse(t.timestamp),+t.price,+t.qty,t.side==='buy'?1:-1);
@@ -1672,9 +1680,9 @@ async function pmEvent(w,force){const o=PM.ev[w]||(PM.ev[w]={w,t:0});if(!force&&
   /* Dec 1 step 0: Polymarket's own resolved outcome is the only truth for scoring */try{const op=JSON.parse(m.outcomePrices||'[]'),iu=oc.findIndex(x=>/^up$/i.test(x));if(m.closed&&op.length===2&&iu>=0){const pu=+op[iu];if(pu>=0.99)o.res=1;else if(pu<=0.01)o.res=0;}}catch(_){}o.err=0;}catch(x){o.err=2;}
  return o;}
 async function pmPoll(){if((typeof document!=='undefined'&&document.hidden)||!S.W)return;const W=S.W,o=await pmEvent(W);if(!o.mk)return;
- try{const[bu,bd]=await Promise.all([pj(`https://clob.polymarket.com/book?token_id=${o.mk.up}`),pj(`https://clob.polymarket.com/book?token_id=${o.mk.dn}`)]);
+ const t0=Date.now();try{const[bu,bd]=await Promise.all([pj(`https://clob.polymarket.com/book?token_id=${o.mk.up}`),pj(`https://clob.polymarket.com/book?token_id=${o.mk.dn}`)]);
   const ask=b=>{const a=(b.asks||[]).map(x=>+x.price);return a.length?Math.min(...a):null;},bid=b=>{const a=(b.bids||[]).map(x=>+x.price);return a.length?Math.max(...a):null;};
-  PM.px={w:W,t:Date.now(),up:ask(bu),dn:ask(bd),upB:bid(bu),dnB:bid(bd)};PM.err=0;
+  if(Date.now()-t0>4000)return;PM.px={w:W,t:Date.now(),up:ask(bu),dn:ask(bd),upB:bid(bu),dnB:bid(bd)};PM.err=0;
   const lv=(b,k,asc)=>(b[k]||[]).map(x=>[+x.price,+x.size]).sort((x,y)=>asc?x[0]-y[0]:y[0]-x[0]);signWalls(PM.bk,lv(bu,'asks',1),lv(bu,'bids',0),lv(bd,'asks',1),lv(bd,'bids',0),W);PM.bk={w:W,t:Date.now(),up:{a:lv(bu,'asks',1),b:lv(bu,'bids',0)},dn:{a:lv(bd,'asks',1),b:lv(bd,'bids',0)}};}catch(e){PM.err=2;}}
 // ---------- server record / live stamps (24/7 runner), signed ----------
 function stampCanon(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stampCanon).join(',')+']';const ks=Object.keys(v).filter(k=>k!=='sig'&&k!=='sigAlg').sort();return '{'+ks.map(k=>JSON.stringify(k)+':'+stampCanon(v[k])).join(',')+'}';}
@@ -1699,7 +1707,7 @@ async function liveLockPoll(){const R=S.lastR;if(!R||!R.W)return;if(!S.live||Dat
   try{const r=await fetch(LIVE_RAW+id+'.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(r.ok)await applyLive(await r.json());}catch(e){}}}
 // ---------- Binance (oracle gap: Binance spot vs Chainlink) ----------
 const BN_URLS=['wss://data-stream.binance.vision/ws/btcusdt@trade','wss://stream.binance.com:9443/ws/btcusdt@trade'];let bnI=0;
-function bnConnect(){let ws,got=0;try{ws=new WebSocket(BN_URLS[bnI%BN_URLS.length]);}catch(e){bnI++;return setTimeout(bnConnect,3000);}S.bnWs=ws;S.bnLast=Date.now();
+function bnConnect(){if(wsUp(S.bnWs))return;let ws,got=0;try{ws=new WebSocket(BN_URLS[bnI%BN_URLS.length]);}catch(e){bnI++;return setTimeout(bnConnect,3000);}S.bnWs=ws;S.bnLast=Date.now();
  ws.onmessage=e=>{hidTick();S.bnLast=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.p){got=1;S.bnPx=+m.p;S.bnT=Date.now();if(typeof bnTickQ==='function')bnTickQ(+m.p,+m.T||+m.E,+m.q,m.m);if(+m.p*+m.q>=SIGN_CEX_USD)signCex('Binance',m.m?-1:1,+m.p,+m.q);}};
  ws.onclose=()=>{if(!got)bnI++;setTimeout(bnConnect,got?2000:4000);};ws.onerror=()=>{try{ws.close();}catch(x){}};}
 // ---------- L2 + MACD SHADOW (owner t540u, Dec 8). Binance aggTrade flow, burst, 15s fast MACD, inflection and Polymarket websocket best ask.
@@ -1707,7 +1715,7 @@ function bnConnect(){let ws,got=0;try{ws=new WebSocket(BN_URLS[bnI%BN_URLS.lengt
 const AG_URLS=['wss://data-stream.binance.vision/ws/btcusdt@aggTrade','wss://stream.binance.com:9443/ws/btcusdt@aggTrade'];let agI=0,agWs=null,agLast=0;
 const FLOW=[]; // [{t,q,buy}] last 300s of Binance aggTrades
 function onAgg(a){try{const n=Date.now(),T=+a.T,q=+a.q;if(!(q>0))return;FLOW.push({t:(T>0&&Math.abs(T-n)<5000)?T:n,q,buy:!a.m,p:+a.p||null,n:(+a.l>=+a.f)?(+a.l-+a.f+1):1});const cut=n-300000;while(FLOW.length&&FLOW[0].t<cut)FLOW.shift();}catch(e){}}
-function agConnect(){let ws,got=0;try{ws=new WebSocket(AG_URLS[agI%AG_URLS.length]);}catch(e){agI++;return setTimeout(agConnect,3000);}agWs=ws;agLast=Date.now();
+function agConnect(){if(wsUp(agWs))return;let ws,got=0;try{ws=new WebSocket(AG_URLS[agI%AG_URLS.length]);}catch(e){agI++;return setTimeout(agConnect,3000);}agWs=ws;agLast=Date.now();
  ws.onmessage=e=>{agLast=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.q!==undefined&&m.T!==undefined){got=1;onAgg(m);}};
  ws.onclose=()=>{if(agWs===ws){agWs=null;if(!got)agI++;setTimeout(agConnect,got?2000:4000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
 setInterval(()=>{if(agWs&&Date.now()-agLast>10000){const w=agWs;agWs=null;wsKill(w);agConnect();}},2000);agConnect();
@@ -1734,7 +1742,7 @@ function pmwsMsg(o){try{if(!o)return;const t=Date.now(),ev=o.event_type,qq=id=>P
 function pmwsSync(){try{const ws=PMWS.ws,o=S.W&&PM.ev[S.W],mk=o&&o.mk;if(!ws||ws.readyState!==1||!mk)return;const nx=PMWS.nx,nm=nx&&nx.mk&&nx.w===+S.W+300?nx.mk:null;/* t629: the next window's tokens are subscribed ahead of the rollover */const ids=[mk.up,mk.dn,nm&&nm.up,nm&&nm.dn].filter((x,i,a)=>x&&!PMWS.subs.includes(x)&&a.indexOf(x)===i);if(!ids.length)return;
  ws.send(JSON.stringify(PMWS.init?{assets_ids:ids,operation:'subscribe'}:{assets_ids:ids,type:'market',custom_feature_enabled:true}));PMWS.init=1;PMWS.subs.push(...ids);
  if(PMWS.subs.length>6){const old=PMWS.subs.splice(0,PMWS.subs.length-4);ws.send(JSON.stringify({assets_ids:old,operation:'unsubscribe'}));for(const id of old)delete PMWS.q[id];}}catch(e){}}
-function pmwsConnect(){let ws;try{ws=new WebSocket('wss://ws-subscriptions-clob.polymarket.com/ws/market');}catch(e){return setTimeout(pmwsConnect,5000);}PMWS.ws=ws;PMWS.last=Date.now();PMWS.subs=[];PMWS.init=0;
+function pmwsConnect(){if(PMWS.ws)return;let ws;try{ws=new WebSocket('wss://ws-subscriptions-clob.polymarket.com/ws/market');}catch(e){return setTimeout(pmwsConnect,5000);}PMWS.ws=ws;PMWS.last=Date.now();PMWS.subs=[];PMWS.init=0;
  ws.onopen=()=>{ws._ping=setInterval(()=>{try{ws.send('PING');}catch(e){}},10000);pmwsSync();};
  ws.onmessage=e=>{PMWS.last=Date.now();const d=String(e.data),c=d.charAt(0);if(c!=='['&&c!=='{')return;let j;try{j=JSON.parse(d);}catch(x){return;}for(const o of Array.isArray(j)?j:[j])pmwsMsg(o);};
  ws.onclose=()=>{try{clearInterval(ws._ping);}catch(e){}if(PMWS.ws===ws){PMWS.ws=null;setTimeout(pmwsConnect,3000);}};ws.onerror=()=>{try{ws.close();}catch(x){}};}
@@ -1842,6 +1850,15 @@ function wsCheck(ms){const now=Date.now(),old=t=>now-(t||0)>ms;
  if(S.clWs&&!S.clMoved&&old(S.clLast)){const w=S.clWs;S.clWs=null;S.clOpen=false;wsKill(w);rtds();}
  if(S.bnWs&&old(S.bnLast)){const w=S.bnWs;S.bnWs=null;wsKill(w);bnConnect();}
  for(const[k,fn]of[['cb',cbConnect],['kr',krConnect]]){const f=F[k];if(f.ws&&old(Math.max(f.last||0,f.t0||0))){const w=f.ws;f.ws=null;f.open=false;wsKill(w);fn();}}}
+function wsUp(w){return !!w&&w.readyState<2;}
+window.__gbWake=t=>{for(const f of [F.cb,F.kr]){const w=f.ws;f.ws=null;f.open=false;f.tries=0;wsKill(w);}cbConnect();krConnect();
+ let w=S.bnWs;S.bnWs=null;wsKill(w);bnConnect();w=agWs;agWs=null;wsKill(w);agConnect();w=PMWS.ws;PMWS.ws=null;wsKill(w);pmwsConnect();
+ if(S.clWs&&!S.clMoved){w=S.clWs;S.clWs=null;S.clOpen=false;wsKill(w);rtds();}wakeHits(t);};
+/* goals touched while the page was paused: a trade that sold at 86c means somebody was paying 86c. One request, only after a pause that reached past 0:30 */
+async function wakeHits(t){const n=Date.now(),W=Math.floor(n/300000)*300;if(n/1000<W+32)return;try{const o=await pmEvent(W);if(!o.mk||!o.cid)return;const j=await pj('https://data-api.polymarket.com/v2/trades?conditionId='+o.cid+'&side=SELL&limit=500&_='+n);
+ for(const x of j.data||[]){const s=x.token_id===o.mk.up?'UP':x.token_id===o.mk.dn?'DOWN':'',v=+x.price;if(!s||x.side!=='SELL'||!(v>0&&v<1)||!(x.timestamp>=Math.max(W+31,t/1000-1)&&x.timestamp<W+300))continue;const z=BMX[W]||(BMX[W]={});if(!(z[s]>=v)){z[s]=v;bmxDirty=1;}}}catch(e){}}
+/* a short pause can also leave a dead connection: anything silent for 2.5 s after coming back is replaced */
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{if(document.hidden)return;wsCheck(2500);if(PMWS.ws&&Date.now()-PMWS.last>2500){const w=PMWS.ws;PMWS.ws=null;wsKill(w);pmwsConnect();}},2600);});
 setInterval(()=>wsCheck(10000),2000);if(typeof addEventListener==='function'&&typeof document!=='undefined')try{addEventListener('visibilitychange',()=>{if(!document.hidden)wsCheck(6000);});}catch(e){}
 function oracleGap(X,nowSec){if(!S.bnPx||Date.now()-S.bnT>5000||!X)return null;const raw=(S.bnPx-X)/X*1e4,H=S.gapH||(S.gapH=[]);
  if(!H.length||H[H.length-1][0]!==nowSec){H.push([nowSec,raw]);while(H.length>300)H.shift();}
@@ -7965,7 +7982,7 @@ var CbCore=(function(){
  function calc(){var F=W.__gbFlip&&W.__gbFlip.state();if(!F)return null;var key=F.window+'|'+F.callTime+'|'+F.call,S=W.__gbS;
   if(M.k!==key){M={k:key,pk:0,hit:{},l:null,n:null,nt:0};/* page opened mid-window: fill in from the prices saved at each call time */
    if(F.call&&S&&S.win&&S.win.stamps)Object.keys(S.win.stamps).map(Number).filter(function(k){return k>=+F.callTime&&k<=F.t;}).sort(function(a,b){return a-b;}).forEach(function(k){var y=S.win.stamps[k],lx=y&&y.lx;see(lx&&+(F.call==='UP'?lx.bU:lx.bD),k);});}
-  if(!F.call)return{F:F};var q=null;try{q=W.__gbV2PMQ&&W.__gbV2PMQ(F.call);}catch(e){}var b=q&&q.b>0&&q.b<1?+q.b:null;if(b!=null)see(b,F.t);
+  if(!F.call)return{F:F};var q=null;try{q=W.__gbV2PMQ&&W.__gbV2PMQ(F.call);}catch(e){}var b=q&&q.b>0&&q.b<1?+q.b:null;if(+F.callTime<=30)see(((W.__gbBMX||{})[S.win.w]||{})[F.call],F.t);if(b!=null)see(b,F.t);
   return{F:F,b:b,p:F.chanceCallLoses==null?null:1-F.chanceCallLoses};}
  function see(b,t){if(!(b>0&&b<1))return;if(b>M.pk)M.pk=b;[75,85].forEach(function(G){if(b*100>=G-1e-6&&M.hit[G]==null)M.hit[G]=t;});}
  function tick(){var f=D.getElementById('v2FlipM'),o=null;if(!f)return;try{o=calc();}catch(e){return;}if(!o)return;
