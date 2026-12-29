@@ -1658,8 +1658,8 @@ function onTrade(tms,p,q,side){if(!(p>0))return;if(p*q>=SIGN_CEX_USD)signCex('Co
 const F={cb:{tries:0,last:0,open:false},kr:{tries:0,last:0,open:false}};const backoff=f=>Math.min(30000,1000*2**f.tries)+Math.random()*500;
 function cbConnect(){const f=F.cb;let ws;try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');}catch(e){return setTimeout(cbConnect,backoff(f));}f.t0=Date.now();
  ws.onopen=()=>{f.open=true;f.tries=0;f.last=Date.now();ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['matches','heartbeat']}));};
- ws.onmessage=e=>{f.last=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.type==='match')onTrade(Date.parse(m.time),+m.price,+m.size,m.side==='sell'?1:-1);};
- ws.onclose=()=>{f.open=false;f.tries++;setTimeout(cbConnect,backoff(f));};ws.onerror=()=>{try{ws.close();}catch(x){}};f.ws=ws;}
+ ws.onmessage=e=>{f.last=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.type==='match'){onTrade(Date.parse(m.time),+m.price,+m.size,m.side==='sell'?1:-1);if(window.__gbCbTrade)window.__gbCbTrade(m);}};
+ ws.onclose=()=>{f.open=false;if(window.__gbCbUp)window.__gbCbUp(0);f.tries++;setTimeout(cbConnect,backoff(f));};ws.onerror=()=>{try{ws.close();}catch(x){}};f.ws=ws;}
 function krConnect(){const f=F.kr;let ws;try{ws=new WebSocket('wss://ws.kraken.com/v2');}catch(e){return setTimeout(krConnect,backoff(f));}f.t0=Date.now();
  ws.onopen=()=>{f.open=true;f.tries=0;f.last=Date.now();ws.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:['BTC/USD']}}));ws.send(JSON.stringify({method:'subscribe',params:{channel:'book',symbol:['BTC/USD'],depth:10}}));};
  ws.onmessage=e=>{f.last=Date.now();let m;try{m=JSON.parse(e.data);}catch(x){return;}if(!m.data)return;
@@ -2848,7 +2848,7 @@ function renderHealth(R){const a=x=>x==null?'–':x<1?'<1s':Math.round(x)+'s',m=
  const t='SYSTEM HEALTH: Chainlink '+(R.cf==='ok'?'●':'○')+' '+a(R.ca)+' · Polymarket book '+(R.af==='ok'?'●':'○')+' '+a(R.aAge)+' · Binance '+(S.bnT&&Date.now()-S.bnT<5000?'●':'○ offline')+' · Coinbase '+(cbLive()?'●':'○')+' · engine '+(eg==null?'not reachable':eg<12?'● '+Math.round(eg)+'m ago':'○ '+Math.round(eg)+'m old')+(m?' · model v'+m.ver:'')+' · news '+(R.news||'none');setTxt('health',t);}
 // ---------- start ----------
 rtds();cbConnect();krConnect();bnConnect();seed();srvLoad();liveLoad();pvLoad();
-setInterval(render,250);setInterval(pmPoll,2000);setInterval(()=>srvLoad().catch(()=>{}),45000);setInterval(liveLoad,20000);setInterval(()=>{S.pvT=Date.now();pvLoad();},15000);setInterval(()=>{try{pmSweep();}catch(e){}},4000);setTimeout(()=>{try{pmSweep();}catch(e){}},1200);setInterval(pmTape,3000);
+setInterval(render,250);setInterval(pmPoll,2000);setInterval(()=>srvLoad().catch(()=>{}),45000);setInterval(liveLoad,20000);setInterval(()=>{const n=Date.now();if(document.hidden&&n-(S.pvT||0)<2e5)return;S.pvT=n;pvLoad();},15000);setInterval(()=>{try{pmSweep();}catch(e){}},4000);setTimeout(()=>{try{pmSweep();}catch(e){}},1200);setInterval(pmTape,3000);
 setInterval(()=>{try{if($('det').open&&S.lastR)renderHealth(S.lastR);}catch(e){}},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pmPoll();liveLoad();try{pmSweep();}catch(e){}}});
 
@@ -5733,9 +5733,8 @@ function wsKeep(name,url,onopen,onmsg,ping){var F=0;function go(){var ws,got=0,p
  ws.onopen=function(){got=1;F=0;XS[name]=1;try{onopen&&onopen(ws);}catch(e){}if(ping)pi=setInterval(function(){try{ws.send(ping);}catch(e){}},20000);};
  ws.onmessage=function(e){if(e.data==='pong')return;var m;try{m=JSON.parse(e.data);}catch(x){return;}try{onmsg(m,ws);}catch(x){}};
  ws.onclose=function(){clearInterval(pi);XS[name]=0;if(!got)F++;setTimeout(go,got?3000:F>4?300000:Math.min(60000,5000*F));};ws.onerror=function(){try{ws.close();}catch(x){}};}go();}
-function cbConn(){wsKeep('Coinbase','wss://ws-feed.exchange.coinbase.com',function(ws){ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['matches']}));},
- function(m){if(m.type!=='match')return;/* Coinbase side = maker side, so the taker is the other side */
-  aggF('Coinbase',m.side==='sell'?'BUY':'SELL',+m.price,+m.size,Date.parse(m.time));});}
+function cbConn(){W.__gbCbUp=function(v){XS.Coinbase=v;};W.__gbCbTrade=function(m){XS.Coinbase=1;/* Coinbase side = maker side, so the taker is the other side */
+  aggF('Coinbase',m.side==='sell'?'BUY':'SELL',+m.price,+m.size,Date.parse(m.time));};}
 function byConn(){wsKeep('Bybit','wss://stream.bybit.com/v5/public/linear',function(ws){ws.send(JSON.stringify({op:'subscribe',args:['publicTrade.BTCUSDT','allLiquidation.BTCUSDT']}));},
  function(m){if(!m||!m.topic||!m.data)return;if(m.topic==='publicTrade.BTCUSDT')m.data.forEach(function(d){aggF('Bybit',d.S==='Buy'?'BUY':'SELL',+d.p,+d.v,+d.T);});
   else if(m.topic==='allLiquidation.BTCUSDT')m.data.forEach(function(d){/* Bybit S = side of the liquidated position: Buy = a long was closed by a forced SELL */aggF('Bybit',d.S==='Buy'?'SELL':'BUY',+d.p,+d.v,+d.T,1);});},'{"op":"ping"}');}
